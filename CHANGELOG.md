@@ -46,6 +46,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Domain contacts explain the two address books (#452).
 - Domain settings name the system default and explain each setting (#448).
 - Message Search and Signature Templates say up front when the server does not provide them, instead of showing a raw error or an empty list; the "Apply signature templates" domain task is then disabled with the reason (#651).
+- Common Tasks: a "Send an email" task sends a plain text message or a pasted or loaded .eml through WebAdmin, after checking its From and recipient addresses (#730).
+- Team mailbox page: a "Restore all deleted messages" action for its vault, replacing the criteria and per-message Restore that never filtered anything (#737).
+- Domain Tasks (Mail): the page lists and opens the team mailbox tasks of the domain, such as the vault restore and the quota recomputation (#736).
+- Reindexing a user has an optional "force" box (#725).
+- Domain Contacts and Explore User Quota mark team mailboxes with a "Team mailbox" badge linking to their page (#735, #747).
 
 ### Changed
 
@@ -60,6 +65,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Blob garbage collection and Purge Deleted Messages are marked "Modifies data" and ask for a confirmation instead of a typed word.
 - The cancel-task confirmation reads "Keep running" / "Cancel task".
 - User page: Disconnect all looks and reads like the global one, with a confirmation naming the user (#667).
+- Delete user data states that the mail delegations from and to the user are removed (#723).
+- Rename user explains that the existing target account keeps its own labels on a keyword collision and its rate limits (#732).
+- Domain Contacts: the contact of a team mailbox cannot be deleted, and a server refusal is reported without removing the row (#735).
+- Labels and JMAP settings: the size limits of the server are checked while typing, with a counter near the limit (#734).
+- Mail repositories: the reprocess dialogs explain the processor, suggest the existing mail queues and warn when the typed queue is unknown. A cleared processor reads "Empty: each mail's own state" (#726, #727, #748).
+- Mail repositories: the Extended view shows the size of each mail (#778).
 
 ### Fixed
 
@@ -97,6 +108,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Escape closes the open dialog instead of the toast it raised (#673).
 - Explanations for disabled Search messages, unavailable tasks and the "domain not managed" badge also show on touch screens (#654).
 - French: the command label of task dialogs reads "Commande :" (#663).
+- Reindexing an unknown user reports that the user does not exist instead of creating no visible task (#725).
+- Quota occupation of a zero limit shows 0 or 100% instead of NaN (#724).
+- Adding a mapping from a domain to itself is refused before sending (#729).
+- Team mailbox folders: system folders (INBOX, Sent, Trash, Outbox, Drafts, Templates) show a badge and cannot be deleted, and folder names starting with `#` are refused (#738).
+- Tier user data refuses a zero retention period and says when the user does not exist (#733).
+- Mail repositories: creating a repository requires a protocol (#728), refuses the path of an existing repository (#746) and a malformed path (#776).
+- Mail repositories: a repository page opened without its size no longer reads "Total: 0" without pagination (#742), and a repository whose name contains an encoded slash opens the right one (#777).
+- Rate limits: an invalid limit is reported under the field and Save is disabled (#722).
+- Delegated users: adding a user already delegated is refused instead of announcing an addition (#750).
+- Team mailbox Add member: an existing member is reported, and the button becomes "Change role" with the other role (#749).
+- Booking links: "Remove all rules" is only offered on a link with rules (#752).
+- Creating a mailbox or team mailbox named "." or ".." is refused (#744).
+- Users: the counters of a cleared mailbox and the quota refresh once the task ended or the mailbox is deleted (#741, #781).
+- Remove buttons of extra ACL, extra senders, calendar admins and delegated users are named after their row (#745, #780).
+- Long addresses, setting values and calendar or address book descriptions wrap instead of widening the page (#754, #779, #782).
+- Mappings: the removal dialog uses one verb and a lower-case type (#771).
+- Users: a domain filter that is not managed is shown as selected, labelled "domain not managed" (#772).
+- Domains: an unknown domain says so with a way back to Domains instead of rendering its page (#773).
+- Domain Contacts follows the team mailboxes created or deleted on the page (#774).
+- Tasks: a page beyond the last one comes back to the last page (#775).
+- Users: only the user's own main calendar reads "Main calendar", not any calendar named "#default" (#783).
+- Health Check: an answer listing no component is shown as an error instead of "all healthy" (#784).
+- The "Resume from step" help is read with its field by screen readers (#785).
+- Provision templates: only a source in the target's domain and a `Templates` folder or sub-folder are accepted (#801).
+- Calendar domain admins: only users of the domain can be added (#800).
 
 ### Security
 
@@ -110,6 +146,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - npm audit fixes: minimatch (GHSA-g3hv-75wg-m249) and follow-redirects (GHSA-mrwp-f3q8-3g9p).
 - The Docker image applies Alpine security updates (#632).
 - Without SSO, the WebAdmin token is kept in sessionStorage for the tab only, no longer 7 days in a cookie, and the sidebar offers Logout to forget it (#684). Operators sign in again in each new tab.
+- Domain administrators can no longer use the reverse mapping lookup, which listed and removed other tenants' aliases, forwards and groups (#786).
+- Generated DOMAIN profiles that refuse team mailbox quota edits also refuse `PUT …/quota/limit`, which sets both limits at once (#805).
+- nginx hides its version and sends a `Referrer-Policy: strict-origin-when-cross-origin` header (#768).
 
 ## [1.0.12] - 2026-10-22
 
