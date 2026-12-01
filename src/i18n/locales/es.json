@@ -2067,6 +2067,7 @@
     "subtitle": "Los repositorios de correo almacenan los correos junto con su contexto de procesamiento, lo que permite reanudar su procesamiento más adelante.",
     "detailKind": "Repositorio de correo",
     "emptyActionDisabled": "Este repositorio está vacío",
+    "emptyActionsHint": "Vacío: nada que reprocesar, mover ni borrar",
     "filterPlaceholder": "Filtrar repositorios…",
     "noMatch": "Ningún repositorio coincide con «{{query}}».",
     "mailCount": "Correos: {{count}}",

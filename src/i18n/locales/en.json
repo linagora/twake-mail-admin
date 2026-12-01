@@ -2065,6 +2065,7 @@
     "subtitle": "Mail repositories store emails along with their processing context, allowing to later resume the mail processing.",
     "detailKind": "Mail repository",
     "emptyActionDisabled": "This repository is empty",
+    "emptyActionsHint": "Empty: nothing to reprocess, move or clear",
     "filterPlaceholder": "Filter repositories…",
     "noMatch": "No repository matches \"{{query}}\".",
     "mailCount": "Mails: {{count}}",

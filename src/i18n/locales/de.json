@@ -2064,6 +2064,7 @@
     "subtitle": "Mail-Repositorys speichern E-Mails zusammen mit ihrem Verarbeitungskontext, sodass die Verarbeitung später fortgesetzt werden kann.",
     "detailKind": "Mail-Repository",
     "emptyActionDisabled": "Dieses Repository ist leer",
+    "emptyActionsHint": "Leer: nichts zu verarbeiten, zu verschieben oder zu löschen",
     "filterPlaceholder": "Repositorys filtern…",
     "noMatch": "Kein Repository entspricht „{{query}}“.",
     "mailCount": "E-Mails: {{count}}",
