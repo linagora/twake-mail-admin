@@ -196,7 +196,8 @@ export default function CalendarResourceDetail() {
               </div>
             </div>
           ) : (
-            <div className="mt-2 space-y-1 text-sm">
+            // A long name or description without spaces wraps inside a phone screen
+            <div className="mt-2 space-y-1 text-sm [overflow-wrap:anywhere]">
               <p><span className="text-gray-500 font-medium">{t("domains.calendarResources.fieldName")}:</span> {resource.name}</p>
               <p><span className="text-gray-500 font-medium">{t("domains.calendarResources.fieldResourceId")}:</span> {resource.id}</p>
               <p><span className="text-gray-500 font-medium">{t("domains.calendarResources.fieldDomain")}:</span> {domain}</p>

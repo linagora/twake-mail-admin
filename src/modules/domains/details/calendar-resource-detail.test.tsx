@@ -156,6 +156,18 @@ describe("CalendarResourceDetail", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
+  it("lets a long name and description without spaces break inside the value", async () => {
+    const longName = `QALongRoom${"y".repeat(70)}`;
+    const longDescription = "Z".repeat(120);
+    api.getResource.mockResolvedValue({ ...resource, name: longName, description: longDescription });
+    render(<CalendarResourceDetail />);
+
+    const nameLine = await screen.findByText(longName, { exact: false, selector: "p" });
+    const descriptionLine = screen.getByText(longDescription, { exact: false, selector: "p" });
+    expect(nameLine.parentElement!.className).toContain("[overflow-wrap:anywhere]");
+    expect(descriptionLine.parentElement!.className).toContain("[overflow-wrap:anywhere]");
+  });
+
   it("keeps the edit form with the typed values when the update is refused", async () => {
     api.updateResource.mockRejectedValue(new Error("Unsupported icon"));
     render(<CalendarResourceDetail />);
