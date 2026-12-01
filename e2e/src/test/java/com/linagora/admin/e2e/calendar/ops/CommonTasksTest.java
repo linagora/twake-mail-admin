@@ -229,9 +229,10 @@ class CommonTasksTest extends CalendarAdminE2ETest {
         // Archival is not confirmed: it would add an "Archival" calendar to every user of the stack
         TaskDialog dialog = tasks.run("Calendar event archival");
         dialog.expectCommand("curl -XPOST /calendars?task=archive&eventsPerSecond=100");
-        // Without any criterion, every event of every user would be archived: the dialog says so
+        // Without any criterion, every event of the main calendar of every user would be archived: the dialog says so
         assertThat(dialog.root().getByRole(AriaRole.STATUS)).hasText(
-            "No criterion set: every event of every registered user will be moved to an \"Archival\" calendar.");
+            "No criterion set: every event of the main calendar of every registered user will be moved to an \"Archival\" calendar."
+                + " Other calendars are left untouched.");
         assertThat(dialog.confirmButton("Archive all events")).isVisible();
         app.cancel();
 
