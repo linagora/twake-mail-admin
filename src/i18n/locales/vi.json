@@ -1090,7 +1090,7 @@
         "deleteAllMailboxes": "Xóa vĩnh viễn mọi hộp thư của người dùng này cùng thư bên trong.",
         "deleteData": "Xóa vĩnh viễn hộp thư, thư và cài đặt của người dùng này; tài khoản được giữ lại.",
         "calendarDeleteData": "Xóa vĩnh viễn lịch, sổ địa chỉ và liên kết đặt lịch của người dùng này.",
-        "archive": "Chuyển các sự kiện khớp tiêu chí của người dùng này vào lịch \"Archival\".",
+        "archive": "Chuyển các sự kiện khớp tiêu chí trong lịch chính của người dùng này vào lịch \"Archival\". Các lịch khác của họ không bị thay đổi.",
         "republishContacts": "Khi người khác thiếu liên hệ của người dùng này. Xuất bản lại chúng."
       }
     },
@@ -1104,7 +1104,7 @@
       "republishContactsButton": "Đăng lại liên hệ chung",
       "republishContactsDesc": "Đăng lại liên hệ của {{username}} lên bus liên hệ chung.",
       "errorRepublishContacts": "Lỗi khi đăng lại liên hệ chung",
-      "archiveAllWarning": "Chưa đặt tiêu chí: mọi sự kiện của {{username}} sẽ được chuyển sang lịch \"Archival\"."
+      "archiveAllWarning": "Chưa đặt tiêu chí: mọi sự kiện trong lịch chính của {{username}} sẽ được chuyển sang lịch \"Archival\". Các lịch khác không bị thay đổi."
     },
     "calendars": {
       "title": "Lịch",
@@ -1757,7 +1757,7 @@
       "republishCommonContacts": "Khi người dùng khác thiếu liên hệ của miền hoặc người dùng. Xuất bản lại chúng.",
       "calendarEventReindex": "Khi tìm kiếm lịch bỏ sót sự kiện. Dựng lại chỉ mục tìm kiếm sự kiện.",
       "alarmRescheduling": "Khi lời nhắc sự kiện không được gửi. Lên lịch lại báo thức của mọi sự kiện.",
-      "calendarEventArchival": "Chuyển các sự kiện khớp tiêu chí vào lịch \"Archival\" của mỗi người dùng.",
+      "calendarEventArchival": "Chuyển các sự kiện khớp tiêu chí trong lịch chính của mỗi người dùng vào lịch \"Archival\" của người dùng đó. Các lịch khác không bị thay đổi.",
       "clearDomainMembersContacts": "Làm trống sổ địa chỉ \"Thành viên miền\" của mọi miền. Chạy đồng bộ để điền lại.",
       "twakeSpacePurge": "Xóa hộp thư nhóm của các không gian đã bị xóa lâu hơn thời gian lưu giữ trong space.properties, giải phóng địa chỉ của chúng. TMail không còn tự chạy tác vụ này: hãy lên lịch bằng cron bên ngoài hoặc chạy tại đây.",
       "twakeSpaceReindex": "Dùng sau khi liên kết hộp thư nhóm bên ngoài tiện ích mở rộng (ví dụ: di chuyển từ dịch vụ phụ của Twake Mail) hoặc khi hộp thư chỉ mục bị mất. Quét mọi hộp thư nhóm.",
@@ -1765,7 +1765,7 @@
       "sendEmail": "Gửi email qua quy trình xử lý thư của máy chủ, đến những người nhận có trong tiêu đề: soạn tại đây, dán hoặc tải từ tệp .eml."
     },
     "archiveAllEvents": "Lưu trữ mọi sự kiện",
-    "archiveAllWarning": "Chưa đặt tiêu chí: mọi sự kiện của mọi người dùng đã đăng ký sẽ được chuyển sang lịch \"Archival\".",
+    "archiveAllWarning": "Chưa đặt tiêu chí: mọi sự kiện trong lịch chính của mọi người dùng đã đăng ký sẽ được chuyển sang lịch \"Archival\". Các lịch khác không bị thay đổi.",
     "twakeSpacePurge": "Xóa hộp thư nhóm của các không gian đã xóa",
     "twakeSpaceReindex": "Xây dựng lại chỉ mục không gian",
     "twakeSpaceUnavailable": "Twake Space không khả dụng trên máy chủ này: máy chủ không cung cấp các route /spaces, vốn cần tiện ích mở rộng Twake Space của tmail-backend.",

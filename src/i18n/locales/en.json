@@ -1104,7 +1104,7 @@
         "deleteAllMailboxes": "Permanently deletes every mailbox of this user and the messages they contain.",
         "deleteData": "Permanently deletes the mailboxes, messages and settings of this user; the account is kept.",
         "calendarDeleteData": "Permanently deletes the calendars, address books and booking links of this user.",
-        "archive": "Moves the events of this user matching the criteria into an \"Archival\" calendar.",
+        "archive": "Moves the events of this user's main calendar matching the criteria into an \"Archival\" calendar. Their other calendars are left untouched.",
         "republishContacts": "Use when this user's contacts are missing for other users. Publishes them again."
       }
     },
@@ -1118,7 +1118,7 @@
       "republishContactsButton": "Republish common contacts",
       "republishContactsDesc": "Republish the contacts of {{username}} on the common contacts bus.",
       "errorRepublishContacts": "Error republishing common contacts",
-      "archiveAllWarning": "No criterion set: every event of {{username}} will be moved to an \"Archival\" calendar."
+      "archiveAllWarning": "No criterion set: every event of the main calendar of {{username}} will be moved to an \"Archival\" calendar. Their other calendars are left untouched."
     },
     "calendars": {
       "title": "Calendars",
@@ -1775,7 +1775,7 @@
       "republishCommonContacts": "Use when domain or user contacts are missing for other users. Publishes them again.",
       "calendarEventReindex": "Use when events are missing from calendar searches. Rebuilds the event search index.",
       "alarmRescheduling": "Use when event reminders are not sent. Schedules the alarms of every event again.",
-      "calendarEventArchival": "Moves the events matching the criteria into an \"Archival\" calendar of each user.",
+      "calendarEventArchival": "Moves the events of each user's main calendar matching the criteria into an \"Archival\" calendar of that user. Other calendars are left untouched.",
       "clearDomainMembersContacts": "Empties the \"Domain members\" address book of every domain. Run a synchronization to fill it again.",
       "twakeSpacePurge": "Deletes the team mailboxes of the spaces deleted for longer than the retention set in space.properties, freeing their addresses. TMail no longer runs it on its own: schedule it with an external cron, or run it here.",
       "twakeSpaceReindex": "Use after binding team mailboxes outside of the extension (e.g. a migration from the Twake Mail side service), or if the index mailbox was lost. Scans every team mailbox.",
@@ -1783,7 +1783,7 @@
       "sendEmail": "Sends an email through the mail processing of the server, to the recipients its headers name: composed here, pasted or loaded from an .eml file."
     },
     "archiveAllEvents": "Archive all events",
-    "archiveAllWarning": "No criterion set: every event of every registered user will be moved to an \"Archival\" calendar.",
+    "archiveAllWarning": "No criterion set: every event of the main calendar of every registered user will be moved to an \"Archival\" calendar. Other calendars are left untouched.",
     "twakeSpacePurge": "Purge team mailboxes of deleted spaces",
     "twakeSpaceReindex": "Rebuild the space index",
     "twakeSpaceUnavailable": "Twake Space is not available on this server: it does not expose the /spaces routes, which require the Twake Space extension of tmail-backend.",

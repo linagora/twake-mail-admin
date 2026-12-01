@@ -1104,7 +1104,7 @@
         "deleteAllMailboxes": "Löscht endgültig alle Postfächer dieses Benutzers samt Nachrichten.",
         "deleteData": "Löscht endgültig Postfächer, Nachrichten und Einstellungen dieses Benutzers; das Konto bleibt.",
         "calendarDeleteData": "Löscht endgültig Kalender, Adressbücher und Buchungslinks dieses Benutzers.",
-        "archive": "Verschiebt passende Termine dieses Benutzers in einen Kalender „Archival“.",
+        "archive": "Verschiebt passende Termine aus dem Hauptkalender dieses Benutzers in einen Kalender „Archival“. Seine anderen Kalender bleiben unverändert.",
         "republishContacts": "Wenn die Kontakte dieses Benutzers bei anderen fehlen. Veröffentlicht sie erneut."
       }
     },
@@ -1118,7 +1118,7 @@
       "republishContactsButton": "Gemeinsame Kontakte erneut veröffentlichen",
       "republishContactsDesc": "Die Kontakte von {{username}} erneut auf dem Bus für gemeinsame Kontakte veröffentlichen.",
       "errorRepublishContacts": "Fehler beim erneuten Veröffentlichen der gemeinsamen Kontakte",
-      "archiveAllWarning": "Kein Kriterium gesetzt: Alle Termine von {{username}} werden in einen Kalender „Archival“ verschoben."
+      "archiveAllWarning": "Kein Kriterium gesetzt: Alle Termine aus dem Hauptkalender von {{username}} werden in einen Kalender „Archival“ verschoben. Die anderen Kalender bleiben unverändert."
     },
     "calendars": {
       "title": "Kalender",
@@ -1775,7 +1775,7 @@
       "republishCommonContacts": "Wenn Domänen- oder Benutzerkontakte bei anderen Benutzern fehlen. Veröffentlicht sie erneut.",
       "calendarEventReindex": "Wenn Termine in der Kalendersuche fehlen. Baut den Suchindex der Termine neu.",
       "alarmRescheduling": "Wenn Terminerinnerungen nicht gesendet werden. Plant die Alarme aller Termine neu.",
-      "calendarEventArchival": "Verschiebt die Termine, die den Kriterien entsprechen, in einen Kalender „Archival“ jedes Benutzers.",
+      "calendarEventArchival": "Verschiebt die Termine aus dem Hauptkalender jedes Benutzers, die den Kriterien entsprechen, in einen Kalender „Archival“ dieses Benutzers. Andere Kalender bleiben unverändert.",
       "clearDomainMembersContacts": "Leert das Adressbuch „Domänenmitglieder“ jeder Domäne. Eine Synchronisierung füllt es wieder.",
       "twakeSpacePurge": "Löscht die Team-Postfächer der Spaces, die länger als die in space.properties festgelegte Aufbewahrungsdauer gelöscht sind, und gibt ihre Adressen frei. TMail führt dies nicht mehr selbst aus: per externem Cron planen oder hier starten.",
       "twakeSpaceReindex": "Nach dem Verknüpfen von Team-Postfächern außerhalb der Erweiterung (z. B. Migration vom Twake-Mail-Nebendienst) oder bei Verlust des Index-Postfachs ausführen. Durchsucht alle Team-Postfächer.",
@@ -1783,7 +1783,7 @@
       "sendEmail": "Sendet eine E-Mail über die Mailverarbeitung des Servers an die in ihren Kopfzeilen genannten Empfänger: hier verfasst, eingefügt oder aus einer .eml-Datei geladen."
     },
     "archiveAllEvents": "Alle Termine archivieren",
-    "archiveAllWarning": "Kein Kriterium gesetzt: Alle Termine aller registrierten Benutzer werden in einen Kalender „Archival“ verschoben.",
+    "archiveAllWarning": "Kein Kriterium gesetzt: Alle Termine aus dem Hauptkalender jedes registrierten Benutzers werden in einen Kalender „Archival“ verschoben. Andere Kalender bleiben unverändert.",
     "twakeSpacePurge": "Team-Postfächer gelöschter Spaces bereinigen",
     "twakeSpaceReindex": "Space-Index neu aufbauen",
     "twakeSpaceUnavailable": "Twake Space ist auf diesem Server nicht verfügbar: Er stellt die /spaces-Routen nicht bereit, die die Twake-Space-Erweiterung von tmail-backend erfordern.",

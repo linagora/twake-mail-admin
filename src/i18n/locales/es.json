@@ -1104,7 +1104,7 @@
         "deleteAllMailboxes": "Elimina definitivamente todos los buzones de este usuario y sus mensajes.",
         "deleteData": "Elimina definitivamente los buzones, mensajes y ajustes de este usuario; la cuenta se conserva.",
         "calendarDeleteData": "Elimina definitivamente los calendarios, libretas de direcciones y enlaces de reserva de este usuario.",
-        "archive": "Mueve los eventos de este usuario que cumplen los criterios a un calendario «Archival».",
+        "archive": "Mueve los eventos del calendario principal de este usuario que cumplen los criterios a un calendario «Archival». Sus demás calendarios no se modifican.",
         "republishContacts": "Cuando faltan los contactos de este usuario para los demás. Los vuelve a publicar."
       }
     },
@@ -1118,7 +1118,7 @@
       "republishContactsButton": "Volver a publicar los contactos comunes",
       "republishContactsDesc": "Volver a publicar los contactos de {{username}} en el bus de contactos comunes.",
       "errorRepublishContacts": "Error al volver a publicar los contactos comunes",
-      "archiveAllWarning": "Sin criterios: todos los eventos de {{username}} se moverán a un calendario «Archival»."
+      "archiveAllWarning": "Sin criterios: todos los eventos del calendario principal de {{username}} se moverán a un calendario «Archival». Sus demás calendarios no se modifican."
     },
     "calendars": {
       "title": "Calendarios",
@@ -1776,7 +1776,7 @@
       "republishCommonContacts": "Cuando faltan contactos de dominio o de usuario para otros usuarios. Los vuelve a publicar.",
       "calendarEventReindex": "Cuando faltan eventos en las búsquedas del calendario. Reconstruye el índice de búsqueda de eventos.",
       "alarmRescheduling": "Cuando no se envían los recordatorios de eventos. Vuelve a programar las alarmas de cada evento.",
-      "calendarEventArchival": "Mueve los eventos que cumplen los criterios a un calendario «Archival» de cada usuario.",
+      "calendarEventArchival": "Mueve los eventos del calendario principal de cada usuario que cumplen los criterios a un calendario «Archival» de ese usuario. Los demás calendarios no se modifican.",
       "clearDomainMembersContacts": "Vacía la libreta «Miembros del dominio» de cada dominio. Ejecute una sincronización para volver a llenarla.",
       "twakeSpacePurge": "Elimina los buzones de equipo de los espacios eliminados hace más tiempo que la retención definida en space.properties, liberando sus direcciones. TMail ya no la ejecuta por sí mismo: prográmela con un cron externo o ejecútela aquí.",
       "twakeSpaceReindex": "Úselo tras vincular buzones de equipo fuera de la extensión (p. ej. migración desde el servicio auxiliar de Twake Mail) o si se perdió el buzón de índice. Recorre todos los buzones de equipo.",
@@ -1784,7 +1784,7 @@
       "sendEmail": "Envía un correo a través del procesamiento de correo del servidor, a los destinatarios que nombran sus cabeceras: redactado aquí, pegado o cargado desde un archivo .eml."
     },
     "archiveAllEvents": "Archivar todos los eventos",
-    "archiveAllWarning": "Sin criterios: todos los eventos de todos los usuarios registrados se moverán a un calendario «Archival».",
+    "archiveAllWarning": "Sin criterios: todos los eventos del calendario principal de cada usuario registrado se moverán a un calendario «Archival». Los demás calendarios no se modifican.",
     "twakeSpacePurge": "Purgar los buzones de equipo de los espacios eliminados",
     "twakeSpaceReindex": "Reconstruir el índice de espacios",
     "twakeSpaceUnavailable": "Twake Space no está disponible en este servidor: no expone las rutas /spaces, que requieren la extensión Twake Space de tmail-backend.",

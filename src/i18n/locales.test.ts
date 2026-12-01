@@ -115,6 +115,29 @@ describe("populate email query view description", () => {
   });
 });
 
+describe("calendar event archival texts", () => {
+  const archivalKeys = [
+    "users.tasks.desc.archive",
+    "users.calendarTasks.archiveAllWarning",
+    "commonTasks.desc.calendarEventArchival",
+    "commonTasks.archiveAllWarning",
+  ];
+
+  it.each([
+    ["en", "main calendar"],
+    ["fr", "calendrier principal"],
+    ["de", "Hauptkalender"],
+    ["es", "calendario principal"],
+    ["it", "calendario principale"],
+    ["ru", "основного календаря"],
+    ["vi", "lịch chính"],
+    ["mn", "үндсэн хуанли"],
+  ])("%s says only the \"%s\" is archived", (code, mainCalendar) => {
+    const texts = flatten(locales[code]);
+    expect(archivalKeys.filter((key) => !texts[key]?.includes(mainCalendar))).toEqual([]);
+  });
+});
+
 describe("plural rendering", () => {
   const rulesCount = (lng: string, count: number) =>
     i18n.getFixedT(lng)("users.bookingLinks.rulesCount", { count });
