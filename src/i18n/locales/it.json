@@ -457,7 +457,20 @@
         "calendarPublicVisibilitySettingEnabled": "Se gli utenti possono rendere pubblici o privati i propri calendari in Twake Calendar."
       },
       "saved": "Impostazioni del dominio salvate",
-      "errorSaving": "Errore durante il salvataggio delle impostazioni del dominio"
+      "errorSaving": "Errore durante il salvataggio delle impostazioni del dominio",
+      "userSearchModeEffects": {
+        "enabled": "Ogni membro del dominio può leggere la rubrica «Membri del dominio». Viene creata se manca.",
+        "limited": "I membri non possono più leggere la rubrica «Membri del dominio»; gli amministratori mantengono l'accesso e i suoi contatti sono conservati. Viene creata se manca.",
+        "disabled": "I membri non possono più leggere la rubrica «Membri del dominio»; gli amministratori mantengono l'accesso e i suoi contatti sono conservati. Una rubrica mancante non viene creata.",
+        "default": "Si applica la modalità predefinita di sistema, con la sua regola di accesso alla rubrica «Membri del dominio»."
+      },
+      "reapply": "Riapplica la regola di accesso",
+      "reapplyNote": "Invia di nuovo la modalità di ricerca utenti salvata per applicare la sua regola di accesso alla rubrica «Membri del dominio». Un dominio impostato su Limitata o Disattivata prima che il server dei calendari applicasse questa regola va riapplicato una volta: la sua rubrica esistente non viene aggiornata automaticamente.",
+      "reapplied": "Regola di accesso riapplicata",
+      "errorReapplying": "Errore durante la riapplicazione della regola di accesso",
+      "accessRuleFailed": "Impossibile applicare la regola di accesso alla rubrica «Membri del dominio»",
+      "accessRuleRetry": "Le impostazioni non sono state salvate. Riprovare invia di nuovo la stessa richiesta ed è sicuro.",
+      "retry": "Riprova"
     },
     "calendarAdmins": {
       "title": "Amministratori del dominio",
@@ -599,9 +612,9 @@
     "calendarTasks": {
       "title": "Attività",
       "syncTitle": "Sincronizza i membri del dominio",
-      "syncConfirm": "Sincronizzare i membri del dominio «{{domain}}» dalla rubrica?",
+      "syncConfirm": "Sincronizzare da LDAP la rubrica «Membri del dominio» di «{{domain}}»? Viene sincronizzata qualunque sia la modalità di ricerca utenti del dominio, Disattivata compresa. Una rubrica mancante viene creata; i membri del dominio possono leggerla solo in modalità Attivata.",
       "syncButton": "Sincronizza i membri del dominio",
-      "syncDesc": "Sincronizza l'elenco dei membri del dominio dalla rubrica.",
+      "syncDesc": "Aggiorna da LDAP la rubrica «Membri del dominio» di questo dominio, qualunque sia la sua modalità di ricerca utenti, Disattivata compresa. Una rubrica mancante è leggibile dai membri solo in modalità Attivata.",
       "republishContactsTitle": "Ripubblica i contatti comuni",
       "republishContactsConfirm": "Ripubblicare i contatti comuni di «{{domain}}» e dei suoi utenti?",
       "republishContactsButton": "Ripubblica i contatti comuni",
@@ -614,7 +627,7 @@
       "domainMembers": "Membri del dominio",
       "hints": {
         "dab": "Contatti condivisi con tutti gli utenti del dominio, gestiti dagli amministratori del dominio o importati qui.",
-        "domainMembers": "Tutti gli utenti del dominio, compilati dall'attività «{{task}}»."
+        "domainMembers": "Tutti gli utenti del dominio, compilati dall'attività «{{task}}». Gli utenti del dominio possono leggerla solo se la sua modalità di ricerca utenti è Attivata."
       },
       "actions": {
         "export": "Esporta",
@@ -630,6 +643,7 @@
       "clear": {
         "title": "Svuota i contatti",
         "warning": "Questa azione elimina definitivamente i contatti della rubrica. Non può essere annullata.",
+        "domainMembersMissing": "Se questo dominio non ha la rubrica «Membri del dominio», l'attività termina senza crearne una.",
         "sourceDomain": "Solo i contatti con un indirizzo email nel dominio (facoltativo)",
         "invalidSourceDomain": "Dominio non valido",
         "submit": "Svuota i contatti",
@@ -1773,12 +1787,12 @@
       "reloadCertificates": "Dopo il rinnovo dei certificati TLS: li ricarica senza riavviare il server.",
       "importLdapUsers": "Registra sul server calendario gli utenti LDAP non ancora registrati.",
       "addMissingFields": "Completa i campi mancanti degli utenti registrati, come nome o cognome.",
-      "domainMemberSync": "Aggiorna da LDAP la rubrica «Membri del dominio» di ogni dominio.",
+      "domainMemberSync": "Aggiorna da LDAP la rubrica «Membri del dominio» di ogni dominio, qualunque sia la sua modalità di ricerca utenti, Disattivata compresa. Una rubrica mancante è leggibile dai membri solo in modalità Attivata.",
       "republishCommonContacts": "Quando mancano contatti di dominio o utente per gli altri utenti. Li ripubblica.",
       "calendarEventReindex": "Quando degli eventi mancano dalle ricerche del calendario. Ricostruisce l'indice di ricerca degli eventi.",
       "alarmRescheduling": "Quando i promemoria degli eventi non vengono inviati. Riprogramma gli avvisi di ogni evento.",
       "calendarEventArchival": "Sposta gli eventi del calendario principale di ogni utente che soddisfano i criteri in un calendario «Archival» di quell'utente. Gli altri calendari non vengono modificati.",
-      "clearDomainMembersContacts": "Svuota la rubrica «Membri del dominio» di ogni dominio. Esegui una sincronizzazione per riempirla di nuovo.",
+      "clearDomainMembersContacts": "Svuota la rubrica «Membri del dominio» di ogni dominio. Un dominio senza questa rubrica resta invariato: non viene creato nulla. Esegui una sincronizzazione per riempirla di nuovo.",
       "twakeSpacePurge": "Elimina le caselle di team degli spazi eliminati da più tempo della conservazione impostata in space.properties, liberandone gli indirizzi. TMail non la esegue più da solo: pianificala con un cron esterno o eseguila qui.",
       "twakeSpaceReindex": "Da eseguire dopo aver collegato caselle di team al di fuori dell'estensione (ad es. migrazione dal servizio ausiliario di Twake Mail) o se la casella dell'indice è andata persa. Analizza tutte le caselle di team.",
       "syncTwakeSpaces": "Chiede a ldap-rest lo stato attuale degli spazi Twake, applicato alle loro caselle condivise: tutti, quelli di un'organizzazione o un singolo spazio.",
@@ -2402,7 +2416,7 @@
       "clearGroup": "Gli eventi vengono eliminati senza essere riconsegnati: ciò che dovevano aggiornare resta obsoleto.",
       "deleteCalendarUserData": "Tutti i calendari, eventi, rubriche, contatti e link di prenotazione di questo utente verranno eliminati. Le schede di questo utente vengono anche rimosse dalla rubrica «Membri del dominio» del suo dominio. Operazione irreversibile.",
       "deleteRegisteredUser": "{{user}} perde l'accesso a tutti i calendari utente, del team e delle risorse delegati a questo utente. Le deleghe concesse da {{user}} sui propri calendari vengono revocate: i suoi delegati perdono questi calendari.",
-      "clearDomainMembersContacts": "La rubrica «Membri del dominio» di ogni dominio, tranne quelli esclusi, viene svuotata. Operazione irreversibile.",
+      "clearDomainMembersContacts": "La rubrica «Membri del dominio» di ogni dominio, tranne quelli esclusi, viene svuotata; nessuna viene creata dove manca. Operazione irreversibile.",
       "fixMailboxInconsistencies": "Arresta tutti gli altri servizi Twake Mail prima di eseguire questa attività.",
       "blobGarbageCollection": "I blob memorizzati a cui nessun messaggio fa più riferimento vengono eliminati definitivamente dall'object storage. L'operazione è irreversibile.",
       "purgeDeletedMessages": "I messaggi dell'archivio dei messaggi eliminati il cui periodo di conservazione è scaduto vengono eliminati definitivamente e non potranno più essere ripristinati.",

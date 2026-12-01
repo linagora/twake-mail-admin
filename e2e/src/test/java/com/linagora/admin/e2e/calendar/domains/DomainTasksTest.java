@@ -35,11 +35,11 @@ class DomainTasksTest extends CalendarAdminE2ETest {
     @DisplayName("DTASK-01 Sync domain members")
     void syncDomainMembers(AdminApp app, Page page) {
         CalendarDomainPage detail = new CalendarDomainPage(app).open(CalendarFixtures.DOMAIN).expand(CalendarDomainPage.TASKS);
-        assertThat(app.main().getByText("Synchronize the domain member list from the address book.")).isVisible();
+        assertThat(app.main().getByText("Updates the \"Domain members\" address book of this domain from LDAP, whatever its user search mode, Disabled included. A missing address book gets member read access only in Enabled mode.")).isVisible();
 
         detail.taskButton("Sync domain members").click();
         assertThat(app.dialog().getByRole(AriaRole.HEADING)).hasText("Sync Domain Members");
-        assertThat(app.dialog()).containsText("Synchronize domain members for \"open-paas.org\" from the address book?");
+        assertThat(app.dialog()).containsText("Synchronize the \"Domain members\" address book of \"open-paas.org\" from LDAP?");
         Request request = page.waitForRequest(r -> r.url().contains("/addressbook/domain-members/"), app::clickConfirm);
 
         assertThat(request.method()).isEqualTo("POST");

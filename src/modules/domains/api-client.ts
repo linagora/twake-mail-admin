@@ -1,7 +1,7 @@
 import { apiClient } from "@/lib/apiClient";
 import { isMissingRoute } from "@/lib/missing-route";
 import { RunTaskResponse } from "@/modules/common-tasks/types";
-import { GetDomainsResponseType, GetDomainAliasesResponseType, GetTeamMailboxesResponseType, GetTeamMailboxMembersResponseType, GetTeamMailboxFoldersResponseType, TeamMailboxQuota, TeamMailboxSpace, TeamMailboxSpaceBinding, DomainQuota, DomainQuotaValues, GetDomainContactsResponseType, DomainContact, Resource, DomainSettings, DomainSettingsValues, TeamCalendar, TeamCalendarMember, TeamCalendarShareUpdate } from "./types";
+import { GetDomainsResponseType, GetDomainAliasesResponseType, GetTeamMailboxesResponseType, GetTeamMailboxMembersResponseType, GetTeamMailboxFoldersResponseType, TeamMailboxQuota, TeamMailboxSpace, TeamMailboxSpaceBinding, DomainQuota, DomainQuotaValues, GetDomainContactsResponseType, DomainContact, Resource, DomainSettings, DomainSettingsValues, UserSearchMode, TeamCalendar, TeamCalendarMember, TeamCalendarShareUpdate } from "./types";
 import { RateLimits } from "@/components/custom/rate-limits";
 import { CollectionCount } from "@/components/custom/dav-collection-actions";
 import { DeletedMessage, RestoreDeletedMessagesRequest } from "@/modules/users/types";
@@ -318,6 +318,14 @@ export const getDomainSettings = async (domain: string): Promise<DomainSettings>
 
 export const updateDomainSettings = async (domain: string, settings: DomainSettingsValues): Promise<void> => {
   await apiClient.put(`/domains/${encodeURIComponent(domain)}/settings`, settings, {
+    headers: { "Content-Type": "application/json" },
+  });
+};
+
+// Sends the user search mode alone: the side service applies its access rule on the
+// Domain members address book again (null: the configured fallback mode)
+export const reapplyUserSearchMode = async (domain: string, userSearchMode: UserSearchMode | null): Promise<void> => {
+  await apiClient.patch(`/domains/${encodeURIComponent(domain)}/settings`, { userSearchMode }, {
     headers: { "Content-Type": "application/json" },
   });
 };

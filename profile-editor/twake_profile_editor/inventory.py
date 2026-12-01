@@ -840,7 +840,13 @@ DOMAINS = page(
                     "Save the domain settings",
                     "Enregistrer les paramètres du domaine",
                     endpoints=[may("PUT", "/domains/{domain}/settings")],
-                )
+                ),
+                action(
+                    "reapply",
+                    "Reapply the access rule of the Domain members address book",
+                    "Réappliquer la règle d'accès au carnet Membres du domaine",
+                    endpoints=[may("PATCH", "/domains/{domain}/settings")],
+                ),
             ],
         ),
     ],

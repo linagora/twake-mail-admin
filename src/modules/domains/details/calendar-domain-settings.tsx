@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useId, useState } from "react";
-import { Save, Loader2, RotateCcw } from "lucide-react";
+import axios from "axios";
+import { Save, Loader2, RotateCcw, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
 import { useFetchData } from "@/hooks/use-fetch-data";
-import { getDomainSettings, updateDomainSettings } from "../api-client";
+import { getDomainSettings, reapplyUserSearchMode, updateDomainSettings } from "../api-client";
 import { DomainSettings, DomainSettingsValues } from "../types";
 import { useToast } from "@/hooks/use-toast";
 import ErrorDisplayer from "@/components/custom/error-displayer";
 import { Button } from "@/components/ui/button";
+import { ToastAction } from "@/components/ui/toast";
 import {
   Select,
   SelectContent,
@@ -44,6 +46,7 @@ export function SettingRow({
   label,
   hint,
   defaultLabel,
+  effect,
   value,
   options,
   disabled,
@@ -52,6 +55,8 @@ export function SettingRow({
   label: string;
   // What the setting changes for the users of the domain
   hint?: string;
+  // What the value picked does, shown under the select
+  effect?: string;
   defaultLabel: string;
   value: string;
   options: Option[];
@@ -60,12 +65,14 @@ export function SettingRow({
 }) {
   const triggerId = useId();
   const hintId = useId();
+  const effectId = useId();
+  const describedBy = [hint && hintId, effect && effectId].filter(Boolean).join(" ") || undefined;
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={triggerId} className="text-sm font-medium">{label}</label>
       {hint && <p id={hintId} className="text-xs text-gray-500">{hint}</p>}
       <Select value={value} onValueChange={onChange} disabled={disabled}>
-        <SelectTrigger id={triggerId} className="w-[240px]" aria-describedby={hint ? hintId : undefined}>
+        <SelectTrigger id={triggerId} className="w-[240px]" aria-describedby={describedBy}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -77,6 +84,7 @@ export function SettingRow({
           ))}
         </SelectContent>
       </Select>
+      {effect && <p id={effectId} className="text-xs text-gray-600">{effect}</p>}
     </div>
   );
 }
@@ -98,12 +106,20 @@ const toSelect = (value: DomainSettingsValues[Field]): string => (value === null
 const fromSelect = (field: Field, value: string): DomainSettingsValues[Field] =>
   value === DEFAULT_SENTINEL ? null : BOOLEAN_FIELDS.includes(field) ? value === "true" : (value as DomainSettingsValues[Field]);
 
+// The side service answers 500 when it could not apply the access rule of the
+// Domain members address book; sending the same request again is safe
+const isAccessRuleFailure = (err: unknown) => axios.isAxiosError(err) && err.response?.status === 500;
+
+// What the user search mode does to the Domain members address book
+const userSearchModeEffect = (mode: DomainSettingsValues["userSearchMode"]) => `domains.domainSettings.userSearchModeEffects.${mode ?? "default"}`;
+
 export default function CalendarDomainSettings({ domain, defaultOpen = false }: Props) {
   const { t } = useTranslation();
   const { toast } = useToast();
 
   const canView = useIsAllowed("GET", "/domains/{domain}/settings");
   const canUpdate = useIsAllowed("PUT", "/domains/{domain}/settings");
+  const canReapply = useIsAllowed("PATCH", "/domains/{domain}/settings");
 
   const [open, setOpen, openContentId] = useSectionOpen("settings", defaultOpen);
 
@@ -137,21 +153,45 @@ export default function CalendarDomainSettings({ domain, defaultOpen = false }: 
     setDirty(true);
   };
 
-  const handleSave = async () => {
-    if (!values) return;
+  // Both requests carry the user search mode: a 500 means its access rule was not applied
+  const submit = async (request: () => Promise<void>, savedKey: string, errorKey: string): Promise<void> => {
     setSaving(true);
     try {
-      await updateDomainSettings(domain, values);
-      toast({ title: t("domains.domainSettings.saved") });
+      await request();
+      toast({ title: t(savedKey) });
       await refresh();
     } catch (err) {
+      const retryable = isAccessRuleFailure(err);
       toast({
-        title: t("domains.domainSettings.errorSaving"),
-        description: <ErrorDisplayer error={err} />,
+        title: t(retryable ? "domains.domainSettings.accessRuleFailed" : errorKey),
+        description: (
+          <>
+            {retryable && <p>{t("domains.domainSettings.accessRuleRetry")}</p>}
+            <ErrorDisplayer error={err} />
+          </>
+        ),
+        action: retryable ? (
+          <ToastAction altText={t("domains.domainSettings.retry")} onClick={() => submit(request, savedKey, errorKey)}>
+            {t("domains.domainSettings.retry")}
+          </ToastAction>
+        ) : undefined,
       });
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSave = () => {
+    if (!values) return;
+    const sent = values;
+    return submit(() => updateDomainSettings(domain, sent), "domains.domainSettings.saved", "domains.domainSettings.errorSaving");
+  };
+
+  // Sends the stored mode again, so that its access rule is applied to an address book created before it existed
+  const handleReapply = () => {
+    if (!settings) return;
+    const mode = settings.userSearchMode;
+    return submit(() => reapplyUserSearchMode(domain, mode), "domains.domainSettings.reapplied", "domains.domainSettings.errorReapplying");
   };
 
   const optionLabel = (optionsKey: string, value: string) => t(`domains.domainSettings.${optionsKey}.${value}`);
@@ -196,6 +236,7 @@ export default function CalendarDomainSettings({ domain, defaultOpen = false }: 
                   key={field}
                   label={t(`domains.domainSettings.${field}`)}
                   hint={t(`domains.domainSettings.hints.${field}`)}
+                  effect={field === "userSearchMode" ? t(userSearchModeEffect(values.userSearchMode)) : undefined}
                   defaultLabel={defaultLabel(field, optionsKey)}
                   value={toSelect(values[field])}
                   options={choices.map((value) => ({ value, label: optionLabel(optionsKey, value) }))}
@@ -219,6 +260,19 @@ export default function CalendarDomainSettings({ domain, defaultOpen = false }: 
                     )}
                     {t("common.save")}
                   </Button>
+                </div>
+              )}
+
+              {/* Saving a change sends the mode too, so the action is offered only on the stored settings */}
+              {canReapply && !dirty && (
+                <div className="flex flex-col gap-1">
+                  <p className="text-xs text-gray-500">{t("domains.domainSettings.reapplyNote")}</p>
+                  <div>
+                    <Button variant="outline" size="sm" onClick={handleReapply} disabled={saving}>
+                      <RefreshCw className="w-3.5 h-3.5 mr-1" />
+                      {t("domains.domainSettings.reapply")}
+                    </Button>
+                  </div>
                 </div>
               )}
 

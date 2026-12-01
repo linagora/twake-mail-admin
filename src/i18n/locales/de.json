@@ -457,7 +457,20 @@
         "calendarPublicVisibilitySettingEnabled": "Ob Benutzer ihre Kalender in Twake Calendar öffentlich oder privat machen können."
       },
       "saved": "Domain-Einstellungen gespeichert",
-      "errorSaving": "Fehler beim Speichern der Domain-Einstellungen"
+      "errorSaving": "Fehler beim Speichern der Domain-Einstellungen",
+      "userSearchModeEffects": {
+        "enabled": "Jedes Mitglied der Domain kann das Adressbuch „Domain-Mitglieder“ lesen. Es wird angelegt, falls es fehlt.",
+        "limited": "Die Mitglieder können das Adressbuch „Domain-Mitglieder“ nicht mehr lesen; Administratoren behalten den Zugriff und seine Kontakte bleiben erhalten. Es wird angelegt, falls es fehlt.",
+        "disabled": "Die Mitglieder können das Adressbuch „Domain-Mitglieder“ nicht mehr lesen; Administratoren behalten den Zugriff und seine Kontakte bleiben erhalten. Ein fehlendes Adressbuch wird nicht angelegt.",
+        "default": "Der Systemstandardmodus gilt, mit seiner Zugriffsregel für das Adressbuch „Domain-Mitglieder“."
+      },
+      "reapply": "Zugriffsregel erneut anwenden",
+      "reapplyNote": "Sendet den gespeicherten Benutzersuchmodus erneut, um seine Zugriffsregel auf das Adressbuch „Domain-Mitglieder“ anzuwenden. Eine Domain, die auf Eingeschränkt oder Deaktiviert gesetzt wurde, bevor der Kalenderserver diese Regel anwandte, muss einmal erneut angewendet werden: Ihr bestehendes Adressbuch wird nicht automatisch aktualisiert.",
+      "reapplied": "Zugriffsregel erneut angewendet",
+      "errorReapplying": "Fehler beim erneuten Anwenden der Zugriffsregel",
+      "accessRuleFailed": "Die Zugriffsregel des Adressbuchs „Domain-Mitglieder“ konnte nicht angewendet werden",
+      "accessRuleRetry": "Die Einstellungen wurden nicht gespeichert. Ein erneuter Versuch sendet dieselbe Anfrage noch einmal und ist unbedenklich.",
+      "retry": "Erneut versuchen"
     },
     "calendarAdmins": {
       "title": "Domain-Administratoren",
@@ -599,9 +612,9 @@
     "calendarTasks": {
       "title": "Aufgaben",
       "syncTitle": "Domain-Mitglieder synchronisieren",
-      "syncConfirm": "Domain-Mitglieder von „{{domain}}“ aus dem Adressbuch synchronisieren?",
+      "syncConfirm": "Das Adressbuch „Domain-Mitglieder“ von „{{domain}}“ aus LDAP synchronisieren? Es wird unabhängig vom Benutzersuchmodus der Domain synchronisiert, auch bei Deaktiviert. Ein fehlendes Adressbuch wird angelegt; die Mitglieder der Domain können es nur im Modus Aktiviert lesen.",
       "syncButton": "Domain-Mitglieder synchronisieren",
-      "syncDesc": "Die Mitgliederliste der Domain aus dem Adressbuch synchronisieren.",
+      "syncDesc": "Aktualisiert das Adressbuch „Domain-Mitglieder“ dieser Domain aus LDAP, unabhängig von ihrem Benutzersuchmodus, auch bei Deaktiviert. Ein fehlendes Adressbuch erhält Lesezugriff für die Mitglieder nur im Modus Aktiviert.",
       "republishContactsTitle": "Gemeinsame Kontakte erneut veröffentlichen",
       "republishContactsConfirm": "Die gemeinsamen Kontakte von „{{domain}}“ und ihrer Benutzer erneut veröffentlichen?",
       "republishContactsButton": "Gemeinsame Kontakte erneut veröffentlichen",
@@ -614,7 +627,7 @@
       "domainMembers": "Domain-Mitglieder",
       "hints": {
         "dab": "Kontakte, die mit allen Benutzern der Domain geteilt werden, von den Domain-Admins gepflegt oder hier importiert.",
-        "domainMembers": "Alle Benutzer der Domain, befüllt durch die Aufgabe „{{task}}“."
+        "domainMembers": "Alle Benutzer der Domain, befüllt durch die Aufgabe „{{task}}“. Die Benutzer der Domain können es nur lesen, wenn ihr Benutzersuchmodus Aktiviert ist."
       },
       "actions": {
         "export": "Exportieren",
@@ -630,6 +643,7 @@
       "clear": {
         "title": "Kontakte leeren",
         "warning": "Dadurch werden die Kontakte des Adressbuchs endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
+        "domainMembersMissing": "Hat diese Domain kein Adressbuch „Domain-Mitglieder“, wird die Aufgabe abgeschlossen, ohne eines anzulegen.",
         "sourceDomain": "Nur Kontakte mit einer E-Mail-Adresse in der Domain (optional)",
         "invalidSourceDomain": "Ungültige Domain",
         "submit": "Kontakte leeren",
@@ -1772,12 +1786,12 @@
       "reloadCertificates": "Nach der Erneuerung der TLS-Zertifikate: lädt sie ohne Serverneustart neu.",
       "importLdapUsers": "Registriert die noch nicht registrierten LDAP-Benutzer auf dem Kalenderserver.",
       "addMissingFields": "Ergänzt fehlende Felder registrierter Benutzer, etwa Vor- oder Nachname.",
-      "domainMemberSync": "Aktualisiert das Adressbuch „Domänenmitglieder“ jeder Domäne aus LDAP.",
+      "domainMemberSync": "Aktualisiert das Adressbuch „Domänenmitglieder“ jeder Domäne aus LDAP, unabhängig von ihrem Benutzersuchmodus, auch bei Deaktiviert. Ein fehlendes Adressbuch erhält Lesezugriff für die Mitglieder nur im Modus Aktiviert.",
       "republishCommonContacts": "Wenn Domänen- oder Benutzerkontakte bei anderen Benutzern fehlen. Veröffentlicht sie erneut.",
       "calendarEventReindex": "Wenn Termine in der Kalendersuche fehlen. Baut den Suchindex der Termine neu.",
       "alarmRescheduling": "Wenn Terminerinnerungen nicht gesendet werden. Plant die Alarme aller Termine neu.",
       "calendarEventArchival": "Verschiebt die Termine aus dem Hauptkalender jedes Benutzers, die den Kriterien entsprechen, in einen Kalender „Archival“ dieses Benutzers. Andere Kalender bleiben unverändert.",
-      "clearDomainMembersContacts": "Leert das Adressbuch „Domänenmitglieder“ jeder Domäne. Eine Synchronisierung füllt es wieder.",
+      "clearDomainMembersContacts": "Leert das Adressbuch „Domänenmitglieder“ jeder Domäne. Eine Domäne ohne dieses Adressbuch bleibt unverändert: Es wird nichts angelegt. Eine Synchronisierung füllt es wieder.",
       "twakeSpacePurge": "Löscht die Team-Postfächer der Spaces, die länger als die in space.properties festgelegte Aufbewahrungsdauer gelöscht sind, und gibt ihre Adressen frei. TMail führt dies nicht mehr selbst aus: per externem Cron planen oder hier starten.",
       "twakeSpaceReindex": "Nach dem Verknüpfen von Team-Postfächern außerhalb der Erweiterung (z. B. Migration vom Twake-Mail-Nebendienst) oder bei Verlust des Index-Postfachs ausführen. Durchsucht alle Team-Postfächer.",
       "syncTwakeSpaces": "Fragt ldap-rest nach dem aktuellen Stand der Twake-Bereiche und wendet ihn auf ihre Team-Postfächer an: alle, die einer Organisation oder einen einzelnen Bereich.",
@@ -2400,7 +2414,7 @@
       "clearGroup": "Die Ereignisse werden gelöscht, ohne erneut zugestellt zu werden: Was sie aktualisieren sollten, bleibt veraltet.",
       "deleteCalendarUserData": "Alle Kalender, Termine, Adressbücher, Kontakte und Buchungslinks dieses Benutzers werden gelöscht. Die Kontaktkarten dieses Benutzers werden außerdem aus dem Adressbuch „Domänenmitglieder“ seiner Domäne entfernt. Dies kann nicht rückgängig gemacht werden.",
       "deleteRegisteredUser": "{{user}} verliert den Zugriff auf alle an diesen Benutzer delegierten Benutzer-, Team- und Ressourcenkalender. Die von {{user}} für die eigenen Kalender erteilten Delegierungen werden widerrufen: Die Delegierten verlieren diese Kalender.",
-      "clearDomainMembersContacts": "Das Adressbuch „Domänenmitglieder“ jeder Domäne, außer den übersprungenen, wird geleert. Dies kann nicht rückgängig gemacht werden.",
+      "clearDomainMembersContacts": "Das Adressbuch „Domänenmitglieder“ jeder Domäne, außer den übersprungenen, wird geleert; wo es fehlt, wird keines angelegt. Dies kann nicht rückgängig gemacht werden.",
       "fixMailboxInconsistencies": "Beenden Sie alle anderen Twake-Mail-Dienste, bevor Sie diese Aufgabe starten.",
       "blobGarbageCollection": "Gespeicherte Blobs, auf die keine Nachricht mehr verweist, werden endgültig aus dem Objektspeicher gelöscht. Dies kann nicht rückgängig gemacht werden.",
       "purgeDeletedMessages": "Die Nachrichten des Tresors gelöschter Nachrichten, deren Aufbewahrungsfrist abgelaufen ist, werden endgültig gelöscht und können nicht mehr wiederhergestellt werden.",
