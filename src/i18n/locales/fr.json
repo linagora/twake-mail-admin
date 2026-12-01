@@ -944,6 +944,7 @@
       "title": "Coffre des messages supprimés",
       "search": "Rechercher",
       "restore": "Restaurer",
+      "restoreOne": "Restaurer le message « {{item}} »",
       "found_one": "{{count}} message trouvé",
       "found_other": "{{count}} messages trouvés",
       "subject": "Objet",

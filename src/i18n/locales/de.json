@@ -944,6 +944,7 @@
       "title": "Tresor gelöschter Nachrichten",
       "search": "Suchen",
       "restore": "Wiederherstellen",
+      "restoreOne": "Nachricht „{{item}}“ wiederherstellen",
       "found_one": "{{count}} Nachricht gefunden",
       "found_other": "{{count}} Nachrichten gefunden",
       "subject": "Betreff",

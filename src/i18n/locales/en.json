@@ -944,6 +944,7 @@
       "title": "Deleted Message Vault",
       "search": "Search",
       "restore": "Restore",
+      "restoreOne": "Restore message \"{{item}}\"",
       "found_one": "{{count}} message found",
       "found_other": "{{count}} messages found",
       "subject": "Subject",
