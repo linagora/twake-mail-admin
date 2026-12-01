@@ -100,3 +100,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #820](https://github.com/linagora/twake-mail-admin/issues/820); fixing the wording rather than asking the side service to archive every calendar chosen by agent (PR for #820), to be confirmed by chibenwa.
 - Why: twake-calendar-side-service's `CalendarEventArchivalService.archiveUser` archives the default calendar only, by design (twake-calendar-side-service#446), while the console promised "every event" of the user.
 - Scope: desktop and mobile, user detail Tasks and Common Tasks, archival with or without criteria.
+
+## 2026-12-01, [Tech] The domain page checks the domain with GET, not HEAD
+
+- Decision: the domain page checks whether its domain is managed with `GET /domains/{domain}` (204 managed, 404 unmanaged) instead of `HEAD /domains/{domain}`. The behaviour decided on 2026-11-25 ("The page of an unmanaged domain says so and shows no section") is otherwise unchanged; this entry replaces only its request.
+- Decided by: chibenwa, [issue #814](https://github.com/linagora/twake-mail-admin/issues/814).
+- Why: WebAdmin declares only a GET route for a domain (`DomainsRoutes.defineDomainExists`) and answers 200 to a HEAD on it whatever the domain, so the unknown domain notice never showed.
+- Scope: desktop and mobile, mail domain page (`/domains/domain/<domain>`).
