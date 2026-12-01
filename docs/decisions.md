@@ -114,3 +114,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #811](https://github.com/linagora/twake-mail-admin/issues/811); keeping a registered user without account viewable, and offering registration when the check fails, chosen by agent (PR for #811), to be confirmed by chibenwa.
 - Why: the side service accepts `POST /registeredUsers` and `PATCH /registeredUsers` for an address without account; the console is where an operator is kept from creating a calendar user nobody can log in as.
 - Scope: desktop and mobile, APPLICATION "CALENDAR", user detail page and Registered users page, GLOBAL and DOMAIN modes.
+
+## 2026-12-01, [Tech] The domain page checks the domain with GET, not HEAD
+
+- Decision: the domain page checks whether its domain is managed with `GET /domains/{domain}` (204 managed, 404 unmanaged) instead of `HEAD /domains/{domain}`. The behaviour decided on 2026-11-25 ("The page of an unmanaged domain says so and shows no section") is otherwise unchanged; this entry replaces only its request.
+- Decided by: chibenwa, [issue #814](https://github.com/linagora/twake-mail-admin/issues/814).
+- Why: WebAdmin declares only a GET route for a domain (`DomainsRoutes.defineDomainExists`) and answers 200 to a HEAD on it whatever the domain, so the unknown domain notice never showed.
+- Scope: desktop and mobile, mail domain page (`/domains/domain/<domain>`).

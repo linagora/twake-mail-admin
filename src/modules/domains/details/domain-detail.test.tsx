@@ -3,10 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 
-const head = vi.hoisted(() => vi.fn());
+// Only GET is offered: WebAdmin answers 200 to any HEAD /domains/{domain}, so the check must not use it
+const get = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/apiClient", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/apiClient")>()),
-  apiClient: { head },
+  apiClient: { get },
 }));
 vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
 // Each section stands for itself: the page decides which ones it renders
@@ -31,22 +32,23 @@ const renderPage = (domain: string) => render(
   </MemoryRouter>
 );
 
-beforeEach(() => { head.mockReset(); });
+beforeEach(() => { get.mockReset(); });
 afterEach(cleanup);
 
 describe("domain detail: domain state", () => {
   it("renders every section for a managed domain", async () => {
-    head.mockResolvedValue(undefined);
+    get.mockResolvedValue(undefined);
     renderPage("example.com");
     expect(await screen.findByText("Quota")).not.toBeNull();
     expect(screen.getByText("Tasks")).not.toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(head).toHaveBeenCalledWith("/domains/example.com");
+    expect(get).toHaveBeenCalledWith("/domains/example.com");
   });
 
   it("shows a notice and no section for a domain the server does not manage", async () => {
-    head.mockRejectedValue(statusError(404));
+    get.mockRejectedValue(statusError(404));
     renderPage("nope.test");
+    expect(get).toHaveBeenCalledWith("/domains/nope.test");
     expect((await screen.findByRole("alert")).textContent).toContain("domains.noDomain.missing");
     expect(screen.getByText("domains.noDomain.kind")).not.toBeNull();
     expect(screen.getByRole("link", { name: "domains.noDomain.back" }).getAttribute("href")).toBe("/domains");
@@ -56,7 +58,7 @@ describe("domain detail: domain state", () => {
   });
 
   it("renders the page as usual when the check fails for another reason", async () => {
-    head.mockRejectedValue(statusError(403));
+    get.mockRejectedValue(statusError(403));
     renderPage("example.com");
     expect(await screen.findByText("Quota")).not.toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
