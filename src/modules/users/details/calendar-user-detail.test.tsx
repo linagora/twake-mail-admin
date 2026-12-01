@@ -11,8 +11,13 @@ const api = vi.hoisted(() => ({
   createRegisteredUser: vi.fn(),
 }));
 const toast = vi.hoisted(() => vi.fn());
+const head = vi.hoisted(() => vi.fn());
 
 vi.mock("@/modules/registered-users/api-client", () => api);
+vi.mock("@/lib/apiClient", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/apiClient")>()),
+  apiClient: { head },
+}));
 vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast }) }));
 vi.mock("@/modules/domain-admin/domain-context", () => ({ useDomain: () => "" }));
@@ -44,6 +49,7 @@ const confirmDialog = () => fireEvent.click(screen.getByText("common.confirm"));
 beforeEach(() => {
   api.getRegisteredUsers.mockResolvedValue([]);
   api.createRegisteredUser.mockResolvedValue(undefined);
+  head.mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -109,5 +115,57 @@ describe("calendar user page header", () => {
 
     expect(await screen.findByText("users.registration.notRegisteredLine")).not.toBeNull();
     expect(screen.getByText("users.registration.notRegistered")).not.toBeNull();
+  });
+});
+
+describe("calendar user page of an address without account", () => {
+  const notFound = Object.assign(new Error("HTTP 404"), { response: { status: 404 } });
+
+  const renderPage = (username = USERNAME) => render(
+    <MemoryRouter initialEntries={[`/users/${encodeURIComponent(username)}`]}>
+      <ConfirmProvider>
+        <Routes>
+          <Route path="/users/:username" element={<CalendarUserDetail />} />
+        </Routes>
+      </ConfirmProvider>
+    </MemoryRouter>
+  );
+
+  it("says there is no account and offers no registration", async () => {
+    head.mockRejectedValue(notFound);
+    renderPage();
+
+    expect((await screen.findByRole("alert")).textContent).toContain("users.noAccount.missing");
+    expect(screen.getByText("users.noAccount.kind")).not.toBeNull();
+    expect(head).toHaveBeenCalledWith(`/users/${encodeURIComponent(USERNAME)}`);
+    expect(screen.queryByText("users.registration.notRegisteredHint")).toBeNull();
+    expect(screen.queryByText("users.registration.register")).toBeNull();
+    expect(api.createRegisteredUser).not.toHaveBeenCalled();
+  });
+
+  it("says an address no account can have is invalid, without asking the server", async () => {
+    renderPage("not an address");
+
+    expect((await screen.findByRole("alert")).textContent).toContain("users.noAccount.invalid");
+    expect(screen.getByText("users.noAccount.invalidKind")).not.toBeNull();
+    expect(screen.queryByText("users.registration.register")).toBeNull();
+    expect(head).not.toHaveBeenCalled();
+  });
+
+  it("still offers registration when the account cannot be checked", async () => {
+    head.mockRejectedValue(Object.assign(new Error("HTTP 403"), { response: { status: 403 } }));
+    renderPage();
+
+    expect(await screen.findByText("users.registration.register")).not.toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("keeps showing a registered user whose account is gone", async () => {
+    api.getRegisteredUsers.mockResolvedValue([{ id: "1", email: USERNAME, firstname: "Emma", lastname: "Martin" }]);
+    head.mockRejectedValue(notFound);
+    renderPage();
+
+    expect(await screen.findByText("Emma Martin · users.registration.registeredLine")).not.toBeNull();
+    expect(screen.queryByText("users.noAccount.kind")).toBeNull();
   });
 });

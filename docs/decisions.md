@@ -100,3 +100,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #820](https://github.com/linagora/twake-mail-admin/issues/820); fixing the wording rather than asking the side service to archive every calendar chosen by agent (PR for #820), to be confirmed by chibenwa.
 - Why: twake-calendar-side-service's `CalendarEventArchivalService.archiveUser` archives the default calendar only, by design (twake-calendar-side-service#446), while the console promised "every event" of the user.
 - Scope: desktop and mobile, user detail Tasks and Common Tasks, archival with or without criteria.
+
+## 2026-12-01, [UX] Only an account can be registered as a calendar user
+
+- Decision: the calendar user page of an address that is not a registered user checks the account (`HEAD /users/{username}`). A 404, or a name no account can have, shows the "no account" state of the mail user page ("Address without account", "No account named … exists on this server", links to search the users), without the "not registered" hint nor "Register this user". Any other failure of the check offers registration as before; a registered user whose account is gone keeps its calendar page. In the "Edit registered user" dialog, a changed e-mail is checked like in the "Register a user" dialog: "User not found" under the field and Confirm disabled until it is an account; the unchanged e-mail is not checked, and a malformed one is still reported by Confirm.
+- Decided by: chibenwa, [issue #811](https://github.com/linagora/twake-mail-admin/issues/811); keeping a registered user without account viewable, and offering registration when the check fails, chosen by agent (PR for #811), to be confirmed by chibenwa.
+- Why: the side service accepts `POST /registeredUsers` and `PATCH /registeredUsers` for an address without account; the console is where an operator is kept from creating a calendar user nobody can log in as.
+- Scope: desktop and mobile, APPLICATION "CALENDAR", user detail page and Registered users page, GLOBAL and DOMAIN modes.

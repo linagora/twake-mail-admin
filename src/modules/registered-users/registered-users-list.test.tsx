@@ -83,6 +83,35 @@ describe("Edit registered user dialog", () => {
     expect(api.updateRegisteredUser).not.toHaveBeenCalled();
   });
 
+  it("refuses a changed e-mail that has no account", async () => {
+    userStatus.current = "not_found";
+    await openEditDialog();
+    fireEvent.change(input("registeredUsers.email"), { target: { value: "ghost2@open-paas.org" } });
+
+    expect(screen.getByText("common.userNotFound")).not.toBeNull();
+    expect((screen.getByText("common.confirm").closest("button") as HTMLButtonElement).disabled).toBe(true);
+    confirmDialog();
+    expect(api.updateRegisteredUser).not.toHaveBeenCalled();
+  });
+
+  it("sends a changed e-mail that is an account", async () => {
+    userStatus.current = "exists";
+    await openEditDialog();
+    fireEvent.change(input("registeredUsers.email"), { target: { value: "charlie@open-paas.org" } });
+
+    expect(screen.getByText("common.userExists")).not.toBeNull();
+    confirmDialog();
+    await waitFor(() => expect(api.updateRegisteredUser).toHaveBeenCalledWith(CHARLOTTE.id, { email: "charlie@open-paas.org", firstname: "Charlotte", lastname: "QA" }, undefined));
+  });
+
+  it("does not check the unchanged e-mail of the user", async () => {
+    userStatus.current = "not_found";
+    await openEditDialog();
+
+    expect(screen.queryByText("common.userNotFound")).toBeNull();
+    expect((screen.getByText("common.confirm").closest("button") as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it("stays open with the typed values when the server refuses the request", async () => {
     api.updateRegisteredUser.mockRejectedValue(new Error("Invalid arguments supplied in the user request"));
     await openEditDialog();
