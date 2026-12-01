@@ -453,7 +453,20 @@
         "calendarPublicVisibilitySettingEnabled": "Người dùng có thể đặt lịch của mình là công khai hay riêng tư trong Twake Calendar hay không."
       },
       "saved": "Đã lưu cài đặt tên miền",
-      "errorSaving": "Lỗi khi lưu cài đặt tên miền"
+      "errorSaving": "Lỗi khi lưu cài đặt tên miền",
+      "userSearchModeEffects": {
+        "enabled": "Mọi thành viên của tên miền đều đọc được sổ địa chỉ \"Thành viên tên miền\". Sổ được tạo nếu bị thiếu.",
+        "limited": "Thành viên không còn đọc được sổ địa chỉ \"Thành viên tên miền\"; quản trị viên vẫn giữ quyền truy cập và danh bạ trong sổ được giữ lại. Sổ được tạo nếu bị thiếu.",
+        "disabled": "Thành viên không còn đọc được sổ địa chỉ \"Thành viên tên miền\"; quản trị viên vẫn giữ quyền truy cập và danh bạ trong sổ được giữ lại. Sổ bị thiếu sẽ không được tạo.",
+        "default": "Áp dụng chế độ mặc định của hệ thống, cùng quy tắc truy cập sổ địa chỉ \"Thành viên tên miền\" của chế độ đó."
+      },
+      "reapply": "Áp dụng lại quy tắc truy cập",
+      "reapplyNote": "Gửi lại chế độ tìm người dùng đã lưu để áp dụng quy tắc truy cập của nó lên sổ địa chỉ \"Thành viên tên miền\". Tên miền đặt Hạn chế hoặc Tắt trước khi máy chủ lịch áp dụng quy tắc này cần được áp dụng lại một lần: sổ địa chỉ hiện có không được cập nhật tự động.",
+      "reapplied": "Đã áp dụng lại quy tắc truy cập",
+      "errorReapplying": "Lỗi khi áp dụng lại quy tắc truy cập",
+      "accessRuleFailed": "Không thể áp dụng quy tắc truy cập sổ địa chỉ \"Thành viên tên miền\"",
+      "accessRuleRetry": "Cài đặt chưa được lưu. Thử lại sẽ gửi lại cùng yêu cầu và an toàn.",
+      "retry": "Thử lại"
     },
     "calendarAdmins": {
       "title": "Quản trị viên tên miền",
@@ -593,9 +606,9 @@
     "calendarTasks": {
       "title": "Tác vụ",
       "syncTitle": "Đồng bộ thành viên tên miền",
-      "syncConfirm": "Đồng bộ thành viên tên miền cho \"{{domain}}\" từ sổ địa chỉ?",
+      "syncConfirm": "Đồng bộ từ LDAP sổ địa chỉ \"Thành viên tên miền\" của \"{{domain}}\"? Sổ được đồng bộ bất kể chế độ tìm người dùng của tên miền, kể cả Tắt. Sổ địa chỉ bị thiếu sẽ được tạo; thành viên tên miền chỉ đọc được sổ khi chế độ là Bật.",
       "syncButton": "Đồng bộ thành viên tên miền",
-      "syncDesc": "Đồng bộ danh sách thành viên tên miền từ sổ địa chỉ.",
+      "syncDesc": "Cập nhật từ LDAP sổ địa chỉ \"Thành viên tên miền\" của tên miền này, bất kể chế độ tìm người dùng, kể cả Tắt. Sổ địa chỉ bị thiếu chỉ cho thành viên quyền đọc ở chế độ Bật.",
       "republishContactsTitle": "Đăng lại liên hệ chung",
       "republishContactsConfirm": "Đăng lại liên hệ chung của tên miền \"{{domain}}\" và của người dùng thuộc tên miền?",
       "republishContactsButton": "Đăng lại liên hệ chung",
@@ -608,7 +621,7 @@
       "domainMembers": "Thành viên tên miền",
       "hints": {
         "dab": "Liên hệ được chia sẻ với mọi người dùng của miền, do quản trị viên miền quản lý hoặc được nhập tại đây.",
-        "domainMembers": "Mọi người dùng của miền, được điền bởi tác vụ “{{task}}”."
+        "domainMembers": "Mọi người dùng của miền, được điền bởi tác vụ “{{task}}”. Người dùng của miền chỉ đọc được sổ khi chế độ tìm người dùng là Bật."
       },
       "actions": {
         "export": "Xuất",
@@ -624,6 +637,7 @@
       "clear": {
         "title": "Xóa danh bạ",
         "warning": "Thao tác này xóa vĩnh viễn các liên hệ của sổ địa chỉ. Không thể hoàn tác.",
+        "domainMembersMissing": "Nếu tên miền này không có sổ địa chỉ \"Thành viên tên miền\", tác vụ vẫn hoàn tất và không tạo sổ nào.",
         "sourceDomain": "Chỉ các liên hệ có địa chỉ thư trong miền (tùy chọn)",
         "invalidSourceDomain": "Miền không hợp lệ",
         "submit": "Xóa danh bạ",
@@ -1754,12 +1768,12 @@
       "reloadCertificates": "Sau khi gia hạn chứng chỉ TLS: tải lại mà không cần khởi động lại máy chủ.",
       "importLdapUsers": "Đăng ký trên máy chủ lịch những người dùng LDAP chưa được đăng ký.",
       "addMissingFields": "Điền các trường còn thiếu của người dùng đã đăng ký, như tên hoặc họ.",
-      "domainMemberSync": "Cập nhật từ LDAP sổ địa chỉ \"Thành viên miền\" của mọi miền.",
+      "domainMemberSync": "Cập nhật từ LDAP sổ địa chỉ \"Thành viên miền\" của mọi miền, bất kể chế độ tìm người dùng, kể cả Tắt. Sổ địa chỉ bị thiếu chỉ cho thành viên quyền đọc ở chế độ Bật.",
       "republishCommonContacts": "Khi người dùng khác thiếu liên hệ của miền hoặc người dùng. Xuất bản lại chúng.",
       "calendarEventReindex": "Khi tìm kiếm lịch bỏ sót sự kiện. Dựng lại chỉ mục tìm kiếm sự kiện.",
       "alarmRescheduling": "Khi lời nhắc sự kiện không được gửi. Lên lịch lại báo thức của mọi sự kiện.",
       "calendarEventArchival": "Chuyển các sự kiện khớp tiêu chí trong lịch chính của mỗi người dùng vào lịch \"Archival\" của người dùng đó. Các lịch khác không bị thay đổi.",
-      "clearDomainMembersContacts": "Làm trống sổ địa chỉ \"Thành viên miền\" của mọi miền. Chạy đồng bộ để điền lại.",
+      "clearDomainMembersContacts": "Làm trống sổ địa chỉ \"Thành viên miền\" của mọi miền. Miền không có sổ này được giữ nguyên: không tạo gì cả. Chạy đồng bộ để điền lại.",
       "twakeSpacePurge": "Xóa hộp thư nhóm của các không gian đã bị xóa lâu hơn thời gian lưu giữ trong space.properties, giải phóng địa chỉ của chúng. TMail không còn tự chạy tác vụ này: hãy lên lịch bằng cron bên ngoài hoặc chạy tại đây.",
       "twakeSpaceReindex": "Dùng sau khi liên kết hộp thư nhóm bên ngoài tiện ích mở rộng (ví dụ: di chuyển từ dịch vụ phụ của Twake Mail) hoặc khi hộp thư chỉ mục bị mất. Quét mọi hộp thư nhóm.",
       "syncTwakeSpaces": "Hỏi ldap-rest trạng thái hiện tại của các không gian Twake và áp dụng cho các hộp thư nhóm của chúng: tất cả, của một tổ chức, hoặc một không gian.",
@@ -2374,7 +2388,7 @@
       "clearGroup": "Các sự kiện bị xóa mà không được gửi lại: những gì chúng cần cập nhật sẽ vẫn lỗi thời.",
       "deleteCalendarUserData": "Mọi lịch, sự kiện, sổ địa chỉ, liên hệ và liên kết đặt lịch của người dùng này sẽ bị xóa. Các thẻ của người dùng này cũng sẽ bị xóa khỏi sổ địa chỉ \"Thành viên miền\" của miền họ. Không thể hoàn tác.",
       "deleteRegisteredUser": "{{user}} mất quyền truy cập vào mọi lịch người dùng, lịch nhóm và lịch tài nguyên được ủy quyền cho người dùng này. Các ủy quyền mà {{user}} đã cấp trên lịch của chính mình bị thu hồi: những người được ủy quyền sẽ mất các lịch đó.",
-      "clearDomainMembersContacts": "Sổ địa chỉ \"Thành viên miền\" của mọi miền, trừ các miền bỏ qua, sẽ bị làm trống. Không thể hoàn tác.",
+      "clearDomainMembersContacts": "Sổ địa chỉ \"Thành viên miền\" của mọi miền, trừ các miền bỏ qua, sẽ bị làm trống; không tạo sổ ở nơi bị thiếu. Không thể hoàn tác.",
       "fixMailboxInconsistencies": "Hãy dừng mọi dịch vụ Twake Mail khác trước khi chạy tác vụ này.",
       "blobGarbageCollection": "Các blob đã lưu không còn được thư nào tham chiếu sẽ bị xóa vĩnh viễn khỏi kho lưu trữ đối tượng. Không thể hoàn tác.",
       "purgeDeletedMessages": "Các thư trong kho thư đã xóa đã hết thời hạn lưu giữ sẽ bị xóa vĩnh viễn và không thể khôi phục nữa.",

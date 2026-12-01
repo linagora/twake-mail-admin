@@ -105,6 +105,9 @@ export default function ClearAddressBookButton({ domain, addressBookId, onCleare
           </DialogHeader>
           <div className="space-y-3">
             <p className="text-sm text-red-600">{t("domains.addressBookCounts.clear.warning")}</p>
+            {addressBookId === "domain-members" && (
+              <p className="text-sm text-gray-600">{t("domains.addressBookCounts.clear.domainMembersMissing")}</p>
+            )}
             <div>
               <label className="text-sm font-medium" htmlFor="clear-source-domain">
                 {t("domains.addressBookCounts.clear.sourceDomain")}

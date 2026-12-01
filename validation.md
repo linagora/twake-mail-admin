@@ -372,6 +372,7 @@ Note: an address book row is shown when at least one of its actions is allowed; 
 |---------|------|---------|----------|
 | Foldable section load | GET | `/domains/{domain}/settings` | MUST (do not show the section if forbidden) |
 | "Save settings" button | PUT | `/domains/{domain}/settings` | MAY (do not show the form controls / save button if missing) |
+| "Reapply access rule" button (sends only `userSearchMode`) | PATCH | `/domains/{domain}/settings` | MAY (do not show the button if missing) |
 
 ---
 

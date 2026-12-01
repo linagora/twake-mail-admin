@@ -457,7 +457,20 @@
         "calendarPublicVisibilitySettingEnabled": "Si les utilisateurs peuvent rendre leurs calendriers publics ou privés dans Twake Calendar."
       },
       "saved": "Réglages du domaine enregistrés",
-      "errorSaving": "Erreur lors de l'enregistrement des réglages du domaine"
+      "errorSaving": "Erreur lors de l'enregistrement des réglages du domaine",
+      "userSearchModeEffects": {
+        "enabled": "Chaque membre du domaine peut lire le carnet « Membres du domaine ». Il est créé s'il manque.",
+        "limited": "Les membres ne peuvent plus lire le carnet « Membres du domaine » ; les administrateurs gardent l'accès et ses contacts sont conservés. Il est créé s'il manque.",
+        "disabled": "Les membres ne peuvent plus lire le carnet « Membres du domaine » ; les administrateurs gardent l'accès et ses contacts sont conservés. Un carnet manquant n'est pas créé.",
+        "default": "Le mode par défaut du système s'applique, avec sa règle d'accès au carnet « Membres du domaine »."
+      },
+      "reapply": "Réappliquer la règle d'accès",
+      "reapplyNote": "Renvoie le mode de recherche d'utilisateurs enregistré pour appliquer sa règle d'accès au carnet « Membres du domaine ». Un domaine réglé sur Limité ou Désactivé avant que le serveur d'agenda n'applique cette règle doit être réappliqué une fois : son carnet existant n'est pas mis à jour automatiquement.",
+      "reapplied": "Règle d'accès réappliquée",
+      "errorReapplying": "Erreur lors de la réapplication de la règle d'accès",
+      "accessRuleFailed": "La règle d'accès au carnet « Membres du domaine » n'a pas pu être appliquée",
+      "accessRuleRetry": "Les paramètres n'ont pas été enregistrés. Réessayer renvoie la même requête, sans risque.",
+      "retry": "Réessayer"
     },
     "calendarAdmins": {
       "title": "Administrateurs du domaine",
@@ -599,9 +612,9 @@
     "calendarTasks": {
       "title": "Tâches",
       "syncTitle": "Synchroniser les membres du domaine",
-      "syncConfirm": "Synchroniser les membres du domaine « {{domain}} » depuis le carnet d'adresses ?",
+      "syncConfirm": "Synchroniser depuis LDAP le carnet « Membres du domaine » de « {{domain}} » ? Il est synchronisé quel que soit le mode de recherche d'utilisateurs du domaine, Désactivé compris. Un carnet manquant est créé ; les membres du domaine ne peuvent le lire qu'en mode Activé.",
       "syncButton": "Synchroniser les membres",
-      "syncDesc": "Synchronise la liste des membres du domaine depuis le carnet d'adresses.",
+      "syncDesc": "Met à jour depuis LDAP le carnet « Membres du domaine » de ce domaine, quel que soit son mode de recherche d'utilisateurs, Désactivé compris. Un carnet manquant n'est lisible par les membres qu'en mode Activé.",
       "republishContactsTitle": "Republier les contacts communs",
       "republishContactsConfirm": "Republier les contacts communs du domaine « {{domain}} » et de ses utilisateurs ?",
       "republishContactsButton": "Republier les contacts communs",
@@ -614,7 +627,7 @@
       "domainMembers": "Membres du domaine",
       "hints": {
         "dab": "Contacts partagés avec tous les utilisateurs du domaine, gérés par les administrateurs du domaine ou importés ici.",
-        "domainMembers": "Tous les utilisateurs du domaine, remplis par la tâche « {{task}} »."
+        "domainMembers": "Tous les utilisateurs du domaine, remplis par la tâche « {{task}} ». Les utilisateurs du domaine ne peuvent le lire que si son mode de recherche d'utilisateurs est Activé."
       },
       "actions": {
         "export": "Exporter",
@@ -630,6 +643,7 @@
       "clear": {
         "title": "Vider les contacts",
         "warning": "Cette action supprime définitivement les contacts du carnet d'adresses. Elle est irréversible.",
+        "domainMembersMissing": "Si ce domaine n'a pas de carnet « Membres du domaine », la tâche se termine sans en créer.",
         "sourceDomain": "Uniquement les contacts ayant une adresse mail dans le domaine (facultatif)",
         "invalidSourceDomain": "Domaine invalide",
         "submit": "Vider les contacts",
@@ -1773,12 +1787,12 @@
       "reloadCertificates": "Après le renouvellement des certificats TLS : les recharge sans redémarrer le serveur.",
       "importLdapUsers": "Enregistre sur le serveur calendrier les utilisateurs LDAP qui ne le sont pas encore.",
       "addMissingFields": "Complète les champs manquants des utilisateurs enregistrés, comme leur prénom ou leur nom.",
-      "domainMemberSync": "Met à jour depuis LDAP le carnet « Membres du domaine » de chaque domaine.",
+      "domainMemberSync": "Met à jour depuis LDAP le carnet « Membres du domaine » de chaque domaine, quel que soit son mode de recherche d'utilisateurs, Désactivé compris. Un carnet manquant n'est lisible par les membres qu'en mode Activé.",
       "republishCommonContacts": "Quand des contacts de domaine ou d'utilisateur manquent chez les autres utilisateurs. Les republie.",
       "calendarEventReindex": "Quand des événements manquent dans les recherches. Reconstruit l'index de recherche des événements.",
       "alarmRescheduling": "Quand les rappels d'événements ne partent pas. Reprogramme les alarmes de chaque événement.",
       "calendarEventArchival": "Déplace les événements du calendrier principal de chaque utilisateur correspondant aux critères dans un calendrier « Archival » de cet utilisateur. Les autres calendriers ne sont pas modifiés.",
-      "clearDomainMembersContacts": "Vide le carnet « Membres du domaine » de chaque domaine. Lancez une synchronisation pour le remplir à nouveau.",
+      "clearDomainMembersContacts": "Vide le carnet « Membres du domaine » de chaque domaine. Un domaine sans ce carnet est laissé tel quel : rien n'est créé. Lancez une synchronisation pour le remplir à nouveau.",
       "twakeSpacePurge": "Supprime les boîtes partagées des espaces supprimés depuis plus longtemps que la rétention définie dans space.properties, ce qui libère leurs adresses. TMail ne la lance plus de lui-même : planifiez-la avec un cron externe, ou lancez-la ici.",
       "twakeSpaceReindex": "À lancer après avoir lié des boîtes partagées en dehors de l'extension (p. ex. migration depuis le service annexe Twake Mail), ou si la boîte d'index a été perdue. Parcourt toutes les boîtes partagées.",
       "syncTwakeSpaces": "Demande à ldap-rest l'état actuel des espaces Twake, appliqué à leurs boîtes partagées : tous, ceux d'une organisation, ou un seul espace.",
@@ -2402,7 +2416,7 @@
       "clearGroup": "Les événements en échec sont supprimés sans être rejoués : ce qu'ils devaient mettre à jour reste obsolète.",
       "deleteCalendarUserData": "Tous les calendriers, événements, carnets d'adresses, contacts et liens de réservation de cet utilisateur seront supprimés. Les fiches de cet utilisateur sont aussi retirées du carnet « Membres du domaine » de son domaine. Action irréversible.",
       "deleteRegisteredUser": "{{user}} perd l'accès à tous les calendriers d'utilisateur, d'équipe et de ressource qui lui sont délégués. Les délégations accordées par {{user}} sur ses propres calendriers sont révoquées : ses délégués perdent ces calendriers.",
-      "clearDomainMembersContacts": "Le carnet « Membres du domaine » de chaque domaine, hors domaines ignorés, est vidé. Action irréversible.",
+      "clearDomainMembersContacts": "Le carnet « Membres du domaine » de chaque domaine, hors domaines ignorés, est vidé ; aucun n'est créé là où il manque. Action irréversible.",
       "fixMailboxInconsistencies": "Arrêtez tous les autres services Twake Mail avant de lancer cette tâche.",
       "blobGarbageCollection": "Les blobs stockés qu'aucun message ne référence plus sont définitivement supprimés du stockage objet. Cette action est irréversible.",
       "purgeDeletedMessages": "Les messages du coffre des messages supprimés dont la durée de rétention est dépassée sont définitivement supprimés et ne pourront plus être restaurés.",

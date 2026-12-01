@@ -457,7 +457,20 @@
         "calendarPublicVisibilitySettingEnabled": "Whether users can make their own calendars public or private in Twake Calendar."
       },
       "saved": "Domain settings saved",
-      "errorSaving": "Error saving domain settings"
+      "errorSaving": "Error saving domain settings",
+      "userSearchModeEffects": {
+        "enabled": "Every member of the domain can read the \"Domain members\" address book. It is created if missing.",
+        "limited": "Members can no longer read the \"Domain members\" address book; administrators keep access and its contacts are kept. It is created if missing.",
+        "disabled": "Members can no longer read the \"Domain members\" address book; administrators keep access and its contacts are kept. A missing address book is not created.",
+        "default": "The system default mode applies, with its access rule on the \"Domain members\" address book."
+      },
+      "reapply": "Reapply access rule",
+      "reapplyNote": "Sends the saved user search mode again to apply its access rule on the \"Domain members\" address book. A domain set to Limited or Disabled before the calendar server applied this rule must be reapplied once: its existing address book is not updated automatically.",
+      "reapplied": "Access rule reapplied",
+      "errorReapplying": "Error reapplying the access rule",
+      "accessRuleFailed": "The access rule of the \"Domain members\" address book could not be applied",
+      "accessRuleRetry": "The settings were not saved. Retrying sends the same request again and is safe.",
+      "retry": "Retry"
     },
     "calendarAdmins": {
       "title": "Domain Admins",
@@ -599,9 +612,9 @@
     "calendarTasks": {
       "title": "Tasks",
       "syncTitle": "Sync Domain Members",
-      "syncConfirm": "Synchronize domain members for \"{{domain}}\" from the address book?",
+      "syncConfirm": "Synchronize the \"Domain members\" address book of \"{{domain}}\" from LDAP? It is synchronized whatever the user search mode of the domain, Disabled included. A missing address book is created; the members of the domain can read it only when the mode is Enabled.",
       "syncButton": "Sync domain members",
-      "syncDesc": "Synchronize the domain member list from the address book.",
+      "syncDesc": "Updates the \"Domain members\" address book of this domain from LDAP, whatever its user search mode, Disabled included. A missing address book gets member read access only in Enabled mode.",
       "republishContactsTitle": "Republish Common Contacts",
       "republishContactsConfirm": "Republish the common contacts of \"{{domain}}\" and of its users?",
       "republishContactsButton": "Republish common contacts",
@@ -614,7 +627,7 @@
       "domainMembers": "Domain members",
       "hints": {
         "dab": "Contacts shared with every user of the domain, managed by the domain admins or imported here.",
-        "domainMembers": "Every user of the domain, filled by the “{{task}}” task."
+        "domainMembers": "Every user of the domain, filled by the “{{task}}” task. The users of the domain can read it only when its user search mode is Enabled."
       },
       "actions": {
         "export": "Export",
@@ -630,6 +643,7 @@
       "clear": {
         "title": "Clear contacts",
         "warning": "This permanently deletes the contacts of the address book. This cannot be undone.",
+        "domainMembersMissing": "If this domain has no \"Domain members\" address book, the task completes and creates none.",
         "sourceDomain": "Only contacts with a mail address in domain (optional)",
         "invalidSourceDomain": "Invalid domain",
         "submit": "Clear contacts",
@@ -1772,12 +1786,12 @@
       "reloadCertificates": "Use after renewing the TLS certificates: reloads them without restarting the server.",
       "importLdapUsers": "Registers on the calendar server the LDAP users that are not registered yet.",
       "addMissingFields": "Fills in the fields missing from registered users, such as their first or last name.",
-      "domainMemberSync": "Updates the \"Domain members\" address book of every domain from LDAP.",
+      "domainMemberSync": "Updates the \"Domain members\" address book of every domain from LDAP, whatever its user search mode, Disabled included. A missing address book gets member read access only in Enabled mode.",
       "republishCommonContacts": "Use when domain or user contacts are missing for other users. Publishes them again.",
       "calendarEventReindex": "Use when events are missing from calendar searches. Rebuilds the event search index.",
       "alarmRescheduling": "Use when event reminders are not sent. Schedules the alarms of every event again.",
       "calendarEventArchival": "Moves the events of each user's main calendar matching the criteria into an \"Archival\" calendar of that user. Other calendars are left untouched.",
-      "clearDomainMembersContacts": "Empties the \"Domain members\" address book of every domain. Run a synchronization to fill it again.",
+      "clearDomainMembersContacts": "Empties the \"Domain members\" address book of every domain. A domain without this address book is left as is: nothing is created. Run a synchronization to fill it again.",
       "twakeSpacePurge": "Deletes the team mailboxes of the spaces deleted for longer than the retention set in space.properties, freeing their addresses. TMail no longer runs it on its own: schedule it with an external cron, or run it here.",
       "twakeSpaceReindex": "Use after binding team mailboxes outside of the extension (e.g. a migration from the Twake Mail side service), or if the index mailbox was lost. Scans every team mailbox.",
       "syncTwakeSpaces": "Asks ldap-rest for the current state of the Twake spaces, applied to their team mailboxes: all of them, one organization's, or a single space.",
@@ -2401,7 +2415,7 @@
       "clearGroup": "The dead-lettered events are deleted without being redelivered: what they would have updated stays out of date.",
       "deleteCalendarUserData": "Every calendar, event, address book, contact and booking link of this user will be deleted. This user's cards are also removed from the \"Domain members\" address book of their domain. This cannot be undone.",
       "deleteRegisteredUser": "{{user}} loses access to every user, team and resource calendar delegated to them. The delegations {{user}} granted on their own calendars are revoked, so their delegates lose those calendars.",
-      "clearDomainMembersContacts": "The \"Domain members\" address book of every domain, except the skipped ones, is emptied. This cannot be undone.",
+      "clearDomainMembersContacts": "The \"Domain members\" address book of every domain, except the skipped ones, is emptied; none is created where it is missing. This cannot be undone.",
       "fixMailboxInconsistencies": "Stop every other Twake Mail service before running this task.",
       "blobGarbageCollection": "Stored blobs that no message references any more are permanently deleted from the object storage. This cannot be undone.",
       "purgeDeletedMessages": "The messages of the Deleted Messages Vault whose retention period is over are permanently deleted and can no longer be restored.",

@@ -254,7 +254,7 @@ class CommonTasksTest extends CalendarAdminE2ETest {
     @DisplayName("CT-06 Delete domain members contacts of all domains")
     void deleteDomainMembersContactsOfAllDomains(AdminApp app, Page page) {
         TaskDialog dialog = CommonTasksPage.open(app).run("Delete domain members contacts of all domains");
-        assertThat(dialog.root()).containsText("The \"Domain members\" address book of every domain, except the skipped ones, is emptied.");
+        assertThat(dialog.root()).containsText("The \"Domain members\" address book of every domain, except the skipped ones, is emptied; none is created where it is missing.");
         dialog.expectCommand(COMMANDS[7]);
         dialog.fill("ignoredDomains", "example.com");
         dialog.expectCommand(COMMANDS[7] + "?ignoredDomains=example.com");
