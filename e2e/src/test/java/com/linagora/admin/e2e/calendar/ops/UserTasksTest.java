@@ -64,9 +64,10 @@ class UserTasksTest extends CalendarAdminE2ETest {
             assertThat(dialog.root().getByRole(AriaRole.COMBOBOX, new Locator.GetByRoleOptions().setName(duration + " unit"))).isVisible();
         }
         dialog.expectCommand("curl -XPOST /calendars/" + user + "?task=archive&eventsPerSecond=100");
-        // Without any criterion every event is archived: a warning, and a red button saying so
+        // Without any criterion every event of the main calendar is archived: a warning, and a red button saying so
         assertThat(dialog.root().getByRole(AriaRole.STATUS)).hasText(
-            "No criterion set: every event of " + user + " will be moved to an \"Archival\" calendar.");
+            "No criterion set: every event of the main calendar of " + user
+                + " will be moved to an \"Archival\" calendar. Their other calendars are left untouched.");
         assertThat(dialog.confirmButton("Archive all events")).isVisible();
         assertThat(dialog.confirmButton()).hasCount(0);
 
