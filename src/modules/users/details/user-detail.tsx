@@ -1,6 +1,5 @@
 import { useCallback } from "react";
-import { Link, useParams } from "react-router";
-import { TriangleAlert } from "lucide-react";
+import { useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import UserMailboxes from "./user-mailboxes";
 import { MailUserSummary } from "./user-summary";
@@ -27,32 +26,8 @@ import { appConfig } from "@/lib/config";
 import Header from "@/components/custom/header";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { ExpandCollapseAll, SectionsProvider } from "@/components/custom/collapsible-section";
-import { type AccountState, useAccountState } from "./use-account-state";
-
-/** The page of an address that is no account: what it is, and where to look instead. */
-function NoAccount({ username, invalid }: { username: string; invalid: boolean }) {
-  const { t } = useTranslation();
-  const localPart = username.includes("@") ? username.slice(0, username.lastIndexOf("@")) : username;
-  return (
-    <div role="alert" className="mt-4 flex gap-2 items-start border-l-4 border-amber-500 bg-amber-50 text-amber-900 p-3 text-sm">
-      <TriangleAlert className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-      <div className="min-w-0 space-y-1">
-        <p className="[overflow-wrap:anywhere]">{invalid ? t("users.noAccount.invalid", { username }) : t("users.noAccount.missing", { username })}</p>
-        <p className="flex flex-wrap gap-4">
-          <Link to={`/users?q=${encodeURIComponent(localPart)}`} className="text-blue-600 hover:underline">{t("users.noAccount.search")}</Link>
-          <Link to="/users" className="text-blue-600 hover:underline">{t("users.noAccount.back")}</Link>
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/** What the page is about: an account, an address without one, or a name that is no address at all. */
-function kindKey(account: AccountState): string {
-  if (account === "invalid") return "users.noAccount.invalidKind";
-  if (account === "missing") return "users.noAccount.kind";
-  return "users.detailKind";
-}
+import { accountKindKey, isNoAccount, useAccountState } from "./use-account-state";
+import { NoAccount } from "./no-account";
 
 export default function UserDetail() {
   const { t } = useTranslation();
@@ -72,12 +47,12 @@ export default function UserDetail() {
     <SectionsProvider page="user">
     <Header
       headerTitle={username}
-      headerSubTitle={t(kindKey(account))}
+      headerSubTitle={t(accountKindKey(account))}
       breadcrumb={breadcrumbs.users()}
-      actions={account === "missing" || account === "invalid" ? undefined : <ExpandCollapseAll />}
+      actions={isNoAccount(account) ? undefined : <ExpandCollapseAll />}
     />
     {account === "checking" && <div className="h-[58px] mt-4 rounded-2 animate-pulse bg-gray-200" />}
-    {(account === "missing" || account === "invalid") && <NoAccount username={username!} invalid={account === "invalid"} />}
+    {isNoAccount(account) && <NoAccount username={username!} invalid={account === "invalid"} />}
     {account === "missing" && (
       // A bare address can still be forwarded and be the source of mappings; nothing else applies
       <>
