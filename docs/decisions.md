@@ -100,3 +100,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #820](https://github.com/linagora/twake-mail-admin/issues/820); fixing the wording rather than asking the side service to archive every calendar chosen by agent (PR for #820), to be confirmed by chibenwa.
 - Why: twake-calendar-side-service's `CalendarEventArchivalService.archiveUser` archives the default calendar only, by design (twake-calendar-side-service#446), while the console promised "every event" of the user.
 - Scope: desktop and mobile, user detail Tasks and Common Tasks, archival with or without criteria.
+
+## 2026-12-01, [UX] The page of an unknown calendar domain says so and shows no section
+
+- Decision: the calendar domain page (`/domains/domain/<domain>`, APPLICATION CALENDAR) follows the 2026-11-25 decision "The page of an unmanaged domain says so and shows no section", extending its scope: on a 404 it shows only its header (kind "Unknown domain") and the same notice with a link back to Domains, without summary, section nor action. It checks with `GET /domains/{domain}` rather than `HEAD`; any other failure of the check renders the page as before. The resource sub-page is unchanged.
+- Decided by: agent, fixing [issue #818](https://github.com/linagora/twake-mail-admin/issues/818), to be confirmed by chibenwa.
+- Why: a stale link opened a full calendar domain page with four 404s and actions for a domain the server does not have. The Twake Calendar side service answers 200 to `HEAD /domains/{domain}` for any domain and 404 only to `GET`.
+- Scope: desktop and mobile, calendar domain page.

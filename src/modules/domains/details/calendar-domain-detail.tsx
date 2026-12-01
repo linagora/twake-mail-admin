@@ -11,6 +11,8 @@ import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { ExpandCollapseAll, SectionsProvider, useSectionFacts } from "@/components/custom/collapsible-section";
 import { CountFact } from "@/components/custom/summary-facts";
 import { DomainSummary } from "./domain-summary";
+import { showsDomainSections, useDomainState } from "./use-domain-state";
+import { DomainStatePage } from "./no-domain";
 
 // Its users, then what the sections of the page counted, each chip opening its section
 function CalendarDomainSummary({ domain }: { domain: string }) {
@@ -33,6 +35,12 @@ export default function CalendarDomainDetail() {
   const { t } = useTranslation();
   const { domain } = useParams();
   const breadcrumbs = useBreadcrumbs();
+  // The side service answers 200 to HEAD /domains/{domain} even for a domain it does not have
+  const domainState = useDomainState(domain!, "get");
+
+  if (!showsDomainSections(domainState)) {
+    return <DomainStatePage domain={domain!} state={domainState} />;
+  }
 
   return (
     <SectionsProvider page="domain">
