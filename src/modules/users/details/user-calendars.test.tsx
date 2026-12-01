@@ -125,9 +125,44 @@ describe("calendar creation", () => {
     fireEvent.change(name, { target: { value: "QA Cal2" } });
     fireEvent.submit(name.closest("form")!);
 
-    await waitFor(() => expect(mocks.api.createUserCalendar).toHaveBeenCalledWith("frank@open-paas.org", { "dav:name": "QA Cal2" }));
+    await waitFor(() => expect(mocks.api.createUserCalendar).toHaveBeenCalledWith("frank@open-paas.org", { "dav:name": "QA Cal2", "apple:color": "#007fd8" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(screen.getByTitle("users.calendars.createTitle")));
+  });
+});
+
+describe("calendar colour", () => {
+  it("fills the colour code of a new calendar with the colour its picker shows", async () => {
+    await openCalendars();
+    fireEvent.click(screen.getByTitle("users.calendars.createTitle"));
+
+    expect((screen.getByLabelText("users.calendars.colorCode") as HTMLInputElement).value).toBe("#007fd8");
+  });
+
+  it("creates a calendar without colour when its colour code is cleared", async () => {
+    mocks.api.createUserCalendar.mockResolvedValue(undefined);
+    await openCalendars();
+    fireEvent.click(screen.getByTitle("users.calendars.createTitle"));
+    const name = screen.getByLabelText("users.calendars.name *");
+    fireEvent.change(name, { target: { value: "QA NoColor" } });
+    fireEvent.change(screen.getByLabelText("users.calendars.colorCode"), { target: { value: "" } });
+    fireEvent.submit(name.closest("form")!);
+
+    await waitFor(() => expect(mocks.api.createUserCalendar).toHaveBeenCalledWith("frank@open-paas.org", { "dav:name": "QA NoColor" }));
+  });
+
+  it("draws a calendar without colour with the default colour of the picker", async () => {
+    mocks.api.getUserCalendars.mockResolvedValue({
+      _embedded: {
+        "dav:calendar": [
+          { _links: { self: { href: `/calendars/${HOME}/${HOME}.json` } }, "dav:name": "#default", "apple:color": "" },
+        ],
+      },
+    });
+    await openCalendars();
+
+    const dot = screen.getByText("users.calendars.mainCalendar").closest(".group")!.querySelector("span.rounded-full") as HTMLElement;
+    expect(dot.style.backgroundColor).toBe("rgb(0, 127, 216)");
   });
 });
 

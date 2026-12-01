@@ -51,7 +51,8 @@ const resourcePath = (resourceId: string, domain: string, administeredDomain: st
 
 const EMPTY_CREATE: CreateUserCalendarPayload = {
   "dav:name": "",
-  "apple:color": "",
+  // The colour the picker shows is the one the calendar gets
+  "apple:color": DEFAULT_CALENDAR_COLOR,
   "caldav:description": "",
 };
 
@@ -175,7 +176,7 @@ function CalendarRow({
     <div className="group flex flex-wrap items-start gap-3 py-1 -mx-2 px-2 rounded-md transition-colors hover:bg-gray-50">
       <span
         className="inline-block w-4 h-4 rounded-full border border-gray-200 shrink-0 mt-0.5"
-        style={{ backgroundColor: color || "#cccccc" }}
+        style={{ backgroundColor: color || DEFAULT_CALENDAR_COLOR }}
         title={color}
       />
       <div className="min-w-48 flex-1">
