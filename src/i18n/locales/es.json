@@ -944,6 +944,7 @@
       "title": "Almacén de mensajes eliminados",
       "search": "Buscar",
       "restore": "Restaurar",
+      "restoreOne": "Restaurar el mensaje «{{item}}»",
       "found_one": "{{count}} mensaje encontrado",
       "found_other": "{{count}} mensajes encontrados",
       "subject": "Asunto",

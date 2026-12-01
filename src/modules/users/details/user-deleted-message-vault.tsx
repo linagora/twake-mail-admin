@@ -235,6 +235,9 @@ export default function UserDeletedMessageVault({
                     ) : (
                       pageItems.map((msg, i) => {
                         const rowNum = (page - 1) * PAGE_SIZE + i + 1;
+                        const restoreOneLabel = t("users.deletedVault.restoreOne", {
+                          item: msg.subject || msg.messageId,
+                        });
                         return (
                           <tr key={msg.messageId} className="border-b last:border-0 hover:bg-gray-50">
                             <td className="px-3 py-2 text-muted-foreground text-xs">{rowNum}</td>
@@ -262,8 +265,8 @@ export default function UserDeletedMessageVault({
                                   className="rounded-sm text-green-700 border-green-600 hover:bg-green-50"
                                   onClick={() => handleRestoreOne(msg)}
                                   disabled={restoringId === msg.messageId || restoreLoading}
-                                  title={t("users.deletedVault.restore")}
-                                  aria-label={t("users.deletedVault.restore")}
+                                  title={restoreOneLabel}
+                                  aria-label={restoreOneLabel}
                                 >
                                   {restoringId === msg.messageId ? (
                                     <Loader2 className="w-4 h-4 animate-spin" />

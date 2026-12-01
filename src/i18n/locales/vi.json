@@ -932,6 +932,7 @@
       "title": "Kho thư đã xóa",
       "search": "Tìm kiếm",
       "restore": "Khôi phục",
+      "restoreOne": "Khôi phục thư \"{{item}}\"",
       "found": "Tìm thấy {{count}} thư",
       "subject": "Chủ đề",
       "sender": "Người gửi",

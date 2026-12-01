@@ -29,15 +29,14 @@ public class DeletedVaultSection {
         return detail.button("Search");
     }
 
-    /** The "Restore" button of the criteria (the result rows have their own "Restore" action, after it). */
+    /** The "Restore" button of the criteria (each result row has its own "Restore message ..." action). */
     public Locator restoreButton() {
-        return detail.button("Restore").first();
+        return detail.button("Restore");
     }
 
-    /** The per row "Restore" action of the result showing {@code subject}. */
+    /** The per row {@code Restore message "<subject>"} action of the result showing {@code subject}. */
     public Locator restoreRow(String subject) {
-        return table().getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHasText(subject))
-            .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Restore").setExact(true));
+        return detail.button("Restore message \"" + subject + "\"");
     }
 
     public Locator found() {

@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, options?: { item?: string }) => (options?.item ? `${key}:${options.item}` : key),
+  }),
 }));
 vi.mock("react-router", () => ({ Link: () => null }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => vi.fn() }));
@@ -39,8 +41,7 @@ const renderVault = (searchResults: DeletedMessage[] = []) => {
 };
 
 const searchButton = () => screen.getByRole("button", { name: "users.deletedVault.search" }) as HTMLButtonElement;
-// The toolbar Restore button comes first; result rows carry their own Restore button with the same label.
-const restoreButton = () => screen.getAllByRole("button", { name: "users.deletedVault.restore" })[0] as HTMLButtonElement;
+const restoreButton = () => screen.getByRole("button", { name: "users.deletedVault.restore" }) as HTMLButtonElement;
 
 describe("user deleted message vault", () => {
   it("enables Search and Restore when no criterion is displayed", () => {
@@ -77,6 +78,25 @@ describe("user deleted message vault", () => {
     expect(restoreButton().disabled).toBe(false);
   });
 
+  it("names each row Restore button after its message subject", async () => {
+    renderVault([deletedMessage]);
+
+    fireEvent.click(searchButton());
+
+    await waitFor(() => expect(screen.getByText(deletedMessage.messageId)).toBeTruthy());
+    const rowButton = screen.getByRole("button", { name: "users.deletedVault.restoreOne:Hello" });
+    expect(rowButton.getAttribute("title")).toBe("users.deletedVault.restoreOne:Hello");
+  });
+
+  it("names a row Restore button after the message ID when the message has no subject", async () => {
+    renderVault([{ ...deletedMessage, subject: "" }]);
+
+    fireEvent.click(searchButton());
+
+    await waitFor(() => expect(screen.getByText(deletedMessage.messageId)).toBeTruthy());
+    expect(screen.getByRole("button", { name: "users.deletedVault.restoreOne:message-1" })).toBeTruthy();
+  });
+
   it("enables Restore again when criteria change after an empty search", async () => {
     renderVault();
 
@@ -103,5 +123,6 @@ describe("user deleted message vault", () => {
     fireEvent.click(searchButton());
     await waitFor(() => expect(screen.getByText(deletedMessage.messageId)).toBeTruthy());
     expect(screen.queryByRole("button", { name: "users.deletedVault.restore" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /users\.deletedVault\.restoreOne/ })).toBeNull();
   });
 });

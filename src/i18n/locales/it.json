@@ -944,6 +944,7 @@
       "title": "Archivio dei messaggi eliminati",
       "search": "Cerca",
       "restore": "Ripristina",
+      "restoreOne": "Ripristina il messaggio «{{item}}»",
       "found_one": "{{count}} messaggio trovato",
       "found_other": "{{count}} messaggi trovati",
       "subject": "Oggetto",
