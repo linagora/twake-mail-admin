@@ -43,6 +43,9 @@ export default function MailRepositoriesList() {
   const canReprocess = useIsAllowed("PATCH", "/mailRepositories/{encodedPath}/mails");
   const canMove = useIsAllowed("PATCH", "/mailRepositories/{encodedPath}/mails");
   const canClear = useIsAllowed("DELETE", "/mailRepositories/{encodedPath}/mails");
+  const hasAnyAction = canReprocess || canMove || canClear;
+  const emptyHintIdPrefix = useId();
+  const emptyHintId = (repository: string) => `${emptyHintIdPrefix}-${encodeURIComponent(repository)}`;
   const {
     data: mailRepositoriesResult,
     isLoading,
@@ -232,6 +235,12 @@ export default function MailRepositoriesList() {
                 {t(describeKey(result.repository), { defaultValue: "" }) && (
                   <p className="text-sm text-gray-500 mt-1">{t(describeKey(result.repository))}</p>
                 )}
+                {result.size === 0 && hasAnyAction && (
+                  // Visible reason: a title tooltip never shows on touch or keyboard
+                  <p id={emptyHintId(result.repository)} className="text-xs text-gray-500 mt-1">
+                    {t("mailRepositories.emptyActionsHint")}
+                  </p>
+                )}
               </div>
 
               <div className="flex gap-2">
@@ -240,6 +249,7 @@ export default function MailRepositoriesList() {
                     className="p-2 rounded-md hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                     // Nothing to reprocess, move or clear in an empty repository
                     disabled={result.size === 0}
+                    aria-describedby={result.size === 0 ? emptyHintId(result.repository) : undefined}
                     title={result.size === 0 ? t("mailRepositories.emptyActionDisabled") : t("mailRepositories.reprocessAll")}
                     aria-label={t("mailRepositories.reprocessAllOf", { repository: result.repository })}
                     onClick={() => {
@@ -255,6 +265,7 @@ export default function MailRepositoriesList() {
                     className="p-2 rounded-md hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                     // Nothing to reprocess, move or clear in an empty repository
                     disabled={result.size === 0}
+                    aria-describedby={result.size === 0 ? emptyHintId(result.repository) : undefined}
                     title={result.size === 0 ? t("mailRepositories.emptyActionDisabled") : t("mailRepositories.moveAll")}
                     aria-label={t("mailRepositories.moveAllOf", { repository: result.repository })}
                     onClick={() => {
@@ -270,6 +281,7 @@ export default function MailRepositoriesList() {
                     className="p-2 rounded-md hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                     // Nothing to reprocess, move or clear in an empty repository
                     disabled={result.size === 0}
+                    aria-describedby={result.size === 0 ? emptyHintId(result.repository) : undefined}
                     title={result.size === 0 ? t("mailRepositories.emptyActionDisabled") : t("mailRepositories.clearAll")}
                     aria-label={t("mailRepositories.clearAllOf", { repository: result.repository })}
                     onClick={() => {

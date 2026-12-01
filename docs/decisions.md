@@ -100,3 +100,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #820](https://github.com/linagora/twake-mail-admin/issues/820); fixing the wording rather than asking the side service to archive every calendar chosen by agent (PR for #820), to be confirmed by chibenwa.
 - Why: twake-calendar-side-service's `CalendarEventArchivalService.archiveUser` archives the default calendar only, by design (twake-calendar-side-service#446), while the console promised "every event" of the user.
 - Scope: desktop and mobile, user detail Tasks and Common Tasks, archival with or without criteria.
+
+## 2026-12-01, [UX] An empty mail repository says in its row why its actions are disabled
+
+- Decision: in the Mail Repositories list, a repository with no mail shows, below its name and description, the visible line "Empty: nothing to reprocess, move or clear" whenever the profile offers at least one of these actions. Its Reprocess, Move and Clear buttons stay disabled, keep their "This repository is empty" `title`, and point to that line with `aria-describedby`. A repository holding mails shows no such line.
+- Decided by: chibenwa, [issue #817](https://github.com/linagora/twake-mail-admin/issues/817); the visible inline hint rather than `aria-disabled` plus a tap/focus tooltip chosen by agent (PR for #817), to be confirmed by chibenwa.
+- Why: a `title` shows only on mouse hover, and a disabled button gets neither tap nor focus, so on touch screens and by keyboard the reason the actions were disabled (introduced by #420) could not be reached.
+- Scope: desktop and mobile, Mail Repositories list only. Other disabled buttons explained only by a `title` are not covered.

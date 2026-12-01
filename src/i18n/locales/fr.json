@@ -2066,6 +2066,7 @@
     "subtitle": "Les dépôts de courrier stockent les emails avec leur contexte de traitement, permettant de reprendre le traitement ultérieurement.",
     "detailKind": "Dépôt de mails",
     "emptyActionDisabled": "Ce dépôt est vide",
+    "emptyActionsHint": "Vide : rien à retraiter, déplacer ou supprimer",
     "filterPlaceholder": "Filtrer les dépôts…",
     "noMatch": "Aucun dépôt ne correspond à « {{query}} ».",
     "mailCount": "Courriers : {{count}}",
