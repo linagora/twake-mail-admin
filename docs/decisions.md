@@ -128,3 +128,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #817](https://github.com/linagora/twake-mail-admin/issues/817); the visible inline hint rather than `aria-disabled` plus a tap/focus tooltip chosen by agent (PR for #817), to be confirmed by chibenwa.
 - Why: a `title` shows only on mouse hover, and a disabled button gets neither tap nor focus, so on touch screens and by keyboard the reason the actions were disabled (introduced by #420) could not be reached.
 - Scope: desktop and mobile, Mail Repositories list only. Other disabled buttons explained only by a `title` are not covered.
+
+## 2026-12-01, [UX] The page of an unknown calendar domain says so and shows no section
+
+- Decision: the calendar domain page (`/domains/domain/<domain>`, APPLICATION CALENDAR) follows the 2026-11-25 decision "The page of an unmanaged domain says so and shows no section", extending its scope: on a 404 it shows only its header (kind "Unknown domain") and the same notice with a link back to Domains, without summary, section nor action. It checks with `GET /domains/{domain}` rather than `HEAD`; any other failure of the check renders the page as before. The resource sub-page is unchanged.
+- Decided by: agent, fixing [issue #818](https://github.com/linagora/twake-mail-admin/issues/818), to be confirmed by chibenwa.
+- Why: a stale link opened a full calendar domain page with four 404s and actions for a domain the server does not have. The Twake Calendar side service answers 200 to `HEAD /domains/{domain}` for any domain and 404 only to `GET`.
+- Scope: desktop and mobile, calendar domain page.
