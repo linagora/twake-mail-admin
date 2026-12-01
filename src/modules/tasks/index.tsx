@@ -6,6 +6,7 @@ import type { TFunction } from "i18next";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
 import { appConfig } from "@/lib/config";
 import { currentLocale } from "@/i18n/locale";
+import { formatTime } from "@/i18n/format-time";
 import { useFetchData } from "@/hooks/use-fetch-data";
 import { listDomainTasks, listTasks, ListTasksParams } from "./api-client";
 import { TaskDetailResponse, TaskStatus } from "@/modules/common-tasks/types";
@@ -315,7 +316,7 @@ export default function Tasks({ domain }: Props = {}) {
                   {t("tasks.autoRefreshing")}
                 </>
               ) : (
-                updatedAt && t("tasks.updatedAt", { time: updatedAt.toLocaleTimeString(currentLocale()) })
+                updatedAt && t("tasks.updatedAt", { time: formatTime(updatedAt) })
               )}
             </p>
           )}

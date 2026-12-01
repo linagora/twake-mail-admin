@@ -100,3 +100,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #820](https://github.com/linagora/twake-mail-admin/issues/820); fixing the wording rather than asking the side service to archive every calendar chosen by agent (PR for #820), to be confirmed by chibenwa.
 - Why: twake-calendar-side-service's `CalendarEventArchivalService.archiveUser` archives the default calendar only, by design (twake-calendar-side-service#446), while the console promised "every event" of the user.
 - Scope: desktop and mobile, user detail Tasks and Common Tasks, archival with or without criteria.
+
+## 2026-12-01, [UI] Every "at <time>" line of the console formats the time the same way
+
+- Decision: the Health Check "Checked at" line and the Tasks "Updated at" line write the time with `formatTime` (`src/i18n/format-time.ts`): the default `toLocaleTimeString` of the UI language, with no option, as the other dates of the console. In English the hour has no leading zero ("3:38:20 AM"); in French it keeps two digits ("03:38:20").
+- Decided by: chibenwa, [issue #810](https://github.com/linagora/twake-mail-admin/issues/810); aligning Health Check on the Tasks format through a shared formatter chosen by agent (PR for #810), to be confirmed by chibenwa.
+- Why: Health Check forced `hour: "2-digit"` and showed "03:38:20 AM" while Tasks showed "3:38:20 AM" for the same second.
+- Scope: desktop and mobile, Health Check and Tasks pages.
