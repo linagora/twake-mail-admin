@@ -107,3 +107,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #810](https://github.com/linagora/twake-mail-admin/issues/810); aligning Health Check on the Tasks format through a shared formatter chosen by agent (PR for #810), to be confirmed by chibenwa.
 - Why: Health Check forced `hour: "2-digit"` and showed "03:38:20 AM" while Tasks showed "3:38:20 AM" for the same second.
 - Scope: desktop and mobile, Health Check and Tasks pages.
+
+## 2026-12-01, [UX] Only an account can be registered as a calendar user
+
+- Decision: the calendar user page of an address that is not a registered user checks the account (`HEAD /users/{username}`). A 404, or a name no account can have, shows the "no account" state of the mail user page ("Address without account", "No account named … exists on this server", links to search the users), without the "not registered" hint nor "Register this user". Any other failure of the check offers registration as before; a registered user whose account is gone keeps its calendar page. In the "Edit registered user" dialog, a changed e-mail is checked like in the "Register a user" dialog: "User not found" under the field and Confirm disabled until it is an account; the unchanged e-mail is not checked, and a malformed one is still reported by Confirm.
+- Decided by: chibenwa, [issue #811](https://github.com/linagora/twake-mail-admin/issues/811); keeping a registered user without account viewable, and offering registration when the check fails, chosen by agent (PR for #811), to be confirmed by chibenwa.
+- Why: the side service accepts `POST /registeredUsers` and `PATCH /registeredUsers` for an address without account; the console is where an operator is kept from creating a calendar user nobody can log in as.
+- Scope: desktop and mobile, APPLICATION "CALENDAR", user detail page and Registered users page, GLOBAL and DOMAIN modes.

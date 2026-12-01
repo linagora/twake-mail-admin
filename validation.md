@@ -636,11 +636,14 @@ administered domain.
 
 ### User detail — Calendar: registration *(APPLICATION:"CALENDAR" only)*
 
-Shown when the user exists in Twake Mail but is not yet a registered calendar user.
+Shown when the user exists in Twake Mail but is not yet a registered calendar user. An address
+that is not a registered user and has no account shows the "no account" state instead, without
+registration.
 
 | Trigger | Verb | Pattern | MUST/MAY |
 |---------|------|---------|----------|
 | Registration status load | GET | `/registeredUsers` (`/domains/{domain}/registeredUsers` in DOMAIN mode) | MUST (hide the whole detail page if missing) |
+| Account check, on page load | HEAD | `/users/{username}` | MAY (not gated: a refusal offers registration as before; a 404 of an unregistered address shows the "no account" state) |
 | "Register user" button | POST | `/registeredUsers` (`/domains/{domain}/registeredUsers` in DOMAIN mode) | MAY (do not show the button if missing) |
 
 ### User quota explorer (inline component) *(APPLICATION:"MAIL")*
@@ -887,6 +890,7 @@ If both are missing hide the page
 | "Create user" button | POST | `/registeredUsers` | MAY (do not show the button if missing) | GLOBAL |
 | "Edit user" form | PATCH | `/domains/{domain}/registeredUsers?id={id}` | MAY (do not show the button if missing) | DOMAIN |
 | "Edit user" form | PATCH | `/registeredUsers?id={id}` | MAY (do not show the button if missing) | GLOBAL |
+| "Edit user" form: a changed e-mail checked against the accounts | HEAD | `/users/{username}` | MAY (not gated, like the "Register a user" dialog: refused, the changed e-mail reads "User not found" and Confirm stays disabled) | GLOBAL, DOMAIN |
 | "Delete user" button | DELETE | `/domains/{domain}/registeredUsers?email={email}` | MAY (do not show the button if missing) | DOMAIN |
 | "Delete user" button | DELETE | `/registeredUsers?email={email}` | MAY (do not show the button if missing) | GLOBAL |
 

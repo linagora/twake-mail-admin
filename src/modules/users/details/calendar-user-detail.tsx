@@ -12,6 +12,8 @@ import { defaultRegisteredUserNames, validateRegisteredUserNames } from "@/modul
 import { RegisterUserForm } from "@/modules/registered-users/register-user-form";
 import { Button } from "@/components/ui/button";
 import CalendarUserTasks from "./calendar-user-tasks";
+import { accountKindKey, isNoAccount, useAccountState } from "./use-account-state";
+import { NoAccount } from "./no-account";
 import { CalendarUserSummary } from "./user-summary";
 import UserCalendars from "./user-calendars";
 import UserBookingLinks from "./user-booking-links";
@@ -81,14 +83,19 @@ export default function CalendarUserDetail() {
   const pending = canReadRegisteredUsers && registeredUsers === null && !error;
   const registeredUser = registeredUsers?.find((u) => (u.email ?? "").toLowerCase() === username!.toLowerCase());
   const isRegistered = registeredUsers === null || !!registeredUser;
+  // Only an account can be registered: an unregistered address without one is told as such
+  const account = useAccountState(username!);
+  const unregistered = !pending && !isRegistered;
+  const noAccount = unregistered && isNoAccount(account);
+  const checkingAccount = unregistered && account === "checking";
   const breadcrumbs = useBreadcrumbs();
   // Who the user is and whether they have calendars, from the record the page already loads
   const fullName = [registeredUser?.firstname, registeredUser?.lastname].filter(Boolean).join(" ");
-  const status = pending || registeredUsers === null
+  const status = pending || registeredUsers === null || checkingAccount
     ? undefined
     : registeredUser
       ? [fullName, t("users.registration.registeredLine")].filter(Boolean).join(" · ")
-      : t("users.registration.notRegisteredLine");
+      : t(noAccount ? accountKindKey(account) : "users.registration.notRegisteredLine");
   // The booking links show the name of their calendar: they re-read the calendars once the
   // Calendars section changed them.
   const [calendarsVersion, setCalendarsVersion] = useState(0);
@@ -99,9 +106,11 @@ export default function CalendarUserDetail() {
     {isRegistered && <CalendarUserSummary />}
     <div className="mt-4 p-4 bg-white rounded-2">
 
-      {pending && <div className="h-[58px] mt-4 rounded-2 animate-pulse bg-gray-200" />}
+      {(pending || checkingAccount) && <div className="h-[58px] mt-4 rounded-2 animate-pulse bg-gray-200" />}
 
-      {!pending && !isRegistered && (
+      {noAccount && <NoAccount username={username!} invalid={account === "invalid"} />}
+
+      {unregistered && !checkingAccount && !noAccount && (
         <UnregisteredUser username={username!} onRegistered={refresh} />
       )}
 

@@ -33,3 +33,12 @@ export function useAccountState(username: string): AccountState {
 
   return state;
 }
+
+export const isNoAccount = (account: AccountState): boolean => account === "missing" || account === "invalid";
+
+/** What the page is about: an account, an address without one, or a name that is no address at all. */
+export function accountKindKey(account: AccountState): string {
+  if (account === "invalid") return "users.noAccount.invalidKind";
+  if (account === "missing") return "users.noAccount.kind";
+  return "users.detailKind";
+}

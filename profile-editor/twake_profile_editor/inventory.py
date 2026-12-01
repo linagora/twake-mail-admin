@@ -871,7 +871,6 @@ USERS = page(
             "account-check",
             "Tell an address without account on its user page",
             "Signaler une adresse sans compte sur sa page utilisateur",
-            applications=MAIL,
             endpoints=[may("HEAD", _U)],
         ),
         action(
@@ -2233,6 +2232,8 @@ REGISTERED_USERS = page(
                     modes=GLOBAL,
                     gates=("/registeredUsers",),
                 ),
+                # A changed e-mail must be an account
+                may("HEAD", _U),
             ],
         ),
     ],
