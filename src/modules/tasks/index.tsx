@@ -202,7 +202,7 @@ export default function Tasks({ domain }: Props = {}) {
         case "startedDate": va = a.startedDate; vb = b.startedDate; break;
         case "completedDate": va = endDate(a); vb = endDate(b); break;
         case "status": va = a.status; vb = b.status; break;
-        case "type": va = taskTypeLabel(t, a.type); vb = taskTypeLabel(t, b.type); break;
+        case "type": va = taskName(t, a); vb = taskName(t, b); break;
         default: va = a.submitDate; vb = b.submitDate;
       }
       if (!va && !vb) return 0;

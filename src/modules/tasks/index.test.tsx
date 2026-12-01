@@ -582,6 +582,33 @@ describe("tasks: sort", () => {
     expect(api.listTasks).toHaveBeenCalledTimes(1);
   });
 
+  it("sorts Trash and Spam cleanups by the name they display, not by their shared type", async () => {
+    const cleanup = (index: number, mailbox: string, user: string | null) => ({
+      ...taskOfType("ExpireMailboxTask", index),
+      additionalInformation: { runningOptions: { mailbox, user } },
+    });
+    api.listTasks.mockResolvedValue([
+      cleanup(0, "Spam", null),
+      cleanup(1, "Trash", null),
+      cleanup(2, "Spam", null),
+      cleanup(3, "Trash", null),
+      cleanup(4, "Trash", "bob@example.com"),
+      cleanup(5, "Spam", "bob@example.com"),
+    ]);
+    renderTasks("/tasks?sort=type&asc=1");
+    await screen.findAllByTestId("task-row");
+
+    const names = screen.getAllByTestId("task-row").map((row) => within(row).getAllByRole("button")[0].textContent);
+    expect(names).toEqual([
+      "commonTasks.cleanupSpamAll",
+      "commonTasks.cleanupSpamAll",
+      "commonTasks.cleanupTrashAll",
+      "commonTasks.cleanupTrashAll",
+      "users.tasks.cleanupSpam",
+      "users.tasks.cleanupTrash",
+    ]);
+  });
+
   it("goes back to the first page when the sort changes", async () => {
     api.listTasks.mockResolvedValue(Array.from({ length: 51 }, (_, index) => taskOfType(`type-${index}`, index)));
     renderTasks();
