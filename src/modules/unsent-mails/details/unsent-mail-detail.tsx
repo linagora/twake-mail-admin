@@ -107,16 +107,16 @@ export default function UnsentMailDetail() {
         </div>
       </div>
 
-      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm mb-4">
-        <div>
+      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm mb-4 [overflow-wrap:anywhere]">
+        <div className="min-w-0">
           <dt className="font-medium text-gray-600">{t("unsentMails.sender")}</dt>
           <dd>{mail.mailFrom ?? "—"}</dd>
         </div>
-        <div>
+        <div className="min-w-0">
           <dt className="font-medium text-gray-600">{t("unsentMails.recipient")}</dt>
           <dd>{mail.rcptTo.join(", ")}</dd>
         </div>
-        <div>
+        <div className="min-w-0">
           <dt className="font-medium text-gray-600">{t("unsentMails.date")}</dt>
           <dd>{new Date(mail.createdAt).toLocaleString(currentLocale())}</dd>
         </div>
