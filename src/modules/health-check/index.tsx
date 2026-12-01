@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { currentLocale } from "@/i18n/locale";
+import { formatTime } from "@/i18n/format-time";
 import { getHealthCheck } from "./api-client";
 import { HealthCheckResponseType, HealthCheckType, HealthStatuses } from "./types";
 import { componentScreen, groupHealthChecks, summarizeHealthChecks } from "./sections";
@@ -82,7 +82,7 @@ function SummaryBanner({ checks, checkedAt, refreshButton }: { checks: HealthChe
         </p>
         <div className="flex items-center gap-3 text-sm">
           {checkedAt && (
-            <span>{t("healthCheck.checkedAt", { time: checkedAt.toLocaleTimeString(currentLocale(), { hour: "2-digit", minute: "2-digit", second: "2-digit" }) })}</span>
+            <span>{t("healthCheck.checkedAt", { time: formatTime(checkedAt) })}</span>
           )}
           {refreshButton}
         </div>
