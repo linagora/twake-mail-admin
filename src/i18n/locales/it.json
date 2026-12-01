@@ -2067,6 +2067,7 @@
     "subtitle": "I repository di posta conservano le email insieme al loro contesto di elaborazione, consentendo di riprenderne l'elaborazione in seguito.",
     "detailKind": "Repository di posta",
     "emptyActionDisabled": "Questo repository è vuoto",
+    "emptyActionsHint": "Vuoto: niente da rielaborare, spostare o cancellare",
     "filterPlaceholder": "Filtra i repository…",
     "noMatch": "Nessun repository corrisponde a «{{query}}».",
     "mailCount": "Email: {{count}}",

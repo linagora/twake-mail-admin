@@ -227,6 +227,31 @@ describe("mail repositories list: empty repositories", () => {
     for (const button of buttons) expect((button as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it("shows why the actions of an empty repository are disabled without hovering", async () => {
+    api.getRepositoryInfo.mockResolvedValue({ size: 0 });
+    render(
+      <MemoryRouter>
+        <MailRepositoriesList />
+      </MemoryRouter>
+    );
+
+    const hints = await screen.findAllByText("mailRepositories.emptyActionsHint");
+    const buttons = screen.getAllByTitle("mailRepositories.emptyActionDisabled");
+    const hintIds = new Set(hints.map((hint) => hint.id));
+    expect(buttons.every((button) => hintIds.has(button.getAttribute("aria-describedby") ?? ""))).toBe(true);
+  });
+
+  it("shows no empty hint on a repository holding mails", async () => {
+    render(
+      <MemoryRouter>
+        <MailRepositoriesList />
+      </MemoryRouter>
+    );
+
+    await screen.findAllByTitle("mailRepositories.reprocessAll");
+    expect(screen.queryByText("mailRepositories.emptyActionsHint")).toBeNull();
+  });
+
   it("does not repeat the URL-encoded path of a repository", async () => {
     render(
       <MemoryRouter>

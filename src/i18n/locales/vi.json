@@ -2045,6 +2045,7 @@
     "subtitle": "Kho lưu trữ thư lưu các email cùng với bối cảnh xử lý của chúng, cho phép tiếp tục xử lý thư sau này.",
     "detailKind": "Kho thư",
     "emptyActionDisabled": "Kho này trống",
+    "emptyActionsHint": "Trống: không có gì để xử lý lại, di chuyển hoặc xóa",
     "filterPlaceholder": "Lọc kho thư…",
     "noMatch": "Không có kho thư nào khớp với \"{{query}}\".",
     "mailCount": "Thư: {{count}}",
