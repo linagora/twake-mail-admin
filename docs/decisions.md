@@ -94,6 +94,13 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: webadmin-proxy resolves `classpath://functional-admin-mail-baseline.json` against its own resource, which still grants `/mappings/sources/%@{domain}` and lacks the template rules, so `/users/%@{domain}/*` and `/domains/{domain}/*` allow provisioning `from=` a user of another tenant. A rule held only by the vendored copy never applies, and the generator's `--check` reads that copy; the generator tests now also expand the include against the upstream rule set.
 - Scope: profile editor, generated DOMAIN profiles reusing a baseline. Profiles generated since #770 must be regenerated. The change is still due in webadmin-proxy's own baselines.
 
+## 2026-12-01, [UX] A new calendar gets the colour its dialog shows; a calendar without colour is drawn with it
+
+- Decision: the "Create calendar" dialog starts with `#007fd8` (`DEFAULT_CALENDAR_COLOR`) in its Color code, so the colour the picker shows is the colour sent as `apple:color`. Clearing the code still creates the calendar without colour. In the calendar list, a calendar without `apple:color` (created elsewhere, or cleared) is drawn with that same default colour instead of grey, matching the picker of its Edit dialog and Twake Calendar, which also draws such a calendar with a default colour.
+- Decided by: chibenwa, [issue #819](https://github.com/linagora/twake-mail-admin/issues/819); doing both the prefilled colour and the default in the list chosen by agent (PR for #819), to be confirmed by chibenwa.
+- Why: the dialog showed a blue colour but created a calendar without colour, drawn grey in the list.
+- Scope: desktop and mobile, user detail Calendars section, Create calendar dialog and calendar rows.
+
 ## 2026-12-01, [UX] Calendar event archival says it only archives the main calendar
 
 - Decision: the descriptions and the "no criterion set" warnings of the calendar event archival (user page Tasks "Archive calendar events", Common Tasks "Calendar event archival") say that only the events of each user's main calendar are moved to the "Archival" calendar, and that the other calendars are left untouched, in every locale. The console does not try to archive the other calendars itself.
