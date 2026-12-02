@@ -587,6 +587,8 @@
         "apply": "Appliquer",
         "remove": "Retirer",
         "undoRemove": "Annuler le retrait",
+        "removeMember": "Retirer {{email}}",
+        "undoRemoveMember": "Annuler le retrait de {{email}}",
         "alreadyMember": "Déjà membre",
         "updated": "Membres mis à jour",
         "errorUpdate": "Erreur lors de la mise à jour des membres",
