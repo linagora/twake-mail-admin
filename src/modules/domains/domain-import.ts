@@ -25,7 +25,16 @@ export function parseDomainList(content: string): string[] {
     .split(/\r?\n/)
     .map((line) => line.replace(COMMENT, "").trim())
     .filter((line) => line.length > 0);
-  return [...new Set(domains)];
+  return dropCaseInsensitiveDuplicates(domains);
+}
+
+/** Domain names are case-insensitive: keeps the first spelling of each one. */
+function dropCaseInsensitiveDuplicates(domains: string[]): string[] {
+  const firstSpellings = domains.reduce(
+    (seen, domain) => (seen.has(domain.toLowerCase()) ? seen : seen.set(domain.toLowerCase(), domain)),
+    new Map<string, string>()
+  );
+  return [...firstSpellings.values()];
 }
 
 /**
@@ -58,6 +67,7 @@ async function importDomain(
   if (known.has(domain.toLowerCase())) return "alreadyExisting";
   try {
     await createDomain(domain);
+    known.add(domain.toLowerCase());
     return "created";
   } catch (err) {
     return { domain, reason: failureReason(err) };

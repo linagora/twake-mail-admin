@@ -13,6 +13,10 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
 
 export const isValidEmail = (email: string): boolean => EMAIL_PATTERN.test(email.trim());
 
+// The DAV server refuses to register an e-mail twice: tell it before sending
+export const isRegistered = (registered: { email?: string }[], email: string): boolean =>
+  registered.some((u) => (u.email ?? "").trim().toLowerCase() === email.trim().toLowerCase());
+
 // The directory names are unknown: the local part of the address is suggested as firstname.
 export const defaultRegisteredUserNames = (username: string): RegisteredUserNames => ({
   firstname: username.split("@")[0] || "",

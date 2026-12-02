@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useConfirm } from "@/hooks/use-confirm";
 import { getRegisteredUsers, updateRegisteredUser, deleteRegisteredUser } from "./api-client";
 import { RegisteredUser } from "./types";
-import { isValidEmail, validateRegisteredUser } from "./validation";
+import { isRegistered, isValidEmail, validateRegisteredUser } from "./validation";
 import { AccountLine, AccountState } from "./account-line";
 import { useCheckUserExists } from "@/hooks/use-check-user-exists";
 import { useConfirmAppearance } from "@/components/custom/confirm-provider";
@@ -24,20 +24,29 @@ const PAGE_LIMIT = Number(import.meta.env.VITE_PAGE_LIMIT) || 50;
 
 const sameEmail = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-// Only a changed e-mail is checked: the registered one is the user's own, whatever the directory says
-function useChangedEmailAccountState(original: string, email: string): AccountState {
+// Only a changed e-mail is checked: the registered one is the user's own, whatever the directory says.
+// Like in the Register dialog, the e-mail of another registered user is told as such: the server refuses it.
+function useChangedEmailAccountState(original: string, email: string, others: RegisteredUser[]): AccountState {
   const changed = !sameEmail(original, email);
   const status = useCheckUserExists(changed ? email : "");
-  return changed ? status : "idle";
+  if (!changed) return "idle";
+  return isRegistered(others, email) ? "registered" : status;
 }
 
-export function EditUserForm({ user, onChange }: { user: RegisteredUser; onChange: (data: { email: string; firstname: string; lastname: string }) => void }) {
+interface EditUserFormProps {
+  user: RegisteredUser;
+  registered?: RegisteredUser[];
+  onChange: (data: { email: string; firstname: string; lastname: string }) => void;
+}
+
+export function EditUserForm({ user, registered = [], onChange }: EditUserFormProps) {
   const { t } = useTranslation();
   const idPrefix = useId();
   const [email, setEmail] = useState(user.email ?? "");
   const [firstname, setFirstname] = useState(user.firstname ?? "");
   const [lastname, setLastname] = useState(user.lastname ?? "");
-  const accountState = useChangedEmailAccountState(user.email ?? "", email);
+  const others = useMemo(() => registered.filter((u) => u.id !== user.id), [registered, user.id]);
+  const accountState = useChangedEmailAccountState(user.email ?? "", email, others);
   const setAppearance = useConfirmAppearance();
   // A malformed e-mail is left to Confirm, which names the problem
   const refused = accountState !== "idle" && accountState !== "exists" && isValidEmail(email);
@@ -138,6 +147,7 @@ export default function RegisteredUsersList() {
       message: (
         <EditUserForm
           user={user}
+          registered={usersResult ?? []}
           onChange={(values) => { currentValues = values; }}
         />
       ),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isValidEmail, validateRegisteredUser, validateRegisteredUserNames } from "./validation";
+import { isRegistered, isValidEmail, validateRegisteredUser, validateRegisteredUserNames } from "./validation";
 
 const t = (key: string) => key;
 
@@ -38,5 +38,17 @@ describe("validateRegisteredUser", () => {
 
   it("requires the names", () => {
     expect(validateRegisteredUser({ email: "charlotte@open-paas.org", firstname: "", lastname: "QA" }, t)).toBe("registeredUsers.firstnameRequired");
+  });
+});
+
+describe("isRegistered", () => {
+  const registered = [{ email: "alice@open-paas.org" }, {}];
+
+  it.each(["alice@open-paas.org", " Alice@Open-Paas.org "])("finds %s among the registered e-mails", (email) => {
+    expect(isRegistered(registered, email)).toBe(true);
+  });
+
+  it("does not find an e-mail nobody registered", () => {
+    expect(isRegistered(registered, "bob@open-paas.org")).toBe(false);
   });
 });
