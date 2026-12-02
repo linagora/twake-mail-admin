@@ -21,6 +21,7 @@ import com.linagora.admin.e2e.docker.Locks;
 import com.linagora.admin.e2e.pages.AdminApp;
 import com.linagora.admin.e2e.pages.calendar.ops.CommonTasksPage;
 import com.linagora.admin.e2e.pages.calendar.ops.TaskDialog;
+import com.linagora.admin.e2e.pages.mail.shell.WebAdminStub;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Request;
@@ -193,10 +194,8 @@ class CommonTasksTest extends CalendarAdminE2ETest {
         assertThat(dialog.confirmButton()).isDisabled();
         assertThat(dialog.cancelButton()).isDisabled();
         page.unroute(alarms);
-        Route route = held.get();
-        // A cross origin request cannot be resumed on another URL: the driver sends the refused one
-        String refused = webAdmin.driverUrlOf(route.request().url()).replace("eventsPerSecond=40", "eventsPerSecond=abc");
-        route.fulfill(new Route.FulfillOptions().setResponse(route.fetch(new Route.FetchOptions().setUrl(refused))));
+        // The admin app no longer sends a refused rate: the test sends it in place of the browser
+        WebAdminStub.forwardRewritten(held.get(), webAdmin, request -> request.replace("eventsPerSecond=40", "eventsPerSecond=abc"));
 
         assertThat(dialog.error()).containsText("Illegal value supplied for query parameter 'eventsPerSecond', expecting an integer");
         assertThat(dialog.root()).isVisible();
