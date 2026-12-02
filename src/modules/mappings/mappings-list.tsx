@@ -6,6 +6,7 @@ import {
   deleteForwardMapping,
   deleteGroupMapping,
   deleteDomainMapping,
+  deleteDomainAliasMapping,
   deleteRegexMapping,
 } from "./api-client";
 import { GetMappingsResponseType, FlatMapping } from "./types";
@@ -45,10 +46,12 @@ export default function MappingsList() {
   const canAddDomain = appConfig.application === "MAIL" && canAddDomainMapping;
   const canDelete = useIsAllowed("DELETE", "/mappings/address/{source}/targets/{destination}");
   const canDeleteGroupMember = useIsAllowed("DELETE", "/address/groups/{groupAddress}/{memberAddress}");
+  const canDeleteDomainAlias = useIsAllowed("DELETE", "/domains/{domain}/aliases/{source}");
 
   const canDeleteMapping = (type: string) => {
     if (type === "Group") return canDeleteGroupMember;
-    return canDelete && ["Address", "Alias", "Forward", "Domain", "DomainAlias", "Regex"].includes(type);
+    if (type === "DomainAlias") return canDeleteDomainAlias;
+    return canDelete && ["Address", "Alias", "Forward", "Domain", "Regex"].includes(type);
   };
 
   const {
@@ -78,8 +81,9 @@ export default function MappingsList() {
       case "Group":
         return deleteGroupMapping(mapping.source, mapping.destination);
       case "Domain":
-      case "DomainAlias":
         return deleteDomainMapping(mapping.source, mapping.destination);
+      case "DomainAlias":
+        return deleteDomainAliasMapping(mapping.source, mapping.destination);
       case "Regex":
         return deleteRegexMapping(mapping.source, mapping.destination);
       default:

@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
   deleteForwardMapping: vi.fn(),
   deleteGroupMapping: vi.fn(),
   deleteDomainMapping: vi.fn(),
+  deleteDomainAliasMapping: vi.fn(),
   deleteRegexMapping: vi.fn(),
 }));
 vi.mock("./api-client", () => api);

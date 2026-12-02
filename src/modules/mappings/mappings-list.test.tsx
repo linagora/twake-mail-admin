@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
   deleteForwardMapping: vi.fn(),
   deleteGroupMapping: vi.fn(),
   deleteDomainMapping: vi.fn(),
+  deleteDomainAliasMapping: vi.fn(),
   deleteRegexMapping: vi.fn(),
 }));
 vi.mock("./api-client", () => api);
@@ -377,5 +378,37 @@ describe("mappings list: a domain mapping to itself", () => {
     expect(alert.textContent).toContain("Source and destination domain can't be the same!");
     expect(fieldValue("mappings.source")).toBe("example.com");
     expect(fieldValue("mappings.destination")).toBe("other.com");
+  });
+});
+
+describe("mappings list: removing a domain alias or a domain mapping", () => {
+  const seeded = {
+    "example.org": [{ type: "DomainAlias", mapping: "example.com" }],
+    "old.example": [{ type: "Domain", mapping: "example.com" }],
+  };
+
+  afterEach(() => {
+    api.deleteDomainMapping.mockReset();
+    api.deleteDomainAliasMapping.mockReset();
+  });
+
+  const removeRow = async (source: string) => {
+    api.getMappings.mockResolvedValue(seeded as never);
+    render(<MemoryRouter><MappingsList /></MemoryRouter>);
+    const row = (await screen.findByText(source)).closest("tr")!;
+    confirmFn.mockResolvedValueOnce(true);
+    fireEvent.click(within(row).getByRole("button", { name: "mappings.removeNamed" }));
+  };
+
+  it("removes a domain alias from the domain it points to", async () => {
+    await removeRow("example.org");
+    await vi.waitFor(() => expect(api.deleteDomainAliasMapping).toHaveBeenCalledWith("example.org", "example.com"));
+    expect(api.deleteDomainMapping).not.toHaveBeenCalled();
+  });
+
+  it("removes a domain mapping through the domain mappings route", async () => {
+    await removeRow("old.example");
+    await vi.waitFor(() => expect(api.deleteDomainMapping).toHaveBeenCalledWith("old.example", "example.com"));
+    expect(api.deleteDomainAliasMapping).not.toHaveBeenCalled();
   });
 });
