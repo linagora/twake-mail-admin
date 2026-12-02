@@ -480,3 +480,67 @@ describe("UserBookingLinks calendar of a delegated calendar", () => {
     expect(screen.getByRole("option", { name: "users.calendars.mainCalendar" })).toBeTruthy();
   });
 });
+
+describe("booking link on a resource calendar the user administers", () => {
+  const ROOM = "6b0f7b0804425d0251e409de";
+
+  beforeEach(() => {
+    mocks.canListCalendars = true;
+    mocks.api.getUserBookingLinks.mockResolvedValue([
+      { publicId: "abc", calendarUrl: `/calendars/${ROOM}/${ROOM}`, durationMinutes: 30, active: true, name: "bob on resource" },
+    ]);
+    mocks.api.getUserCalendars.mockResolvedValue({
+      _embedded: {
+        "dav:calendar": [
+          { "dav:name": "Work", _links: { self: { href: "/calendars/alice/work.json" } } },
+          {
+            "dav:name": "QA Room",
+            _links: { self: { href: "/calendars/alice/0ee9b031.json" } },
+            "calendarserver:delegatedsource": `/calendars/${ROOM}/${ROOM}.json`,
+            invite: [{ href: `mailto:${USERNAME}`, principal: "principals/resources/room", access: 5 }],
+          },
+        ],
+      },
+    });
+  });
+
+  const expandResourceLink = async () => {
+    render(<UserBookingLinks username={USERNAME} />);
+    fireEvent.click(screen.getByText("users.bookingLinks.title"));
+    await screen.findByText("bob on resource");
+  };
+
+  it("names the calendar through its delegated source, not as deleted", async () => {
+    await expandResourceLink();
+
+    expect(await screen.findByText("QA Room")).toBeTruthy();
+    expect(screen.queryByText("users.bookingLinks.calendarDeleted")).toBeNull();
+  });
+
+  it("says that the calendar cannot be booked", async () => {
+    await expandResourceLink();
+
+    expect(await screen.findByText("users.bookingLinks.calendarNotBookable")).toBeTruthy();
+  });
+
+  it("names the calendar in the edit dialog while asking for another one", async () => {
+    await expandResourceLink();
+    await screen.findByText("QA Room");
+    fireEvent.click(screen.getByTitle("users.bookingLinks.editTitle"));
+
+    const select = (await screen.findByLabelText("users.bookingLinks.calendarUrl *")) as HTMLSelectElement;
+    expect(select.options[select.selectedIndex].textContent).toBe("QA Room");
+    expect(screen.getByText("users.bookingLinks.calendarUnavailable")).toBeTruthy();
+    expect(saveButton()).toHaveProperty("disabled", true);
+  });
+
+  it("does not flag a link on a bookable calendar", async () => {
+    mocks.api.getUserBookingLinks.mockResolvedValue([
+      { publicId: "abc", calendarUrl: "/calendars/alice/work", durationMinutes: 30, active: true, name: "bob on resource" },
+    ]);
+    await expandResourceLink();
+
+    expect(await screen.findByText("Work")).toBeTruthy();
+    expect(screen.queryByText("users.bookingLinks.calendarNotBookable")).toBeNull();
+  });
+});

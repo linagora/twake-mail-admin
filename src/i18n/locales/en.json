@@ -1291,6 +1291,7 @@
       "calendarUrl": "Calendar",
       "selectCalendar": "Select a calendar…",
       "calendarDeleted": "Calendar deleted",
+      "calendarNotBookable": "Not offered for booking links (resource or read-only calendar)",
       "calendarUnavailableOption": "Deleted or unavailable calendar",
       "calendarUnavailable": "This calendar no longer exists or cannot be booked: choose another one.",
       "durationMinutes": "Duration (minutes)",

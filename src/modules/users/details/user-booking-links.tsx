@@ -37,10 +37,35 @@ interface CalendarOption {
   label: string;
 }
 
+// A calendar of the user's listing, as a booking link row names it.
+interface ListedCalendar {
+  // Every calendarUrl a booking link may carry for this calendar
+  urls: string[];
+  label: string;
+  bookable: boolean;
+}
+
+// The booking-links API expects the CalDAV collection path without the
+// .json suffix used by the calendar listing's hrefs.
+function withoutJsonSuffix(href: string): string {
+  return href.replace(/\.json$/, "");
+}
+
 function calendarHref(calendar: UserCalendar): string {
-  // The booking-links API expects the CalDAV collection path without the
-  // .json suffix used by the calendar listing's self href.
-  return (calendar._links?.self?.href ?? "").replace(/\.json$/, "");
+  return withoutJsonSuffix(calendar._links?.self?.href ?? "");
+}
+
+// A delegated calendar is listed by its copy in the user's home, while the side
+// service also accepts the URL of its source, e.g. from the administrator of a
+// resource (issue #838): a link on either URL belongs to this calendar.
+function calendarUrls(calendar: UserCalendar): string[] {
+  return [calendar._links?.self?.href, calendar["calendarserver:delegatedsource"]]
+    .filter((href): href is string => !!href)
+    .map(withoutJsonSuffix);
+}
+
+function findListedCalendar(url: string, calendars: ListedCalendar[]): ListedCalendar | undefined {
+  return calendars.find((c) => c.urls.includes(url));
 }
 
 // A delegated calendar keeps the name of its source one (often "#default"): its owner tells it
@@ -57,17 +82,20 @@ function calendarLabel(calendar: UserCalendar, ownerEmails: Record<string, strin
 // booking-links API expects as calendarUrl. Falls back to a free-text input
 // when no calendar can be listed. An existing value that is not offered (its
 // calendar was deleted, or can no longer be booked) stays displayed but is
-// flagged: the admin must pick another calendar before saving.
+// flagged, by its name when it is still listed: the admin must pick another
+// calendar before saving.
 function CalendarSelect({
   id,
   value,
   onChange,
   options,
+  currentLabel,
 }: {
   id: string;
   value: string;
   onChange: (value: string) => void;
   options: CalendarOption[];
+  currentLabel?: string;
 }) {
   const { t } = useTranslation();
 
@@ -97,7 +125,7 @@ function CalendarSelect({
         className={`w-full mt-1 px-3 py-2 border rounded-md text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 ${unavailable ? "border-red-500" : ""}`}
       >
         <option value="">{t("users.bookingLinks.selectCalendar")}</option>
-        {unavailable && <option value={value} disabled>{t("users.bookingLinks.calendarUnavailableOption")}</option>}
+        {unavailable && <option value={value} disabled>{currentLabel ?? t("users.bookingLinks.calendarUnavailableOption")}</option>}
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}
@@ -248,7 +276,7 @@ function RulesEditor({
 
 function BookingLinkRow({
   link,
-  calendarOptions,
+  listedCalendars,
   calendarsListed,
   canEdit,
   canDelete,
@@ -262,7 +290,7 @@ function BookingLinkRow({
   onDuplicate,
 }: {
   link: BookingLink;
-  calendarOptions: CalendarOption[];
+  listedCalendars: ListedCalendar[];
   calendarsListed: boolean;
   canEdit: boolean;
   canDelete: boolean;
@@ -277,7 +305,7 @@ function BookingLinkRow({
 }) {
   const { t } = useTranslation();
   const rulesCount = link.availabilityRules?.length ?? 0;
-  const calendarName = calendarOptions.find((o) => o.value === link.calendarUrl)?.label;
+  const calendar = findListedCalendar(link.calendarUrl, listedCalendars);
 
   return (
     <div className="flex items-start gap-3 py-1">
@@ -302,11 +330,15 @@ function BookingLinkRow({
         {link.description && (
           <p className="text-xs text-gray-500 truncate" title={link.description}>{link.description}</p>
         )}
-        {calendarName === undefined && calendarsListed ? (
+        {calendar === undefined && calendarsListed ? (
           // The side service keeps the links of a deleted calendar: flag them so they can be repaired.
           <p className="text-xs text-red-500 truncate" title={link.calendarUrl}>{t("users.bookingLinks.calendarDeleted")}</p>
         ) : (
-          <p className="text-xs text-gray-400 truncate" title={link.calendarUrl}>{calendarName ?? link.calendarUrl}</p>
+          <p className="text-xs text-gray-400 truncate" title={link.calendarUrl}>{calendar?.label ?? link.calendarUrl}</p>
+        )}
+        {calendar && !calendar.bookable && (
+          // Created outside the console (e.g. through WebAdmin) on a calendar the dialogs do not offer (issue #27)
+          <p className="text-xs text-orange-600">{t("users.bookingLinks.calendarNotBookable")}</p>
         )}
         <p className="text-xs text-gray-400">
           {!link.active && (
@@ -454,11 +486,11 @@ export default function UserBookingLinks({ username, calendarsVersion }: Props) 
     open && canView && canViewCalendars && canRegisteredUsers ? fetchRegisteredUsers : null
   );
   const ownerEmails = buildOwnerEmailMap(allCalendars, registeredUsers);
-  // Full list, used only to resolve calendar names for display (a link may
-  // point to a calendar the user can no longer book on).
-  const calendarOptions: CalendarOption[] = allCalendars
-    .map((c) => ({ value: calendarHref(c), label: calendarLabel(c, ownerEmails, t) }))
-    .filter((o) => o.value);
+  // Full list, used only to name the calendar of each link (a link may point
+  // to a calendar the user cannot book on).
+  const listedCalendars: ListedCalendar[] = allCalendars
+    .map((c) => ({ urls: calendarUrls(c), label: calendarLabel(c, ownerEmails, t), bookable: isBookableCalendar(c, username) }))
+    .filter((c) => c.urls.length > 0);
   // Restricted list offered in the create/edit dropdowns: only calendars the
   // user can write to (owned or write-delegated), never resources.
   const bookableCalendarOptions: CalendarOption[] = allCalendars
@@ -666,7 +698,7 @@ export default function UserBookingLinks({ username, calendarsVersion }: Props) 
             <BookingLinkRow
               key={link.publicId}
               link={link}
-              calendarOptions={calendarOptions}
+              listedCalendars={listedCalendars}
               calendarsListed={calendarsData !== null}
               canEdit={canEdit}
               canDelete={canDelete}
@@ -801,6 +833,7 @@ export default function UserBookingLinks({ username, calendarsVersion }: Props) 
                   value={editForm.calendarUrl ?? ""}
                   onChange={(value) => setEditForm((f) => ({ ...f, calendarUrl: value }))}
                   options={bookableCalendarOptions}
+                  currentLabel={findListedCalendar(editForm.calendarUrl ?? "", listedCalendars)?.label}
                 />
               </div>
               <div>

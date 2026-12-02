@@ -163,3 +163,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent, fixing [issue #839](https://github.com/linagora/twake-mail-admin/issues/839), to be confirmed by chibenwa.
 - Why: domain names are case-insensitive and WebAdmin answers 204 to a `PUT` of an existing domain, so each spelling was sent and counted as "Created".
 - Scope: desktop and mobile, Domains page Import.
+
+## 2026-12-02, [UX] A booking link on a listed but unbookable calendar is named and flagged, not "Calendar deleted"
+
+- Decision: on the user page, Booking Links section, a link's calendar is found among the user's calendars by their self href or, for a delegated calendar, by the href of its source (`calendarserver:delegatedsource`), both without `.json`. A link whose calendar is found shows its name; when that calendar is not bookable (resource, read-only share: the rule of issue #27) an orange line "Not offered for booking links (resource or read-only calendar)" follows. "Calendar deleted" is kept for a link whose calendar matches none of them. The edit dialog shows such a calendar by its name in the disabled current option, still asking for a bookable one before Save. The create and edit dropdowns are unchanged (bookable calendars only, by their self href).
+- Decided by: agent, fixing [issue #838](https://github.com/linagora/twake-mail-admin/issues/838), to be confirmed by chibenwa. Whether the side service should refuse booking links on resource calendars is left to the maintainers.
+- Why: the side service accepts a link on the source URL of a resource calendar from its administrator (e.g. through WebAdmin), and the console used to report that existing calendar as deleted.
+- Scope: desktop and mobile, APPLICATION CALENDAR, user page, Booking Links section and its edit dialog.
