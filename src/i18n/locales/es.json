@@ -2015,6 +2015,8 @@
     }
   },
   "mailRepositories": {
+    "viewJsonMailNamed": "Ver el JSON del correo \"{{item}}\"",
+    "downloadMimeNamed": "Descargar el correo \"{{item}}\" (MIME)",
     "pathLabel": "Ruta del repositorio",
     "pathPlaceholder": "p. ej. mailRepo",
     "protocolLabel": "Protocolo",

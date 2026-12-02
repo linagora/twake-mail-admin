@@ -336,21 +336,22 @@ export default function MailRepositoryDetail() {
                       variant="link"
                       className="px-1 h-auto"
                       onClick={() => showMailJson(id!, mailKey, (json) => jsonDialog.show(mailKey, json))}
+                      aria-label={t("mailRepositories.viewJsonMailNamed", { item: mailKey })}
                     >
                       {t("common.viewJson")}
                     </Button>
                   )}
                   {canViewMail && (
-                    <a
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        downloadMail(id!, mailKey);
-                      }}
+                    // Runs a download, goes nowhere: a button, named after its mail like the other actions
+                    <button
+                      type="button"
+                      onClick={() => downloadMail(id!, mailKey)}
+                      title={t("mailRepositories.downloadTooltip")}
+                      aria-label={t("mailRepositories.downloadMimeNamed", { item: mailKey })}
                       className="hover:text-blue-500 hover:underline transition"
                     >
                       (MIME)
-                    </a>
+                    </button>
                   )}
                   {canPatchMail && (
                     <button

@@ -107,11 +107,12 @@ public class MailRepositoryDetailPage {
 
     /** "View JSON" of a row of the simple view: opens the JSON of the mail in a dialog. */
     public Locator viewJson(String key) {
-        return row(key).getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("View JSON").setExact(true));
+        return row(key).getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("View JSON of email \"" + key + "\"").setExact(true));
     }
 
+    /** "(MIME)" of a row of the simple view: downloads the mail, a button named after it. */
     public Locator mime(String key) {
-        return row(key).getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("(MIME)").setExact(true));
+        return row(key).getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Download email \"" + key + "\" (MIME)").setExact(true));
     }
 
     /** A mail action of a row of the simple view, {@code action} being one of the named action formats. */
