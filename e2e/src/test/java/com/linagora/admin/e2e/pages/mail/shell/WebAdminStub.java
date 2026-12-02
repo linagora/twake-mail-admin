@@ -1,11 +1,15 @@
 package com.linagora.admin.e2e.pages.mail.shell;
 
+import java.net.URI;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 
 import com.linagora.admin.e2e.backend.WebAdmin;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Request;
 import com.microsoft.playwright.Route;
 
 /**
@@ -61,11 +65,26 @@ public final class WebAdminStub {
                 return;
             }
             // Fetched from the test JVM: the browser alone knows how to resolve WebAdmin's host
-            java.net.URI uri = java.net.URI.create(route.request().url());
-            WebAdmin.Response response = webAdmin.get(uri.getRawPath() + (uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery()));
+            WebAdmin.Response response = webAdmin.get(pathAndQuery(route.request()));
             route.fulfill(new Route.FulfillOptions().setStatus(status == null ? response.status() : status)
                 .setHeaders(headers()).setBody(rewriter.apply(response.body())));
         });
+    }
+
+    /**
+     * Answers a held request with what WebAdmin answers to the same request once {@code rewriter} altered its
+     * path and query: sends what the browser would not, a value the admin app refuses to send for instance.
+     * Sent from the test JVM: the browser alone knows how to resolve WebAdmin's host.
+     */
+    public static void forwardRewritten(Route route, WebAdmin webAdmin, UnaryOperator<String> rewriter) {
+        Request request = route.request();
+        WebAdmin.Response response = webAdmin.send(request.method(), rewriter.apply(pathAndQuery(request)), request.postData());
+        route.fulfill(new Route.FulfillOptions().setStatus(response.status()).setHeaders(headers()).setBody(response.body()));
+    }
+
+    private static String pathAndQuery(Request request) {
+        URI uri = URI.create(request.url());
+        return uri.getRawPath() + Optional.ofNullable(uri.getRawQuery()).map(query -> "?" + query).orElse("");
     }
 
     /** Answers requests of {@code method} whose path matches with {@code status} and {@code body}, without reaching WebAdmin. */
