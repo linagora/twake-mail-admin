@@ -1407,7 +1407,15 @@
     "fromStepPlaceholder": "p. ej. MailboxUserDeletionTaskStep",
     "calendarFromStepPlaceholder": "p. ej. DavCalendarDeletionTaskStep",
     "advanced": "Avanzado: reanudar una eliminación interrumpida",
-    "fromStepHelp": "Solo para reanudar una eliminación que falló a medias: copie el nombre del paso de la tarea fallida."
+    "fromStepHelp": "Solo para reanudar una eliminación que falló a medias: copie el nombre del paso de la tarea fallida.",
+    "calendarSteps": {
+      "calendars": "Elimina los calendarios y eventos del usuario",
+      "contacts": "Elimina los contactos y libretas de direcciones del usuario",
+      "domainMembers": "Quita las fichas del usuario de la libreta «Miembros del dominio»",
+      "search": "Quita los eventos del usuario del índice de búsqueda",
+      "bookingLinks": "Elimina los enlaces de reserva del usuario",
+      "user": "Elimina el registro del usuario"
+    }
   },
   "restoreCriteria": {
     "addCriteria": "Añadir criterio",

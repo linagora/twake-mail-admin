@@ -1407,7 +1407,15 @@
     "fromStepPlaceholder": "z. B. MailboxUserDeletionTaskStep",
     "calendarFromStepPlaceholder": "z. B. DavCalendarDeletionTaskStep",
     "advanced": "Erweitert: unterbrochene Löschung fortsetzen",
-    "fromStepHelp": "Nur um eine abgebrochene Löschung fortzusetzen: Kopieren Sie den Schrittnamen aus der fehlgeschlagenen Aufgabe."
+    "fromStepHelp": "Nur um eine abgebrochene Löschung fortzusetzen: Kopieren Sie den Schrittnamen aus der fehlgeschlagenen Aufgabe.",
+    "calendarSteps": {
+      "calendars": "Löscht die Kalender und Termine des Benutzers",
+      "contacts": "Löscht die Kontakte und Adressbücher des Benutzers",
+      "domainMembers": "Entfernt die Kontaktkarten des Benutzers aus dem Adressbuch „Domänenmitglieder“",
+      "search": "Entfernt die Termine des Benutzers aus dem Suchindex",
+      "bookingLinks": "Löscht die Buchungslinks des Benutzers",
+      "user": "Löscht den Datensatz des Benutzers"
+    }
   },
   "restoreCriteria": {
     "addCriteria": "Kriterium hinzufügen",

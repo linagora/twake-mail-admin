@@ -178,6 +178,13 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: the side service now answers 404 and submits no task for an unknown mail, and `DELETE /unsentMails` refuses the selection filters with a 400.
 - Scope: desktop and mobile, APPLICATION CALENDAR, Unsent Mails page and unsent mail page, in every locale.
 
+## 2026-12-02, [UX] Calendar Delete user data suggests the side service steps and refreshes the user page once it ended
+
+- Decision: in the calendar Delete user data dialog, "Resume from step" stays free text and suggests, in their order of execution, `DavCalendarDeletionTaskStep`, `DavContactDeletionTaskStep`, `DavDomainMemberDeletionTaskStep`, `CalendarSearchDeletionTaskStep`, `BookingLinkDeletionTaskStep` and `OpenPaaSUserDeletionTaskStep`, each with what it deletes in the UI language; any other typed step is sent as-is. Once a deletion started from the user page is known to have ended (whatever its status), the Calendars, Address Books and Booking Links sections are read again and the registration is re-checked, so a user the deletion unregistered reads "not registered" with no reload. The confirmation text is unchanged: it already says the booking links are deleted. The task page still shows the per-step statuses only in the raw JSON, as for every other deletion step.
+- Decided by: agent, fixing [issue #856](https://github.com/linagora/twake-mail-admin/issues/856), to be confirmed by chibenwa.
+- Why: the side service now deletes the user's booking links in its own step, usable as `fromStep`; an older side service lacks it, hence suggestions rather than a closed list.
+- Scope: desktop and mobile, APPLICATION CALENDAR, user page, User Tasks Delete user data dialog and the sections it empties.
+  
 ## 2026-12-02, [UX] Each remove button of the team calendar Members dialog names its member
 
 - Decision: in the team calendar Members dialog, the − button of an existing member is announced "Remove <email>", and "Undo removal of <email>" once its removal is staged; the − button of a staged addition is announced "Remove <email>". The name is an `aria-label` built like the row's "Role of <email>" select, in every locale; the hover `title` stays the short "Remove" / "Undo removal".

@@ -1390,7 +1390,15 @@
     "fromStepPlaceholder": "e.g. MailboxUserDeletionTaskStep",
     "calendarFromStepPlaceholder": "e.g. DavCalendarDeletionTaskStep",
     "advanced": "Nâng cao: tiếp tục lần xóa bị gián đoạn",
-    "fromStepHelp": "Chỉ dùng để tiếp tục lần xóa bị lỗi giữa chừng: sao chép tên bước từ tác vụ bị lỗi."
+    "fromStepHelp": "Chỉ dùng để tiếp tục lần xóa bị lỗi giữa chừng: sao chép tên bước từ tác vụ bị lỗi.",
+    "calendarSteps": {
+      "calendars": "Xóa lịch và sự kiện của người dùng",
+      "contacts": "Xóa liên hệ và sổ địa chỉ của người dùng",
+      "domainMembers": "Xóa các thẻ của người dùng khỏi sổ địa chỉ \"Thành viên miền\"",
+      "search": "Xóa sự kiện của người dùng khỏi chỉ mục tìm kiếm",
+      "bookingLinks": "Xóa liên kết đặt lịch của người dùng",
+      "user": "Xóa bản ghi của người dùng"
+    }
   },
   "restoreCriteria": {
     "addCriteria": "Thêm tiêu chí",

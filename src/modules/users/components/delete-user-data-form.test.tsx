@@ -47,4 +47,28 @@ describe("delete user data form", () => {
     const field = screen.getByLabelText("deleteUserDataForm.fromStep");
     expect(document.getElementById(field.getAttribute("aria-describedby")!)?.textContent).toBe("deleteUserDataForm.fromStepHelp");
   });
+
+  it("offers no step when the caller gives none", () => {
+    render(<DeleteUserDataForm onChange={() => {}} />);
+    expect(screen.getByLabelText("deleteUserDataForm.fromStep").getAttribute("list")).toBeNull();
+    expect(document.querySelector("datalist")).toBeNull();
+  });
+
+  it("offers the given steps, in order, each with what it deletes", () => {
+    render(
+      <DeleteUserDataForm
+        onChange={() => {}}
+        steps={[{ name: "StepA", descriptionKey: "a.desc" }, { name: "StepB", descriptionKey: "b.desc" }]}
+      />,
+    );
+    const list = document.getElementById(screen.getByLabelText("deleteUserDataForm.fromStep").getAttribute("list")!)!;
+    expect([...list.querySelectorAll("option")].map((o) => [o.value, o.label])).toEqual([["StepA", "a.desc"], ["StepB", "b.desc"]]);
+  });
+
+  it("reports a step it does not offer, as typed", () => {
+    const steps: string[] = [];
+    render(<DeleteUserDataForm onChange={(step) => steps.push(step)} steps={[{ name: "StepA", descriptionKey: "a.desc" }]} />);
+    fireEvent.change(screen.getByLabelText("deleteUserDataForm.fromStep"), { target: { value: "UnknownStep" } });
+    expect(steps).toEqual(["UnknownStep"]);
+  });
 });
