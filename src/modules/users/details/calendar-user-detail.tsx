@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { Fragment, useCallback, useState } from "react";
 import { useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, UserPlus } from "lucide-react";
@@ -99,6 +99,13 @@ export default function CalendarUserDetail() {
   // The booking links show the name of their calendar: they re-read the calendars once the
   // Calendars section changed them.
   const [calendarsVersion, setCalendarsVersion] = useState(0);
+  // A data deletion removes the calendars, address books and booking links, and the user record
+  // once complete: the sections are mounted afresh and the registration is read again.
+  const [dataVersion, setDataVersion] = useState(0);
+  const handleDataDeleted = () => {
+    setDataVersion((v) => v + 1);
+    void refresh();
+  };
 
   return (
     <SectionsProvider page="user">
@@ -116,10 +123,12 @@ export default function CalendarUserDetail() {
 
       {!pending && isRegistered && (
         <>
-          <UserCalendars username={username!} onCalendarsChanged={() => setCalendarsVersion((v) => v + 1)} defaultOpen />
-          <UserAddressBooks username={username!} defaultOpen />
-          <UserBookingLinks username={username!} calendarsVersion={calendarsVersion} />
-          <CalendarUserTasks username={username!} />
+          <Fragment key={dataVersion}>
+            <UserCalendars username={username!} onCalendarsChanged={() => setCalendarsVersion((v) => v + 1)} defaultOpen />
+            <UserAddressBooks username={username!} defaultOpen />
+            <UserBookingLinks username={username!} calendarsVersion={calendarsVersion} />
+          </Fragment>
+          <CalendarUserTasks username={username!} onDataDeleted={handleDataDeleted} />
         </>
       )}
     </div>

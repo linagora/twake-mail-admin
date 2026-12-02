@@ -5,6 +5,7 @@ import DeleteUserDataForm from "../components/delete-user-data-form";
 import { useTaskCreatedToast } from "@/hooks/use-task-created-toast";
 import { useConfirm } from "@/hooks/use-confirm";
 import { deleteUserDataCommand, resumeStep } from "./user-task-commands";
+import { CALENDAR_DELETION_STEPS } from "./calendar-deletion-steps";
 import ConfirmTaskContent from "@/modules/common-tasks/components/confirm-task-content";
 import FormTaskContent from "@/modules/common-tasks/components/form-task-content";
 import ArchivalNotice from "@/modules/common-tasks/components/archival-notice";
@@ -28,12 +29,14 @@ const REPUBLISH_CONTACTS_PARAMS: TaskParam[] = [
 
 interface Props {
   username: string;
+  // Called once a data deletion started here has ended, for the page to re-read what it removed
+  onDataDeleted?: () => void;
 }
 
 // What the page counted of the user, for the summary of what a data deletion loses; unknown until loaded
 const countText = (count: unknown) => (typeof count === "number" ? String(count) : "—");
 
-export default function CalendarUserTasks({ username }: Props) {
+export default function CalendarUserTasks({ username, onDataDeleted }: Props) {
   const facts = useSectionFacts();
   const { t } = useTranslation();
   const toastTaskCreated = useTaskCreatedToast();
@@ -70,6 +73,7 @@ export default function CalendarUserTasks({ username }: Props) {
             <DeleteUserDataForm
               onChange={onChange}
               fromStepPlaceholderKey="deleteUserDataForm.calendarFromStepPlaceholder"
+              steps={CALENDAR_DELETION_STEPS}
             />
           )}
           buildCommand={(fromStep) => deleteUserDataCommand(username, fromStep)}
@@ -78,7 +82,7 @@ export default function CalendarUserTasks({ username }: Props) {
       ),
       action: async () => {
         const data = await deleteUserData(username, resumeStep(currentFromStep));
-        toastTaskCreated(data.taskId, undefined, taskTypeLabel(t, "DeleteUserDataTask"));
+        toastTaskCreated(data.taskId, undefined, taskTypeLabel(t, "DeleteUserDataTask"), () => onDataDeleted?.());
       },
     });
   };

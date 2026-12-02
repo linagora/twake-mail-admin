@@ -1405,7 +1405,15 @@
     "fromStepPlaceholder": "ex. MailboxUserDeletionTaskStep",
     "calendarFromStepPlaceholder": "ex. DavCalendarDeletionTaskStep",
     "advanced": "Avancé : reprendre une suppression interrompue",
-    "fromStepHelp": "Uniquement pour reprendre une suppression interrompue : copiez le nom de l'étape depuis la tâche en échec."
+    "fromStepHelp": "Uniquement pour reprendre une suppression interrompue : copiez le nom de l'étape depuis la tâche en échec.",
+    "calendarSteps": {
+      "calendars": "Supprime les calendriers et événements de l'utilisateur",
+      "contacts": "Supprime les contacts et carnets d'adresses de l'utilisateur",
+      "domainMembers": "Retire les fiches de l'utilisateur du carnet « Membres du domaine »",
+      "search": "Retire les événements de l'utilisateur de l'index de recherche",
+      "bookingLinks": "Supprime les liens de réservation de l'utilisateur",
+      "user": "Supprime la fiche de l'utilisateur"
+    }
   },
   "restoreCriteria": {
     "addCriteria": "Ajouter un critère",

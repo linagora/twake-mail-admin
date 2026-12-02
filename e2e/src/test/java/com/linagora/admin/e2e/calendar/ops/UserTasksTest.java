@@ -19,6 +19,7 @@ import com.linagora.admin.e2e.pages.calendar.ops.TaskDialog;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Route;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
 
 class UserTasksTest extends CalendarAdminE2ETest {
@@ -121,6 +122,9 @@ class UserTasksTest extends CalendarAdminE2ETest {
         Locator fromStep = dialog.root().getByLabel("Resume from step", new Locator.GetByLabelOptions().setExact(true));
         assertThat(fromStep).hasValue("");
         assertThat(fromStep).hasAttribute("placeholder", "e.g. DavCalendarDeletionTaskStep");
+        // The side service steps are offered, each with what it deletes
+        Locator bookingLinkStep = dialog.root().locator("datalist option[value='BookingLinkDeletionTaskStep']");
+        assertThat(bookingLinkStep).hasAttribute("label", "Deletes the user's booking links");
         // The preview follows the typed step; it is cleared so that the whole deletion below runs
         fromStep.fill("DavDomainMemberDeletionTaskStep");
         dialog.expectCommand("curl -XPOST /users/" + user + "?action=deleteData&fromStep=DavDomainMemberDeletionTaskStep");
@@ -137,6 +141,9 @@ class UserTasksTest extends CalendarAdminE2ETest {
         assertThat(webAdmin.awaitTask(taskId).path("status").asText()).isEqualTo("completed");
         assertThat(backend.registeredUser(user)).isNull();
         assertThat(webAdmin.get("/users/" + user + "/calendars").status()).isEqualTo(404);
+        // The page re-reads the user once it saw the task end (polled every 2 s), no reload
+        assertThat(app.main().getByText("This user is not registered"))
+            .isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(30_000));
 
         page.reload();
         assertThat(app.main().getByText("This user is not registered")).isVisible();

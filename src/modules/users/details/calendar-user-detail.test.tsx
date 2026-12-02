@@ -21,9 +21,20 @@ vi.mock("@/lib/apiClient", async (importOriginal) => ({
 vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast }) }));
 vi.mock("@/modules/domain-admin/domain-context", () => ({ useDomain: () => "" }));
-vi.mock("./calendar-user-tasks", () => ({ default: () => null }));
+const bookingLinksMounted = vi.hoisted(() => vi.fn());
+vi.mock("./calendar-user-tasks", () => ({
+  default: ({ onDataDeleted }: { onDataDeleted?: () => void }) => <button onClick={onDataDeleted}>data deletion ended</button>,
+}));
 vi.mock("./user-calendars", () => ({ default: () => null }));
-vi.mock("./user-booking-links", () => ({ default: () => null }));
+vi.mock("./user-booking-links", async () => {
+  const { useEffect } = await import("react");
+  return {
+    default: function BookingLinks() {
+      useEffect(() => bookingLinksMounted(), []);
+      return null;
+    },
+  };
+});
 vi.mock("./user-address-books", () => ({ default: () => null }));
 
 import CalendarUserDetail from "./calendar-user-detail";
@@ -167,5 +178,40 @@ describe("calendar user page of an address without account", () => {
 
     expect(await screen.findByText("Emma Martin · users.registration.registeredLine")).not.toBeNull();
     expect(screen.queryByText("users.noAccount.kind")).toBeNull();
+  });
+});
+
+describe("calendar user page after a data deletion", () => {
+  const EMMA = { id: "1", email: USERNAME, firstname: "Emma", lastname: "Martin" };
+
+  const renderPage = () => render(
+    <MemoryRouter initialEntries={[`/users/${USERNAME}`]}>
+      <ConfirmProvider>
+        <Routes>
+          <Route path="/users/:username" element={<CalendarUserDetail />} />
+        </Routes>
+      </ConfirmProvider>
+    </MemoryRouter>
+  );
+
+  it("reads the booking links again once the deletion ended", async () => {
+    api.getRegisteredUsers.mockResolvedValue([EMMA]);
+    renderPage();
+    await waitFor(() => expect(bookingLinksMounted).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByText("data deletion ended"));
+
+    await waitFor(() => expect(bookingLinksMounted).toHaveBeenCalledTimes(2));
+  });
+
+  it("tells the user is no longer registered once the deletion removed them", async () => {
+    api.getRegisteredUsers.mockResolvedValueOnce([EMMA]).mockResolvedValue([]);
+    renderPage();
+    await screen.findByText("Emma Martin · users.registration.registeredLine");
+
+    fireEvent.click(screen.getByText("data deletion ended"));
+
+    expect(await screen.findByText("users.registration.notRegistered")).not.toBeNull();
+    expect(screen.queryByText("data deletion ended")).toBeNull();
   });
 });

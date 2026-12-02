@@ -15,17 +15,18 @@ vi.mock("../api-client", () => api);
 vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast }) }));
 // Every route is allowed, so the created task would be followed through a real HTTP await call
-vi.mock("@/hooks/task-outcome", () => ({ followTask: vi.fn(async () => undefined) }));
+const followTask = vi.hoisted(() => vi.fn(async (): Promise<unknown> => undefined));
+vi.mock("@/hooks/task-outcome", () => ({ followTask }));
 
 import CalendarUserTasks from "./calendar-user-tasks";
 
 const USERNAME = "alice@open-paas.org";
 
-const renderTasks = () => {
+const renderTasks = (onDataDeleted?: () => void) => {
   render(
     <MemoryRouter>
       <ConfirmProvider>
-        <CalendarUserTasks username={USERNAME} />
+        <CalendarUserTasks username={USERNAME} onDataDeleted={onDataDeleted} />
       </ConfirmProvider>
     </MemoryRouter>
   );
@@ -151,6 +152,70 @@ describe("calendar user tasks: resuming a data deletion", () => {
     fireEvent.click(screen.getByRole("button", { name: "confirm.deleteUserData" }));
 
     await waitFor(() => expect(api.deleteUserData).toHaveBeenCalledWith(USERNAME, undefined));
+  });
+});
+
+describe("calendar user tasks: the steps of a data deletion", () => {
+  const offeredSteps = () => {
+    const list = document.getElementById(screen.getByLabelText("deleteUserDataForm.fromStep").getAttribute("list")!)!;
+    return [...list.querySelectorAll("option")].map((o) => [o.value, o.label]);
+  };
+
+  it("offers the side service steps in their order, the booking links before the user record", async () => {
+    renderTasks();
+    runTask("users.tasks.deleteData");
+    await screen.findByLabelText("confirm.typeToConfirm");
+
+    expect(offeredSteps()).toEqual([
+      ["DavCalendarDeletionTaskStep", "deleteUserDataForm.calendarSteps.calendars"],
+      ["DavContactDeletionTaskStep", "deleteUserDataForm.calendarSteps.contacts"],
+      ["DavDomainMemberDeletionTaskStep", "deleteUserDataForm.calendarSteps.domainMembers"],
+      ["CalendarSearchDeletionTaskStep", "deleteUserDataForm.calendarSteps.search"],
+      ["BookingLinkDeletionTaskStep", "deleteUserDataForm.calendarSteps.bookingLinks"],
+      ["OpenPaaSUserDeletionTaskStep", "deleteUserDataForm.calendarSteps.user"],
+    ]);
+  });
+
+  it("resumes from the booking links step", async () => {
+    api.deleteUserData.mockResolvedValueOnce({ taskId: "task-4" });
+    renderTasks();
+    runTask("users.tasks.deleteData");
+    await screen.findByLabelText("confirm.typeToConfirm");
+
+    fireEvent.change(screen.getByLabelText("deleteUserDataForm.fromStep"), { target: { value: "BookingLinkDeletionTaskStep" } });
+    expect(await screen.findByText(/action=deleteData&fromStep=BookingLinkDeletionTaskStep/)).not.toBeNull();
+    fireEvent.change(screen.getByLabelText("confirm.typeToConfirm"), { target: { value: USERNAME } });
+    fireEvent.click(screen.getByRole("button", { name: "confirm.deleteUserData" }));
+
+    await waitFor(() => expect(api.deleteUserData).toHaveBeenCalledWith(USERNAME, "BookingLinkDeletionTaskStep"));
+  });
+});
+
+describe("calendar user tasks: the page after a data deletion", () => {
+  const deleteData = async (onDataDeleted: () => void) => {
+    api.deleteUserData.mockResolvedValueOnce({ taskId: "task-5" });
+    renderTasks(onDataDeleted);
+    runTask("users.tasks.deleteData");
+    fireEvent.change(await screen.findByLabelText("confirm.typeToConfirm"), { target: { value: USERNAME } });
+    fireEvent.click(screen.getByRole("button", { name: "confirm.deleteUserData" }));
+    await waitFor(() => expect(followTask).toHaveBeenCalled());
+  };
+
+  it("is told once the deletion ended, to re-read what it removed", async () => {
+    followTask.mockResolvedValueOnce({ taskId: "task-5", status: "completed" });
+    const onDataDeleted = vi.fn();
+
+    await deleteData(onDataDeleted);
+
+    await waitFor(() => expect(onDataDeleted).toHaveBeenCalledTimes(1));
+  });
+
+  it("is not told while the end of the deletion is unknown", async () => {
+    const onDataDeleted = vi.fn();
+
+    await deleteData(onDataDeleted);
+
+    expect(onDataDeleted).not.toHaveBeenCalled();
   });
 });
 

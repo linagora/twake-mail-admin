@@ -1405,7 +1405,15 @@
     "fromStepPlaceholder": "e.g. MailboxUserDeletionTaskStep",
     "calendarFromStepPlaceholder": "e.g. DavCalendarDeletionTaskStep",
     "advanced": "Advanced: resume an interrupted deletion",
-    "fromStepHelp": "Only to resume a deletion that failed midway: copy the step name from the failed task."
+    "fromStepHelp": "Only to resume a deletion that failed midway: copy the step name from the failed task.",
+    "calendarSteps": {
+      "calendars": "Deletes the user's calendars and events",
+      "contacts": "Deletes the user's contacts and address books",
+      "domainMembers": "Removes the user's cards from the \"Domain members\" address book",
+      "search": "Removes the user's events from the search index",
+      "bookingLinks": "Deletes the user's booking links",
+      "user": "Deletes the user's record"
+    }
   },
   "restoreCriteria": {
     "addCriteria": "Add criterion",

@@ -177,3 +177,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #857](https://github.com/linagora/twake-mail-admin/issues/857), following twake-calendar-side-service [a043976](https://github.com/linagora/twake-calendar-side-service/commit/a04397662d64bf86c01e32a636073bd0c12c42d2).
 - Why: the side service now answers 404 and submits no task for an unknown mail, and `DELETE /unsentMails` refuses the selection filters with a 400.
 - Scope: desktop and mobile, APPLICATION CALENDAR, Unsent Mails page and unsent mail page, in every locale.
+
+## 2026-12-02, [UX] Calendar Delete user data suggests the side service steps and refreshes the user page once it ended
+
+- Decision: in the calendar Delete user data dialog, "Resume from step" stays free text and suggests, in their order of execution, `DavCalendarDeletionTaskStep`, `DavContactDeletionTaskStep`, `DavDomainMemberDeletionTaskStep`, `CalendarSearchDeletionTaskStep`, `BookingLinkDeletionTaskStep` and `OpenPaaSUserDeletionTaskStep`, each with what it deletes in the UI language; any other typed step is sent as-is. Once a deletion started from the user page is known to have ended (whatever its status), the Calendars, Address Books and Booking Links sections are read again and the registration is re-checked, so a user the deletion unregistered reads "not registered" with no reload. The confirmation text is unchanged: it already says the booking links are deleted. The task page still shows the per-step statuses only in the raw JSON, as for every other deletion step.
+- Decided by: agent, fixing [issue #856](https://github.com/linagora/twake-mail-admin/issues/856), to be confirmed by chibenwa.
+- Why: the side service now deletes the user's booking links in its own step, usable as `fromStep`; an older side service lacks it, hence suggestions rather than a closed list.
+- Scope: desktop and mobile, APPLICATION CALENDAR, user page, User Tasks Delete user data dialog and the sections it empties.

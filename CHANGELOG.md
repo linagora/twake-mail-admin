@@ -41,6 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Warnings before adding a team mailbox member or extra sender from another domain. Folder names with an empty hierarchy part are refused (#547, #548, #549).
 - Regex mappings explain the RE2 limits and warn while typing.
 - The calendar Delete user data dialog supports the `DavDomainMemberDeletionTaskStep` step (#591).
+- The calendar Delete user data dialog suggests the side service deletion steps, `BookingLinkDeletionTaskStep` included, and the user page is read again once the deletion ended (#856).
 - The delete confirmation for a registered user states that their calendar delegations are revoked (#590).
 - Calendar resources: all 40 icons of the side service are available (#409).
 - Domain contacts explain the two address books (#452).

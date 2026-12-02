@@ -1405,7 +1405,15 @@
     "fromStepPlaceholder": "ad es. MailboxUserDeletionTaskStep",
     "calendarFromStepPlaceholder": "ad es. DavCalendarDeletionTaskStep",
     "advanced": "Avanzate: riprendi un'eliminazione interrotta",
-    "fromStepHelp": "Solo per riprendere un'eliminazione interrotta: copia il nome del passo dall'attività fallita."
+    "fromStepHelp": "Solo per riprendere un'eliminazione interrotta: copia il nome del passo dall'attività fallita.",
+    "calendarSteps": {
+      "calendars": "Elimina i calendari e gli eventi dell'utente",
+      "contacts": "Elimina i contatti e le rubriche dell'utente",
+      "domainMembers": "Rimuove le schede dell'utente dalla rubrica «Membri del dominio»",
+      "search": "Rimuove gli eventi dell'utente dall'indice di ricerca",
+      "bookingLinks": "Elimina i link di prenotazione dell'utente",
+      "user": "Elimina il record dell'utente"
+    }
   },
   "restoreCriteria": {
     "addCriteria": "Aggiungi criterio",
