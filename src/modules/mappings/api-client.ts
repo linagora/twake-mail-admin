@@ -72,6 +72,14 @@ export const deleteDomainMapping = async (
   });
 };
 
+// A domain alias is removed from the domain it points to: /domainMappings only removes "Domain" mappings
+export const deleteDomainAliasMapping = async (
+  aliasDomain: string,
+  domain: string
+): Promise<void> => {
+  await apiClient.delete(`/domains/${encodeURIComponent(domain)}/aliases/${encodeURIComponent(aliasDomain)}`);
+};
+
 export const createRegexMapping = async (
   mappingSource: string,
   regex: string

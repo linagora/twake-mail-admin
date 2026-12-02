@@ -6,7 +6,7 @@ vi.mock("@/lib/apiClient", () => ({
   apiClient: { get: vi.fn(), post: vi.fn(), put: http.put, patch: vi.fn(), delete: http.delete },
 }));
 
-import { createDomainMapping, deleteDomainMapping } from "./api-client";
+import { createDomainMapping, deleteDomainAliasMapping, deleteDomainMapping } from "./api-client";
 
 describe("domain mappings", () => {
   beforeEach(() => {
@@ -27,6 +27,11 @@ describe("domain mappings", () => {
       data: "example.com",
       headers: { "Content-Type": "text/plain" },
     });
+  });
+
+  it("removes a domain alias from the aliases of the domain it points to", async () => {
+    await deleteDomainAliasMapping("example.org", "example.com");
+    expect(http.delete).toHaveBeenCalledWith("/domains/example.com/aliases/example.org");
   });
 
   it("propagates removal errors", async () => {
