@@ -194,7 +194,9 @@ class CommonTasksTest extends CalendarAdminE2ETest {
         assertThat(dialog.cancelButton()).isDisabled();
         page.unroute(alarms);
         Route route = held.get();
-        route.resume(new Route.ResumeOptions().setUrl(route.request().url().replace("eventsPerSecond=40", "eventsPerSecond=abc")));
+        // A cross origin request cannot be resumed on another URL: the driver sends the refused one
+        String refused = webAdmin.driverUrlOf(route.request().url()).replace("eventsPerSecond=40", "eventsPerSecond=abc");
+        route.fulfill(new Route.FulfillOptions().setResponse(route.fetch(new Route.FetchOptions().setUrl(refused))));
 
         assertThat(dialog.error()).containsText("Illegal value supplied for query parameter 'eventsPerSecond', expecting an integer");
         assertThat(dialog.root()).isVisible();
