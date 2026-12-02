@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { RefreshCw, Trash2, Download, Clock, AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useFetchData } from "@/hooks/use-fetch-data";
@@ -7,7 +7,13 @@ import { useToast } from "@/hooks/use-toast";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
 import ErrorDisplayer from "@/components/custom/error-displayer";
-import { getUnsentMail, deleteUnsentMail, resendUnsentMail, downloadUnsentMail } from "../api-client";
+import {
+  getUnsentMail,
+  deleteUnsentMail,
+  resendUnsentMail,
+  downloadUnsentMail,
+  isUnsentMailGone,
+} from "../api-client";
 import type { UnsentMail } from "../types";
 import { currentLocale } from "@/i18n/locale";
 import Header from "@/components/custom/header";
@@ -18,6 +24,7 @@ export default function UnsentMailDetail() {
   const { toast } = useToast();
   const confirm = useConfirm();
   const { id } = useParams();
+  const navigate = useNavigate();
   const breadcrumbs = useBreadcrumbs();
   const canResend = useIsAllowed("POST", "/unsentMails/{id}");
   const canDelete = useIsAllowed("DELETE", "/unsentMails/{id}");
@@ -40,6 +47,11 @@ export default function UnsentMailDetail() {
         description: `Task ${taskId}`,
       });
     } catch (err) {
+      if (isUnsentMailGone(err)) {
+        toast({ title: t("unsentMails.mailGone") });
+        navigate("/unsent-mails");
+        return;
+      }
       toast({ title: t("unsentMails.errorResending"), description: <ErrorDisplayer error={err} /> });
     }
   };

@@ -2340,6 +2340,7 @@
     "deleted": "Mail supprimé",
     "errorDeleting": "Erreur lors de la suppression du mail",
     "errorResending": "Erreur lors du renvoi du mail",
+    "mailGone": "Ce mail non envoyé n'existe plus (déjà renvoyé ou supprimé)",
     "errorDownloading": "Erreur lors du téléchargement du mail",
     "taskSubmitted": "Tâche de renvoi soumise",
     "deleteTaskSubmitted": "Tâche de suppression soumise",

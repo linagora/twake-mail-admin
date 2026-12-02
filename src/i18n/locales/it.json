@@ -2340,6 +2340,7 @@
     "deleted": "Email eliminata",
     "errorDeleting": "Errore durante l'eliminazione dell'email",
     "errorResending": "Errore durante il reinvio dell'email",
+    "mailGone": "Questa email non inviata non esiste più (già reinviata o eliminata)",
     "errorDownloading": "Errore durante il download dell'email",
     "taskSubmitted": "Attività di reinvio inviata",
     "deleteTaskSubmitted": "Attività di eliminazione inviata",

@@ -2312,6 +2312,7 @@
     "deleted": "Đã xóa thư",
     "errorDeleting": "Lỗi khi xóa thư",
     "errorResending": "Lỗi khi gửi lại thư",
+    "mailGone": "Thư chưa gửi này không còn tồn tại (đã gửi lại hoặc đã xóa)",
     "errorDownloading": "Lỗi khi tải thư",
     "taskSubmitted": "Đã tạo tác vụ gửi lại",
     "deleteTaskSubmitted": "Đã tạo tác vụ xóa",

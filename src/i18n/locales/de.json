@@ -2338,6 +2338,7 @@
     "deleted": "E-Mail gelöscht",
     "errorDeleting": "Fehler beim Löschen der E-Mail",
     "errorResending": "Fehler beim erneuten Senden der E-Mail",
+    "mailGone": "Diese nicht gesendete E-Mail existiert nicht mehr (bereits erneut gesendet oder gelöscht)",
     "errorDownloading": "Fehler beim Herunterladen der E-Mail",
     "taskSubmitted": "Aufgabe zum erneuten Senden übermittelt",
     "deleteTaskSubmitted": "Löschaufgabe übermittelt",

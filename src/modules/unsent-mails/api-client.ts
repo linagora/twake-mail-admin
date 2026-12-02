@@ -48,6 +48,13 @@ export const deleteAllUnsentMails = async (
   return apiClient.post<any, TaskResponse>(`/unsentMails?${params.toString()}`);
 };
 
+/**
+ * The resend of a single mail answers 404, and submits no task, when the mail
+ * is gone: already resent or deleted since the page was loaded.
+ */
+export const isUnsentMailGone = (error: unknown): boolean =>
+  (error as { response?: { status?: number } })?.response?.status === 404;
+
 export const resendUnsentMail = async (id: string): Promise<TaskResponse> => {
   return apiClient.post<any, TaskResponse>(
     `/unsentMails/${encodeURIComponent(id)}?action=resend`

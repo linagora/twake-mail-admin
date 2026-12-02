@@ -17,6 +17,7 @@ import {
   resendAllUnsentMails,
   resendUnsentMail,
   downloadUnsentMail,
+  isUnsentMailGone,
 } from "./api-client";
 import { bulkSelection, matchesFilters } from "./filters";
 import type { UnsentMailId, UnsentMail } from "./types";
@@ -152,11 +153,25 @@ export default function UnsentMailsList() {
       toastTaskCreated(taskId, t("unsentMails.taskSubmitted"), resendUnsentMailLabel(t));
       refresh();
     } catch (err) {
+      if (isUnsentMailGone(err)) {
+        toast({ title: t("unsentMails.mailGone") });
+        forgetMail(id);
+        return;
+      }
       toast({
         title: t("unsentMails.errorResending"),
         description: <ErrorDisplayer error={err} />,
       });
     }
+  };
+
+  const forgetMail = (id: string) => {
+    setMails((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+    refresh();
   };
 
   const handleDelete = async (id: string, e: MouseEvent) => {
@@ -172,12 +187,7 @@ export default function UnsentMailsList() {
     try {
       await deleteUnsentMail(id);
       toast({ title: t("unsentMails.deleted") });
-      setMails((prev) => {
-        const next = { ...prev };
-        delete next[id];
-        return next;
-      });
-      refresh();
+      forgetMail(id);
     } catch (err) {
       toast({
         title: t("unsentMails.errorDeleting"),

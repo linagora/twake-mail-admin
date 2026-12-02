@@ -2339,6 +2339,7 @@
     "deleted": "Mail deleted",
     "errorDeleting": "Error deleting mail",
     "errorResending": "Error resending mail",
+    "mailGone": "This unsent mail no longer exists (already resent or deleted)",
     "errorDownloading": "Error downloading mail",
     "taskSubmitted": "Resend task submitted",
     "deleteTaskSubmitted": "Deletion task submitted",
