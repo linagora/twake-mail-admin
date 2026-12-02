@@ -193,9 +193,10 @@ class CommonTasksTest extends CalendarAdminE2ETest {
         dialog.confirmButton().click();
         assertThat(dialog.confirmButton()).isDisabled();
         assertThat(dialog.cancelButton()).isDisabled();
-        page.unroute(alarms);
-        // The admin app no longer sends a refused rate: the test sends it in place of the browser
+        // The admin app no longer sends a refused rate: the test sends it in place of the browser.
+        // Answered before unrouting: unroute lets a held request go on to the server as it is
         WebAdminStub.forwardRewritten(held.get(), webAdmin, request -> request.replace("eventsPerSecond=40", "eventsPerSecond=abc"));
+        page.unroute(alarms);
 
         assertThat(dialog.error()).containsText("Illegal value supplied for query parameter 'eventsPerSecond', expecting an integer");
         assertThat(dialog.root()).isVisible();
