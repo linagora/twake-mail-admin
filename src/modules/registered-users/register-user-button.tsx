@@ -7,7 +7,7 @@ import { useCheckUserExists } from "@/hooks/use-check-user-exists";
 import { useToast } from "@/hooks/use-toast";
 import { createRegisteredUser } from "./api-client";
 import { RegisteredUser } from "./types";
-import { defaultRegisteredUserNames, validateRegisteredUserNames } from "./validation";
+import { defaultRegisteredUserNames, isRegistered, validateRegisteredUserNames } from "./validation";
 import { RegisterUserForm } from "./register-user-form";
 import { AccountLine, AccountState } from "./account-line";
 import UserSuggestInput from "@/components/custom/user-suggest-input";
@@ -17,10 +17,6 @@ interface Props {
   domain?: string;
   onRegistered: () => void;
 }
-
-// The DAV server refuses to register a user twice: tell it before sending
-const isRegistered = (registered: RegisteredUser[], email: string) =>
-  registered.some((u) => (u.email ?? "").toLowerCase() === email.toLowerCase());
 
 /** "Register a user", next to the search: the account, then its names, in one modal. */
 export default function RegisterUserButton({ registered, domain, onRegistered }: Props) {

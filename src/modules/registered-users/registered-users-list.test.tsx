@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { ConfirmProvider } from "@/components/custom/confirm-provider";
 
 const CHARLOTTE = { id: "6ad1aa3f53839e067b41b8c3", email: "charlotte@open-paas.org", firstname: "Charlotte", lastname: "QA" };
+const ALICE = { id: "7be2bb4064940f178c52c9d4", email: "alice@open-paas.org", firstname: "Alice", lastname: "QA" };
 
 const api = vi.hoisted(() => ({
   getRegisteredUsers: vi.fn(),
@@ -102,6 +103,36 @@ describe("Edit registered user dialog", () => {
     expect(screen.getByText("common.userExists")).not.toBeNull();
     confirmDialog();
     await waitFor(() => expect(api.updateRegisteredUser).toHaveBeenCalledWith(CHARLOTTE.id, { email: "charlie@open-paas.org", firstname: "Charlotte", lastname: "QA" }, undefined));
+  });
+
+  it.each([ALICE.email, " Alice@Open-Paas.org "])("tells that %s is already registered and keeps Confirm disabled", async (typed) => {
+    userStatus.current = "exists";
+    api.getRegisteredUsers.mockResolvedValue([CHARLOTTE, ALICE]);
+    render(
+      <MemoryRouter>
+        <ConfirmProvider>
+          <RegisteredUsersList />
+        </ConfirmProvider>
+      </MemoryRouter>
+    );
+    fireEvent.click((await screen.findAllByTitle("registeredUsers.editTooltip"))[1]);
+    await screen.findByText("registeredUsers.editTitle");
+    fireEvent.change(input("registeredUsers.email"), { target: { value: typed } });
+
+    expect(screen.getByText("registeredUsers.alreadyRegistered")).not.toBeNull();
+    expect(screen.queryByText("common.userExists")).toBeNull();
+    expect((screen.getByText("common.confirm").closest("button") as HTMLButtonElement).disabled).toBe(true);
+    confirmDialog();
+    expect(api.updateRegisteredUser).not.toHaveBeenCalled();
+  });
+
+  it("does not tell the user's own e-mail as already registered", async () => {
+    await openEditDialog();
+    fireEvent.change(input("registeredUsers.email"), { target: { value: "other@open-paas.org" } });
+    fireEvent.change(input("registeredUsers.email"), { target: { value: "Charlotte@Open-Paas.org" } });
+
+    expect(screen.queryByText("registeredUsers.alreadyRegistered")).toBeNull();
+    expect((screen.getByText("common.confirm").closest("button") as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("does not check the unchanged e-mail of the user", async () => {
