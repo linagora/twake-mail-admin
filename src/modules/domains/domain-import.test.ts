@@ -17,6 +17,10 @@ describe("parseDomainList", () => {
   it("drops duplicates", () => {
     expect(parseDomainList("a.com\na.com")).toEqual(["a.com"]);
   });
+
+  it("drops duplicates whatever their case, keeping the first spelling", () => {
+    expect(parseDomainList("QA-ANL1.ORG\r\nqa-anl1.org\r\nb.com\r\nQa-Anl1.Org\r\n")).toEqual(["QA-ANL1.ORG", "b.com"]);
+  });
 });
 
 describe("importDomains", () => {
@@ -37,5 +41,23 @@ describe("importDomains", () => {
       total: 3,
     });
     expect(onProgress.mock.calls.map(([progress]) => progress.processed)).toEqual([1, 2, 3]);
+  });
+
+  it("counts a domain created earlier in the same import as already existing", async () => {
+    const create = vi.fn<(domain: string) => Promise<void>>().mockResolvedValue(undefined);
+
+    const result = await importDomains(["QA.org", "qa.org"], [], create, vi.fn());
+
+    expect(create.mock.calls.map(([domain]) => domain)).toEqual(["QA.org"]);
+    expect(result).toMatchObject({ created: 1, alreadyExisting: 1, failures: [] });
+  });
+
+  it("does not count a domain whose creation failed as existing", async () => {
+    const create = vi.fn().mockRejectedValueOnce(new Error("boom")).mockResolvedValueOnce(undefined);
+
+    const result = await importDomains(["qa.org", "QA.org"], [], create, vi.fn());
+
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(result).toMatchObject({ created: 1, alreadyExisting: 0, failures: [{ domain: "qa.org", reason: "boom" }] });
   });
 });
