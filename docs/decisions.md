@@ -149,3 +149,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #834](https://github.com/linagora/twake-mail-admin/issues/834), following twake-calendar-side-service [1ecbe28](https://github.com/linagora/twake-calendar-side-service/commit/1ecbe28f2333445942d74b819cf99d971558ab64); hiding Reapply while the form is dirty, and Retry offered on 500 only, chosen by agent (PR for #834), to be confirmed by chibenwa.
 - Why: `userSearchMode` now sets the Sabre ACL of the domain's `domain-members` address book, existing books are not migrated, and a 500 can now mean the ACL could not be applied.
 - Scope: desktop and mobile, APPLICATION CALENDAR, calendar domain page and domain admin Calendar Settings page, domain Tasks, Domain contacts, Common Tasks. The profile editor gains the action `reapply` of the Settings section.
+
+## 2026-12-02, [UX] The resend of one unsent mail is named apart from the resend of all, and the unsent mail tasks label their details
+
+- Decision: a `resend-unsent-mails` task whose `additionalInformation.unsentMailId` is set reads "Resend unsent mail" (Tasks list, task dialog and page, cancel confirmation, and the toast of the per-row Resend of the Unsent Mails page), with the mail id as its target, linked to `/unsent-mails/mail/<id>`; without it, it still reads "Resend all unsent mails". The details of the resend and deletion of unsent mails are labelled: Sent mails, Deleted mails, Failed mails, Unsent mail (linked), Sender, Recipient, Limit; the `failedCount` label is scoped to these two task types.
+- Decided by: agent, fixing [issue #841](https://github.com/linagora/twake-mail-admin/issues/841), to be confirmed by chibenwa.
+- Why: the Twake Calendar side service uses one task type for the bulk and the single-mail resend; the single one read "Resend all unsent mails" while its toast said "Resend mail", and its details showed the raw keys.
+- Scope: desktop and mobile, APPLICATION CALENDAR, Tasks list, task dialog and page, Unsent Mails page, in every locale.

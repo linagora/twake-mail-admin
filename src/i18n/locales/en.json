@@ -1544,8 +1544,12 @@
       "failedTeamMailboxes": "Team mailboxes that failed",
       "failedTeamMailboxesRetried": "The next run tries them again.",
       "indexedSpaces": "Spaces indexed",
-      "teamMailbox": "Team mailbox",
-      "processedTeamMailboxes": "Team mailboxes processed"
+      "processedTeamMailboxes": "Team mailboxes processed",
+      "sentMailCount": "Sent mails",
+      "failedMailCount": "Failed mails",
+      "deletedMailCount": "Deleted mails",
+      "unsentMail": "Unsent mail",
+      "limit": "Limit"
     },
     "cancelTarget": " for {{target}}",
     "targetCalendar": {
@@ -2463,7 +2467,8 @@
     "twakeSpacePurge": "Twake Space purge",
     "twakeSpaceReindex": "Twake Space reindex",
     "recomputeTeamMailboxQuotas": "Recompute team mailbox quotas",
-    "teamMailboxRestoreDeleted": "Restore team mailbox deleted messages"
+    "teamMailboxRestoreDeleted": "Restore team mailbox deleted messages",
+    "resendUnsentMail": "Resend unsent mail"
   },
   "twakeSpace": {
     "organizationIdOptional": "Organization ID (optional)",

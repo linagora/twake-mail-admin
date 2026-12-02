@@ -117,6 +117,16 @@ describe("task targets", () => {
     expect(taskName(t, expire({ mailbox: "Archive", user: null }))).toBe("taskTypes.expireMailbox");
   });
 
+  it("names the resend of one unsent mail apart from the resend of all, after its mail", () => {
+    const resendOne = task("resend-unsent-mails", { sentCount: 0, failedCount: 1, unsentMailId: "qa-mail-1", sender: null });
+    expect(taskName(t, resendOne)).toBe("taskTypes.resendUnsentMail");
+    expect(taskTargetInfo(resendOne)).toEqual({ kind: "unsentMail", value: "qa-mail-1" });
+    expect(taskHeading(t, resendOne)).toBe("taskTypes.resendUnsentMail — qa-mail-1");
+    const resendAll = task("resend-unsent-mails", { sentCount: 3, failedCount: 0, unsentMailId: null, sender: "alice@example.com" });
+    expect(taskHeading(t, resendAll)).toBe("unsentMails.resendAllTitle");
+    expect(taskName(t, task("delete-unsent-mails", { deletedCount: 2, unsentMailId: "x" }))).toBe("unsentMails.deleteAllTitle");
+  });
+
   it("names a rename after the user it was started from", () => {
     expect(taskTargetInfo(task("UsernameChangeTask", { oldUser: "bob@example.com", newUser: "robert@example.com" })))
       .toEqual({ kind: "user", value: "bob@example.com" });

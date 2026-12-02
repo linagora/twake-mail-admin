@@ -1545,7 +1545,7 @@
       "failedReprocessedMailCount": "Сообщений не переиндексировано",
       "restoredCount": "Восстановлено сообщений",
       "failedRestoreCount": "Сообщений не восстановлено",
-      "teamMailbox": "Командный ящик",
+      "teamMailbox": "Командный почтовый ящик",
       "appliedTemplates": "Применено шаблонов",
       "skippedTemplates": "Пропущено шаблонов",
       "removedTemplates": "Удалено шаблонов",
@@ -1557,8 +1557,12 @@
       "failedTeamMailboxes": "Командные ящики с ошибкой",
       "failedTeamMailboxesRetried": "Следующий запуск попробует их снова.",
       "indexedSpaces": "Проиндексировано пространств",
-      "teamMailbox": "Командный почтовый ящик",
-      "processedTeamMailboxes": "Обработано командных ящиков"
+      "processedTeamMailboxes": "Обработано командных ящиков",
+      "sentMailCount": "Отправленные письма",
+      "failedMailCount": "Письма с ошибкой",
+      "deletedMailCount": "Удалённые письма",
+      "unsentMail": "Неотправленное письмо",
+      "limit": "Лимит"
     },
     "cancelTarget": " для {{target}}",
     "targetCalendar": {
@@ -2481,7 +2485,8 @@
     "twakeSpacePurge": "Очистка Twake Space",
     "twakeSpaceReindex": "Переиндексация Twake Space",
     "recomputeTeamMailboxQuotas": "Пересчитать квоты командных почтовых ящиков",
-    "teamMailboxRestoreDeleted": "Восстановление удалённых сообщений командного ящика"
+    "teamMailboxRestoreDeleted": "Восстановление удалённых сообщений командного ящика",
+    "resendUnsentMail": "Повторно отправить неотправленное письмо"
   },
   "twakeSpace": {
     "organizationIdOptional": "ID организации (необязательно)",

@@ -1545,8 +1545,12 @@
       "failedTeamMailboxes": "Caselle di team non riuscite",
       "failedTeamMailboxesRetried": "La prossima esecuzione le riprova.",
       "indexedSpaces": "Spazi indicizzati",
-      "teamMailbox": "Casella di team",
-      "processedTeamMailboxes": "Caselle di team elaborate"
+      "processedTeamMailboxes": "Caselle di team elaborate",
+      "sentMailCount": "Mail inviate",
+      "failedMailCount": "Mail non riuscite",
+      "deletedMailCount": "Mail eliminate",
+      "unsentMail": "Mail non inviata",
+      "limit": "Limite"
     },
     "cancelTarget": " per {{target}}",
     "targetCalendar": {
@@ -2464,7 +2468,8 @@
     "twakeSpacePurge": "Pulizia Twake Space",
     "twakeSpaceReindex": "Reindicizzazione Twake Space",
     "recomputeTeamMailboxQuotas": "Ricalcola le quote delle caselle di team",
-    "teamMailboxRestoreDeleted": "Ripristina i messaggi eliminati di una casella di team"
+    "teamMailboxRestoreDeleted": "Ripristina i messaggi eliminati di una casella di team",
+    "resendUnsentMail": "Reinvia mail non inviata"
   },
   "twakeSpace": {
     "organizationIdOptional": "ID organizzazione (facoltativo)",

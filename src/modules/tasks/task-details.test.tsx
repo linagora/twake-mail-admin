@@ -231,6 +231,28 @@ describe("task summary: what a calendar task worked on", () => {
     renderDetails({ targetUser: "alice@open-paas.org", archivedEventCount: 0 });
     expect(screen.getByRole("link", { name: "alice@open-paas.org" }).getAttribute("href")).toBe("/users/user/alice%40open-paas.org");
   });
+
+  it("labels the counters of the resend of one unsent mail and links its mail", () => {
+    const grid = renderTaskOfType("resend-unsent-mails", {
+      type: "resend-unsent-mails", sentCount: 0, failedCount: 1, unsentMailId: "qa-mail-1", sender: null, recipient: null, limit: null,
+    });
+    expect(grid.textContent).toContain("tasks.info.sentMailCount0");
+    expect(grid.textContent).toContain("tasks.info.failedMailCount1");
+    expect(grid.textContent).toContain("tasks.info.unsentMail");
+    expect(grid.textContent).not.toMatch(/sentCount|failedCount|unsentMailId|sender|recipient|limit/);
+    expect(screen.getByRole("link", { name: "qa-mail-1" }).getAttribute("href")).toBe("/unsent-mails/mail/qa-mail-1");
+  });
+
+  it("labels the counters and filters of the deletion of the unsent mails", () => {
+    const grid = renderTaskOfType("delete-unsent-mails", {
+      type: "delete-unsent-mails", deletedCount: 4, failedCount: 0, sender: "alice@example.com", recipient: null, limit: 10,
+    });
+    expect(grid.textContent).toContain("tasks.info.deletedMailCount4");
+    expect(grid.textContent).toContain("tasks.info.failedMailCount0");
+    expect(grid.textContent).toContain("unsentMails.senderalice@example.com");
+    expect(grid.textContent).toContain("tasks.info.limit10");
+    expect(grid.textContent).not.toMatch(/deletedCount|failedCount|recipient/);
+  });
 });
 
 describe("task summary: the type of a Trash or Spam cleanup", () => {
