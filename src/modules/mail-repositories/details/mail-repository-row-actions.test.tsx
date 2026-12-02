@@ -90,6 +90,16 @@ describe("mail repository: row buttons and their confirmations", () => {
     expect(remove.getAttribute("title")).toBe("mailRepositories.deleteMailTooltip");
   });
 
+  it("names View JSON and the MIME download after their mail, the download being a button", async () => {
+    renderAt(`/mail-repositories/repository/${encodeURIComponent(REPOSITORY)}`);
+
+    const viewJson = await screen.findByRole("button", { name: named("viewJsonMailNamed") });
+    const mime = screen.getByRole("button", { name: named("downloadMimeNamed") });
+    expect(viewJson.textContent).toBe("common.viewJson");
+    expect(mime.textContent).toBe("(MIME)");
+    expect(screen.queryByRole("link", { name: "(MIME)" })).toBeNull();
+  });
+
   it("names the mail and its repository in the confirmations", async () => {
     renderAt(`/mail-repositories/repository/${encodeURIComponent(REPOSITORY)}`);
 

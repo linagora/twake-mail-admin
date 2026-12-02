@@ -1998,6 +1998,8 @@
     }
   },
   "mailRepositories": {
+    "viewJsonMailNamed": "JSON харах: \"{{item}}\" и-мэйл",
+    "downloadMimeNamed": "\"{{item}}\" и-мэйл татах (MIME)",
     "pathLabel": "Агуулахын зам",
     "pathPlaceholder": "жнь mailRepo",
     "protocolLabel": "Протокол",

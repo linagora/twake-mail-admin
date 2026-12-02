@@ -2024,6 +2024,8 @@
     }
   },
   "mailRepositories": {
+    "viewJsonMailNamed": "Показать JSON письма «{{item}}»",
+    "downloadMimeNamed": "Скачать письмо «{{item}}» (MIME)",
     "pathLabel": "Путь хранилища",
     "pathPlaceholder": "напр. mailRepo",
     "protocolLabel": "Протокол",
