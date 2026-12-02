@@ -1430,6 +1430,7 @@
     "hasAttachment": "Pièce jointe"
   },
   "tasks": {
+    "emptyNone": "Aucune tâche pour l’instant.",
     "title": "Tâches",
     "subtitle": "Surveiller et gérer les tâches du serveur",
     "refresh": "Actualiser",

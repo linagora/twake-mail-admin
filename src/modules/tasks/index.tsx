@@ -494,7 +494,10 @@ export default function Tasks({ domain }: Props = {}) {
               );
             })}
             {sorted.length === 0 && (
-              <p className="text-sm text-gray-500 mt-4">{t("tasks.empty")}</p>
+              // The filter wording only when a filter or a status chip hides tasks
+              <p className="text-sm text-gray-500 mt-4">
+                {activeFilterCount === 0 && statusChip.key === "" ? t("tasks.emptyNone") : t("tasks.empty")}
+              </p>
             )}
           </div>
         )}

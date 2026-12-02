@@ -637,3 +637,27 @@ describe("tasks: sort", () => {
     expect(await screen.findByText("var/mail/address-error")).not.toBeNull();
   });
 });
+
+describe("tasks: an empty list", () => {
+  it("says there is no task yet when no filter nor status chip is set", async () => {
+    api.listTasks.mockResolvedValue([]);
+    renderTasks();
+    expect(await screen.findByText("tasks.emptyNone")).not.toBeNull();
+    expect(screen.queryByText("tasks.empty")).toBeNull();
+  });
+
+  it("speaks of the filters when a type filter hides every task", async () => {
+    api.listTasks.mockResolvedValue([]);
+    renderTasks("/tasks?type=no-such-task-type");
+    expect(await screen.findByText("tasks.empty")).not.toBeNull();
+    expect(screen.queryByText("tasks.emptyNone")).toBeNull();
+  });
+
+  it("speaks of the filters when a status chip hides every task", async () => {
+    api.listTasks.mockResolvedValue([
+      { taskId: TASK_ID, type: "full-reindexing", status: "completed", submitDate: "2026-10-10T06:00:00Z" },
+    ]);
+    renderTasks("/tasks?status=failed");
+    expect(await screen.findByText("tasks.empty")).not.toBeNull();
+  });
+});

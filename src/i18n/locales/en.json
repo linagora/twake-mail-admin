@@ -1430,6 +1430,7 @@
     "hasAttachment": "Has attachment"
   },
   "tasks": {
+    "emptyNone": "No tasks yet.",
     "title": "Tasks",
     "subtitle": "Monitor and manage server tasks",
     "refresh": "Refresh",

@@ -1413,6 +1413,7 @@
     "hasAttachment": "Có tệp đính kèm"
   },
   "tasks": {
+    "emptyNone": "Chưa có tác vụ nào.",
     "title": "Tác vụ",
     "subtitle": "Giám sát và quản lý tác vụ máy chủ",
     "refresh": "Làm mới",
