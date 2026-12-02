@@ -1527,8 +1527,12 @@
       "failedTeamMailboxes": "Hộp thư nhóm thất bại",
       "failedTeamMailboxesRetried": "Lần chạy tiếp theo sẽ thử lại.",
       "indexedSpaces": "Không gian đã lập chỉ mục",
-      "teamMailbox": "Hộp thư nhóm",
-      "processedTeamMailboxes": "Hộp thư nhóm đã xử lý"
+      "processedTeamMailboxes": "Hộp thư nhóm đã xử lý",
+      "sentMailCount": "Thư đã gửi",
+      "failedMailCount": "Thư gửi lỗi",
+      "deletedMailCount": "Thư đã xóa",
+      "unsentMail": "Thư chưa gửi",
+      "limit": "Giới hạn"
     },
     "cancelTarget": " cho {{target}}",
     "targetCalendar": {
@@ -2436,7 +2440,8 @@
     "twakeSpacePurge": "Dọn dẹp Twake Space",
     "twakeSpaceReindex": "Lập chỉ mục lại Twake Space",
     "recomputeTeamMailboxQuotas": "Tính lại hạn mức hộp thư nhóm",
-    "teamMailboxRestoreDeleted": "Khôi phục thư đã xóa của hộp thư nhóm"
+    "teamMailboxRestoreDeleted": "Khôi phục thư đã xóa của hộp thư nhóm",
+    "resendUnsentMail": "Gửi lại thư chưa gửi"
   },
   "twakeSpace": {
     "organizationIdOptional": "ID tổ chức (tùy chọn)",

@@ -185,8 +185,32 @@ const TEAM_MAILBOX_QUOTA_LABEL_KEYS: Record<string, string> = {
   failedQuotaRoots: "tasks.info.failedTeamMailboxes",
 };
 
+// Unsent mails of the Twake Calendar side service: their resend and deletion count mails
+const RESEND_UNSENT_MAILS: string = "resend-unsent-mails";
+const DELETE_UNSENT_MAILS: string = "delete-unsent-mails";
+const UNSENT_MAILS_FILTER_LABEL_KEYS: Record<string, string> = {
+  failedCount: "tasks.info.failedMailCount",
+  sender: "unsentMails.sender",
+  recipient: "unsentMails.recipient",
+  limit: "tasks.info.limit",
+};
+
+// Labels of the keys a task type gives its own meaning, before the common ones
+const TYPE_DETAIL_LABEL_KEYS: Record<string, Record<string, string>> = {
+  [RECOMPUTE_TEAM_MAILBOX_QUOTAS]: TEAM_MAILBOX_QUOTA_LABEL_KEYS,
+  [RESEND_UNSENT_MAILS]: {
+    ...UNSENT_MAILS_FILTER_LABEL_KEYS,
+    sentCount: "tasks.info.sentMailCount",
+    unsentMailId: "tasks.info.unsentMail",
+  },
+  [DELETE_UNSENT_MAILS]: {
+    ...UNSENT_MAILS_FILTER_LABEL_KEYS,
+    deletedCount: "tasks.info.deletedMailCount",
+  },
+};
+
 const detailLabelKey = (task: TaskDetailResponse, key: string): string | undefined =>
-  (task.type === RECOMPUTE_TEAM_MAILBOX_QUOTAS ? TEAM_MAILBOX_QUOTA_LABEL_KEYS[key] : undefined) ?? DETAIL_LABEL_KEYS[key];
+  TYPE_DETAIL_LABEL_KEYS[task.type]?.[key] ?? DETAIL_LABEL_KEYS[key];
 
 // The address of a team mailbox from its quota root: #TeamMailbox&sales@acme.com@acme.com is sales@acme.com
 const TEAM_MAILBOX_QUOTA_ROOT_PREFIX = "#TeamMailbox&";
@@ -303,8 +327,8 @@ export const TASK_TYPE_LABEL_KEYS: Record<string, string> = {
   "domain-addressbook-copy": "domains.addressBookCounts.copy.title",
   "domain-addressbook-clear": "taskTypes.domainAddressBookClear",
   "booking-link-event-deletion": "taskTypes.bookingLinkEventDeletion",
-  "resend-unsent-mails": "unsentMails.resendAllTitle",
-  "delete-unsent-mails": "unsentMails.deleteAllTitle",
+  [RESEND_UNSENT_MAILS]: "unsentMails.resendAllTitle",
+  [DELETE_UNSENT_MAILS]: "unsentMails.deleteAllTitle",
 };
 
 /** The task types of Twake Calendar's WebAdmin; the others are run by James or TMail. */
@@ -359,24 +383,30 @@ const isCleanedFolder = (mailbox: unknown): mailbox is CleanedFolder => mailbox 
 export const cleanupTaskLabel = (t: TFunction, mailbox: CleanedFolder, forOneUser: boolean): string =>
   t(forOneUser ? `users.tasks.cleanup${mailbox}` : `commonTasks.cleanup${mailbox}All`);
 
+/** The resend of a single unsent mail: same task type as the resend of all of them, its mail id set. */
+const resentUnsentMailId = (task: TaskDetailResponse): string | undefined =>
+  task.type === RESEND_UNSENT_MAILS ? stringOf(task.additionalInformation?.unsentMailId) : undefined;
+
+/** The name of the resend of a single unsent mail, as its toast and its Tasks list row read. */
+export const resendUnsentMailLabel = (t: TFunction): string => t("taskTypes.resendUnsentMail");
+
 /**
  * The name of a task in the UI language: as its type reads, except a Trash or Spam cleanup,
  * named after the folder it cleaned, so that the cleanups of a user, of all users and of the
- * Spam folder read apart.
+ * Spam folder read apart, and the resend of one unsent mail, apart from the resend of all.
  */
 export function taskName(t: TFunction, task: TaskDetailResponse): string {
   const { mailbox, user } = expireOptions(task);
-  return isCleanedFolder(mailbox)
-    ? cleanupTaskLabel(t, mailbox, !!stringOf(user))
-    : taskTypeLabel(t, task.type);
+  if (isCleanedFolder(mailbox)) return cleanupTaskLabel(t, mailbox, !!stringOf(user));
+  return resentUnsentMailId(task) ? resendUnsentMailLabel(t) : taskTypeLabel(t, task.type);
 }
 
 /** The first characters of a task ID, enough to tell tasks apart on screen. */
 export const shortTaskId = (taskId: string) => taskId.slice(0, 8);
 
-/** What a task worked on: a repository, a user, a team mailbox, a domain (or one of its calendars), a mailbox. */
+/** What a task worked on: a repository, a user, a team mailbox, a domain (or one of its calendars), a mailbox, an unsent mail. */
 export type TaskTargetInfo =
-  | { kind: "repository" | "user" | "teamMailbox" | "mailbox"; value: string }
+  | { kind: "repository" | "user" | "teamMailbox" | "mailbox" | "unsentMail"; value: string }
   | { kind: "domain"; value: string; calendar?: { type: "team-calendar" | "resource"; id: string } };
 
 const stringOf = (value: unknown) => (typeof value === "string" && value ? value : undefined);
@@ -400,7 +430,9 @@ export function taskTargetInfo(task: TaskDetailResponse): TaskTargetInfo | null 
       : { kind: "domain", value: domain };
   }
   const mailbox = stringOf(info.mailboxId);
-  return mailbox ? { kind: "mailbox", value: mailbox } : null;
+  if (mailbox) return { kind: "mailbox", value: mailbox };
+  const unsentMail = resentUnsentMailId(task);
+  return unsentMail ? { kind: "unsentMail", value: unsentMail } : null;
 }
 
 // "open-paas.org · team calendar": the kind of the calendar after its domain
@@ -468,6 +500,7 @@ export function TaskTarget({ task, withName = false }: { task: TaskDetailRespons
   if (!target) return null;
   if (target.kind === "user") return <UserLink address={target.value} />;
   if (target.kind === "teamMailbox") return <TeamMailboxLinks addresses={[target.value]} />;
+  if (target.kind === "unsentMail") return <UnsentMailLink id={target.value} />;
   if (target.kind !== "domain") return <>{target.value}</>;
   const domainPage = `/domains/domain/${encodeURIComponent(target.value)}`;
   return (
@@ -502,6 +535,11 @@ const teamMailboxPage = (address: string): string | null => {
     ? `/domains/domain/${encodeURIComponent(address.slice(at + 1))}/team-mailbox/${encodeURIComponent(address.slice(0, at))}`
     : null;
 };
+
+// The page of an unsent mail; a mail resent since is gone, and its page says so
+const UnsentMailLink = ({ id }: { id: string }) => (
+  <Link to={`/unsent-mails/mail/${encodeURIComponent(id)}`} className="text-blue-600 hover:underline">{id}</Link>
+);
 
 /** Team mailboxes, each linked to its page; a dash when there is none. */
 function TeamMailboxLinks({ addresses, children }: { addresses: string[]; children?: React.ReactNode }) {
@@ -552,6 +590,7 @@ function DetailValue({ task, name, value }: { task: TaskDetailResponse; name: st
   }
   if (USER_KEYS.has(name) && typeof value === "string") return <span className="min-w-0"><UserLink address={value} /></span>;
   if (name === "failedTeamMailboxes" && Array.isArray(value)) return <FailedTeamMailboxes addresses={value} />;
+  if (name === "unsentMailId" && typeof value === "string") return <span className="min-w-0 break-words"><UnsentMailLink id={value} /></span>;
   return <span className="min-w-0 break-words">{detailText(t, value)}</span>;
 }
 

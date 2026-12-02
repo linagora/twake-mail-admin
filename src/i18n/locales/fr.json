@@ -1545,8 +1545,12 @@
       "failedTeamMailboxes": "Boîtes partagées en échec",
       "failedTeamMailboxesRetried": "Le prochain lancement les retente.",
       "indexedSpaces": "Espaces indexés",
-      "teamMailbox": "Boîte partagée",
-      "processedTeamMailboxes": "Boîtes partagées traitées"
+      "processedTeamMailboxes": "Boîtes partagées traitées",
+      "sentMailCount": "Mails envoyés",
+      "failedMailCount": "Mails en échec",
+      "deletedMailCount": "Mails supprimés",
+      "unsentMail": "Mail non envoyé",
+      "limit": "Limite"
     },
     "cancelTarget": " pour {{target}}",
     "targetCalendar": {
@@ -2464,7 +2468,8 @@
     "twakeSpacePurge": "Purge Twake Space",
     "twakeSpaceReindex": "Réindexation Twake Space",
     "recomputeTeamMailboxQuotas": "Recalculer les quotas des boîtes partagées",
-    "teamMailboxRestoreDeleted": "Restaurer les messages supprimés d'une boîte partagée"
+    "teamMailboxRestoreDeleted": "Restaurer les messages supprimés d'une boîte partagée",
+    "resendUnsentMail": "Renvoyer un mail non envoyé"
   },
   "twakeSpace": {
     "organizationIdOptional": "ID d'organisation (facultatif)",

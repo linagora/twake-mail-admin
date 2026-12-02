@@ -22,7 +22,7 @@ import { bulkSelection, matchesFilters } from "./filters";
 import type { UnsentMailId, UnsentMail } from "./types";
 import { currentLocale } from "@/i18n/locale";
 import EmptyState from "@/components/custom/empty-state";
-import { taskTypeLabel } from "@/modules/tasks/task-summary";
+import { resendUnsentMailLabel, taskTypeLabel } from "@/modules/tasks/task-summary";
 
 const PAGE_SIZE = 50;
 const BULK_HINT_ID = "unsent-mails-bulk-hint";
@@ -149,7 +149,7 @@ export default function UnsentMailsList() {
     if (!confirmed) return;
     try {
       const { taskId } = await resendUnsentMail(id);
-      toastTaskCreated(taskId, t("unsentMails.taskSubmitted"), t("unsentMails.resendTitle"));
+      toastTaskCreated(taskId, t("unsentMails.taskSubmitted"), resendUnsentMailLabel(t));
       refresh();
     } catch (err) {
       toast({

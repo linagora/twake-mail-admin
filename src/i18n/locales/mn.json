@@ -1531,8 +1531,12 @@
       "failedTeamMailboxes": "Амжилтгүй багийн шуудангийн хайрцаг",
       "failedTeamMailboxesRetried": "Дараагийн ажиллагаа тэдгээрийг дахин оролдоно.",
       "indexedSpaces": "Индексжүүлсэн орон зай",
-      "teamMailbox": "Багийн шуудангийн хайрцаг",
-      "processedTeamMailboxes": "Боловсруулсан багийн хайрцгууд"
+      "processedTeamMailboxes": "Боловсруулсан багийн хайрцгууд",
+      "sentMailCount": "Илгээсэн захидал",
+      "failedMailCount": "Амжилтгүй захидал",
+      "deletedMailCount": "Устгасан захидал",
+      "unsentMail": "Илгээгдээгүй захидал",
+      "limit": "Хязгаар"
     },
     "cancelTarget": " ({{target}})",
     "targetCalendar": {
@@ -2443,7 +2447,8 @@
     "twakeSpacePurge": "Twake Space цэвэрлэгээ",
     "twakeSpaceReindex": "Twake Space дахин индексжүүлэлт",
     "recomputeTeamMailboxQuotas": "Багийн шуудангийн хайрцгийн квотыг дахин тооцоолох",
-    "teamMailboxRestoreDeleted": "Багийн шуудангийн хайрцгийн устгасан захидлыг сэргээх"
+    "teamMailboxRestoreDeleted": "Багийн шуудангийн хайрцгийн устгасан захидлыг сэргээх",
+    "resendUnsentMail": "Илгээгдээгүй захидлыг дахин илгээх"
   },
   "twakeSpace": {
     "organizationIdOptional": "Байгууллагын ID (заавал биш)",
