@@ -454,6 +454,9 @@ function MembersModal({
                         onClick={() => toggleRemoval(member.username)}
                         className="p-1.5 rounded-md hover:bg-gray-200 transition"
                         title={removed ? t("domains.teamCalendars.members.undoRemove") : t("domains.teamCalendars.members.remove")}
+                        aria-label={removed
+                          ? t("domains.teamCalendars.members.undoRemoveMember", { email: member.username })
+                          : t("domains.teamCalendars.members.removeMember", { email: member.username })}
                       >
                         {removed
                           ? <Plus className="w-3.5 h-3.5 text-gray-500" />
@@ -473,6 +476,7 @@ function MembersModal({
                     onClick={() => setAdditions((prev) => prev.filter((_, i) => i !== index))}
                     className="p-1.5 rounded-md hover:bg-gray-200 transition"
                     title={t("domains.teamCalendars.members.remove")}
+                    aria-label={t("domains.teamCalendars.members.removeMember", { email: addition.username })}
                   >
                     <Minus className="w-3.5 h-3.5 text-red-600" />
                   </button>

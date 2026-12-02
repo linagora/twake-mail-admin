@@ -177,3 +177,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #857](https://github.com/linagora/twake-mail-admin/issues/857), following twake-calendar-side-service [a043976](https://github.com/linagora/twake-calendar-side-service/commit/a04397662d64bf86c01e32a636073bd0c12c42d2).
 - Why: the side service now answers 404 and submits no task for an unknown mail, and `DELETE /unsentMails` refuses the selection filters with a 400.
 - Scope: desktop and mobile, APPLICATION CALENDAR, Unsent Mails page and unsent mail page, in every locale.
+
+## 2026-12-02, [UX] Each remove button of the team calendar Members dialog names its member
+
+- Decision: in the team calendar Members dialog, the − button of an existing member is announced "Remove <email>", and "Undo removal of <email>" once its removal is staged; the − button of a staged addition is announced "Remove <email>". The name is an `aria-label` built like the row's "Role of <email>" select, in every locale; the hover `title` stays the short "Remove" / "Undo removal".
+- Decided by: chibenwa, [issue #842](https://github.com/linagora/twake-mail-admin/issues/842); keeping the short hover `title` chosen by agent (PR for #842), to be confirmed by chibenwa.
+- Why: every row's button was named just "Remove", so a screen reader user could not tell which member a button removes; the list pages already name their buttons after the user.
+- Scope: desktop and mobile, calendar domain page, Team Calendars section.

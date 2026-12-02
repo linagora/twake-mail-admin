@@ -584,6 +584,8 @@
         "apply": "Хэрэглэх",
         "remove": "Хасах",
         "undoRemove": "Хасалтыг буцаах",
+        "removeMember": "{{email}}-г хасах",
+        "undoRemoveMember": "{{email}}-ийн хасалтыг буцаах",
         "alreadyMember": "Аль хэдийн гишүүн",
         "updated": "Гишүүд шинэчлэгдлээ",
         "errorUpdate": "Гишүүд шинэчлэхэд алдаа гарлаа",

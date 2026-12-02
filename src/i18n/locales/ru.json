@@ -594,6 +594,8 @@
         "apply": "Применить",
         "remove": "Удалить",
         "undoRemove": "Отменить удаление",
+        "removeMember": "Удалить {{email}}",
+        "undoRemoveMember": "Отменить удаление {{email}}",
         "alreadyMember": "Уже участник",
         "updated": "Участники обновлены",
         "errorUpdate": "Ошибка при обновлении участников",
