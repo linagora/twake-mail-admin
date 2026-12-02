@@ -92,6 +92,23 @@ describe("user detail: account state", () => {
     expect(screen.queryByText("Mappings")).toBeNull();
   });
 
+  it.each(["bob", "../../domains", "%"])("shows no section for %s, a name without domain that is no account", async (name) => {
+    head.mockRejectedValue(statusError(404));
+    renderPage(name);
+    expect((await screen.findByRole("alert")).textContent).toContain("users.noAccount.invalid");
+    expect(screen.getByText("users.noAccount.invalidKind")).not.toBeNull();
+    expect(screen.queryByText("users.noAccount.kind")).toBeNull();
+    expect(screen.queryByText(/Forwards/)).toBeNull();
+    expect(screen.queryByText("Mappings")).toBeNull();
+  });
+
+  it("renders every section for an account without domain, on a server without virtual hosting", async () => {
+    head.mockResolvedValue(undefined);
+    renderPage("bob");
+    expect(await screen.findByText("Mailboxes")).not.toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("renders the page as usual when the check fails for another reason", async () => {
     head.mockRejectedValue(new Error("Network Error"));
     renderPage("bob@example.com");

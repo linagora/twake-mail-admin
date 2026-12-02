@@ -8,6 +8,9 @@ import { isWellFormedUsername } from "@/hooks/use-check-user-exists";
  * usual rather than hiding data on a transient failure. Like the other existence checks,
  * the HEAD request is not gated: a refusal only leaves the page as it was. A name no account can
  * have (spaces, several "@") is invalid without asking: WebAdmin answers 404 to some of them.
+ * A name without domain that is not an account ("bob", "../../domains") is invalid too: with virtual
+ * hosting no account nor mapping source can have it, and the address routes refuse it with a 400.
+ * Without virtual hosting such a name is an account, which HEAD finds.
  */
 export type AccountState = "checking" | "exists" | "missing" | "invalid" | "unknown";
 
@@ -26,7 +29,8 @@ export function useAccountState(username: string): AccountState {
       .catch((err) => {
         if (cancelled) return;
         const status = err?.response?.status;
-        setState(status === 404 ? "missing" : status === 400 ? "invalid" : "unknown");
+        if (status === 404) setState(username.includes("@") ? "missing" : "invalid");
+        else setState(status === 400 ? "invalid" : "unknown");
       });
     return () => { cancelled = true; };
   }, [username]);
