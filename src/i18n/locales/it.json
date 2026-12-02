@@ -1430,6 +1430,7 @@
     "hasAttachment": "Con allegato"
   },
   "tasks": {
+    "emptyNone": "Ancora nessuna attività.",
     "title": "Attività",
     "subtitle": "Monitora e gestisci le attività del server",
     "refresh": "Aggiorna",

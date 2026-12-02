@@ -1430,6 +1430,7 @@
     "hasAttachment": "Con archivo adjunto"
   },
   "tasks": {
+    "emptyNone": "Todavía no hay tareas.",
     "title": "Tareas",
     "subtitle": "Supervise y gestione las tareas del servidor",
     "refresh": "Actualizar",

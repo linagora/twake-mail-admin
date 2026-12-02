@@ -1430,6 +1430,7 @@
     "hasAttachment": "Mit Anhang"
   },
   "tasks": {
+    "emptyNone": "Noch keine Aufgaben.",
     "title": "Aufgaben",
     "subtitle": "Serveraufgaben überwachen und verwalten",
     "refresh": "Aktualisieren",
