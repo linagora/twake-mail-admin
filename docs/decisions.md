@@ -149,3 +149,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #834](https://github.com/linagora/twake-mail-admin/issues/834), following twake-calendar-side-service [1ecbe28](https://github.com/linagora/twake-calendar-side-service/commit/1ecbe28f2333445942d74b819cf99d971558ab64); hiding Reapply while the form is dirty, and Retry offered on 500 only, chosen by agent (PR for #834), to be confirmed by chibenwa.
 - Why: `userSearchMode` now sets the Sabre ACL of the domain's `domain-members` address book, existing books are not migrated, and a 500 can now mean the ACL could not be applied.
 - Scope: desktop and mobile, APPLICATION CALENDAR, calendar domain page and domain admin Calendar Settings page, domain Tasks, Domain contacts, Common Tasks. The profile editor gains the action `reapply` of the Settings section.
+
+## 2026-12-02, [UX] Domain import counts each domain once, whatever its case
+
+- Decision: the Domains import file is deduplicated case-insensitively before anything is sent: of `QA.ORG`, `qa.org` and `Qa.Org` only the first spelling is kept and sent, and the import total counts it once. Within one import, a domain just created counts as "Already exist" if met again; one whose creation failed is still tried again.
+- Decided by: agent, fixing [issue #839](https://github.com/linagora/twake-mail-admin/issues/839), to be confirmed by chibenwa.
+- Why: domain names are case-insensitive and WebAdmin answers 204 to a `PUT` of an existing domain, so each spelling was sent and counted as "Created".
+- Scope: desktop and mobile, Domains page Import.
