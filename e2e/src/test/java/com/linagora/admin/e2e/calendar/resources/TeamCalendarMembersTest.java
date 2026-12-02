@@ -85,10 +85,10 @@ class TeamCalendarMembersTest extends CalendarAdminE2ETest {
 
         // Change a role, remove a member, apply
         members.roleOf(alice).selectOption("member");
-        members.member(bob).getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Remove").setExact(true)).click();
+        members.member(bob).getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Remove " + bob).setExact(true)).click();
         assertThat(members.memberAddress(bob)).hasCSS("text-decoration-line", "line-through");
         assertThat(members.member(bob).getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions()
-            .setName("Undo removal").setExact(true))).isVisible();
+            .setName("Undo removal of " + bob).setExact(true))).isVisible();
         assertThat(members.roleOf(bob)).isDisabled();
         members.applyButton().click();
 
