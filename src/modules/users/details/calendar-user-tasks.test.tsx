@@ -59,13 +59,14 @@ describe("calendar user tasks: dialogs stay open until the request is accepted",
     api.archiveUserCalendarEvents.mockRejectedValueOnce(new Error("Illegal value supplied for query parameter 'eventsPerSecond'"));
     renderTasks();
     runTask("users.calendarTasks.archiveButton");
-    typeInto("eventsPerSecond", "abc");
+    // Valid for the console, refused by the server
+    typeInto("eventsPerSecond", "99999");
 
     clickConfirm();
 
     expect((await screen.findByRole("alert")).textContent).toContain("Illegal value supplied for query parameter 'eventsPerSecond'");
     expect(screen.getByText("users.calendarTasks.archiveTitle")).not.toBeNull();
-    expect(paramInput("eventsPerSecond").value).toBe("abc");
+    expect(paramInput("eventsPerSecond").value).toBe("99999");
     expect(toast).not.toHaveBeenCalled();
   });
 
@@ -73,7 +74,7 @@ describe("calendar user tasks: dialogs stay open until the request is accepted",
     api.archiveUserCalendarEvents.mockRejectedValueOnce(new Error("Illegal value"));
     renderTasks();
     runTask("users.calendarTasks.archiveButton");
-    typeInto("eventsPerSecond", "abc");
+    typeInto("eventsPerSecond", "99999");
     clickConfirm();
     await screen.findByRole("alert");
 
@@ -242,5 +243,17 @@ describe("calendar user tasks: archival without criteria", () => {
     expect(archiveButton().textContent).toBe("confirmTask.start");
     expect(archiveButton().className).not.toContain("bg-destructive");
     expect(screen.getByText(/createdBefore=30d/)).not.toBeNull();
+  });
+});
+
+describe("calendar user tasks: a rate the server would refuse", () => {
+  it("is flagged on its field and never sent", async () => {
+    renderTasks();
+    runTask("users.calendarTasks.archiveButton");
+    typeInto("eventsPerSecond", "abc");
+
+    expect((await screen.findByRole("alert")).textContent).toBe("commonTasks.params.invalidPositiveInteger");
+    clickConfirm();
+    expect(api.archiveUserCalendarEvents).not.toHaveBeenCalled();
   });
 });

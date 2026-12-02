@@ -1644,6 +1644,9 @@
     "cleaningUpOldTasks": "Очистка старых задач",
     "errorRunTask": "Ошибка при запуске задачи {{name}}",
     "params": {
+      "invalidPositiveInteger": "Введите целое число больше 0",
+      "invalidDuration": "Введите длительность больше 0, например 5d, 12h или 2w",
+      "required": "Введите значение",
       "defaultPlaceholder": "По умолчанию: {{value}}",
       "noLimit": "Без ограничения",
       "empty": {

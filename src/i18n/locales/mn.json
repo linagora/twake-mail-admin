@@ -1618,6 +1618,9 @@
     "cleaningUpOldTasks": "Хуучин даалгавруудыг цэвэрлэж байна",
     "errorRunTask": "{{name}} даалгаврыг ажиллуулахад алдаа гарлаа",
     "params": {
+      "invalidPositiveInteger": "0-ээс их бүхэл тоо оруулна уу",
+      "invalidDuration": "0-ээс их хугацаа оруулна уу, жишээ нь 5d, 12h эсвэл 2w",
+      "required": "Утга оруулна уу",
       "defaultPlaceholder": "Анхдагч: {{value}}",
       "noLimit": "Хязгааргүй",
       "empty": {

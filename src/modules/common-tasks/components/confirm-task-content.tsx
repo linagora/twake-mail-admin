@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useCallback, useEffect, useState } from "react";
 import { TaskParam } from "../types";
 import TaskParamsModifier from "./task-prams-modifier";
 import { buildCommandPreview, flagKeys } from "./command-preview";
@@ -38,6 +38,12 @@ const ConfirmTaskContent = ({
     setAppearance((current) => (current.confirmLabel ? {} : { confirmLabel: t("confirmTask.start") }));
   }, [setAppearance, t]);
 
+  // A value the server would refuse (a rate of 0, a duration it cannot read) is never sent
+  const handleValidityChange = useCallback(
+    (valid: boolean) => setAppearance({ confirmDisabled: !valid }),
+    [setAppearance],
+  );
+
   const handleChangeParam = (key: string, value: string | boolean) => {
     setCustomParams((prev) => ({ ...prev, [key]: value }));
     getParamValues?.(key, value);
@@ -50,6 +56,7 @@ const ConfirmTaskContent = ({
         <TaskParamsModifier
           params={params}
           handleChangeParam={handleChangeParam}
+          onValidityChange={handleValidityChange}
         />
       )}
       {notice?.(customParams)}

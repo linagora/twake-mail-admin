@@ -2,6 +2,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import ConfirmTaskContent from "./confirm-task-content";
+import { ConfirmProvider } from "@/components/custom/confirm-provider";
+import { useConfirm } from "@/hooks/use-confirm";
 import { TaskParam } from "../types";
 import en from "@/i18n/locales/en.json";
 import fr from "@/i18n/locales/fr.json";
@@ -160,5 +162,51 @@ describe("ConfirmTaskContent: flags", () => {
 
     fireEvent.click(screen.getByRole("checkbox"));
     expect(preview()).not.toContain("force");
+  });
+});
+
+describe("ConfirmTaskContent: values the server would refuse", () => {
+  it("flags a rate of 0 on its field and clears the message once the value is valid", () => {
+    renderWith([{ key: "messagesPerSecond", defaultValue: "50", type: "input" }]);
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    const field = screen.getByRole("textbox");
+    fireEvent.change(field, { target: { value: "0" } });
+
+    expect(screen.getByRole("alert").textContent).toBe("commonTasks.params.invalidPositiveInteger");
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+
+    fireEvent.change(field, { target: { value: "10" } });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(field.getAttribute("aria-invalid")).toBeNull();
+  });
+});
+
+describe("ConfirmTaskContent: the confirm button and refused values", () => {
+  function Opener({ onResult }: { onResult: (result: boolean) => void }) {
+    const confirm = useConfirm();
+    return (
+      <button
+        onClick={async () => onResult(await confirm({
+          header: "Per user reindexing",
+          message: <ConfirmTaskContent message="message" command={COMMAND} params={[{ key: "messagesPerSecond", defaultValue: "50", type: "input" }]} />,
+        }))}
+      >
+        open
+      </button>
+    );
+  }
+
+  it("disables Start task while a rate is 0, and enables it again once it is valid", async () => {
+    render(<ConfirmProvider><Opener onResult={() => {}} /></ConfirmProvider>);
+    fireEvent.click(screen.getByText("open"));
+    const start = await screen.findByRole("button", { name: "confirmTask.start" });
+    expect(start).toHaveProperty("disabled", false);
+
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "0" } });
+    expect(start).toHaveProperty("disabled", true);
+
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "5" } });
+    expect(start).toHaveProperty("disabled", false);
   });
 });

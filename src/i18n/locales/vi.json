@@ -1614,6 +1614,9 @@
     "cleaningUpOldTasks": "Đang dọn các tác vụ cũ",
     "errorRunTask": "Lỗi khi chạy {{name}}",
     "params": {
+      "invalidPositiveInteger": "Nhập một số nguyên lớn hơn 0",
+      "invalidDuration": "Nhập thời lượng lớn hơn 0, ví dụ 5d, 12h hoặc 2w",
+      "required": "Nhập một giá trị",
       "defaultPlaceholder": "Mặc định: {{value}}",
       "noLimit": "Không giới hạn",
       "empty": {

@@ -133,6 +133,8 @@ export interface TaskParam {
   advanced?: boolean;
   // A checkbox WebAdmin reads by presence: sent and previewed bare (`&force`), not `force=true`.
   flag?: boolean;
+  // How the typed value is checked before it can be sent; see paramValidation for the defaults.
+  validation?: "positiveInteger" | "duration";
 }
 
 export interface CommonTask {
