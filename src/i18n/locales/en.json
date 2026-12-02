@@ -587,6 +587,8 @@
         "apply": "Apply",
         "remove": "Remove",
         "undoRemove": "Undo removal",
+        "removeMember": "Remove {{email}}",
+        "undoRemoveMember": "Undo removal of {{email}}",
         "alreadyMember": "Already a member",
         "updated": "Members updated",
         "errorUpdate": "Error updating members",

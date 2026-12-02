@@ -184,3 +184,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent, fixing [issue #856](https://github.com/linagora/twake-mail-admin/issues/856), to be confirmed by chibenwa.
 - Why: the side service now deletes the user's booking links in its own step, usable as `fromStep`; an older side service lacks it, hence suggestions rather than a closed list.
 - Scope: desktop and mobile, APPLICATION CALENDAR, user page, User Tasks Delete user data dialog and the sections it empties.
+  
+## 2026-12-02, [UX] Each remove button of the team calendar Members dialog names its member
+
+- Decision: in the team calendar Members dialog, the − button of an existing member is announced "Remove <email>", and "Undo removal of <email>" once its removal is staged; the − button of a staged addition is announced "Remove <email>". The name is an `aria-label` built like the row's "Role of <email>" select, in every locale; the hover `title` stays the short "Remove" / "Undo removal".
+- Decided by: chibenwa, [issue #842](https://github.com/linagora/twake-mail-admin/issues/842); keeping the short hover `title` chosen by agent (PR for #842), to be confirmed by chibenwa.
+- Why: every row's button was named just "Remove", so a screen reader user could not tell which member a button removes; the list pages already name their buttons after the user.
+- Scope: desktop and mobile, calendar domain page, Team Calendars section.

@@ -10,7 +10,8 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => async () => false }));
-vi.mock("@/hooks/use-check-user-exists", () => ({ useCheckUserExists: () => "idle" }));
+const typedUserStatus = vi.hoisted(() => ({ value: "idle" }));
+vi.mock("@/hooks/use-check-user-exists", () => ({ useCheckUserExists: () => typedUserStatus.value }));
 const createTeamCalendar = vi.hoisted(() => vi.fn());
 const updateTeamCalendarMembers = vi.hoisted(() => vi.fn());
 vi.mock("../api-client", () => ({
@@ -30,7 +31,10 @@ vi.mock("../api-client", () => ({
 
 import CalendarDomainTeamCalendars from "./calendar-domain-team-calendars";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  typedUserStatus.value = "idle";
+});
 
 async function openSection() {
   render(<CalendarDomainTeamCalendars domain="example.com" defaultOpen />);
@@ -56,6 +60,29 @@ describe("team calendars: field labels", () => {
     expect(screen.getByRole("combobox", { name: "domains.teamCalendars.members.email" })).toBeTruthy();
     expect(screen.getByRole("combobox", { name: "domains.teamCalendars.members.role" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "domains.teamCalendars.members.add" })).toBeTruthy();
+  });
+
+  it("names the remove button of an existing member after the member, also once its removal is staged", async () => {
+    await openSection();
+    fireEvent.click(screen.getByTitle("domains.teamCalendars.members.tooltip"));
+
+    fireEvent.click(await screen.findByRole("button", { name: "domains.teamCalendars.members.removeMember alice@example.com" }));
+
+    expect(screen.getByRole("button", { name: "domains.teamCalendars.members.undoRemoveMember alice@example.com" })).toBeTruthy();
+  });
+
+  it("names the remove button of each staged addition after its member", async () => {
+    typedUserStatus.value = "exists";
+    await openSection();
+    fireEvent.click(screen.getByTitle("domains.teamCalendars.members.tooltip"));
+    const email = await screen.findByRole("combobox", { name: "domains.teamCalendars.members.email" });
+    ["bob@example.com", "carol@example.com"].forEach((address) => {
+      fireEvent.change(email, { target: { value: address } });
+      fireEvent.click(screen.getByRole("button", { name: "domains.teamCalendars.members.add" }));
+    });
+
+    expect(screen.getByRole("button", { name: "domains.teamCalendars.members.removeMember bob@example.com" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "domains.teamCalendars.members.removeMember carol@example.com" })).toBeTruthy();
   });
 
   it("lets the add row of the members dialog wrap so it fits a phone-width dialog", async () => {

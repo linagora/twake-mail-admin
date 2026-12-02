@@ -582,6 +582,8 @@
         "apply": "Áp dụng",
         "remove": "Xóa",
         "undoRemove": "Hoàn tác xóa",
+        "removeMember": "Xóa {{email}}",
+        "undoRemoveMember": "Hoàn tác xóa {{email}}",
         "alreadyMember": "Đã là thành viên",
         "updated": "Đã cập nhật thành viên",
         "errorUpdate": "Lỗi khi cập nhật thành viên",
