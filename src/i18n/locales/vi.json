@@ -1277,6 +1277,7 @@
       "calendarUrl": "Lịch",
       "selectCalendar": "Chọn một lịch…",
       "calendarDeleted": "Lịch đã bị xóa",
+      "calendarNotBookable": "Không được đề xuất cho liên kết đặt lịch (tài nguyên hoặc lịch chỉ đọc)",
       "calendarUnavailableOption": "Lịch đã bị xóa hoặc không khả dụng",
       "calendarUnavailable": "Lịch này không còn tồn tại hoặc không thể đặt: hãy chọn lịch khác.",
       "durationMinutes": "Thời lượng (phút)",

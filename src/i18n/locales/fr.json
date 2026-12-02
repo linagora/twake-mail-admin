@@ -1291,6 +1291,7 @@
       "calendarUrl": "Calendrier",
       "selectCalendar": "Sélectionner un calendrier…",
       "calendarDeleted": "Calendrier supprimé",
+      "calendarNotBookable": "Non proposé pour les liens de réservation (ressource ou calendrier en lecture seule)",
       "calendarUnavailableOption": "Calendrier supprimé ou indisponible",
       "calendarUnavailable": "Ce calendrier n'existe plus ou ne peut pas être réservé : choisissez-en un autre.",
       "durationMinutes": "Durée (minutes)",
