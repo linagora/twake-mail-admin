@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 
 const http = vi.hoisted(() => ({ get: vi.fn() }));
@@ -122,7 +122,8 @@ describe("mail repository: a page out of range in the URL", () => {
     renderAt("/mail-repositories/repository/var%2Fmail%2Ferror?page=7");
 
     expect(await screen.findByText(pageLabel(3, 3, MAIL_COUNT))).toBeTruthy();
-    expect(offsetsRequested().slice(-1)[0]).toBe("400");
+    // The label shows the last page as soon as it renders; its mails are asked by an effect that runs after
+    await waitFor(() => expect(offsetsRequested().slice(-1)[0]).toBe("400"));
   });
 
   it("does the same in the extended view", async () => {
@@ -137,6 +138,6 @@ describe("mail repository: a page out of range in the URL", () => {
     renderAt("/mail-repositories/repository/var%2Fmail%2Ferror/extended?page=50");
 
     expect(await screen.findByText(pageLabel(9, 9, MAIL_COUNT))).toBeTruthy();
-    expect(offsetsRequested().slice(-1)[0]).toBe("400");
+    await waitFor(() => expect(offsetsRequested().slice(-1)[0]).toBe("400"));
   });
 });
