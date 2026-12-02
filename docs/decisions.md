@@ -170,3 +170,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent, fixing [issue #838](https://github.com/linagora/twake-mail-admin/issues/838), to be confirmed by chibenwa. Whether the side service should refuse booking links on resource calendars is left to the maintainers.
 - Why: the side service accepts a link on the source URL of a resource calendar from its administrator (e.g. through WebAdmin), and the console used to report that existing calendar as deleted.
 - Scope: desktop and mobile, APPLICATION CALENDAR, user page, Booking Links section and its edit dialog.
+
+## 2026-12-02, [UX] Resending an unsent mail that is gone says so and starts no task
+
+- Decision: when `POST /unsentMails/{id}?action=resend` answers 404, the console shows "This unsent mail no longer exists (already resent or deleted)" and no task toast. On the Unsent Mails page the row is dropped and the list refreshed; on the unsent mail page it goes back to the list. Any other failure keeps the "Error resending mail" toast with the server message. Deleting one mail stays a success on 204, even when it was already gone. Deleting a selection keeps using the `POST /unsentMails?action=delete` task; the console never calls `DELETE /unsentMails`.
+- Decided by: chibenwa, [issue #857](https://github.com/linagora/twake-mail-admin/issues/857), following twake-calendar-side-service [a043976](https://github.com/linagora/twake-calendar-side-service/commit/a04397662d64bf86c01e32a636073bd0c12c42d2).
+- Why: the side service now answers 404 and submits no task for an unknown mail, and `DELETE /unsentMails` refuses the selection filters with a 400.
+- Scope: desktop and mobile, APPLICATION CALENDAR, Unsent Mails page and unsent mail page, in every locale.

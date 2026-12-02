@@ -2340,6 +2340,7 @@
     "deleted": "Correo eliminado",
     "errorDeleting": "Error al eliminar el correo",
     "errorResending": "Error al reenviar el correo",
+    "mailGone": "Este correo no enviado ya no existe (ya reenviado o eliminado)",
     "errorDownloading": "Error al descargar el correo",
     "taskSubmitted": "Tarea de reenvío enviada",
     "deleteTaskSubmitted": "Tarea de eliminación enviada",

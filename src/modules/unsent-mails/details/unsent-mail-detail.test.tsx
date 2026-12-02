@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import type { UnsentMail } from "../types";
 
@@ -16,14 +16,21 @@ const MAIL: UnsentMail = {
   sendingTrials: [],
 };
 
-vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => vi.fn(async () => false) }));
+const ui = vi.hoisted(() => ({
+  confirmed: false,
+  toast: vi.fn(),
+  resendUnsentMail: vi.fn(),
+}));
+
+vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => vi.fn(async () => ui.confirmed) }));
 vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
-vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }), toast: vi.fn() }));
+vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: ui.toast }), toast: ui.toast }));
 vi.mock("../api-client", () => ({
   getUnsentMail: vi.fn(async () => MAIL),
   deleteUnsentMail: vi.fn(),
-  resendUnsentMail: vi.fn(),
+  resendUnsentMail: ui.resendUnsentMail,
   downloadUnsentMail: vi.fn(),
+  isUnsentMailGone: (error: { response?: { status?: number } }) => error?.response?.status === 404,
 }));
 
 import UnsentMailDetail from "./unsent-mail-detail";
@@ -33,12 +40,33 @@ function renderDetail() {
     <MemoryRouter initialEntries={[`/unsent-mails/mail/${MAIL.id}`]}>
       <Routes>
         <Route path="/unsent-mails/mail/:id" element={<UnsentMailDetail />} />
+        <Route path="/unsent-mails" element={<p>unsent mails list</p>} />
       </Routes>
     </MemoryRouter>
   );
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  ui.confirmed = false;
+  ui.toast.mockReset();
+  ui.resendUnsentMail.mockReset();
+});
+
+describe("unsent mail detail: resend of a mail that is gone", () => {
+  it("tells the mail no longer exists, claims no task and goes back to the list", async () => {
+    ui.confirmed = true;
+    ui.resendUnsentMail.mockRejectedValue({ response: { status: 404 } });
+    renderDetail();
+    await screen.findByText(LONG_SENDER);
+
+    fireEvent.click(screen.getByTitle("unsentMails.resendTooltip"));
+
+    expect(await screen.findByText("unsent mails list")).not.toBeNull();
+    expect(ui.toast).toHaveBeenCalledTimes(1);
+    expect(ui.toast).toHaveBeenCalledWith({ title: "unsentMails.mailGone" });
+  });
+});
 
 describe("unsent mail detail: long addresses", () => {
   it("lets a long sender break inside the address", async () => {
