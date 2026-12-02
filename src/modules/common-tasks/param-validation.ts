@@ -21,6 +21,16 @@ export const paramValidation = (param: TaskParam): ParamValidation | undefined =
 
 const isPositiveInteger = (value: string) => /^\d+$/.test(value) && Number(value) > 0 && Number(value) <= MAX_INT;
 
+const isDuration = (value: string) => {
+  const match = DURATION_PATTERN.exec(value);
+  return match !== null && isPositiveInteger(match[1]);
+};
+
+const CHECKS: Record<ParamValidation, { isValid: (value: string) => boolean; errorKey: string }> = {
+  positiveInteger: { isValid: isPositiveInteger, errorKey: "commonTasks.params.invalidPositiveInteger" },
+  duration: { isValid: isDuration, errorKey: "commonTasks.params.invalidDuration" },
+};
+
 /**
  * The translation key of what is wrong with the typed value, or null when it can be sent.
  * An empty optional field is left out of the request: the server applies its default.
@@ -30,9 +40,6 @@ export const paramErrorKey = (param: TaskParam, value: string | boolean | undefi
   if (!validation || typeof value === "boolean") return null;
   const typed = (value ?? "").trim();
   if (!typed) return param.optional === false ? "commonTasks.params.required" : null;
-  if (validation === "positiveInteger") {
-    return isPositiveInteger(typed) ? null : "commonTasks.params.invalidPositiveInteger";
-  }
-  const match = DURATION_PATTERN.exec(typed);
-  return match && isPositiveInteger(match[1]) ? null : "commonTasks.params.invalidDuration";
+  const check = CHECKS[validation];
+  return check.isValid(typed) ? null : check.errorKey;
 };
