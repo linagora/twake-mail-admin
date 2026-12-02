@@ -1505,6 +1505,10 @@
     "details": "Dettagli",
     "rawJson": "JSON grezzo",
     "info": {
+      "successfulRedeliveriesCount": "Riconsegne riuscite",
+      "failedRedeliveriesCount": "Riconsegne non riuscite",
+      "group": "Gruppo",
+      "insertionId": "ID di inserimento dell’evento",
       "repositoryPath": "Repository",
       "initialCount": "Messaggi all'inizio",
       "remainingCount": "Messaggi rimanenti",

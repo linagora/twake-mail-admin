@@ -1505,6 +1505,10 @@
     "details": "Detalles",
     "rawJson": "JSON sin procesar",
     "info": {
+      "successfulRedeliveriesCount": "Reentregas correctas",
+      "failedRedeliveriesCount": "Reentregas fallidas",
+      "group": "Grupo",
+      "insertionId": "ID de inserción del evento",
       "repositoryPath": "Repositorio",
       "initialCount": "Correos al inicio",
       "remainingCount": "Correos restantes",

@@ -1491,6 +1491,10 @@
     "details": "Дэлгэрэнгүй",
     "rawJson": "Түүхий JSON",
     "info": {
+      "successfulRedeliveriesCount": "Амжилттай дахин хүргэлт",
+      "failedRedeliveriesCount": "Амжилтгүй дахин хүргэлт",
+      "group": "Бүлэг",
+      "insertionId": "Үйл явдлын оруулгын ID",
       "repositoryPath": "Агуулах",
       "initialCount": "Эхэнд байсан захидал",
       "remainingCount": "Үлдсэн захидал",

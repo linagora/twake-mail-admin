@@ -174,6 +174,11 @@ const DETAIL_LABEL_KEYS: Record<string, string> = {
   deletedTeamMailboxes: "tasks.info.deletedTeamMailboxes",
   failedTeamMailboxes: "tasks.info.failedTeamMailboxes",
   indexedSpaces: "tasks.info.indexedSpaces",
+  // Event dead letter redeliveries (of a group, of all groups, of one event)
+  successfulRedeliveriesCount: "tasks.info.successfulRedeliveriesCount",
+  failedRedeliveriesCount: "tasks.info.failedRedeliveriesCount",
+  group: "tasks.info.group",
+  insertionId: "tasks.info.insertionId",
 };
 
 // A list of names or ids, e.g. the failed users. An empty list tells nothing of its items:
@@ -404,9 +409,9 @@ export function taskName(t: TFunction, task: TaskDetailResponse): string {
 /** The first characters of a task ID, enough to tell tasks apart on screen. */
 export const shortTaskId = (taskId: string) => taskId.slice(0, 8);
 
-/** What a task worked on: a repository, a user, a team mailbox, a domain (or one of its calendars), a mailbox, an unsent mail. */
+/** What a task worked on: a repository, a user, a team mailbox, a domain (or one of its calendars), a mailbox, an unsent mail, an event listener group. */
 export type TaskTargetInfo =
-  | { kind: "repository" | "user" | "teamMailbox" | "mailbox" | "unsentMail"; value: string }
+  | { kind: "repository" | "user" | "teamMailbox" | "mailbox" | "unsentMail" | "group"; value: string }
   | { kind: "domain"; value: string; calendar?: { type: "team-calendar" | "resource"; id: string } };
 
 const stringOf = (value: unknown) => (typeof value === "string" && value ? value : undefined);
@@ -432,7 +437,10 @@ export function taskTargetInfo(task: TaskDetailResponse): TaskTargetInfo | null 
   const mailbox = stringOf(info.mailboxId);
   if (mailbox) return { kind: "mailbox", value: mailbox };
   const unsentMail = resentUnsentMailId(task);
-  return unsentMail ? { kind: "unsentMail", value: unsentMail } : null;
+  if (unsentMail) return { kind: "unsentMail", value: unsentMail };
+  // The listener group whose dead-lettered events were redelivered
+  const group = stringOf(info.group);
+  return group ? { kind: "group", value: group } : null;
 }
 
 // "open-paas.org · team calendar": the kind of the calendar after its domain
@@ -486,6 +494,11 @@ function useCalendarName(domain: string, type: string | undefined, id: string | 
   return data ?? undefined;
 }
 
+// The dead-lettered events of a listener group
+const DeadLetterGroupLink = ({ group }: { group: string }) => (
+  <Link to={`/event-dead-letter/group/${encodeURIComponent(group)}?page=1`} className="text-blue-600 hover:underline">{group}</Link>
+);
+
 /**
  * The target of a task, linked to its page: a user, a domain, a resource. `withName` also reads
  * the name of the team calendar or resource, on the task page and in its dialog, not in the list.
@@ -501,6 +514,7 @@ export function TaskTarget({ task, withName = false }: { task: TaskDetailRespons
   if (target.kind === "user") return <UserLink address={target.value} />;
   if (target.kind === "teamMailbox") return <TeamMailboxLinks addresses={[target.value]} />;
   if (target.kind === "unsentMail") return <UnsentMailLink id={target.value} />;
+  if (target.kind === "group") return <DeadLetterGroupLink group={target.value} />;
   if (target.kind !== "domain") return <>{target.value}</>;
   const domainPage = `/domains/domain/${encodeURIComponent(target.value)}`;
   return (
@@ -591,6 +605,7 @@ function DetailValue({ task, name, value }: { task: TaskDetailResponse; name: st
   if (USER_KEYS.has(name) && typeof value === "string") return <span className="min-w-0"><UserLink address={value} /></span>;
   if (name === "failedTeamMailboxes" && Array.isArray(value)) return <FailedTeamMailboxes addresses={value} />;
   if (name === "unsentMailId" && typeof value === "string") return <span className="min-w-0 break-words"><UnsentMailLink id={value} /></span>;
+  if (name === "group" && typeof value === "string" && value) return <span className="min-w-0 break-words"><DeadLetterGroupLink group={value} /></span>;
   return <span className="min-w-0 break-words">{detailText(t, value)}</span>;
 }
 

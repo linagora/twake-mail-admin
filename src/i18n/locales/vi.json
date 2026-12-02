@@ -1487,6 +1487,10 @@
     "details": "Chi tiết",
     "rawJson": "JSON thô",
     "info": {
+      "successfulRedeliveriesCount": "Lần gửi lại thành công",
+      "failedRedeliveriesCount": "Lần gửi lại thất bại",
+      "group": "Nhóm",
+      "insertionId": "ID chèn sự kiện",
       "repositoryPath": "Kho",
       "initialCount": "Số thư lúc đầu",
       "remainingCount": "Số thư còn lại",

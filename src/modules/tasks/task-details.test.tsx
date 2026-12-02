@@ -12,7 +12,7 @@ vi.mock("@/modules/domains/api-client", () => ({
   getResource: async () => ({ id: "r1", name: "ux-audit-1 Room" }),
 }));
 
-import { TaskDetails, TaskSummary } from "./task-summary";
+import { TaskDetails, TaskSummary, TaskTarget, taskTarget } from "./task-summary";
 
 const renderDetails = (additionalInformation: Record<string, unknown>) => {
   const task = { taskId: "t1", type: "x", status: "completed", additionalInformation } as unknown as TaskDetailResponse;
@@ -272,5 +272,40 @@ describe("task summary: the type of a Trash or Spam cleanup", () => {
     [{ mailbox: "Spam", user: null, olderThan: "30d" }, "commonTasks.cleanupSpamAll"],
   ])("names the cleanup %j after its folder and scope, next to its WebAdmin type", (runningOptions, label) => {
     expect(typeRow(runningOptions)).toBe(`${label}ExpireMailboxTask`);
+  });
+});
+
+describe("task details: event dead letter redeliveries", () => {
+  it("labels the counters and the group of a group redelivery", () => {
+    const grid = renderTaskOfType("event-dead-letters-redeliver-group", {
+      type: "event-dead-letters-redeliver-group",
+      successfulRedeliveriesCount: 3,
+      failedRedeliveriesCount: 1,
+      group: "org.apache.james.MyListener$GroupA",
+    });
+    expect(grid.textContent).toContain("tasks.info.successfulRedeliveriesCount3");
+    expect(grid.textContent).toContain("tasks.info.failedRedeliveriesCount1");
+    expect(grid.textContent).toContain("tasks.info.grouporg.apache.james.MyListener$GroupA");
+  });
+
+  it("labels the insertion id of a one event redelivery", () => {
+    const grid = renderTaskOfType("event-dead-letters-redeliver-one", {
+      type: "event-dead-letters-redeliver-one",
+      successfulRedeliveriesCount: 1,
+      failedRedeliveriesCount: 0,
+      group: "not.a.Group",
+      insertionId: "6e0dd59d-660e-4d9b-b22f-0354479f47b4",
+    });
+    expect(grid.textContent).toContain("tasks.info.insertionId6e0dd59d");
+  });
+
+  it("names the group as the target, linked to its dead letters", () => {
+    const task = {
+      taskId: "t1", type: "event-dead-letters-redeliver-group", status: "completed",
+      additionalInformation: { group: "not.a.Group", successfulRedeliveriesCount: 0, failedRedeliveriesCount: 0 },
+    } as unknown as TaskDetailResponse;
+    render(<MemoryRouter><TaskTarget task={task} /></MemoryRouter>);
+    expect(screen.getByRole("link", { name: "not.a.Group" }).getAttribute("href")).toBe("/event-dead-letter/group/not.a.Group?page=1");
+    expect(taskTarget(((key: string) => key) as never, task)).toBe("not.a.Group");
   });
 });
