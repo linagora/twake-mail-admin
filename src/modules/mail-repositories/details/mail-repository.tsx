@@ -23,8 +23,8 @@ import { useConfirm } from "@/hooks/use-confirm";
 import ReprocessTaskContent from "../reprocess-task-content";
 import MailFiltersPanel, { MailFilters } from "./mail-filters-panel";
 import { BASIC_PAGE_LIMIT, extendedPageOf } from "./page-limits";
-import { hasActiveFilter, lastPageAction, pagingLabel, repositoryPaging, sizeParam } from "./repository-paging";
-import { useRepositorySize } from "./use-repository-size";
+import { hasFilterParam, lastPageAction, pagingLabel, repositoryPaging, sizeParam, useRepositoryPage } from "./repository-paging";
+import { useRepositorySizeInfo } from "./use-repository-size";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
 import { useTranslation } from "react-i18next";
 import Header from "@/components/custom/header";
@@ -90,10 +90,8 @@ export default function MailRepositoryDetail() {
     getMailRepositories().then(setAllRepos).catch(() => {});
   }, []);
 
-  const page = Number(searchParams.get("page")) || 1;
-  const size = useRepositorySize(id!);
+  const { size, confirmed: sizeConfirmed } = useRepositorySizeInfo(id!);
   const limit = BASIC_PAGE_LIMIT;
-  const offset = (page - 1) * limit;
 
   const activeFilters: MailFilters = {
     sender: searchParams.get("sender") || "",
@@ -103,6 +101,10 @@ export default function MailRepositoryDetail() {
     remoteAddress: searchParams.get("remoteAddress") || "",
     remoteHost: searchParams.get("remoteHost") || "",
   };
+  // Read from the URL: handing activeFilters to a function would stop the React Compiler from memoizing the fetch
+  const filtered = hasFilterParam(searchParams);
+  const page = useRepositoryPage({ limit, repositorySize: size, sizeConfirmed, filtered });
+  const offset = (page - 1) * limit;
 
   const fetchMails = useCallback(
     () =>
@@ -136,7 +138,6 @@ export default function MailRepositoryDetail() {
     refresh,
   } = useFetchData<MailKeysResponseType>(fetchMails);
 
-  const filtered = hasActiveFilter(activeFilters);
   const paging = repositoryPaging({ page, limit, repositorySize: size, listed: mailKeys?.length ?? 0, filtered });
 
   const buildParams = (overrides: Record<string, string> = {}): Record<string, string> => {
