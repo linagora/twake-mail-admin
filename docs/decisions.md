@@ -205,3 +205,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #848](https://github.com/linagora/twake-mail-admin/issues/848); keeping the HEAD and deciding on its 404, rather than refusing every name without domain, chosen by agent (PR for #848), to be confirmed by chibenwa.
 - Why: with virtual hosting no account nor mapping source can lack a domain, and the address routes refused such names with a 400 shown in red in the Forwards section; the console does not know whether the server uses virtual hosting.
 - Scope: desktop and mobile, mail and calendar user pages.
+
+## 2026-12-02, [UX] The address book Sharing dialog shows a server refusal in the dialog
+
+- Decision: in the user page Address Books section, when `POST /users/{username}/addressbooks/{addressBookId}/invitee` fails (e.g. the new 400 for a sharee of the owner's domain who is no user, or the owner itself), the Sharing dialog stays open with its staged changes and shows "Error updating sharing" with the server message in a red area above Cancel / Apply (`role="alert"`), instead of a toast; it is cleared on the next Apply. The `dav:share-access` codes stay read = 2, read-write = 3, revoke = 4, administration = 5, already used by the console; adding a sharee still requires an existing user other than the owner, and removing a sharee who no longer exists is not checked.
+- Decided by: chibenwa, [issue #860](https://github.com/linagora/twake-mail-admin/issues/860); an in-dialog error area rather than a toast chosen by agent (PR for #860), to be confirmed by chibenwa.
+- Why: the side service fixed its documented codes (4 and 5 were swapped) and now refuses with a 400 a sharee who is no user, instead of answering 204 and sharing nothing.
+- Scope: desktop and mobile, user page Address Books Sharing dialog (owned books and shared copies).

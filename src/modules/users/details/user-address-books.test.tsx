@@ -81,6 +81,42 @@ describe("address book sharing: stage a sharee", () => {
 
     await waitFor(() => expect(screen.getByText(BOB)).toBeTruthy());
   });
+
+  it("refuses an address that is no user", async () => {
+    await typeSharee(BOB, "not_found");
+
+    expect(screen.getByText("common.userNotFound")).toBeTruthy();
+    expect(stageButton().disabled).toBe(true);
+  });
+});
+
+describe("address book sharing: apply", () => {
+  const applyButton = () => screen.getByText("users.addressBooks.invitees.apply").closest("button")!;
+
+  it("sends the read/write code of the staged sharee", async () => {
+    mocks.api.updateUserAddressBookInvitees.mockResolvedValue(undefined);
+    await typeSharee(BOB, "exists");
+    fireEvent.change(screen.getByLabelText("users.addressBooks.invitees.right"), { target: { value: "read-write" } });
+    fireEvent.click(applyButton());
+
+    await waitFor(() => expect(mocks.api.updateUserAddressBookInvitees).toHaveBeenCalledWith(ALICE, "contacts", {
+      "dav:sharee": [{ "dav:href": `mailto:${BOB}`, "dav:share-access": 3 }],
+    }));
+    expect(mocks.toast).toHaveBeenCalledWith({ title: "users.addressBooks.invitees.updated" });
+  });
+
+  it("keeps the dialog and its staged sharee open with the server message on a refusal", async () => {
+    mocks.api.updateUserAddressBookInvitees.mockRejectedValue(new Error("bob@example.com is not a user"));
+    await typeSharee(BOB, "exists");
+    fireEvent.click(stageButton());
+    fireEvent.click(applyButton());
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("users.addressBooks.invitees.errorUpdate");
+    expect(alert.textContent).toContain("bob@example.com is not a user");
+    expect(screen.getByText(BOB)).toBeTruthy();
+    expect(mocks.toast).not.toHaveBeenCalled();
+  });
 });
 
 describe("address book dialogs: field labels", () => {

@@ -654,6 +654,9 @@ function InviteesModal({
   const [newEmail, setNewEmail] = useState("");
   const [newRight, setNewRight] = useState<AddressBookRight>("read");
   const [saving, setSaving] = useState(false);
+  // A refusal of the server (e.g. a sharee who is no user): shown in the dialog, which keeps
+  // the staged changes so that they can be fixed and applied again
+  const [applyError, setApplyError] = useState<unknown>(null);
 
   const status = useCheckUserExists(newEmail);
 
@@ -723,12 +726,13 @@ function InviteesModal({
     }
 
     setSaving(true);
+    setApplyError(null);
     try {
       await updateUserAddressBookInvitees(username, addressBookId(addressBook), { "dav:sharee": sharees });
       toast({ title: t("users.addressBooks.invitees.updated") });
       await onSaved();
     } catch (err) {
-      toast({ title: t("users.addressBooks.invitees.errorUpdate"), description: <ErrorDisplayer error={err} /> });
+      setApplyError(err);
     } finally {
       setSaving(false);
     }
@@ -850,6 +854,13 @@ function InviteesModal({
             </div>
             <StagedChangesNotice count={stagedCount} blocking={blocking} />
           </div>
+
+          {applyError != null && (
+            <div role="alert" className="border-l-4 border-red-500 bg-red-50 text-red-800 p-3 text-sm">
+              <p className="font-medium">{t("users.addressBooks.invitees.errorUpdate")}</p>
+              <ErrorDisplayer error={applyError} />
+            </div>
+          )}
 
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" size="sm" onClick={requestClose}>
