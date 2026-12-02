@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { TFunction } from "i18next";
-import { hasActiveFilter, lastPageAction, pagingLabel, repositoryPaging, sizeParam } from "./repository-paging";
+import { hasActiveFilter, lastPageAction, pagingLabel, repositoryPaging, requestedPageOf, sizeParam } from "./repository-paging";
 
 const t = ((key: string, options?: Record<string, unknown>) =>
   `${key} ${JSON.stringify(options)}`) as unknown as TFunction;
@@ -54,4 +54,13 @@ describe("repository paging", () => {
     lastPageAction({ hasMore: true, total: 3, totalPages: 2 }, goToPage)!();
     expect(goToPage).toHaveBeenCalledWith(2);
   });
+});
+
+describe("the page asked by the URL", () => {
+  it.each([[null, 1], ["", 1], ["abc", 1], ["-1", 1], ["0", 1], ["1.5", 1], ["3", 3], ["99999999999999999999", 1]] as const)(
+    "reads %s as page %i",
+    (value, page) => {
+      expect(requestedPageOf(value, 200)).toBe(page);
+    },
+  );
 });

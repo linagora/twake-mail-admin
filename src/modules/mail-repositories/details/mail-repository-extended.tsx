@@ -26,8 +26,8 @@ import { PaginationControls } from "@/components/custom/pagination-controls";
 import { currentLocale } from "@/i18n/locale";
 import { formatByteSize } from "@/i18n/format-size";
 import { EXTENDED_PAGE_LIMIT } from "./page-limits";
-import { hasActiveFilter, lastPageAction, pagingLabel, repositoryPaging, sizeParam } from "./repository-paging";
-import { useRepositorySize } from "./use-repository-size";
+import { hasFilterParam, lastPageAction, pagingLabel, repositoryPaging, sizeParam, useRepositoryPage } from "./repository-paging";
+import { useRepositorySizeInfo } from "./use-repository-size";
 import Header from "@/components/custom/header";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import EmptyState from "@/components/custom/empty-state";
@@ -96,9 +96,7 @@ export default function MailRepositoryExtended() {
   const canPatchMail = useIsAllowed("PATCH", "/mailRepositories/{encodedPath}/mails/{mailKey}");
   const canDeleteMail = useIsAllowed("DELETE", "/mailRepositories/{encodedPath}/mails/{mailKey}");
 
-  const repoSize = useRepositorySize(id!);
-  const page = Number(searchParams.get("page")) || 1;
-  const offset = (page - 1) * PAGE_LIMIT;
+  const { size: repoSize, confirmed: sizeConfirmed } = useRepositorySizeInfo(id!);
 
   const activeFilters: MailFilters = {
     sender: searchParams.get("sender") || "",
@@ -108,6 +106,10 @@ export default function MailRepositoryExtended() {
     remoteAddress: searchParams.get("remoteAddress") || "",
     remoteHost: searchParams.get("remoteHost") || "",
   };
+  // Read from the URL: handing activeFilters to a function would stop the React Compiler from memoizing the fetch
+  const filtered = hasFilterParam(searchParams);
+  const page = useRepositoryPage({ limit: PAGE_LIMIT, repositorySize: repoSize, sizeConfirmed, filtered });
+  const offset = (page - 1) * PAGE_LIMIT;
 
   const [mailKeys, setMailKeys] = useState<string[]>([]);
   const [mails, setMails] = useState<MailRow[]>([]);
@@ -207,7 +209,6 @@ export default function MailRepositoryExtended() {
     return copy;
   }, [mails, sortField, sortAsc]);
 
-  const filtered = hasActiveFilter(activeFilters);
   const paging = repositoryPaging({
     page, limit: PAGE_LIMIT, repositorySize: repoSize, listed: mailKeys.length, filtered,
   });

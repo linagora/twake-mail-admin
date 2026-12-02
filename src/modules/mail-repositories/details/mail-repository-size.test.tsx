@@ -103,3 +103,40 @@ describe("mail repository: size read from WebAdmin", () => {
     expect(await screen.findByText(pageLabel(1, 9, MAIL_COUNT))).toBeTruthy();
   });
 });
+
+describe("mail repository: a page out of range in the URL", () => {
+  const offsetsRequested = () => http.get.mock.calls
+    .map(([url]) => url as string)
+    .filter((url) => url.includes("/mails?"))
+    .map((url) => new URLSearchParams(url.split("?")[1]).get("offset"));
+
+  it.each(["-1", "0", "1.5", "abc", "99999999999999999999"])("shows page 1 for ?page=%s, never asking a negative or exponent offset", async (page) => {
+    renderAt(`/mail-repositories/repository/var%2Fmail%2Ferror?page=${page}`);
+
+    expect(await screen.findByText(pageLabel(1, 3, MAIL_COUNT))).toBeTruthy();
+    for (const offset of offsetsRequested()) expect(offset).toMatch(/^\d+$/);
+    expect(offsetsRequested()).toContain("0");
+  });
+
+  it("brings a page beyond the last one back to the last page", async () => {
+    renderAt("/mail-repositories/repository/var%2Fmail%2Ferror?page=7");
+
+    expect(await screen.findByText(pageLabel(3, 3, MAIL_COUNT))).toBeTruthy();
+    expect(offsetsRequested().slice(-1)[0]).toBe("400");
+  });
+
+  it("does the same in the extended view", async () => {
+    renderAt("/mail-repositories/repository/var%2Fmail%2Ferror/extended?page=-1");
+
+    expect(await screen.findByText(pageLabel(1, 9, MAIL_COUNT))).toBeTruthy();
+    expect(offsetsRequested()).toEqual(expect.arrayContaining(["0"]));
+    for (const offset of offsetsRequested()) expect(offset).toMatch(/^\d+$/);
+  });
+
+  it("brings a page beyond the last one back to the last page in the extended view", async () => {
+    renderAt("/mail-repositories/repository/var%2Fmail%2Ferror/extended?page=50");
+
+    expect(await screen.findByText(pageLabel(9, 9, MAIL_COUNT))).toBeTruthy();
+    expect(offsetsRequested().slice(-1)[0]).toBe("400");
+  });
+});
