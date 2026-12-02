@@ -8,6 +8,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Optional;
 
 import org.awaitility.Awaitility;
 
@@ -53,6 +54,15 @@ public class WebAdmin {
 
     public String baseUrl() {
         return baseUrl;
+    }
+
+    /**
+     * The URL a request of the browser reaches this WebAdmin with from the test driver, which does
+     * not resolve the host names of the browser: same path and query, on {@link #baseUrl()}.
+     */
+    public String driverUrlOf(String browserUrl) {
+        URI uri = URI.create(browserUrl);
+        return baseUrl + uri.getRawPath() + Optional.ofNullable(uri.getRawQuery()).map(query -> "?" + query).orElse("");
     }
 
     public static String encode(String segment) {
