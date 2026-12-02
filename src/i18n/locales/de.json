@@ -1632,6 +1632,9 @@
     "cleaningUpOldTasks": "Alte Aufgaben werden bereinigt",
     "errorRunTask": "Fehler beim Ausführen von {{name}}",
     "params": {
+      "invalidPositiveInteger": "Geben Sie eine ganze Zahl größer als 0 ein",
+      "invalidDuration": "Geben Sie eine Dauer größer als 0 ein, z. B. 5d, 12h oder 2w",
+      "required": "Geben Sie einen Wert ein",
       "defaultPlaceholder": "Standard: {{value}}",
       "noLimit": "Keine Grenze",
       "empty": {

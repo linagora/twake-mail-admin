@@ -15,6 +15,7 @@ import {
   paramUnitKey,
   paramValueKey,
 } from "../param-descriptions";
+import { paramErrorKey } from "../param-validation";
 
 const DURATION_UNITS = ["h", "d", "w", "m", "y"] as const;
 
@@ -36,6 +37,8 @@ const parseDuration = (value: TaskParam["defaultValue"]): { amount: string; unit
 interface Props {
   params: TaskParam[];
   handleChangeParam: (key: string, value: string | boolean) => void;
+  // Told whether every typed value can be sent, so that the dialog disables its confirm button
+  onValidityChange?: (valid: boolean) => void;
 }
 
 /**
@@ -43,11 +46,12 @@ interface Props {
  * required "*", raw query
  * key, field, unit and help. Rarely needed parameters go into a closed "Advanced options".
  */
-const TaskParamsModifier = ({ params, handleChangeParam }: Props) => {
+const TaskParamsModifier = ({ params, handleChangeParam, onValidityChange }: Props) => {
   const { t, i18n } = useTranslation();
   const idPrefix = useId();
   const fieldId = (key: string) => `${idPrefix}-${key}`;
   const helpId = (key: string) => `${idPrefix}-${key}-help`;
+  const errorId = (key: string) => `${idPrefix}-${key}-error`;
   const [formData, setFormData] = useState<Record<string, string | boolean>>(() => {
     const initialData: Record<string, string | boolean> = {};
     params?.forEach(param => {
@@ -71,6 +75,12 @@ const TaskParamsModifier = ({ params, handleChangeParam }: Props) => {
       handleChangeParam(key, formData[key]);
     }
   }, [formData]);
+
+  const errorKeyOf = (param: TaskParam) => paramErrorKey(param, formData[param.key]);
+  const valid = (params ?? []).every(param => !errorKeyOf(param));
+  useEffect(() => {
+    onValidityChange?.(valid);
+  }, [valid, onValidityChange]);
 
   const handleChange = (key: string, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [key]: value }));
@@ -117,7 +127,8 @@ const TaskParamsModifier = ({ params, handleChangeParam }: Props) => {
   const renderField = (param: TaskParam) => {
     const required = param.optional === false;
     const helpText = help(param);
-    const describedBy = helpText ? helpId(param.key) : undefined;
+    const errorKey = errorKeyOf(param);
+    const describedBy = [errorKey && errorId(param.key), helpText && helpId(param.key)].filter(Boolean).join(" ") || undefined;
     const unitText = unit(param);
     const hasSuggestions = (param.suggestions?.length ?? 0) > 0;
     return (
@@ -128,6 +139,7 @@ const TaskParamsModifier = ({ params, handleChangeParam }: Props) => {
               id={fieldId(param.key)}
               aria-describedby={describedBy}
               aria-required={required || undefined}
+              aria-invalid={errorKey ? true : undefined}
               list={hasSuggestions ? suggestionsId(param.key) : undefined}
               autoComplete={hasSuggestions ? "off" : undefined}
               value={formData[param.key] as string}
@@ -210,6 +222,9 @@ const TaskParamsModifier = ({ params, handleChangeParam }: Props) => {
               </Button>
             )}
           </div>
+        )}
+        {errorKey && (
+          <p id={errorId(param.key)} role="alert" className="text-sm text-red-500 mt-1">{t(errorKey)}</p>
         )}
         {helpText && <p id={helpId(param.key)} className="text-xs text-muted-foreground mt-1">{helpText}</p>}
       </div>

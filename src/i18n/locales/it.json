@@ -1633,6 +1633,9 @@
     "cleaningUpOldTasks": "Pulizia delle attività vecchie",
     "errorRunTask": "Errore durante l'esecuzione di {{name}}",
     "params": {
+      "invalidPositiveInteger": "Inserisci un numero intero maggiore di 0",
+      "invalidDuration": "Inserisci una durata maggiore di 0, ad esempio 5d, 12h o 2w",
+      "required": "Inserisci un valore",
       "defaultPlaceholder": "Predefinito: {{value}}",
       "noLimit": "Nessun limite",
       "empty": {

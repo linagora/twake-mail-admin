@@ -159,8 +159,12 @@ class UserTasksTest extends CalendarAdminE2ETest {
 
         TaskDialog dialog = userPage.runTask("Archive calendar events");
         dialog.duration("createdBefore", "Created more than", "30", "Days").fill("eventsPerSecond", "abc");
+        // A rate the server would refuse is flagged on its field and cannot be sent
+        assertThat(dialog.root().getByRole(AriaRole.ALERT)).hasText("Enter a whole number greater than 0");
+        assertThat(dialog.confirmButton()).isDisabled();
+        dialog.fill("eventsPerSecond", "40");
 
-        // Holds the request to observe the pending state
+        // Holds the request to observe the pending state, then sends it with a value the server refuses
         AtomicReference<Route> held = new AtomicReference<>();
         Pattern archive = Pattern.compile("/calendars/[^?]+\\?task=archive");
         page.route(archive, held::set);
@@ -168,12 +172,13 @@ class UserTasksTest extends CalendarAdminE2ETest {
         assertThat(dialog.confirmButton()).isDisabled();
         assertThat(dialog.cancelButton()).isDisabled();
         page.unroute(archive);
-        held.get().resume();
+        Route route = held.get();
+        route.resume(new Route.ResumeOptions().setUrl(route.request().url().replace("eventsPerSecond=40", "eventsPerSecond=abc")));
 
         assertThat(dialog.error()).containsText("Illegal value supplied for query parameter 'eventsPerSecond', expecting an integer");
         assertThat(dialog.root()).isVisible();
         assertThat(dialog.param("createdBefore")).hasValue("30");
-        assertThat(dialog.param("eventsPerSecond")).hasValue("abc");
+        assertThat(dialog.param("eventsPerSecond")).hasValue("40");
         assertThat(backend.tasksMentioning(user)).isEmpty();
 
         dialog.fill("eventsPerSecond", "50");

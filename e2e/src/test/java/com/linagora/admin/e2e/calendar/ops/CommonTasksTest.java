@@ -180,8 +180,12 @@ class CommonTasksTest extends CalendarAdminE2ETest {
         long alarmTasks = tasksOfType(webAdmin, "alarm");
         TaskDialog dialog = CommonTasksPage.open(app).run("Alarm rescheduling");
         dialog.fill("eventsPerSecond", "abc");
+        // A rate the server would refuse is flagged on its field and cannot be sent
+        assertThat(dialog.root().getByRole(AriaRole.ALERT)).hasText("Enter a whole number greater than 0");
+        assertThat(dialog.confirmButton()).isDisabled();
+        dialog.fill("eventsPerSecond", "40");
 
-        // Holds the request to observe the pending state
+        // Holds the request to observe the pending state, then sends it with a value the server refuses
         AtomicReference<Route> held = new AtomicReference<>();
         Pattern alarms = Pattern.compile("/calendars\\?task=scheduleAlarms");
         page.route(alarms, held::set);
@@ -189,11 +193,12 @@ class CommonTasksTest extends CalendarAdminE2ETest {
         assertThat(dialog.confirmButton()).isDisabled();
         assertThat(dialog.cancelButton()).isDisabled();
         page.unroute(alarms);
-        held.get().resume();
+        Route route = held.get();
+        route.resume(new Route.ResumeOptions().setUrl(route.request().url().replace("eventsPerSecond=40", "eventsPerSecond=abc")));
 
         assertThat(dialog.error()).containsText("Illegal value supplied for query parameter 'eventsPerSecond', expecting an integer");
         assertThat(dialog.root()).isVisible();
-        assertThat(dialog.param("eventsPerSecond")).hasValue("abc");
+        assertThat(dialog.param("eventsPerSecond")).hasValue("40");
         assertThat(tasksOfType(webAdmin, "alarm")).isEqualTo(alarmTasks);
 
         dialog.fill("eventsPerSecond", "10");

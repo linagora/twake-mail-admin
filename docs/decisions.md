@@ -191,3 +191,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #842](https://github.com/linagora/twake-mail-admin/issues/842); keeping the short hover `title` chosen by agent (PR for #842), to be confirmed by chibenwa.
 - Why: every row's button was named just "Remove", so a screen reader user could not tell which member a button removes; the list pages already name their buttons after the user.
 - Scope: desktop and mobile, calendar domain page, Team Calendars section.
+
+## 2026-12-02, [UX] Task rates and "older than" values the server would refuse are refused on the field
+
+- Decision: in every task dialog built from task parameters (Common Tasks, user, domain and calendar tasks, mail repository reprocessing, dead letter redelivery), a free-text rate (`…PerSecond`) must be a whole number from 1 to 2147483647, and the free-text "Older than" of the Trash and Spam cleanups a positive amount optionally followed by a unit James reads (`5d`, `12h`, `2w`, `3 days`…). Any other value shows "Enter a whole number greater than 0" or "Enter a duration greater than 0…" in red under the field (`role="alert"`, `aria-invalid`) and disables Start task; nothing is sent. An empty optional field is still left out of the request. A parameter can set its own check with `TaskParam.validation`.
+- Decided by: chibenwa, [issue #844](https://github.com/linagora/twake-mail-admin/issues/844); refusing 0 in "Older than" and checking it against James' units chosen by agent (PR for #844), to be confirmed by chibenwa.
+- Why: deployed James backends accept `messagesPerSecond=0` or `-1` and create one failing task per user; other values were only refused by WebAdmin after the operator confirmed, sometimes with an unrelated message.
+- Scope: desktop and mobile, every dialog using the task parameter form.
