@@ -198,3 +198,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #844](https://github.com/linagora/twake-mail-admin/issues/844); refusing 0 in "Older than" and checking it against James' units chosen by agent (PR for #844), to be confirmed by chibenwa.
 - Why: deployed James backends accept `messagesPerSecond=0` or `-1` and create one failing task per user; other values were only refused by WebAdmin after the operator confirmed, sometimes with an unrelated message.
 - Scope: desktop and mobile, every dialog using the task parameter form.
+
+## 2026-12-02, [UX] A user page name without domain that is no account reads "Invalid address"
+
+- Decision: the user page (mail and calendar) of a name without `@` ("bob", "../../domains", "%") still asks `HEAD /users/{name}`; on a 404 it shows the "Invalid address" state ("<name> is not a valid address.", no section, no further request) instead of "Address without account". A 200 keeps the account page, so a server without virtual hosting still shows its accounts. Names with an `@` keep the 2026-10-25 behaviour (#461). The user fields (`useCheckUserExists`) are unchanged.
+- Decided by: chibenwa, [issue #848](https://github.com/linagora/twake-mail-admin/issues/848); keeping the HEAD and deciding on its 404, rather than refusing every name without domain, chosen by agent (PR for #848), to be confirmed by chibenwa.
+- Why: with virtual hosting no account nor mapping source can lack a domain, and the address routes refused such names with a 400 shown in red in the Forwards section; the console does not know whether the server uses virtual hosting.
+- Scope: desktop and mobile, mail and calendar user pages.
