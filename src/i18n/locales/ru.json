@@ -1517,6 +1517,10 @@
     "details": "Подробности",
     "rawJson": "Исходный JSON",
     "info": {
+      "successfulRedeliveriesCount": "Успешные повторные доставки",
+      "failedRedeliveriesCount": "Неудачные повторные доставки",
+      "group": "Группа",
+      "insertionId": "ID вставки события",
       "repositoryPath": "Хранилище",
       "initialCount": "Писем в начале",
       "remainingCount": "Осталось писем",

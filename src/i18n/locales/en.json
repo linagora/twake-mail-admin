@@ -1504,6 +1504,10 @@
     "details": "Details",
     "rawJson": "Raw JSON",
     "info": {
+      "successfulRedeliveriesCount": "Successful redeliveries",
+      "failedRedeliveriesCount": "Failed redeliveries",
+      "group": "Group",
+      "insertionId": "Event insertion id",
       "repositoryPath": "Repository",
       "initialCount": "Mails at start",
       "remainingCount": "Mails remaining",

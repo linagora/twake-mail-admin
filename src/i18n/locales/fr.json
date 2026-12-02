@@ -1505,6 +1505,10 @@
     "details": "Détails",
     "rawJson": "JSON brut",
     "info": {
+      "successfulRedeliveriesCount": "Relivraisons réussies",
+      "failedRedeliveriesCount": "Relivraisons échouées",
+      "group": "Groupe",
+      "insertionId": "Identifiant d’insertion de l’événement",
       "repositoryPath": "Dépôt",
       "initialCount": "Mails au départ",
       "remainingCount": "Mails restants",

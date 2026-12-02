@@ -1504,6 +1504,10 @@
     "details": "Details",
     "rawJson": "Roh-JSON",
     "info": {
+      "successfulRedeliveriesCount": "Erfolgreiche Neuzustellungen",
+      "failedRedeliveriesCount": "Fehlgeschlagene Neuzustellungen",
+      "group": "Gruppe",
+      "insertionId": "Einfüge-ID des Ereignisses",
       "repositoryPath": "Repository",
       "initialCount": "Mails zu Beginn",
       "remainingCount": "Verbleibende Mails",
