@@ -297,7 +297,10 @@ Please drop these changes from the pull request, or ask a linagora member to car
                     echo "Docker image: ${env.DOCKER_IMAGE}:${env.DOCKER_TAG}"
                     env.GIT_REVISION = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
 
-                    sh 'docker build -t $DOCKER_IMAGE:$DOCKER_TAG .'
+                    // --pull: the agent is persistent, a nginx:alpine pulled once would be reused forever.
+                    // --no-cache: otherwise the cached `apk upgrade` layer is reused and the image
+                    // ships the Alpine packages of the day that layer was first built (#863).
+                    sh 'docker build --pull --no-cache -t $DOCKER_IMAGE:$DOCKER_TAG .'
 
                     withDockerHubLogin {
                         sh 'docker push $DOCKER_IMAGE:$DOCKER_TAG'

@@ -212,3 +212,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #860](https://github.com/linagora/twake-mail-admin/issues/860); an in-dialog error area rather than a toast chosen by agent (PR for #860), to be confirmed by chibenwa.
 - Why: the side service fixed its documented codes (4 and 5 were swapped) and now refuses with a 400 a sharee who is no user, instead of answering 204 and sharing nothing.
 - Scope: desktop and mobile, user page Address Books Sharing dialog (owned books and shared copies).
+
+## 2026-12-03, [Infra] The delivered console image is built with --pull --no-cache
+
+- Decision: the `Deploy docker image` stage of the Jenkinsfile builds with `docker build --pull --no-cache`, and `DOCKER.md` documents the same command. The serve stage keeps `FROM nginx:alpine` followed by `apk upgrade --no-cache`.
+- Decided by: chibenwa, [issue #863](https://github.com/linagora/twake-mail-admin/issues/863); `--no-cache` on the whole build rather than a cache-busting build argument on the `apk upgrade` layer only, chosen by agent (PR for #863), to be confirmed by chibenwa.
+- Why: the Jenkins agent is persistent, so a plain `docker build` reused a stale `nginx:alpine` and the cached `apk upgrade` layer, and the published image kept busybox and OpenSSL flaws fixed upstream long before (Alpine 3.24.4 image: 7 HIGH). A fresh build of the same Dockerfile gets busybox 1.37.0-r32 and libcrypto3/libssl3 3.5.10-r0. Rebuilding `npm ci` on every delivery is the cost.
+- Scope: published images (`linagora/twake-mail-admin`, `linagora/twake-mail-admin-pr`). The local e2e and QA builds keep their cache.
