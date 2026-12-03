@@ -10,6 +10,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -201,7 +202,9 @@ class CommonTasksTest extends MailAdminE2ETest {
     @Test
     @DisplayName("CT-03 Per user reindexing")
     void perUserReindexing(AdminApp app, MailFixtures fixtures, WebAdmin webAdmin) {
-        String user = fixtures.newUser();
+        // Users of its own: the stack may hold only them when this test runs first
+        List<String> users = Stream.generate(fixtures::newUser).limit(3).toList();
+        String user = users.getFirst();
 
         CommonTasksPage page = CommonTasksPage.open(app);
         page.run("Per user reindexing (one task per user)");
@@ -226,8 +229,7 @@ class CommonTasksTest extends MailAdminE2ETest {
         ids.parallelStream().forEach(id -> webAdmin.delete("/tasks/" + id));
 
         assertThat(errors).isZero();
-        assertThat(planned).isGreaterThan(2);
-        assertThat(taskIds.has(user)).isTrue();
+        assertThat(users).allMatch(taskIds::has);
         JsonNode task = OpsBackend.task(webAdmin, taskIds.path(user).asText());
         assertThat(task.path("type").asText()).isEqualTo("user-reindexing");
         assertThat(task.path("additionalInformation").path("username").asText()).isEqualTo(user);
