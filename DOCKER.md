@@ -3,12 +3,14 @@
 ## Build
 
 ```sh
-docker build --pull -t linagora/twake-mail-admin .
+docker build --pull --no-cache -t linagora/twake-mail-admin .
 ```
 
 `--pull` refreshes the `node:26-alpine` and `nginx:alpine` base images, and the serve
 stage runs `apk upgrade` so that Alpine security fixes are applied even when the
-upstream `nginx:alpine` tag lags behind them.
+upstream `nginx:alpine` tag lags behind them. `--no-cache` matters as much: without
+it, Docker reuses the `apk upgrade` layer built earlier on the same machine, and the
+image keeps the Alpine packages of that day.
 
 ## Run
 
