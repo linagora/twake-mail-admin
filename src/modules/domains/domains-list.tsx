@@ -5,10 +5,11 @@ import { useTranslation } from "react-i18next";
 import { useFetchData } from "@/hooks/use-fetch-data";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useToast } from "@/hooks/use-toast";
-import { getDomains, deleteDomain, getDomainAliases, removeDomainAlias } from "./api-client";
+import { getDomains, deleteDomain, getDomainAliases, getDomainDkim, removeDomainAlias } from "./api-client";
+import { isMissingRoute } from "@/lib/missing-route";
 import { appConfig } from "@/lib/config";
 import { probeDomainUsers, USERS_PROBE_LIMIT } from "./details/domain-summary";
-import { GetDomainsResponseType } from "./types";
+import { DkimConfiguration, GetDomainsResponseType } from "./types";
 import ErrorDisplayer from "@/components/custom/error-displayer";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
 import { PaginationControls } from "@/components/custom/pagination-controls";
@@ -18,6 +19,13 @@ import ListToolbar from "@/components/custom/list-toolbar";
 import { CompactList, CompactRow } from "@/components/custom/compact-list";
 import { forgetManagedDomains } from "@/hooks/use-managed-domains";
 
+// A server without the DKIM routes holds no DKIM configuration
+const lookupDkim = (domain: string): Promise<DkimConfiguration | null> =>
+  getDomainDkim(domain).catch((err) => {
+    if (isMissingRoute(err)) return null;
+    throw err;
+  });
+
 const PAGE_LIMIT = Number(import.meta.env.VITE_PAGE_LIMIT) || 50;
 const EXAMPLE_USERS = 3;
 
@@ -26,6 +34,8 @@ interface DomainContents {
   users: string[];
   // Sources of the domain aliases pointing to the domain
   aliases: string[];
+  // Its DKIM configuration, null when it has none or the server has no DKIM routes
+  dkim: DkimConfiguration | null;
   // A lookup failed or is not allowed: the contents are not known for sure
   incomplete: boolean;
 }
@@ -41,6 +51,8 @@ export default function DomainsList() {
   const canListAliases = useIsAllowed("GET", "/domains/{domain}/aliases") && appConfig.application === "MAIL";
   // WebAdmin keeps the aliases of a deleted domain as mappings to a domain it no longer hosts
   const canRemoveAliases = useIsAllowed("DELETE", "/domains/{domain}/aliases/{source}");
+  // DKIM signing is a mail feature
+  const canViewDkim = useIsAllowed("GET", "/domains/{domain}/dkim") && appConfig.application === "MAIL";
   const [checking, setChecking] = useState<string | null>(null);
 
   const {
@@ -60,18 +72,20 @@ export default function DomainsList() {
 
   // The users and the domain aliases the domain still holds, looked up in parallel
   const checkContents = async (domain: string): Promise<DomainContents> => {
-    const [users, aliases] = await Promise.allSettled([
+    const [users, aliases, dkim] = await Promise.allSettled([
       canListUsers ? probeDomainUsers(domain) : Promise.reject(new Error("not allowed")),
       canListAliases ? getDomainAliases(domain) : Promise.resolve([]),
+      canViewDkim ? lookupDkim(domain) : Promise.resolve(null),
     ]);
     return {
       users: users.status === "fulfilled" ? users.value : [],
       aliases: aliases.status === "fulfilled" ? aliases.value.map((alias) => alias.source) : [],
-      incomplete: users.status === "rejected" || aliases.status === "rejected",
+      dkim: dkim.status === "fulfilled" ? dkim.value : null,
+      incomplete: users.status === "rejected" || aliases.status === "rejected" || dkim.status === "rejected",
     };
   };
 
-  const deleteDialog = (domain: string, { users, aliases, incomplete }: DomainContents) => {
+  const deleteDialog = (domain: string, { users, aliases, dkim, incomplete }: DomainContents) => {
     const aliasCount = aliases.length;
     const usersLabel = users.length === 0 ? "" : t(
       users.length >= USERS_PROBE_LIMIT ? "domains.delete.usersMore" : "domains.delete.users",
@@ -82,6 +96,7 @@ export default function DomainsList() {
       : aliasCount > 0 ? "domains.delete.stillAliases"
       : null;
     const couldNotCheck = incomplete && <p className="text-sm text-gray-600">{t("domains.delete.couldNotCheck")}</p>;
+    const dkimNote = dkim && <p>{t("domains.delete.dkim", { domain, selector: dkim.selector })}</p>;
     if (!holds) {
       return {
         header: t("domains.deleteDomain", { domain }),
@@ -90,6 +105,7 @@ export default function DomainsList() {
         message: (
           <div className="space-y-2">
             <p>{incomplete ? t("domains.delete.confirmUnchecked", { domain }) : t("domains.deleteConfirm", { domain })}</p>
+            {dkimNote}
             {couldNotCheck}
           </div>
         ),
@@ -120,6 +136,7 @@ export default function DomainsList() {
               </Link>
             </p>
           )}
+          {dkimNote}
           {couldNotCheck}
         </div>
       ),

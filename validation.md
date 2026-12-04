@@ -90,6 +90,7 @@ top-level entries.
 | Team mailboxes | `GET /domains/{domain}/team-mailboxes` |
 | Quota | `GET /quota/domains/{domain}` |
 | Rate limiting | `GET /domains/{domain}/ratelimits` |
+| DKIM | `GET /domains/{domain}/dkim` |
 | Mailing lists | `GET /mailingLists?domain={domain}` |
 | Tasks | any of `POST /domains/{domain}/signature-templates?action=apply`, `POST /domains/{domain}?action=deleteData`, `POST /domains/{domain}/templates`, `GET /domains/{domain}/tasks/{id}` |
 
@@ -275,7 +276,7 @@ The usage figures come from the same call as the tab load; there is no second en
 | Trigger | Verb | Pattern | MUST/MAY |
 |---------|------|---------|----------|
 | Section load | GET | `/domains/{domain}/dkim` | MUST (do not show the section if forbidden) |
-| "Configure DKIM" / "Rotate DKIM key" button | PUT | `/domains/{domain}/dkim` | MAY (do not show the button if missing) |
+| "Configure DKIM" / "Rotate DKIM key" buttons | PUT | `/domains/{domain}/dkim` | MAY (do not show the buttons if missing) |
 | "Delete DKIM configuration" button | DELETE | `/domains/{domain}/dkim` | MAY (do not show the button if missing) |
 
 ### Domain detail — JMAP settings report section *(APPLICATION:"MAIL")*
@@ -300,6 +301,7 @@ The usage figures come from the same call as the tab load; there is no second en
 | "Delete domain" button: users the domain still holds | GET | `/users?domain={domain}&{params}` (called with `limit=51`) | MAY (the dialog says it could not check what the domain holds) |
 | "Delete domain" button: domain aliases still pointing to it *(APPLICATION:"MAIL")* | GET | `/domains/{domain}/aliases` | MAY (aliases not counted) |
 | "Delete domain" button: removes the domain aliases pointing to it *(APPLICATION:"MAIL")* | DELETE | `/domains/{domain}/aliases/{source}` | MAY (the dialog says the aliases stay as mappings) |
+| "Delete domain" button: DKIM configuration the domain still has *(APPLICATION:"MAIL")* | GET | `/domains/{domain}/dkim` | MAY (DKIM configuration not mentioned) |
 | "Delete all data" button | POST | `/domains/{domain}?action=deleteData` | MAY (do not show the button if missing) |
 
 #### Team mailbox detail — Deleted messages sub-tab

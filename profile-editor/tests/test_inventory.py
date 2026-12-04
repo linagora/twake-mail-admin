@@ -130,6 +130,7 @@ class ScopingTest(unittest.TestCase):
             "domains.team-mailboxes",
             "domains.quota",
             "domains.ratelimits",
+            "domains.dkim",
             "mailing-lists",
             "tasks",
             "tasks-snackbar",

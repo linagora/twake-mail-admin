@@ -453,46 +453,42 @@
     },
     "dkim": {
       "title": "DKIM",
-      "empty": "Nessuna configurazione DKIM: le e-mail in uscita di questo dominio non sono firmate DKIM.",
+      "unavailableTitle": "DKIM non è disponibile su questo server",
+      "unavailableText": "Questo server non espone le route DKIM (/domains/{domain}/dkim).",
+      "empty": "Nessuna configurazione DKIM: le email in uscita di questo dominio non sono firmate DKIM.",
       "configure": "Configura DKIM",
       "rotate": "Rinnova la chiave DKIM",
       "delete": "Elimina la configurazione DKIM",
       "configureTitle": "Configura DKIM per {{domain}}",
       "rotateTitle": "Rinnova la chiave DKIM di {{domain}}",
+      "privateKeyNeverShown": "La chiave privata non viene mai mostrata: il server la conserva e restituisce solo la chiave pubblica.",
+      "publishHint": "Pubblica questo record DNS affinché i destinatari possano verificare la firma delle email di questo dominio.",
       "selector": "Selettore",
       "recordName": "Nome del record DNS",
       "recordType": "Tipo",
       "recordValue": "Valore",
       "publicKey": "Chiave pubblica",
+      "zoneFileLine": "Riga del file di zona",
+      "splitHint": "Questo valore supera i {{max}} caratteri, la lunghezza massima di una stringa TXT. I provider DNS di solito lo dividono da soli; in un file di zona, scrivilo come più stringhe tra virgolette, come sotto.",
       "copy": "Copia {{item}}",
-      "splitNote": "Pubblica questo record nella zona DNS del dominio. Il suo valore supera i 255 caratteri, il massimo di una singola stringa TXT: i provider DNS di solito lo dividono da soli; in un file di zona, dividilo in più stringhe tra virgolette, ad es. s1._domainkey IN TXT ( \"v=DKIM1; k=rsa; p=MIIBIjANBgkqh...\" \"...IDAQAB\" ).",
-      "privateKeyNeverShown": "La chiave privata non viene mai mostrata: il server la conserva e restituisce solo la chiave pubblica.",
+      "stored": "Configurazione DKIM salvata",
+      "storedHint": "Pubblica il record DNS mostrato nella sezione DKIM. Le email firmate lo usano entro la durata della cache del mailet (5 minuti per impostazione predefinita).",
+      "deleteTitle": "Elimina la configurazione DKIM di {{domain}}",
+      "deleteConfirm": "Le email in uscita di {{domain}} non saranno più firmate DKIM. Il suo record DNS DKIM potrà poi essere rimosso.",
+      "deleted": "Configurazione DKIM di {{domain}} eliminata",
+      "rotateWarning": "Sostituire la configurazione invalida il record DNS attuale (selettore {{selector}}). Usa un nuovo selettore e mantieni pubblicato il vecchio record per un po', così le email in transito restano verificabili.",
+      "sameSelector": "È il selettore attuale: il suo record DNS deve essere sostituito subito.",
+      "invalidSelector": "Usa etichette DNS: lettere, cifre e trattini, separati da punti.",
+      "selectorTooLong": "Il nome del record DNS {{name}} supera i {{max}} caratteri: usa un selettore più corto.",
+      "recordNamePreview": "Nome del record DNS: {{name}}",
       "keySource": "Chiave privata",
-      "keySourceOption": {
-        "generate": "Genera una nuova chiave da 2048 bit sul server",
-        "provide": "Fornisci la mia chiave privata"
-      },
-      "privateKey": "Chiave privata (PEM)",
-      "privateKeyHint": "Chiave RSA PEM non cifrata (BEGIN PRIVATE KEY o BEGIN RSA PRIVATE KEY) da {{min}} a {{max}} bit (2048 consigliati). Può essere generata con:",
-      "keySizeProblem": {
-        "tooSmall": "Questa chiave ha {{bits}} bit: il server accetta solo chiavi RSA da {{min}} a {{max}} bit.",
-        "tooLarge": "Questa chiave ha {{bits}} bit: il server accetta solo chiavi RSA da {{min}} a {{max}} bit, chiavi più grandi rallentano l'elaborazione della posta di tutti i domini."
-      },
-      "selectorProblem": {
-        "invalid": "Un selettore è composto da lettere, cifre e trattini, in etichette separate da punti.",
-        "tooLong": "Il nome del record DNS <selettore>._domainkey.<dominio> non deve superare i 253 caratteri."
-      },
-      "rotateWarning": "Questo sostituisce la configurazione attuale (selettore {{selector}}): il suo record DNS non corrisponde più alla chiave di firma. Usa un nuovo selettore e mantieni pubblicato il record precedente per un po', così le e-mail in transito restano verificabili.",
-      "immediateUseGenerated": "La nuova chiave firma subito le e-mail in uscita, prima che il suo record DNS sia pubblicato: i destinatari vedono errori DKIM finché non lo è, a meno che validateDNSValidityPriorSigning sia attivo sul mailet DomainDKIMSign.",
-      "immediateUseOwnKey": "La chiave firma subito le e-mail in uscita: pubblica prima il suo record DNS, o attiva validateDNSValidityPriorSigning sul mailet DomainDKIMSign, altrimenti i destinatari vedranno errori DKIM.",
-      "cacheNote": "Le modifiche raggiungono le e-mail firmate entro la durata della cache del mailet (5 minuti per impostazione predefinita).",
-      "saved": "Configurazione DKIM salvata: pubblica il record DNS qui sotto",
-      "deleteTitle": "Elimina la configurazione DKIM",
-      "deleteConfirm": "Eliminare la configurazione DKIM di {{domain}}? Le sue e-mail in uscita non saranno più firmate DKIM, e il suo record DNS DKIM potrà poi essere rimosso.",
-      "deleted": "Configurazione DKIM eliminata",
-      "errorDeleting": "Errore durante l'eliminazione della configurazione DKIM",
-      "unavailableTitle": "La configurazione DKIM non è disponibile su questo server",
-      "unavailableText": "Questo server non espone le route DKIM (/domains/{domain}/dkim)."
+      "generateKey": "Genera una nuova chiave a 2048 bit sul server",
+      "provideKey": "Fornisci la mia chiave privata",
+      "privateKey": "Chiave privata PEM",
+      "privateKeyHint": "Chiave RSA non cifrata, PKCS#8 o PKCS#1, di almeno 1024 bit (2048 consigliati). Per generarne una:",
+      "signsRightAway": "La chiave viene usata subito per firmare, prima che il suo record DNS sia pubblicato: i destinatari vedono quindi errori DKIM. Attiva validateDNSValidityPriorSigning sul mailet DomainDKIMSign per attendere il record.",
+      "signsRightAwayOwnKey": "La chiave viene usata subito per firmare: pubblica prima il suo record DNS, oppure attiva validateDNSValidityPriorSigning sul mailet DomainDKIMSign. Altrimenti i destinatari vedono errori DKIM.",
+      "cacheRetention": "Le modifiche raggiungono le email firmate entro la durata della cache del mailet (5 minuti per impostazione predefinita)."
     },
     "calendarDetail": {},
     "domainSettings": {
@@ -775,7 +771,8 @@
       "aliasesRemoved_other": "I suoi alias di dominio {{aliases}} vengono rimossi con esso.",
       "aliasesKept": "I suoi alias di dominio ({{aliases}}) restano come mappature verso il dominio eliminato: rimuovili da Mappature.",
       "aliasesConsequence_one": "La posta per questo alias di dominio non verrà più recapitata.",
-      "seeUsers": "Vedi gli utenti di {{domain}}"
+      "seeUsers": "Vedi gli utenti di {{domain}}",
+      "dkim": "{{domain}} ha una configurazione DKIM (selettore {{selector}}). Le sue email in uscita non sono più firmate una volta eliminato il dominio. I backend Cassandra e PostgreSQL eliminano la configurazione DKIM con il dominio; con il backend in memoria, eliminala prima dalla sezione DKIM del dominio."
     }
   },
   "users": {
@@ -2449,6 +2446,7 @@
     "quota": "Quota",
     "tasks": "Attività",
     "rateLimiting": "Limitazione della frequenza",
+    "dkim": "DKIM",
     "mailingLists": "Liste di distribuzione",
     "aliases": "Alias",
     "teamMailboxes": "Caselle condivise",

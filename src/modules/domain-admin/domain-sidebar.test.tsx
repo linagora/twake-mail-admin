@@ -39,7 +39,7 @@ describe("domain-admin sidebar groups", () => {
     renderSidebar(<DomainSidebar />);
     expect(groups()).toEqual([
       { label: "Accounts and addresses", entries: ["Users", "Team Mailboxes", "Mailing Lists", "Domain Aliases"] },
-      { label: "Domain settings", entries: ["Quota", "Rate Limiting"] },
+      { label: "Domain settings", entries: ["Quota", "Rate Limiting", "DKIM"] },
       { label: "Maintenance", entries: ["Tasks"] },
     ]);
   });
@@ -54,7 +54,7 @@ describe("domain-admin sidebar groups", () => {
   });
 
   it("hides a group none of whose entries is allowed", () => {
-    ["/quota/domains/{domain}", "/domains/{domain}/ratelimits"].forEach((p) => allowed.deny.add(p));
+    ["/quota/domains/{domain}", "/domains/{domain}/ratelimits", "/domains/{domain}/dkim"].forEach((p) => allowed.deny.add(p));
     renderSidebar(<DomainSidebar />);
     expect(groups().map((g) => g.label)).toEqual(["Accounts and addresses", "Maintenance"]);
   });

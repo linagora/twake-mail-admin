@@ -13,6 +13,7 @@ import AliasesPage from "./pages/aliases";
 import TeamMailboxesPage from "./pages/team-mailboxes";
 import QuotaPage from "./pages/quota";
 import RateLimitingPage from "./pages/rate-limiting";
+import DkimPage from "./pages/dkim";
 import MailingListsPage from "./pages/mailing-lists";
 import TasksPage from "./pages/tasks";
 
@@ -55,6 +56,7 @@ export default function DomainAdminApp({ domain }: Props) {
                 <Route path="/team-mailboxes" element={<TeamMailboxesPage />} />
                 <Route path="/quota" element={<QuotaPage />} />
                 <Route path="/rate-limiting" element={<RateLimitingPage />} />
+                <Route path="/dkim" element={<DkimPage />} />
                 <Route path="/mailing-lists" element={<MailingListsPage />} />
                 <Route path="/tasks" element={<TasksPage />} />
 

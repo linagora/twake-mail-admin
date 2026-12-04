@@ -71,6 +71,9 @@ origin app cannot read them
 | DOM-14 | DomainTasksTest.applySignaturesAndProvisionTemplates, DomainTasksTest.deleteAllUsersData |
 | DOM-15 | DomainRateLimitsTest.domainRateLimitsRejectInvalidValues, userRateLimitsRejectInvalidValues |
 | DOM-16 | DomainsListTest.enterOpensConfirmation |
+| DOM-17 | DomainDkimTest.unavailable (route-missing 404 answered by the browser: "not available on this server" box) |
+| DOM-18 | DomainDkimTest.generateRotateDelete (DKIM routes answered by an in-browser fake: tmail-backend 1.0.22 predates them) |
+| DOM-19 | DomainDkimTest.provideKeyAndRefusals (same fake: invalid selector refused on the field, 400 on a key kept in the dialog) |
 | DTM-01 | TeamMailboxesTest.createOpenDeleteTeamMailbox |
 | DTM-02 | TeamMailboxesTest.teamMailboxMembers |
 | DTM-03 | TeamMailboxesTest.teamMailboxFolders |
