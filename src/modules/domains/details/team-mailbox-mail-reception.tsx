@@ -31,7 +31,21 @@ const isUnavailable = (receptions: Receptions) =>
 const enabledOf = (reception: Reception | null): boolean | null =>
   reception === null || reception === MAIL_RECEPTION_UNAVAILABLE ? null : reception.enabled;
 
+// A server predating the feature: nothing to show
+const hasNothingToShow = (canView: boolean, receptions: Receptions | null) =>
+  !canView || (receptions !== null && isUnavailable(receptions));
+
+const isTurningMailReceptionOff = (kind: MailReceptionKind, next: boolean) => kind === "mail-reception" && !next;
+
 const isNotFound = (err: unknown) => axios.isAxiosError(err) && err.response?.status === 404;
+
+const failureTitleKey = (err: unknown) =>
+  isNotFound(err) ? "domains.mailReception.notFound" : "domains.mailReception.error";
+
+const savedTitleKey = (kind: MailReceptionKind, enabled: boolean) => {
+  const setting = kind === "mail-reception" ? "mail" : "remote";
+  return `domains.mailReception.${setting}${enabled ? "Enabled" : "Disabled"}`;
+};
 
 interface Props {
   domain: string;
@@ -61,8 +75,7 @@ export default function TeamMailboxMailReception({ domain, mailbox }: Props) {
   // A second press while a change is being saved would send the same value again
   const isSaving = useRef(false);
 
-  // A server predating the feature: nothing to show
-  if (!canView || (data && isUnavailable(data))) return null;
+  if (hasNothingToShow(canView, data)) return null;
 
   const mailEnabled = enabledOf(data?.mail ?? null);
   const remoteEnabled = enabledOf(data?.remote ?? null);
@@ -82,22 +95,19 @@ export default function TeamMailboxMailReception({ domain, mailbox }: Props) {
       ),
     });
 
-  const toastSaved = (kind: MailReceptionKind, enabled: boolean) => {
-    const setting = kind === "mail-reception" ? "mail" : "remote";
-    toast({ title: t(`domains.mailReception.${setting}${enabled ? "Enabled" : "Disabled"}`) });
-  };
+  const approveChange = (kind: MailReceptionKind, next: boolean): Promise<boolean> =>
+    isTurningMailReceptionOff(kind, next) ? confirmDisablingReception() : Promise.resolve(true);
+
+  const toastSaved = (kind: MailReceptionKind, enabled: boolean) => toast({ title: t(savedTitleKey(kind, enabled)) });
 
   const toastFailure = (err: unknown) =>
-    toast({
-      title: isNotFound(err) ? t("domains.mailReception.notFound") : t("domains.mailReception.error"),
-      description: <ErrorDisplayer error={err} />,
-    });
+    toast({ title: t(failureTitleKey(err)), description: <ErrorDisplayer error={err} /> });
 
   // The switches are reloaded silently: they stay mounted, so they keep the keyboard focus after a change
   const handleToggle = async (kind: MailReceptionKind, current: boolean) => {
     if (isSaving.current) return;
     const next = !current;
-    if (kind === "mail-reception" && !next && !(await confirmDisablingReception())) return;
+    if (!(await approveChange(kind, next))) return;
     isSaving.current = true;
     try {
       await setTeamMailboxMailReception(domain, mailbox, kind, next);
