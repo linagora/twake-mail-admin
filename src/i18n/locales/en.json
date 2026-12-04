@@ -248,6 +248,12 @@
       "members": "Members",
       "member": "member",
       "manager": "manager",
+      "reader": "reader",
+      "roleDescriptions": {
+        "member": "Reads and writes the team mailbox messages.",
+        "manager": "Same as member, and can also manage the team mailbox members.",
+        "reader": "Can read the team mailbox but not change it (read-only)."
+      },
       "memberAdded": "Member added",
       "memberRoleChanged": "Role of {{username}} changed to {{role}}",
       "changeRole": "Change role",

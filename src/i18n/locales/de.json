@@ -248,6 +248,12 @@
       "members": "Mitglieder",
       "member": "Mitglied",
       "manager": "Verwalter",
+      "reader": "Leser",
+      "roleDescriptions": {
+        "member": "Liest und ändert die Nachrichten des Team-Postfachs.",
+        "manager": "Wie Mitglied und kann zusätzlich die Mitglieder des Team-Postfachs verwalten.",
+        "reader": "Kann das Team-Postfach lesen, aber nicht ändern (nur Lesen)."
+      },
       "memberAdded": "Mitglied hinzugefügt",
       "memberRoleChanged": "Rolle von {{username}} auf {{role}} geändert",
       "changeRole": "Rolle ändern",

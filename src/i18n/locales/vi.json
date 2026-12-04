@@ -244,6 +244,12 @@
       "members": "Thành viên",
       "member": "thành viên",
       "manager": "quản lý",
+      "reader": "người đọc",
+      "roleDescriptions": {
+        "member": "Đọc và thay đổi thư của hộp thư nhóm.",
+        "manager": "Như thành viên, và còn có thể quản lý thành viên của hộp thư nhóm.",
+        "reader": "Có thể đọc hộp thư nhóm nhưng không thay đổi được (chỉ đọc)."
+      },
       "memberAdded": "Đã thêm thành viên",
       "memberRoleChanged": "Đã đổi vai trò của {{username}} thành {{role}}",
       "changeRole": "Đổi vai trò",

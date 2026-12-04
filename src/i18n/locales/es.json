@@ -248,6 +248,12 @@
       "members": "Miembros",
       "member": "miembro",
       "manager": "gestor",
+      "reader": "lector",
+      "roleDescriptions": {
+        "member": "Lee y modifica los mensajes del buzón de equipo.",
+        "manager": "Como miembro, y además puede gestionar los miembros del buzón de equipo.",
+        "reader": "Puede leer el buzón de equipo pero no modificarlo (solo lectura)."
+      },
       "memberAdded": "Miembro añadido",
       "memberRoleChanged": "Rol de {{username}} cambiado a {{role}}",
       "changeRole": "Cambiar el rol",
