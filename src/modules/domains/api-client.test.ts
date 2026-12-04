@@ -12,6 +12,7 @@ import {
   copyIntoDomainAddressBook,
   exportDomainAddressBook,
   getDomainAddressBookContactCount,
+  getDomainDkim,
   getDomainSignatureTemplates,
   getTeamMailboxSpace,
   importDomainAddressBook,
@@ -78,6 +79,35 @@ describe("domain signature templates", () => {
     const error = { response: { status: 404, data: { message: "GET /domains/linagora.com/signature-templates can not be found" } } };
     http.get.mockRejectedValue(error);
     await expect(getDomainSignatureTemplates("linagora.com")).rejects.toBe(error);
+  });
+});
+
+describe("domain DKIM configuration", () => {
+  const configuration = {
+    selector: "s1",
+    publicKey: "MIIB",
+    dnsRecord: { name: "s1._domainkey.linagora.com", type: "TXT", value: "v=DKIM1; k=rsa; p=MIIB" },
+  };
+
+  beforeEach(() => {
+    http.get.mockReset();
+  });
+
+  it("reads the DKIM configuration of the domain", async () => {
+    http.get.mockResolvedValue(configuration);
+    await expect(getDomainDkim("linagora.com")).resolves.toEqual(configuration);
+    expect(http.get).toHaveBeenCalledWith("/domains/linagora.com/dkim");
+  });
+
+  it("reads no configuration when the domain has none", async () => {
+    http.get.mockRejectedValue({ response: { status: 404, data: { message: "No DKIM configuration for domain linagora.com" } } });
+    await expect(getDomainDkim("linagora.com")).resolves.toBeNull();
+  });
+
+  it("propagates the 404 of a server without the DKIM routes", async () => {
+    const error = { response: { status: 404, data: { message: "GET /domains/linagora.com/dkim can not be found" } } };
+    http.get.mockRejectedValue(error);
+    await expect(getDomainDkim("linagora.com")).rejects.toBe(error);
   });
 });
 

@@ -599,6 +599,27 @@ DOMAINS = page(
             ],
         ),
         section(
+            "dkim",
+            "DKIM section",
+            "Section DKIM",
+            applications=MAIL,
+            endpoints=[must("GET", "/domains/{domain}/dkim")],
+            children=[
+                action(
+                    "store",
+                    "Configure or rotate the DKIM key",
+                    "Configurer ou renouveler la clé DKIM",
+                    endpoints=[may("PUT", "/domains/{domain}/dkim")],
+                ),
+                action(
+                    "delete",
+                    "Delete the DKIM configuration",
+                    "Supprimer la configuration DKIM",
+                    endpoints=[may("DELETE", "/domains/{domain}/dkim")],
+                ),
+            ],
+        ),
+        section(
             "jmap-report",
             "JMAP settings report section",
             "Section Rapport des paramètres JMAP",

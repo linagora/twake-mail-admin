@@ -18,6 +18,7 @@ vi.mock("./domain-team-mailboxes", () => section("Team Mailboxes"));
 vi.mock("./domain-contacts", () => section("Contacts"));
 vi.mock("./domain-tasks", () => section("Tasks"));
 vi.mock("./domain-signature-templates", () => section("Signature Templates"));
+vi.mock("./domain-dkim", () => section("DKIM"));
 vi.mock("./domain-jmap-report", () => section("JMAP Report"));
 vi.mock("@/components/custom/rate-limits-section", () => section("Rate Limits"));
 vi.mock("./domain-summary", () => ({ DomainSummary: () => <p>summary</p> }));
@@ -52,7 +53,7 @@ describe("domain detail: domain state", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("domains.noDomain.missing");
     expect(screen.getByText("domains.noDomain.kind")).not.toBeNull();
     expect(screen.getByRole("link", { name: "domains.noDomain.back" }).getAttribute("href")).toBe("/domains");
-    for (const name of ["summary", "Quota", "Aliases", "Team Mailboxes", "Contacts", "Rate Limits", "JMAP Report", "Tasks"]) {
+    for (const name of ["summary", "Quota", "Aliases", "Team Mailboxes", "Contacts", "Rate Limits", "JMAP Report", "DKIM", "Tasks"]) {
       expect(screen.queryByText(name)).toBeNull();
     }
   });

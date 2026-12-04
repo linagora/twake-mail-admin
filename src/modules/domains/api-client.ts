@@ -309,6 +309,49 @@ export const applyDomainSignatureTemplates = async (domain: string): Promise<App
 };
 
 // ---------------------------------------------------------------------------
+// DKIM
+// ---------------------------------------------------------------------------
+
+export interface DkimDnsRecord {
+  name: string;
+  type: string;
+  value: string;
+}
+
+export interface DkimConfiguration {
+  selector: string;
+  publicKey: string;
+  dnsRecord: DkimDnsRecord;
+}
+
+// Without privateKey, the server generates a new 2048-bit RSA key
+export interface DkimConfigurationRequest {
+  selector: string;
+  privateKey?: string;
+}
+
+const dkimPath = (domain: string) => `/domains/${encodeURIComponent(domain)}/dkim`;
+
+// A domain without DKIM configuration answers 404: read it as null. A server without the DKIM
+// routes answers a route-missing 404: thrown, for the caller to say so.
+export const getDomainDkim = async (domain: string): Promise<DkimConfiguration | null> => {
+  try {
+    return await apiClient.get(dkimPath(domain));
+  } catch (err: any) {
+    if (err?.response?.status === 404 && !isMissingRoute(err)) return null;
+    throw err;
+  }
+};
+
+export const updateDomainDkim = async (domain: string, request: DkimConfigurationRequest): Promise<void> => {
+  await apiClient.put(dkimPath(domain), request, { headers: { "Content-Type": "application/json" } });
+};
+
+export const deleteDomainDkim = async (domain: string): Promise<void> => {
+  await apiClient.delete(dkimPath(domain));
+};
+
+// ---------------------------------------------------------------------------
 // Domain settings (calendar)
 // ---------------------------------------------------------------------------
 

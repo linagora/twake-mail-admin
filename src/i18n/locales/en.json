@@ -426,6 +426,49 @@
       "unavailableTitle": "Signature templates are not available on this server",
       "unavailableText": "This server does not expose the signature template routes (/domains/{domain}/signature-templates)."
     },
+    "dkim": {
+      "title": "DKIM",
+      "empty": "No DKIM configuration: outgoing emails of this domain are not DKIM-signed.",
+      "configure": "Configure DKIM",
+      "rotate": "Rotate DKIM key",
+      "delete": "Delete DKIM configuration",
+      "configureTitle": "Configure DKIM for {{domain}}",
+      "rotateTitle": "Rotate the DKIM key of {{domain}}",
+      "selector": "Selector",
+      "recordName": "DNS record name",
+      "recordType": "Type",
+      "recordValue": "Value",
+      "publicKey": "Public key",
+      "copy": "Copy {{item}}",
+      "splitNote": "Publish this record in the DNS zone of the domain. Its value is longer than 255 characters, the maximum of a single TXT string: DNS providers usually split it on their own; in a zone file, split it into several quoted strings, e.g. s1._domainkey IN TXT ( \"v=DKIM1; k=rsa; p=MIIBIjANBgkqh...\" \"...IDAQAB\" ).",
+      "privateKeyNeverShown": "The private key is never shown: the server keeps it and only returns the public key.",
+      "keySource": "Private key",
+      "keySourceOption": {
+        "generate": "Generate a new 2048-bit key on the server",
+        "provide": "Provide my own private key"
+      },
+      "privateKey": "Private key (PEM)",
+      "privateKeyHint": "Unencrypted PEM RSA key (BEGIN PRIVATE KEY or BEGIN RSA PRIVATE KEY) of {{min}} to {{max}} bits (2048 recommended). It can be generated with:",
+      "keySizeProblem": {
+        "tooSmall": "This key has {{bits}} bits: the server only accepts RSA keys of {{min}} to {{max}} bits.",
+        "tooLarge": "This key has {{bits}} bits: the server only accepts RSA keys of {{min}} to {{max}} bits, larger keys slow down mail processing for every domain."
+      },
+      "selectorProblem": {
+        "invalid": "A selector is made of letters, digits and hyphens, in labels separated by dots.",
+        "tooLong": "The DNS record name <selector>._domainkey.<domain> must not exceed 253 characters."
+      },
+      "rotateWarning": "This replaces the current configuration (selector {{selector}}): its DNS record no longer matches the signing key. Use a new selector and keep the previous record published for a while, so that emails in transit can still be verified.",
+      "immediateUseGenerated": "The new key signs outgoing emails right away, before its DNS record is published: recipients see DKIM failures until it is, unless validateDNSValidityPriorSigning is enabled on the DomainDKIMSign mailet.",
+      "immediateUseOwnKey": "The key signs outgoing emails right away: publish its DNS record first, or enable validateDNSValidityPriorSigning on the DomainDKIMSign mailet, otherwise recipients see DKIM failures.",
+      "cacheNote": "Changes reach signed emails within the cache retention of the mailet (5 minutes by default).",
+      "saved": "DKIM configuration stored: publish the DNS record below",
+      "deleteTitle": "Delete the DKIM configuration",
+      "deleteConfirm": "Delete the DKIM configuration of {{domain}}? Its outgoing emails will no longer be DKIM-signed, and its DKIM DNS record can then be removed.",
+      "deleted": "DKIM configuration deleted",
+      "errorDeleting": "Error deleting the DKIM configuration",
+      "unavailableTitle": "DKIM configuration is not available on this server",
+      "unavailableText": "This server does not expose the DKIM routes (/domains/{domain}/dkim)."
+    },
     "calendarDetail": {},
     "domainSettings": {
       "title": "Domain settings",
