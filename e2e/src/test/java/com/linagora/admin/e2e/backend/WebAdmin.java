@@ -8,6 +8,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.function.Predicate;
 
 import org.awaitility.Awaitility;
 
@@ -23,6 +24,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 public class WebAdmin {
     public static final ObjectMapper JSON = new ObjectMapper();
+    private static final Duration TASK_QUEUE_TIMEOUT = Duration.ofMinutes(5);
+    private static final Duration TASK_RUN_TIMEOUT = Duration.ofSeconds(120);
 
     public record Response(int status, String body) {
         public JsonNode json() {
@@ -103,15 +106,25 @@ public class WebAdmin {
         }
     }
 
-    /** Waits for a task to leave the waiting / inProgress states, returns its final JSON. */
+    /**
+     * Waits for a task to leave the waiting / inProgress states, returns its final JSON.
+     *
+     * <p>The backend runs one task at a time for the whole suite: the tasks of the classes running
+     * in parallel queue ahead of this one. The time spent waiting in that queue gets its own,
+     * longer, budget so that it does not eat the time given to the task itself.
+     */
     public JsonNode awaitTask(String taskId) {
+        awaitTaskStatus(taskId, TASK_QUEUE_TIMEOUT, "to leave the queue", status -> !status.equals("waiting"));
+        return awaitTaskStatus(taskId, TASK_RUN_TIMEOUT, "to end",
+            status -> !status.equals("waiting") && !status.equals("inProgress"));
+    }
+
+    private JsonNode awaitTaskStatus(String taskId, Duration timeout, String expectation, Predicate<String> reached) {
         JsonNode[] last = new JsonNode[1];
-        // The side service runs one task at a time: under the load of the suite a task may queue
-        Awaitility.await().atMost(Duration.ofSeconds(120)).pollInterval(Duration.ofMillis(300))
+        Awaitility.await("task " + taskId + " " + expectation).atMost(timeout).pollInterval(Duration.ofMillis(300))
             .until(() -> {
                 last[0] = get("/tasks/" + taskId).json();
-                String status = last[0].path("status").asText();
-                return !status.equals("waiting") && !status.equals("inProgress");
+                return reached.test(last[0].path("status").asText());
             });
         return last[0];
     }
