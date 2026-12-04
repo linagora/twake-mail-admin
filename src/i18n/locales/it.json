@@ -320,6 +320,25 @@
       "invalidAddress": "Indirizzo email non valido",
       "otherDomainWarning": "Questo indirizzo non appartiene a {{domain}}; il server lo rifiuta a meno che la condivisione tra domini non sia abilitata."
     },
+    "mailReception": {
+      "title": "Ricezione della posta",
+      "mail": "Ricevi posta",
+      "mailHelp": "Se disattivata, ogni messaggio inviato a questa casella condivisa viene respinto.",
+      "remote": "Ricevi posta da mittenti esterni",
+      "remoteHelp": "Se disattivata, la posta dei mittenti non autenticati su questo server viene rifiutata in SMTP (550). I mittenti interni autenticati possono ancora scrivere.",
+      "remoteNoEffect": "Nessun effetto finché la ricezione della posta è disattivata: ogni messaggio viene comunque rifiutato.",
+      "disableTitle": "Disattiva la ricezione della posta",
+      "disableConfirm": "Disattivare la ricezione della posta per {{mailbox}}?",
+      "disableBounce": "Tutta la posta in arrivo verrà respinta.",
+      "disablePost": "I membri perdono il diritto di depositare in INBOX (JMAP maySubmit).",
+      "turnOff": "Disattiva",
+      "mailEnabled": "Ricezione della posta attivata",
+      "mailDisabled": "Ricezione della posta disattivata",
+      "remoteEnabled": "Posta dai mittenti esterni accettata",
+      "remoteDisabled": "Posta dai mittenti esterni rifiutata",
+      "error": "Errore durante la modifica della ricezione della posta",
+      "notFound": "Casella condivisa o la sua INBOX non trovata"
+    },
     "folders": {
       "title": "Cartelle",
       "createTooltip": "Crea cartella",

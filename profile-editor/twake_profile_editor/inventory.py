@@ -428,6 +428,41 @@ DOMAINS = page(
                     ],
                 ),
                 section(
+                    "mail-reception",
+                    "Mail reception section",
+                    "Section Réception du courrier",
+                    note="Hidden entirely when neither status may be read.",
+                    children=[
+                        action(
+                            "view-mail",
+                            "Display whether the team mailbox receives mail",
+                            "Afficher si la boîte partagée reçoit du courrier",
+                            endpoints=[may("GET", f"{_TM}/mail-reception")],
+                        ),
+                        action(
+                            "toggle-mail",
+                            "Turn mail reception on or off",
+                            "Activer ou désactiver la réception du courrier",
+                            endpoints=[may("PUT", f"{_TM}/mail-reception")],
+                        ),
+                        action(
+                            "view-remote",
+                            "Display whether the team mailbox receives mail "
+                            "from external senders",
+                            "Afficher si la boîte partagée reçoit du courrier "
+                            "d'expéditeurs externes",
+                            endpoints=[may("GET", f"{_TM}/remote-mail-reception")],
+                        ),
+                        action(
+                            "toggle-remote",
+                            "Turn mail reception from external senders on or off",
+                            "Activer ou désactiver la réception du courrier "
+                            "d'expéditeurs externes",
+                            endpoints=[may("PUT", f"{_TM}/remote-mail-reception")],
+                        ),
+                    ],
+                ),
+                section(
                     "quota",
                     "Quota sub-tab",
                     "Sous-onglet Quota",

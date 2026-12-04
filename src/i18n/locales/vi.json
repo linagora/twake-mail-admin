@@ -316,6 +316,25 @@
       "invalidAddress": "Địa chỉ email không hợp lệ",
       "otherDomainWarning": "Địa chỉ này không thuộc {{domain}}; máy chủ sẽ từ chối trừ khi bật chia sẻ giữa các tên miền."
     },
+    "mailReception": {
+      "title": "Nhận thư",
+      "mail": "Nhận thư",
+      "mailHelp": "Khi tắt, mọi thư gửi đến hộp thư nhóm này đều bị trả lại.",
+      "remote": "Nhận thư từ người gửi bên ngoài",
+      "remoteHelp": "Khi tắt, thư từ người gửi chưa xác thực trên máy chủ này bị từ chối ở SMTP (550). Người gửi nội bộ đã xác thực vẫn có thể gửi.",
+      "remoteNoEffect": "Không có tác dụng khi việc nhận thư đang tắt: mọi thư đều bị từ chối.",
+      "disableTitle": "Tắt nhận thư",
+      "disableConfirm": "Tắt nhận thư cho {{mailbox}}?",
+      "disableBounce": "Mọi thư đến sẽ bị trả lại.",
+      "disablePost": "Thành viên mất quyền đăng vào INBOX (JMAP maySubmit).",
+      "turnOff": "Tắt",
+      "mailEnabled": "Đã bật nhận thư",
+      "mailDisabled": "Đã tắt nhận thư",
+      "remoteEnabled": "Chấp nhận thư từ người gửi bên ngoài",
+      "remoteDisabled": "Từ chối thư từ người gửi bên ngoài",
+      "error": "Lỗi khi thay đổi việc nhận thư",
+      "notFound": "Không tìm thấy hộp thư nhóm hoặc INBOX của nó"
+    },
     "folders": {
       "title": "Thư mục",
       "createTooltip": "Tạo thư mục",

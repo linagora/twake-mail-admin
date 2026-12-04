@@ -115,7 +115,29 @@ export const setTeamMailboxFolderSubaddressing = async (domain: string, mailbox:
   );
 };
 
-export const getTeamMailboxFolderExtraAcl = async (domain: string, mailbox: string, folderName: string): Promise<Record<string, string>> => {
+// "mail-reception": mail from any sender; "remote-mail-reception": mail from senders not authenticated on the SMTP server
+export type MailReceptionKind = "mail-reception" | "remote-mail-reception";
+
+export const MAIL_RECEPTION_UNAVAILABLE = "unavailable";
+
+const mailReceptionPath = (domain: string, mailbox: string, kind: MailReceptionKind) =>
+  `/domains/${encodeURIComponent(domain)}/team-mailboxes/${encodeURIComponent(mailbox)}/${kind}`;
+
+// A WebAdmin predating the feature answers with the 404 of a missing route
+export const getTeamMailboxMailReception = async (domain: string, mailbox: string, kind: MailReceptionKind): Promise<{ enabled: boolean } | typeof MAIL_RECEPTION_UNAVAILABLE> => {
+  try {
+    return await apiClient.get(mailReceptionPath(domain, mailbox, kind));
+  } catch (err) {
+    if (isMissingRoute(err)) return MAIL_RECEPTION_UNAVAILABLE;
+    throw err;
+  }
+};
+
+export const setTeamMailboxMailReception = async (domain: string, mailbox: string, kind: MailReceptionKind, enabled: boolean): Promise<void> => {
+  await apiClient.put(mailReceptionPath(domain, mailbox, kind), { enabled }, { headers: { "Content-Type": "application/json" } });
+};
+
+export const getTeamMailboxFolderExtraAcl =async (domain: string, mailbox: string, folderName: string): Promise<Record<string, string>> => {
   return apiClient.get(`/domains/${encodeURIComponent(domain)}/team-mailboxes/${encodeURIComponent(mailbox)}/mailboxes/${encodeURIComponent(folderName)}/extraAcl`);
 };
 

@@ -14,8 +14,10 @@ import {
   getDomainAddressBookContactCount,
   getDomainDkim,
   getDomainSignatureTemplates,
+  getTeamMailboxMailReception,
   getTeamMailboxSpace,
   importDomainAddressBook,
+  MAIL_RECEPTION_UNAVAILABLE,
   restoreTeamMailboxDeletedMessages,
   TWAKE_SPACE_UNAVAILABLE,
 } from "./api-client";
@@ -48,6 +50,31 @@ describe("team mailbox space", () => {
     const failure = Object.assign(new Error("boom"), { response: { status: 500, data: {} } });
     http.get.mockRejectedValue(failure);
     await expect(getTeamMailboxSpace("example.com", "sales")).rejects.toBe(failure);
+  });
+});
+
+describe("team mailbox mail reception", () => {
+  const notFound = (message: string) => Object.assign(new Error(message), { response: { status: 404, data: { statusCode: 404, type: "notFound", message } } });
+
+  beforeEach(() => {
+    http.get.mockReset();
+  });
+
+  it("reads the status of the setting", async () => {
+    http.get.mockResolvedValue({ enabled: false });
+    await expect(getTeamMailboxMailReception("example.com", "sales", "remote-mail-reception")).resolves.toEqual({ enabled: false });
+    expect(http.get).toHaveBeenCalledWith("/domains/example.com/team-mailboxes/sales/remote-mail-reception");
+  });
+
+  it("reads the 404 of a missing route as a server without the feature", async () => {
+    http.get.mockRejectedValue(notFound("GET /domains/example.com/team-mailboxes/sales/mail-reception can not be found"));
+    await expect(getTeamMailboxMailReception("example.com", "sales", "mail-reception")).resolves.toBe(MAIL_RECEPTION_UNAVAILABLE);
+  });
+
+  it("lets the 404 of an unknown team mailbox through", async () => {
+    const failure = notFound("Team mailbox sales@example.com can not be found");
+    http.get.mockRejectedValue(failure);
+    await expect(getTeamMailboxMailReception("example.com", "sales", "mail-reception")).rejects.toBe(failure);
   });
 });
 

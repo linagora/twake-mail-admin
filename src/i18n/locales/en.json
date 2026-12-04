@@ -320,6 +320,25 @@
       "invalidAddress": "Invalid mail address",
       "otherDomainWarning": "This address does not belong to {{domain}}; the server refuses it unless cross-domain sharing is enabled."
     },
+    "mailReception": {
+      "title": "Mail reception",
+      "mail": "Receive mail",
+      "mailHelp": "When off, every mail sent to this team mailbox is bounced.",
+      "remote": "Receive mail from external senders",
+      "remoteHelp": "When off, mail from senders not authenticated on this server is rejected at SMTP (550). Internal authenticated senders can still write.",
+      "remoteNoEffect": "No effect while mail reception is off: every mail is refused anyway.",
+      "disableTitle": "Turn off mail reception",
+      "disableConfirm": "Turn off mail reception for {{mailbox}}?",
+      "disableBounce": "All incoming mail will bounce.",
+      "disablePost": "Members lose the right to post into INBOX (JMAP maySubmit).",
+      "turnOff": "Turn off",
+      "mailEnabled": "Mail reception turned on",
+      "mailDisabled": "Mail reception turned off",
+      "remoteEnabled": "Mail from external senders accepted",
+      "remoteDisabled": "Mail from external senders rejected",
+      "error": "Error updating mail reception",
+      "notFound": "The team mailbox or its INBOX was not found"
+    },
     "folders": {
       "title": "Folders",
       "createTooltip": "Create folder",

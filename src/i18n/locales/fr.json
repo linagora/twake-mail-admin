@@ -320,6 +320,25 @@
       "invalidAddress": "Adresse mail invalide",
       "otherDomainWarning": "Cette adresse n'appartient pas à {{domain}} ; le serveur la refuse sauf si le partage inter-domaines est activé."
     },
+    "mailReception": {
+      "title": "Réception du courrier",
+      "mail": "Recevoir du courrier",
+      "mailHelp": "Désactivée, tout courrier envoyé à cette boîte partagée est renvoyé à l'expéditeur.",
+      "remote": "Recevoir du courrier d'expéditeurs externes",
+      "remoteHelp": "Désactivée, le courrier des expéditeurs non authentifiés sur ce serveur est refusé en SMTP (550). Les expéditeurs internes authentifiés peuvent toujours écrire.",
+      "remoteNoEffect": "Sans effet tant que la réception du courrier est désactivée : tout courrier est refusé de toute façon.",
+      "disableTitle": "Désactiver la réception du courrier",
+      "disableConfirm": "Désactiver la réception du courrier pour {{mailbox}} ?",
+      "disableBounce": "Tout courrier entrant sera renvoyé à l'expéditeur.",
+      "disablePost": "Les membres perdent le droit de déposer dans INBOX (JMAP maySubmit).",
+      "turnOff": "Désactiver",
+      "mailEnabled": "Réception du courrier activée",
+      "mailDisabled": "Réception du courrier désactivée",
+      "remoteEnabled": "Courrier des expéditeurs externes accepté",
+      "remoteDisabled": "Courrier des expéditeurs externes refusé",
+      "error": "Erreur lors de la modification de la réception du courrier",
+      "notFound": "La boîte partagée ou sa INBOX est introuvable"
+    },
     "folders": {
       "title": "Dossiers",
       "createTooltip": "Créer un dossier",

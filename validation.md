@@ -224,6 +224,15 @@ The usage figures come from the same call as the tab load; there is no second en
 | "Add sender" button | PUT | `/domains/{domain}/team-mailboxes/{mailbox}/extraSenders/{username}` | MAY (do not show the button if missing) |
 | "Remove sender" button | DELETE | `/domains/{domain}/team-mailboxes/{mailbox}/extraSenders/{username}` | MAY (do not show the button if missing) |
 
+#### Team mailbox detail — Mail reception section
+
+| Trigger | Verb | Pattern | MUST/MAY |
+|---------|------|---------|----------|
+| "Receive mail" switch state | GET | `/domains/{domain}/team-mailboxes/{mailbox}/mail-reception` | MAY (do not show the switch if missing; the section is hidden when neither status may be read, and on a server without the routes, whose WebAdmin answers "GET ... can not be found") |
+| "Receive mail" switch | PUT | `/domains/{domain}/team-mailboxes/{mailbox}/mail-reception` | MAY (the switch is disabled if missing) |
+| "Receive mail from external senders" switch state | GET | `/domains/{domain}/team-mailboxes/{mailbox}/remote-mail-reception` | MAY (do not show the switch if missing) |
+| "Receive mail from external senders" switch | PUT | `/domains/{domain}/team-mailboxes/{mailbox}/remote-mail-reception` | MAY (the switch is disabled if missing) |
+
 #### Team mailbox detail — Quota sub-tab
 
 | Trigger | Verb | Pattern | MUST/MAY |
