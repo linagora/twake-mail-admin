@@ -1,4 +1,4 @@
-import { Users, BookMarked, Mailbox, Gauge, Zap, ListChecks, Globe, Languages, Mails } from "lucide-react";
+import { Users, BookMarked, Mailbox, Gauge, Zap, ListChecks, Globe, Languages, Mails, KeyRound } from "lucide-react";
 import Logo from "@/assets/images/logo.svg";
 import {
   Sidebar,
@@ -53,6 +53,7 @@ export function DomainSidebar() {
   const canTeamMailboxes = useIsAllowed("GET", "/domains/{domain}/team-mailboxes");
   const canQuota = useIsAllowed("GET", "/quota/domains/{domain}");
   const canRateLimiting = useIsAllowed("GET", "/domains/{domain}/ratelimits");
+  const canDkim = useIsAllowed("GET", "/domains/{domain}/dkim");
   // Gate on the routes a domain administrator calls: GET /mailingLists and GET /tasks span
   // every tenant, a profile must not have to grant them for these entries to show.
   const canMailingLists = useIsAllowed("GET", "/mailingLists?domain={domain}");
@@ -77,6 +78,7 @@ export function DomainSidebar() {
     { label: t("sidebar.groupDomainSettings"), items: [
       { title: t("domainAdminPages.quota"),         url: "/quota",          icon: Gauge },
       { title: t("domainAdminPages.rateLimiting"),  url: "/rate-limiting",  icon: Zap },
+      { title: t("domainAdminPages.dkim"),          url: "/dkim",           icon: KeyRound },
     ] },
     { label: t("sidebar.groupMaintenance"), items: [
       { title: t("domainAdminPages.tasks"),         url: "/tasks",          icon: ListChecks },
@@ -89,6 +91,7 @@ export function DomainSidebar() {
     "/team-mailboxes": canTeamMailboxes,
     "/quota": canQuota,
     "/rate-limiting": canRateLimiting,
+    "/dkim": canDkim,
     "/mailing-lists": canMailingLists,
     "/tasks": canTasks,
   };

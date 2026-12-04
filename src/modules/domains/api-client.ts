@@ -1,7 +1,7 @@
 import { apiClient } from "@/lib/apiClient";
 import { isMissingRoute } from "@/lib/missing-route";
 import { RunTaskResponse } from "@/modules/common-tasks/types";
-import { GetDomainsResponseType, GetDomainAliasesResponseType, GetTeamMailboxesResponseType, GetTeamMailboxMembersResponseType, GetTeamMailboxFoldersResponseType, TeamMailboxQuota, TeamMailboxSpace, TeamMailboxSpaceBinding, DomainQuota, DomainQuotaValues, GetDomainContactsResponseType, DomainContact, Resource, DomainSettings, DomainSettingsValues, UserSearchMode, TeamCalendar, TeamCalendarMember, TeamCalendarShareUpdate } from "./types";
+import { GetDomainsResponseType, GetDomainAliasesResponseType, GetTeamMailboxesResponseType, GetTeamMailboxMembersResponseType, GetTeamMailboxFoldersResponseType, TeamMailboxQuota, TeamMailboxSpace, TeamMailboxSpaceBinding, DomainQuota, DomainQuotaValues, GetDomainContactsResponseType, DomainContact, Resource, DomainSettings, DomainSettingsValues, UserSearchMode, TeamCalendar, TeamCalendarMember, TeamCalendarShareUpdate, DkimConfiguration, DkimConfigurationRequest } from "./types";
 import { RateLimits } from "@/components/custom/rate-limits";
 import { CollectionCount } from "@/components/custom/dav-collection-actions";
 import { DeletedMessage, RestoreDeletedMessagesRequest } from "@/modules/users/types";
@@ -334,38 +334,27 @@ export const applyDomainSignatureTemplates = async (domain: string): Promise<App
 // DKIM
 // ---------------------------------------------------------------------------
 
-export interface DkimDnsRecord {
-  name: string;
-  type: string;
-  value: string;
-}
-
-export interface DkimConfiguration {
-  selector: string;
-  publicKey: string;
-  dnsRecord: DkimDnsRecord;
-}
-
-// Without privateKey, the server generates a new 2048-bit RSA key
-export interface DkimConfigurationRequest {
-  selector: string;
-  privateKey?: string;
-}
-
 const dkimPath = (domain: string) => `/domains/${encodeURIComponent(domain)}/dkim`;
 
-// A domain without DKIM configuration answers 404: read it as null. A server without the DKIM
-// routes answers a route-missing 404: thrown, for the caller to say so.
+// What WebAdmin answers for an unknown domain: any other 404 of the route means "no DKIM configuration"
+const UNKNOWN_DOMAIN_MESSAGE = /^Domain '.*' does not exist$/;
+
+const isUnknownDomain = (err: any): boolean =>
+  err?.response?.status === 404 && UNKNOWN_DOMAIN_MESSAGE.test(err?.response?.data?.message ?? "");
+
+// null when the domain has no DKIM configuration. A server without the DKIM routes answers a
+// route-missing 404, and an unknown domain its own 404: both thrown, for the caller to say so.
 export const getDomainDkim = async (domain: string): Promise<DkimConfiguration | null> => {
   try {
     return await apiClient.get(dkimPath(domain));
   } catch (err: any) {
-    if (err?.response?.status === 404 && !isMissingRoute(err)) return null;
+    if (err?.response?.status === 404 && !isMissingRoute(err) && !isUnknownDomain(err)) return null;
     throw err;
   }
 };
 
-export const updateDomainDkim = async (domain: string, request: DkimConfigurationRequest): Promise<void> => {
+// Without a private key, the server generates a new 2048-bit RSA key
+export const storeDomainDkim = async (domain: string, request: DkimConfigurationRequest): Promise<void> => {
   await apiClient.put(dkimPath(domain), request, { headers: { "Content-Type": "application/json" } });
 };
 

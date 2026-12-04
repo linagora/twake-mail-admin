@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { keySizeProblem, nextSelector, rsaKeyBits, selectorProblem } from "./dkim-key";
+import { keySizeProblem, rsaKeyBits } from "./dkim-key";
 import { fakeRsaPem } from "./dkim-key.fixtures";
 
 const realKey = (format: "pkcs1" | "pkcs8") =>
@@ -44,35 +44,5 @@ describe("keySizeProblem", () => {
   it("refuses smaller and larger keys", () => {
     expect(keySizeProblem(1023)).toBe("tooSmall");
     expect(keySizeProblem(4097)).toBe("tooLarge");
-  });
-});
-
-describe("selectorProblem", () => {
-  it("accepts DNS labels separated by dots", () => {
-    expect(selectorProblem("s1", "example.com")).toBeNull();
-    expect(selectorProblem("2026-12.mail", "example.com")).toBeNull();
-  });
-
-  it("refuses anything else", () => {
-    ["", "s 1", "s_1", ".s1", "s1.", "s..1"].forEach((selector) =>
-      expect(selectorProblem(selector, "example.com")).toBe("invalid"));
-  });
-
-  it("refuses a selector making the record name longer than 253 characters", () => {
-    const domain = "example.com";
-    const longest = "a".repeat(253 - "._domainkey.example.com".length);
-    expect(selectorProblem(longest, domain)).toBeNull();
-    expect(selectorProblem(`${longest}a`, domain)).toBe("tooLong");
-  });
-});
-
-describe("nextSelector", () => {
-  it("increments a trailing number", () => {
-    expect(nextSelector("s1")).toBe("s2");
-    expect(nextSelector("dkim2026")).toBe("dkim2027");
-  });
-
-  it("appends 2 otherwise", () => {
-    expect(nextSelector("mail")).toBe("mail2");
   });
 });

@@ -231,6 +231,7 @@ DOMAINS = page(
                 may("GET", "/users?domain={domain}&{params}", modes=GLOBAL),
                 may("GET", "/domains/{domain}/aliases"),
                 may("DELETE", "/domains/{domain}/aliases/{source}"),
+                may("GET", "/domains/{domain}/dkim"),
             ],
         ),
         action(
@@ -2632,6 +2633,7 @@ DOMAIN_PAGES: dict[Application, tuple[str, ...]] = {
         "domains.team-mailboxes",
         "domains.quota",
         "domains.ratelimits",
+        "domains.dkim",
         "mailing-lists",
         "tasks",
         "tasks-snackbar",

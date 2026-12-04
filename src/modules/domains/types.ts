@@ -159,3 +159,22 @@ export interface TeamCalendarShareUpdate {
   set?: TeamCalendarShareSetEntry[];
   remove?: { "dav:href": string }[];
 }
+
+export interface DkimDnsRecord {
+  name: string;
+  type: string;
+  value: string;
+}
+
+/** The DKIM configuration of a domain, as WebAdmin returns it: never its private key. */
+export interface DkimConfiguration {
+  selector: string;
+  publicKey: string;
+  dnsRecord: DkimDnsRecord;
+}
+
+export interface DkimConfigurationRequest {
+  selector: string;
+  // Omitted: the server generates the key
+  privateKey?: string;
+}

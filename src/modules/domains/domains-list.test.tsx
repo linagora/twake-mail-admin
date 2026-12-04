@@ -8,6 +8,7 @@ const getUsers = vi.hoisted(() => vi.fn());
 const getDomainAliases = vi.hoisted(() => vi.fn());
 const deleteDomain = vi.hoisted(() => vi.fn());
 const removeDomainAlias = vi.hoisted(() => vi.fn());
+const getDomainDkim = vi.hoisted(() => vi.fn(async () => null as unknown));
 vi.mock("@/modules/users/api-client", () => ({ listUsernames: getUsers }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => confirm }));
 vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
@@ -17,6 +18,7 @@ vi.mock("./api-client", () => ({
   createDomain: vi.fn(),
   deleteDomain,
   getDomainAliases,
+  getDomainDkim,
   removeDomainAlias,
 }));
 
@@ -140,6 +142,27 @@ describe("domains list: delete tells what the domain still holds", () => {
     const options = await openDelete("example.com");
     render(<>{options.message as never}</>);
     expect(screen.getByText("domains.delete.couldNotCheck")).not.toBeNull();
+  });
+
+  it("names the DKIM configuration the domain still has", async () => {
+    getUsers.mockResolvedValue([]);
+    getDomainAliases.mockResolvedValue([]);
+    getDomainDkim.mockResolvedValueOnce({ selector: "s1", publicKey: "MIIB", dnsRecord: { name: "s1._domainkey.example.com", type: "TXT", value: "v=DKIM1; k=rsa; p=MIIB" } });
+    const options = await openDelete("example.com");
+    expect(getDomainDkim).toHaveBeenCalledWith("example.com");
+    render(<>{options.message as never}</>);
+    expect(screen.getByText("domains.delete.dkim")).not.toBeNull();
+    expect(screen.queryByText("domains.delete.couldNotCheck")).toBeNull();
+  });
+
+  it("says nothing of DKIM on a server without the DKIM routes", async () => {
+    getUsers.mockResolvedValue([]);
+    getDomainAliases.mockResolvedValue([]);
+    getDomainDkim.mockRejectedValueOnce({ response: { status: 404, data: { message: "GET /domains/example.com/dkim can not be found" } } });
+    const options = await openDelete("example.com");
+    render(<>{options.message as never}</>);
+    expect(screen.queryByText("domains.delete.dkim")).toBeNull();
+    expect(screen.queryByText("domains.delete.couldNotCheck")).toBeNull();
   });
 });
 

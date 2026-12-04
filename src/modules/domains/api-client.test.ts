@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), delete: vi.fn() }));
+const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }));
 
 vi.mock("@/lib/apiClient", () => ({
-  apiClient: { get: http.get, post: http.post, put: vi.fn(), patch: vi.fn(), delete: http.delete },
+  apiClient: { get: http.get, post: http.post, put: http.put, patch: vi.fn(), delete: http.delete },
   getRaw: vi.fn(),
 }));
 
@@ -15,6 +15,7 @@ import {
   getDomainDkim,
   getDomainSignatureTemplates,
   getTeamMailboxMailReception,
+  storeDomainDkim,
   getTeamMailboxSpace,
   importDomainAddressBook,
   MAIL_RECEPTION_UNAVAILABLE,
@@ -106,35 +107,6 @@ describe("domain signature templates", () => {
     const error = { response: { status: 404, data: { message: "GET /domains/linagora.com/signature-templates can not be found" } } };
     http.get.mockRejectedValue(error);
     await expect(getDomainSignatureTemplates("linagora.com")).rejects.toBe(error);
-  });
-});
-
-describe("domain DKIM configuration", () => {
-  const configuration = {
-    selector: "s1",
-    publicKey: "MIIB",
-    dnsRecord: { name: "s1._domainkey.linagora.com", type: "TXT", value: "v=DKIM1; k=rsa; p=MIIB" },
-  };
-
-  beforeEach(() => {
-    http.get.mockReset();
-  });
-
-  it("reads the DKIM configuration of the domain", async () => {
-    http.get.mockResolvedValue(configuration);
-    await expect(getDomainDkim("linagora.com")).resolves.toEqual(configuration);
-    expect(http.get).toHaveBeenCalledWith("/domains/linagora.com/dkim");
-  });
-
-  it("reads no configuration when the domain has none", async () => {
-    http.get.mockRejectedValue({ response: { status: 404, data: { message: "No DKIM configuration for domain linagora.com" } } });
-    await expect(getDomainDkim("linagora.com")).resolves.toBeNull();
-  });
-
-  it("propagates the 404 of a server without the DKIM routes", async () => {
-    const error = { response: { status: 404, data: { message: "GET /domains/linagora.com/dkim can not be found" } } };
-    http.get.mockRejectedValue(error);
-    await expect(getDomainDkim("linagora.com")).rejects.toBe(error);
   });
 });
 
@@ -240,5 +212,48 @@ describe("team mailbox vault restore", () => {
 
     expect(http.post).toHaveBeenCalledTimes(1);
     expect(http.post.mock.calls[0]).toEqual(["/deletedMessages/teamMailbox/sales%40example.com?action=restore"]);
+  });
+});
+
+describe("domain DKIM", () => {
+  const notFound = (message: string) => ({ response: { status: 404, data: { statusCode: 404, type: "notFound", message } } });
+  const configuration = {
+    selector: "s1",
+    publicKey: "MIIB",
+    dnsRecord: { name: "s1._domainkey.linagora.com", type: "TXT", value: "v=DKIM1; k=rsa; p=MIIB" },
+  };
+
+  beforeEach(() => {
+    http.get.mockReset();
+    http.put.mockReset();
+  });
+
+  it("reads the DKIM configuration of the domain", async () => {
+    http.get.mockResolvedValue(configuration);
+    await expect(getDomainDkim("linagora.com")).resolves.toEqual(configuration);
+    expect(http.get).toHaveBeenCalledWith("/domains/linagora.com/dkim");
+  });
+
+  it("reads no configuration when the domain has none", async () => {
+    http.get.mockRejectedValue(notFound("No DKIM configuration found for domain 'linagora.com'"));
+    await expect(getDomainDkim("linagora.com")).resolves.toBeNull();
+  });
+
+  it("propagates the 404 of an unknown domain", async () => {
+    const error = notFound("Domain 'linagora.com' does not exist");
+    http.get.mockRejectedValue(error);
+    await expect(getDomainDkim("linagora.com")).rejects.toBe(error);
+  });
+
+  it("propagates the 404 of a server without the DKIM routes", async () => {
+    const error = notFound("GET /domains/linagora.com/dkim can not be found");
+    http.get.mockRejectedValue(error);
+    await expect(getDomainDkim("linagora.com")).rejects.toBe(error);
+  });
+
+  it("stores a configuration without private key for the server to generate one", async () => {
+    http.put.mockResolvedValue(undefined);
+    await storeDomainDkim("linagora.com", { selector: "s2" });
+    expect(http.put).toHaveBeenCalledWith("/domains/linagora.com/dkim", { selector: "s2" }, { headers: { "Content-Type": "application/json" } });
   });
 });
