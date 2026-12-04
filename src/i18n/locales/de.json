@@ -320,6 +320,25 @@
       "invalidAddress": "Ungültige E-Mail-Adresse",
       "otherDomainWarning": "Diese Adresse gehört nicht zu {{domain}}; der Server lehnt sie ab, sofern die domänenübergreifende Freigabe nicht aktiviert ist."
     },
+    "mailReception": {
+      "title": "Mailempfang",
+      "mail": "Mails empfangen",
+      "mailHelp": "Wenn aus, wird jede an dieses Team-Postfach gesendete Mail zurückgewiesen.",
+      "remote": "Mails von externen Absendern empfangen",
+      "remoteHelp": "Wenn aus, werden Mails von Absendern, die auf diesem Server nicht authentifiziert sind, per SMTP abgelehnt (550). Interne authentifizierte Absender können weiterhin schreiben.",
+      "remoteNoEffect": "Ohne Wirkung, solange der Mailempfang aus ist: jede Mail wird ohnehin abgelehnt.",
+      "disableTitle": "Mailempfang ausschalten",
+      "disableConfirm": "Mailempfang für {{mailbox}} ausschalten?",
+      "disableBounce": "Alle eingehenden Mails werden zurückgewiesen.",
+      "disablePost": "Mitglieder verlieren das Recht, in INBOX abzulegen (JMAP maySubmit).",
+      "turnOff": "Ausschalten",
+      "mailEnabled": "Mailempfang eingeschaltet",
+      "mailDisabled": "Mailempfang ausgeschaltet",
+      "remoteEnabled": "Mails von externen Absendern werden angenommen",
+      "remoteDisabled": "Mails von externen Absendern werden abgelehnt",
+      "error": "Fehler beim Ändern des Mailempfangs",
+      "notFound": "Das Team-Postfach oder sein INBOX wurde nicht gefunden"
+    },
     "folders": {
       "title": "Ordner",
       "createTooltip": "Ordner erstellen",

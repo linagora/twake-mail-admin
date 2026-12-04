@@ -15,6 +15,7 @@ import { PaginationControls } from "@/components/custom/pagination-controls";
 import TeamMailboxFolders from "./team-mailbox-folders";
 import TeamMailboxQuota from "./team-mailbox-quota";
 import TeamMailboxExtraSenders from "./team-mailbox-extra-senders";
+import TeamMailboxMailReception from "./team-mailbox-mail-reception";
 import TeamMailboxSpace from "./team-mailbox-space";
 import TeamMailboxVaultRestore from "./team-mailbox-vault-restore";
 import UserDeletedMessageVault from "@/modules/users/details/user-deleted-message-vault";
@@ -269,6 +270,7 @@ function TeamMailboxDetailContent() {
           </div>
         </FormDialog>
       </div>
+      <TeamMailboxMailReception domain={domain!} mailbox={mailbox!} />
       <TeamMailboxFolders domain={domain!} mailbox={mailbox!} />
       <TeamMailboxQuota domain={domain!} mailbox={mailbox!} />
       <TeamMailboxExtraSenders domain={domain!} mailbox={mailbox!} />

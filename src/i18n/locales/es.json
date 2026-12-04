@@ -320,6 +320,25 @@
       "invalidAddress": "Dirección de correo no válida",
       "otherDomainWarning": "Esta dirección no pertenece a {{domain}}; el servidor la rechaza salvo que el uso compartido entre dominios esté activado."
     },
+    "mailReception": {
+      "title": "Recepción de correo",
+      "mail": "Recibir correo",
+      "mailHelp": "Si está desactivada, todo correo enviado a este buzón de equipo se devuelve.",
+      "remote": "Recibir correo de remitentes externos",
+      "remoteHelp": "Si está desactivada, el correo de remitentes no autenticados en este servidor se rechaza en SMTP (550). Los remitentes internos autenticados pueden seguir escribiendo.",
+      "remoteNoEffect": "Sin efecto mientras la recepción de correo esté desactivada: todo correo se rechaza de todos modos.",
+      "disableTitle": "Desactivar la recepción de correo",
+      "disableConfirm": "¿Desactivar la recepción de correo para {{mailbox}}?",
+      "disableBounce": "Todo el correo entrante se devolverá.",
+      "disablePost": "Los miembros pierden el derecho a depositar en INBOX (JMAP maySubmit).",
+      "turnOff": "Desactivar",
+      "mailEnabled": "Recepción de correo activada",
+      "mailDisabled": "Recepción de correo desactivada",
+      "remoteEnabled": "Correo de remitentes externos aceptado",
+      "remoteDisabled": "Correo de remitentes externos rechazado",
+      "error": "Error al modificar la recepción de correo",
+      "notFound": "No se encontró el buzón de equipo o su INBOX"
+    },
     "folders": {
       "title": "Carpetas",
       "createTooltip": "Crear carpeta",
