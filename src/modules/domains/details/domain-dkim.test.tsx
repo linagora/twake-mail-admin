@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { fakeRsaPem } from "../dkim-key.fixtures";
 
 const api = vi.hoisted(() => ({
   getDomainDkim: vi.fn(),
@@ -175,6 +176,51 @@ describe("domain DKIM: configure", () => {
     expect(await screen.findByText("Invalid 'privateKey': not an RSA key")).not.toBeNull();
     expect(screen.getByText("domains.dkim.configureTitle")).not.toBeNull();
     expect(selectorField().value).toBe("s1");
+  });
+});
+
+describe("domain DKIM: key size", () => {
+  const provideKey = async (pem: string) => {
+    api.getDomainDkim.mockResolvedValue(CONFIGURATION);
+    renderSection();
+    fireEvent.click(await screen.findByRole("button", { name: "domains.dkim.rotate" }));
+    fireEvent.click(screen.getByLabelText("domains.dkim.provideKey"));
+    fireEvent.change(screen.getByLabelText("domains.dkim.privateKey"), { target: { value: pem } });
+  };
+
+  it.each([
+    [512, "domains.dkim.keySizeProblem.tooSmall"],
+    [8192, "domains.dkim.keySizeProblem.tooLarge"],
+  ])("refuses a %i-bit key on the field, without sending it", async (bits, message) => {
+    await provideKey(fakeRsaPem(bits, "pkcs1"));
+
+    expect(screen.getByRole("alert").textContent).toBe(message);
+    expect(screen.getByLabelText("domains.dkim.privateKey").getAttribute("aria-invalid")).toBe("true");
+    submit("domains.dkim.rotate");
+    expect(api.storeDomainDkim).not.toHaveBeenCalled();
+  });
+
+  it("accepts a key within 1024 to 4096 bits", async () => {
+    const pem = fakeRsaPem(2048, "pkcs8");
+    api.storeDomainDkim.mockResolvedValue(undefined);
+    await provideKey(pem);
+
+    expect(screen.queryByRole("alert")).toBeNull();
+    submit("domains.dkim.rotate");
+    await vi.waitFor(() => expect(api.storeDomainDkim).toHaveBeenCalledWith(DOMAIN, { selector: "s2", privateKey: pem }));
+  });
+
+  it("sends a key it cannot read, and keeps the dialog, the typed key and the current record on the server's 400", async () => {
+    const unreadable = "-----BEGIN PRIVATE KEY-----\nnot a key\n-----END PRIVATE KEY-----";
+    api.storeDomainDkim.mockRejectedValue(badRequest("The RSA private key must be at most 4096 bits"));
+    await provideKey(unreadable);
+
+    submit("domains.dkim.rotate");
+
+    expect(await screen.findByText("The RSA private key must be at most 4096 bits")).not.toBeNull();
+    expect(api.storeDomainDkim).toHaveBeenCalledWith(DOMAIN, { selector: "s2", privateKey: unreadable });
+    expect((screen.getByLabelText("domains.dkim.privateKey") as HTMLTextAreaElement).value).toBe(unreadable);
+    expect(api.getDomainDkim).toHaveBeenCalledTimes(1);
   });
 });
 

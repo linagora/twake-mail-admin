@@ -485,10 +485,14 @@
       "generateKey": "Generar una nueva clave de 2048 bits en el servidor",
       "provideKey": "Proporcionar mi propia clave privada",
       "privateKey": "Clave privada PEM",
-      "privateKeyHint": "Clave RSA sin cifrar, PKCS#8 o PKCS#1, de al menos 1024 bits (se recomiendan 2048). Para generar una:",
+      "privateKeyHint": "Clave RSA PEM sin cifrar (BEGIN PRIVATE KEY o BEGIN RSA PRIVATE KEY) de {{min}} a {{max}} bits (se recomiendan 2048). Puede generarse con:",
       "signsRightAway": "La clave se usa para firmar de inmediato, antes de publicar su registro DNS: los destinatarios ven entonces fallos DKIM. Active validateDNSValidityPriorSigning en el mailet DomainDKIMSign para esperar al registro.",
       "signsRightAwayOwnKey": "La clave se usa para firmar de inmediato: publique primero su registro DNS o active validateDNSValidityPriorSigning en el mailet DomainDKIMSign. Si no, los destinatarios ven fallos DKIM.",
-      "cacheRetention": "Los cambios llegan a los correos firmados dentro del tiempo de caché del mailet (5 minutos por defecto)."
+      "cacheRetention": "Los cambios llegan a los correos firmados dentro del tiempo de caché del mailet (5 minutos por defecto).",
+      "keySizeProblem": {
+        "tooSmall": "Esta clave tiene {{bits}} bits: el servidor solo acepta claves RSA de {{min}} a {{max}} bits.",
+        "tooLarge": "Esta clave tiene {{bits}} bits: el servidor solo acepta claves RSA de {{min}} a {{max}} bits, las claves más grandes ralentizan el procesamiento del correo de todos los dominios."
+      }
     },
     "calendarDetail": {},
     "domainSettings": {

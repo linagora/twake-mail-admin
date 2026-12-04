@@ -481,10 +481,14 @@
       "generateKey": "Tạo khoá 2048 bit mới trên máy chủ",
       "provideKey": "Dùng khoá riêng của tôi",
       "privateKey": "Khoá riêng PEM",
-      "privateKeyHint": "Khoá RSA không mã hoá, PKCS#8 hoặc PKCS#1, tối thiểu 1024 bit (khuyến nghị 2048). Để tạo một khoá:",
+      "privateKeyHint": "Khóa RSA PEM không mã hóa (BEGIN PRIVATE KEY hoặc BEGIN RSA PRIVATE KEY) từ {{min}} đến {{max}} bit (khuyến nghị 2048). Có thể tạo bằng:",
       "signsRightAway": "Khoá được dùng để ký ngay, trước khi bản ghi DNS được công bố: người nhận sẽ thấy lỗi DKIM. Bật validateDNSValidityPriorSigning trên mailet DomainDKIMSign để chờ bản ghi.",
       "signsRightAwayOwnKey": "Khoá được dùng để ký ngay: hãy công bố bản ghi DNS trước, hoặc bật validateDNSValidityPriorSigning trên mailet DomainDKIMSign. Nếu không, người nhận sẽ thấy lỗi DKIM.",
-      "cacheRetention": "Thay đổi áp dụng cho thư được ký trong thời gian lưu cache của mailet (mặc định 5 phút)."
+      "cacheRetention": "Thay đổi áp dụng cho thư được ký trong thời gian lưu cache của mailet (mặc định 5 phút).",
+      "keySizeProblem": {
+        "tooSmall": "Khóa này có {{bits}} bit: máy chủ chỉ chấp nhận khóa RSA từ {{min}} đến {{max}} bit.",
+        "tooLarge": "Khóa này có {{bits}} bit: máy chủ chỉ chấp nhận khóa RSA từ {{min}} đến {{max}} bit, khóa lớn hơn làm chậm việc xử lý thư của mọi tên miền."
+      }
     },
     "calendarDetail": {},
     "domainSettings": {

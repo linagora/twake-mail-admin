@@ -485,10 +485,14 @@
       "generateKey": "Einen neuen 2048-Bit-Schlüssel auf dem Server erzeugen",
       "provideKey": "Meinen eigenen privaten Schlüssel angeben",
       "privateKey": "Privater PEM-Schlüssel",
-      "privateKeyHint": "Unverschlüsselter RSA-Schlüssel, PKCS#8 oder PKCS#1, mit mindestens 1024 Bit (2048 empfohlen). So erzeugen Sie einen:",
+      "privateKeyHint": "Unverschlüsselter PEM-RSA-Schlüssel (BEGIN PRIVATE KEY oder BEGIN RSA PRIVATE KEY) mit {{min}} bis {{max}} Bit (2048 empfohlen). Er kann erzeugt werden mit:",
       "signsRightAway": "Der Schlüssel wird sofort zum Signieren verwendet, noch bevor sein DNS-Eintrag veröffentlicht ist: Empfänger sehen dann DKIM-Fehler. Aktivieren Sie validateDNSValidityPriorSigning am Mailet DomainDKIMSign, um auf den Eintrag zu warten.",
       "signsRightAwayOwnKey": "Der Schlüssel wird sofort zum Signieren verwendet: veröffentlichen Sie zuerst seinen DNS-Eintrag oder aktivieren Sie validateDNSValidityPriorSigning am Mailet DomainDKIMSign. Sonst sehen Empfänger DKIM-Fehler.",
-      "cacheRetention": "Änderungen wirken auf signierte E-Mails innerhalb der Cache-Dauer des Mailets (standardmäßig 5 Minuten)."
+      "cacheRetention": "Änderungen wirken auf signierte E-Mails innerhalb der Cache-Dauer des Mailets (standardmäßig 5 Minuten).",
+      "keySizeProblem": {
+        "tooSmall": "Dieser Schlüssel hat {{bits}} Bit: der Server akzeptiert nur RSA-Schlüssel mit {{min}} bis {{max}} Bit.",
+        "tooLarge": "Dieser Schlüssel hat {{bits}} Bit: der Server akzeptiert nur RSA-Schlüssel mit {{min}} bis {{max}} Bit, größere Schlüssel verlangsamen die E-Mail-Verarbeitung aller Domains."
+      }
     },
     "calendarDetail": {},
     "domainSettings": {

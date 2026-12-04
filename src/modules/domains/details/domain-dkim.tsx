@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { SectionToggle, useSectionOpen } from "@/components/custom/collapsible-section";
 import { deleteDomainDkim, getDomainDkim, storeDomainDkim } from "../api-client";
 import { DkimConfiguration } from "../types";
+import { KeySizeProblem, MAX_DKIM_KEY_BITS, MIN_DKIM_KEY_BITS, keySizeProblem, rsaKeyBits } from "../dkim-key";
 import {
   DEFAULT_SELECTOR,
   DkimValues,
@@ -342,6 +343,7 @@ function ConfigureDkimDialog({ domain, current, onClose, onStored }: DialogProps
   const request = toDkimRequest(values);
   const problem = selectorProblem({ selector: values.selector, domain });
   const keyMissing = values.keySource === "provide" && !values.privateKey.trim();
+  const keyProblem = values.keySource === "provide" ? keySizeProblem(rsaKeyBits(values.privateKey)) : null;
   const labels = current
     ? { title: t("domains.dkim.rotateTitle", { domain }), submit: t("domains.dkim.rotate") }
     : { title: t("domains.dkim.configureTitle", { domain }), submit: t("domains.dkim.configure") };
@@ -361,7 +363,7 @@ function ConfigureDkimDialog({ domain, current, onClose, onStored }: DialogProps
       onClose={onClose}
       title={labels.title}
       submitLabel={labels.submit}
-      submitDisabled={problem !== null || keyMissing}
+      submitDisabled={problem !== null || keyMissing || keyProblem !== null}
       onSubmit={handleSubmit}
       className="max-w-lg max-h-[90vh] overflow-y-auto"
     >
@@ -378,7 +380,7 @@ function ConfigureDkimDialog({ domain, current, onClose, onStored }: DialogProps
         currentSelector={current?.selector}
         onChange={(selector) => update({ selector })}
       />
-      <KeySourceFields fieldId={fieldId} values={values} update={update} />
+      <KeySourceFields fieldId={fieldId} values={values} keyProblem={keyProblem} update={update} />
       <p role="note" className={NOTE_CLASS}>
         {t(values.keySource === "provide" ? "domains.dkim.signsRightAwayOwnKey" : "domains.dkim.signsRightAway")}
       </p>
@@ -431,10 +433,11 @@ function SelectorField({ fieldId, domain, selector, problem, currentSelector, on
 interface KeySourceProps {
   fieldId: string;
   values: DkimValues;
+  keyProblem: KeySizeProblem | null;
   update: (patch: Partial<DkimValues>) => void;
 }
 
-function KeySourceFields({ fieldId, values, update }: KeySourceProps) {
+function KeySourceFields({ fieldId, values, keyProblem, update }: KeySourceProps) {
   const { t } = useTranslation();
 
   return (
@@ -451,24 +454,55 @@ function KeySourceFields({ fieldId, values, update }: KeySourceProps) {
         </label>
       </fieldset>
       {values.keySource === "provide" && (
-        <div>
-          <label htmlFor={`${fieldId}-key`} className="text-sm font-medium">{t("domains.dkim.privateKey")}</label>
-          <textarea
-            id={`${fieldId}-key`}
-            value={values.privateKey}
-            onChange={(e) => update({ privateKey: e.target.value })}
-            rows={6}
-            spellCheck={false}
-            autoComplete="off"
-            placeholder="-----BEGIN PRIVATE KEY-----"
-            aria-describedby={`${fieldId}-key-hint`}
-            className={`${FIELD_CLASS} font-mono text-xs`}
-          />
-          <p id={`${fieldId}-key-hint`} className="mt-1 text-xs text-gray-500">
-            {t("domains.dkim.privateKeyHint")} <code className="break-all">{OPENSSL_COMMAND}</code>
-          </p>
-        </div>
+        <PrivateKeyField
+          fieldId={fieldId}
+          privateKey={values.privateKey}
+          problem={keyProblem}
+          onChange={(privateKey) => update({ privateKey })}
+        />
       )}
     </>
+  );
+}
+
+interface PrivateKeyFieldProps {
+  fieldId: string;
+  privateKey: string;
+  problem: KeySizeProblem | null;
+  onChange: (privateKey: string) => void;
+}
+
+const KEY_BITS_BOUNDS = { min: MIN_DKIM_KEY_BITS, max: MAX_DKIM_KEY_BITS };
+
+// A readable key outside the bounds tmail-backend accepts is flagged here and not sent
+function PrivateKeyField({ fieldId, privateKey, problem, onChange }: PrivateKeyFieldProps) {
+  const { t } = useTranslation();
+  const hintId = `${fieldId}-key-hint`;
+  const errorId = `${fieldId}-key-error`;
+
+  return (
+    <div>
+      <label htmlFor={`${fieldId}-key`} className="text-sm font-medium">{t("domains.dkim.privateKey")}</label>
+      <textarea
+        id={`${fieldId}-key`}
+        value={privateKey}
+        onChange={(e) => onChange(e.target.value)}
+        rows={6}
+        spellCheck={false}
+        autoComplete="off"
+        placeholder="-----BEGIN PRIVATE KEY-----"
+        aria-invalid={problem !== null}
+        aria-describedby={problem ? `${errorId} ${hintId}` : hintId}
+        className={`${FIELD_CLASS} font-mono text-xs`}
+      />
+      {problem && (
+        <p id={errorId} role="alert" className="mt-1 text-xs text-red-600">
+          {t(`domains.dkim.keySizeProblem.${problem}`, { bits: rsaKeyBits(privateKey), ...KEY_BITS_BOUNDS })}
+        </p>
+      )}
+      <p id={hintId} className="mt-1 text-xs text-gray-500">
+        {t("domains.dkim.privateKeyHint", KEY_BITS_BOUNDS)} <code className="break-all">{OPENSSL_COMMAND}</code>
+      </p>
+    </div>
   );
 }

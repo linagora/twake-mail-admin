@@ -485,10 +485,14 @@
       "generateKey": "Generate a new 2048-bit key on the server",
       "provideKey": "Provide my own private key",
       "privateKey": "PEM private key",
-      "privateKeyHint": "Unencrypted RSA key, PKCS#8 or PKCS#1, of at least 1024 bits (2048 recommended). To generate one:",
+      "privateKeyHint": "Unencrypted PEM RSA key (BEGIN PRIVATE KEY or BEGIN RSA PRIVATE KEY) of {{min}} to {{max}} bits (2048 recommended). It can be generated with:",
       "signsRightAway": "The key is used for signing right away, before its DNS record is published: recipients then see DKIM failures. Enable validateDNSValidityPriorSigning on the DomainDKIMSign mailet to wait for the record.",
       "signsRightAwayOwnKey": "The key is used for signing right away: publish its DNS record first, or enable validateDNSValidityPriorSigning on the DomainDKIMSign mailet. Otherwise recipients see DKIM failures.",
-      "cacheRetention": "Changes reach signed emails within the mailet cache retention (5 minutes by default)."
+      "cacheRetention": "Changes reach signed emails within the mailet cache retention (5 minutes by default).",
+      "keySizeProblem": {
+        "tooSmall": "This key has {{bits}} bits: the server only accepts RSA keys of {{min}} to {{max}} bits.",
+        "tooLarge": "This key has {{bits}} bits: the server only accepts RSA keys of {{min}} to {{max}} bits, larger keys slow down mail processing for every domain."
+      }
     },
     "calendarDetail": {},
     "domainSettings": {

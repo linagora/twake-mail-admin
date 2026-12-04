@@ -485,10 +485,14 @@
       "generateKey": "Genera una nuova chiave a 2048 bit sul server",
       "provideKey": "Fornisci la mia chiave privata",
       "privateKey": "Chiave privata PEM",
-      "privateKeyHint": "Chiave RSA non cifrata, PKCS#8 o PKCS#1, di almeno 1024 bit (2048 consigliati). Per generarne una:",
+      "privateKeyHint": "Chiave RSA PEM non cifrata (BEGIN PRIVATE KEY o BEGIN RSA PRIVATE KEY) da {{min}} a {{max}} bit (2048 consigliati). Può essere generata con:",
       "signsRightAway": "La chiave viene usata subito per firmare, prima che il suo record DNS sia pubblicato: i destinatari vedono quindi errori DKIM. Attiva validateDNSValidityPriorSigning sul mailet DomainDKIMSign per attendere il record.",
       "signsRightAwayOwnKey": "La chiave viene usata subito per firmare: pubblica prima il suo record DNS, oppure attiva validateDNSValidityPriorSigning sul mailet DomainDKIMSign. Altrimenti i destinatari vedono errori DKIM.",
-      "cacheRetention": "Le modifiche raggiungono le email firmate entro la durata della cache del mailet (5 minuti per impostazione predefinita)."
+      "cacheRetention": "Le modifiche raggiungono le email firmate entro la durata della cache del mailet (5 minuti per impostazione predefinita).",
+      "keySizeProblem": {
+        "tooSmall": "Questa chiave ha {{bits}} bit: il server accetta solo chiavi RSA da {{min}} a {{max}} bit.",
+        "tooLarge": "Questa chiave ha {{bits}} bit: il server accetta solo chiavi RSA da {{min}} a {{max}} bit, chiavi più grandi rallentano l'elaborazione della posta di tutti i domini."
+      }
     },
     "calendarDetail": {},
     "domainSettings": {

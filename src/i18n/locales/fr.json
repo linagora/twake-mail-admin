@@ -485,10 +485,14 @@
       "generateKey": "Générer une nouvelle clé de 2048 bits sur le serveur",
       "provideKey": "Fournir ma propre clé privée",
       "privateKey": "Clé privée PEM",
-      "privateKeyHint": "Clé RSA non chiffrée, PKCS#8 ou PKCS#1, d'au moins 1024 bits (2048 recommandés). Pour en générer une :",
+      "privateKeyHint": "Clé RSA PEM non chiffrée (BEGIN PRIVATE KEY ou BEGIN RSA PRIVATE KEY) de {{min}} à {{max}} bits (2048 recommandés). Elle peut être générée avec :",
       "signsRightAway": "La clé sert à signer immédiatement, avant la publication de son enregistrement DNS : les destinataires voient alors des échecs DKIM. Activez validateDNSValidityPriorSigning sur le mailet DomainDKIMSign pour attendre l'enregistrement.",
       "signsRightAwayOwnKey": "La clé sert à signer immédiatement : publiez d'abord son enregistrement DNS, ou activez validateDNSValidityPriorSigning sur le mailet DomainDKIMSign. Sinon les destinataires voient des échecs DKIM.",
-      "cacheRetention": "Les changements s'appliquent aux e-mails signés dans le délai de cache du mailet (5 minutes par défaut)."
+      "cacheRetention": "Les changements s'appliquent aux e-mails signés dans le délai de cache du mailet (5 minutes par défaut).",
+      "keySizeProblem": {
+        "tooSmall": "Cette clé fait {{bits}} bits : le serveur n'accepte que des clés RSA de {{min}} à {{max}} bits.",
+        "tooLarge": "Cette clé fait {{bits}} bits : le serveur n'accepte que des clés RSA de {{min}} à {{max}} bits, une clé plus grande ralentit le traitement des e-mails de tous les domaines."
+      }
     },
     "calendarDetail": {},
     "domainSettings": {

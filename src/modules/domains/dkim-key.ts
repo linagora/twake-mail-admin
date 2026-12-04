@@ -1,30 +1,10 @@
 /**
- * What the console checks of a DKIM configuration before sending it. tmail-backend stays the
- * final check: a key the console cannot read is sent as typed.
+ * The size check of a DKIM private key before sending it. tmail-backend stays the final check:
+ * a key the console cannot read is sent as typed.
  */
 
 export const MIN_DKIM_KEY_BITS = 1024;
 export const MAX_DKIM_KEY_BITS = 4096;
-
-// The DNS labels a selector is made of, separated by dots
-const SELECTOR_PATTERN = /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*$/;
-const MAX_DNS_NAME_LENGTH = 253;
-
-export type SelectorProblem = "invalid" | "tooLong";
-
-export const dkimRecordName = (selector: string, domain: string) => `${selector}._domainkey.${domain}`;
-
-export const selectorProblem = (selector: string, domain: string): SelectorProblem | null => {
-  if (!SELECTOR_PATTERN.test(selector)) return "invalid";
-  if (dkimRecordName(selector, domain).length > MAX_DNS_NAME_LENGTH) return "tooLong";
-  return null;
-};
-
-// The selector after the current one: its trailing number plus one, or "2" appended
-export const nextSelector = (selector: string): string => {
-  const match = /^(.*?)(\d+)$/.exec(selector);
-  return match ? `${match[1]}${Number(match[2]) + 1}` : `${selector}2`;
-};
 
 export type KeySizeProblem = "tooSmall" | "tooLarge";
 
