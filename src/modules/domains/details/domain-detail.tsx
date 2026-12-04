@@ -7,6 +7,7 @@ import DomainTeamMailboxes, { type TeamMailboxContactChange } from "./domain-tea
 import DomainContacts from "./domain-contacts";
 import DomainTasks from "./domain-tasks";
 import DomainSignatureTemplates from "./domain-signature-templates";
+import DomainDkim from "./domain-dkim";
 import DomainJmapReport from "./domain-jmap-report";
 import { DomainSummary } from "./domain-summary";
 import RateLimitsSection from "@/components/custom/rate-limits-section";
@@ -46,6 +47,7 @@ export default function DomainDetail() {
       <DomainTeamMailboxes domain={domain!} onChanged={setTeamMailboxChange} />
       <DomainContacts domain={domain!} teamMailboxChange={teamMailboxChange} />
       {appConfig.application === 'MAIL' && <DomainSignatureTemplates domain={domain!} />}
+      {appConfig.application === 'MAIL' && <DomainDkim domain={domain!} />}
       <RateLimitsSection fetchRateLimits={fetchRateLimits} updateRateLimits={updateRateLimits} canUpdate={canUpdateRateLimits} />
       <DomainJmapReport domain={domain!} />
       <DomainTasks domain={domain!} />

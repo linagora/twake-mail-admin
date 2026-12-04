@@ -426,6 +426,49 @@
       "unavailableTitle": "Les modèles de signature ne sont pas disponibles sur ce serveur",
       "unavailableText": "Ce serveur n'expose pas les routes des modèles de signature (/domains/{domain}/signature-templates)."
     },
+    "dkim": {
+      "title": "DKIM",
+      "empty": "Aucune configuration DKIM : les e-mails sortants de ce domaine ne sont pas signés DKIM.",
+      "configure": "Configurer DKIM",
+      "rotate": "Renouveler la clé DKIM",
+      "delete": "Supprimer la configuration DKIM",
+      "configureTitle": "Configurer DKIM pour {{domain}}",
+      "rotateTitle": "Renouveler la clé DKIM de {{domain}}",
+      "selector": "Sélecteur",
+      "recordName": "Nom de l'enregistrement DNS",
+      "recordType": "Type",
+      "recordValue": "Valeur",
+      "publicKey": "Clé publique",
+      "copy": "Copier {{item}}",
+      "splitNote": "Publiez cet enregistrement dans la zone DNS du domaine. Sa valeur dépasse 255 caractères, le maximum d'une chaîne TXT : les fournisseurs DNS la découpent en général d'eux-mêmes ; dans un fichier de zone, découpez-la en plusieurs chaînes entre guillemets, par ex. s1._domainkey IN TXT ( \"v=DKIM1; k=rsa; p=MIIBIjANBgkqh...\" \"...IDAQAB\" ).",
+      "privateKeyNeverShown": "La clé privée n'est jamais affichée : le serveur la conserve et ne renvoie que la clé publique.",
+      "keySource": "Clé privée",
+      "keySourceOption": {
+        "generate": "Générer une nouvelle clé de 2048 bits sur le serveur",
+        "provide": "Fournir ma propre clé privée"
+      },
+      "privateKey": "Clé privée (PEM)",
+      "privateKeyHint": "Clé RSA PEM non chiffrée (BEGIN PRIVATE KEY ou BEGIN RSA PRIVATE KEY) de {{min}} à {{max}} bits (2048 recommandés). Elle peut être générée avec :",
+      "keySizeProblem": {
+        "tooSmall": "Cette clé fait {{bits}} bits : le serveur n'accepte que des clés RSA de {{min}} à {{max}} bits.",
+        "tooLarge": "Cette clé fait {{bits}} bits : le serveur n'accepte que des clés RSA de {{min}} à {{max}} bits, une clé plus grande ralentit le traitement des e-mails de tous les domaines."
+      },
+      "selectorProblem": {
+        "invalid": "Un sélecteur est fait de lettres, chiffres et tirets, en labels séparés par des points.",
+        "tooLong": "Le nom de l'enregistrement DNS <sélecteur>._domainkey.<domaine> ne doit pas dépasser 253 caractères."
+      },
+      "rotateWarning": "Ceci remplace la configuration actuelle (sélecteur {{selector}}) : son enregistrement DNS ne correspond plus à la clé de signature. Utilisez un nouveau sélecteur et gardez l'ancien enregistrement publié quelque temps, pour que les e-mails en transit restent vérifiables.",
+      "immediateUseGenerated": "La nouvelle clé signe les e-mails sortants immédiatement, avant la publication de son enregistrement DNS : les destinataires voient des échecs DKIM tant qu'il n'est pas publié, sauf si validateDNSValidityPriorSigning est activé sur le mailet DomainDKIMSign.",
+      "immediateUseOwnKey": "La clé signe les e-mails sortants immédiatement : publiez d'abord son enregistrement DNS, ou activez validateDNSValidityPriorSigning sur le mailet DomainDKIMSign, sinon les destinataires verront des échecs DKIM.",
+      "cacheNote": "Les changements s'appliquent aux e-mails signés dans la durée de cache du mailet (5 minutes par défaut).",
+      "saved": "Configuration DKIM enregistrée : publiez l'enregistrement DNS ci-dessous",
+      "deleteTitle": "Supprimer la configuration DKIM",
+      "deleteConfirm": "Supprimer la configuration DKIM de {{domain}} ? Ses e-mails sortants ne seront plus signés DKIM, et son enregistrement DNS DKIM pourra ensuite être retiré.",
+      "deleted": "Configuration DKIM supprimée",
+      "errorDeleting": "Erreur lors de la suppression de la configuration DKIM",
+      "unavailableTitle": "La configuration DKIM n'est pas disponible sur ce serveur",
+      "unavailableText": "Ce serveur n'expose pas les routes DKIM (/domains/{domain}/dkim)."
+    },
     "calendarDetail": {},
     "domainSettings": {
       "title": "Réglages du domaine",

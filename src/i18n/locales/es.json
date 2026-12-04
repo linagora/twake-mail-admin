@@ -426,6 +426,49 @@
       "unavailableTitle": "Las plantillas de firma no están disponibles en este servidor",
       "unavailableText": "Este servidor no expone las rutas de plantillas de firma (/domains/{domain}/signature-templates)."
     },
+    "dkim": {
+      "title": "DKIM",
+      "empty": "Sin configuración DKIM: los correos salientes de este dominio no se firman con DKIM.",
+      "configure": "Configurar DKIM",
+      "rotate": "Renovar la clave DKIM",
+      "delete": "Eliminar la configuración DKIM",
+      "configureTitle": "Configurar DKIM para {{domain}}",
+      "rotateTitle": "Renovar la clave DKIM de {{domain}}",
+      "selector": "Selector",
+      "recordName": "Nombre del registro DNS",
+      "recordType": "Tipo",
+      "recordValue": "Valor",
+      "publicKey": "Clave pública",
+      "copy": "Copiar {{item}}",
+      "splitNote": "Publique este registro en la zona DNS del dominio. Su valor supera los 255 caracteres, el máximo de una cadena TXT: los proveedores DNS suelen dividirlo por sí mismos; en un archivo de zona, divídalo en varias cadenas entre comillas, p. ej. s1._domainkey IN TXT ( \"v=DKIM1; k=rsa; p=MIIBIjANBgkqh...\" \"...IDAQAB\" ).",
+      "privateKeyNeverShown": "La clave privada nunca se muestra: el servidor la guarda y solo devuelve la clave pública.",
+      "keySource": "Clave privada",
+      "keySourceOption": {
+        "generate": "Generar una nueva clave de 2048 bits en el servidor",
+        "provide": "Proporcionar mi propia clave privada"
+      },
+      "privateKey": "Clave privada (PEM)",
+      "privateKeyHint": "Clave RSA PEM sin cifrar (BEGIN PRIVATE KEY o BEGIN RSA PRIVATE KEY) de {{min}} a {{max}} bits (se recomiendan 2048). Puede generarse con:",
+      "keySizeProblem": {
+        "tooSmall": "Esta clave tiene {{bits}} bits: el servidor solo acepta claves RSA de {{min}} a {{max}} bits.",
+        "tooLarge": "Esta clave tiene {{bits}} bits: el servidor solo acepta claves RSA de {{min}} a {{max}} bits, las claves más grandes ralentizan el procesamiento del correo de todos los dominios."
+      },
+      "selectorProblem": {
+        "invalid": "Un selector se compone de letras, dígitos y guiones, en etiquetas separadas por puntos.",
+        "tooLong": "El nombre del registro DNS <selector>._domainkey.<dominio> no debe superar los 253 caracteres."
+      },
+      "rotateWarning": "Esto reemplaza la configuración actual (selector {{selector}}): su registro DNS ya no corresponde a la clave de firma. Use un nuevo selector y mantenga publicado el registro anterior un tiempo, para que los correos en tránsito sigan pudiendo verificarse.",
+      "immediateUseGenerated": "La nueva clave firma los correos salientes de inmediato, antes de que se publique su registro DNS: los destinatarios ven fallos DKIM hasta entonces, salvo si validateDNSValidityPriorSigning está activado en el mailet DomainDKIMSign.",
+      "immediateUseOwnKey": "La clave firma los correos salientes de inmediato: publique primero su registro DNS, o active validateDNSValidityPriorSigning en el mailet DomainDKIMSign; si no, los destinatarios verán fallos DKIM.",
+      "cacheNote": "Los cambios llegan a los correos firmados dentro del tiempo de caché del mailet (5 minutos por defecto).",
+      "saved": "Configuración DKIM guardada: publique el registro DNS de abajo",
+      "deleteTitle": "Eliminar la configuración DKIM",
+      "deleteConfirm": "¿Eliminar la configuración DKIM de {{domain}}? Sus correos salientes dejarán de firmarse con DKIM, y su registro DNS DKIM podrá retirarse después.",
+      "deleted": "Configuración DKIM eliminada",
+      "errorDeleting": "Error al eliminar la configuración DKIM",
+      "unavailableTitle": "La configuración DKIM no está disponible en este servidor",
+      "unavailableText": "Este servidor no expone las rutas DKIM (/domains/{domain}/dkim)."
+    },
     "calendarDetail": {},
     "domainSettings": {
       "title": "Ajustes del dominio",

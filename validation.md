@@ -261,6 +261,14 @@ The usage figures come from the same call as the tab load; there is no second en
 | "Save signatures" form | PUT | `/domains/{domain}/signature-templates` | MAY (do not show the form controls if missing) |
 | "Delete signatures" button | DELETE | `/domains/{domain}/signature-templates` | MAY (do not show the button if missing) |
 
+### Domain detail — DKIM section *(APPLICATION:"MAIL")*
+
+| Trigger | Verb | Pattern | MUST/MAY |
+|---------|------|---------|----------|
+| Section load | GET | `/domains/{domain}/dkim` | MUST (do not show the section if forbidden) |
+| "Configure DKIM" / "Rotate DKIM key" button | PUT | `/domains/{domain}/dkim` | MAY (do not show the button if missing) |
+| "Delete DKIM configuration" button | DELETE | `/domains/{domain}/dkim` | MAY (do not show the button if missing) |
+
 ### Domain detail — JMAP settings report section *(APPLICATION:"MAIL")*
 
 | Trigger | Verb | Pattern | MUST/MAY |
