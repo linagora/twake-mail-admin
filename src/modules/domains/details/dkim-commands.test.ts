@@ -3,18 +3,18 @@ import { nextSelector, selectorProblem, storeDkimCommand, toDkimRequest, zoneFil
 
 describe("DKIM selector", () => {
   it.each(["s1", "dkim-2026", "mail.s1", "S1"])("accepts the DNS labels %s", (selector) => {
-    expect(selectorProblem(selector, "example.com")).toBeNull();
+    expect(selectorProblem({ selector, domain: "example.com" })).toBeNull();
   });
 
   it.each(["", "s 1", "s_1", ".s1", "s1.", "s1..a", "sél"])("refuses %j", (selector) => {
-    expect(selectorProblem(selector, "example.com")).toBe("invalid");
+    expect(selectorProblem({ selector, domain: "example.com" })).toBe("invalid");
   });
 
   it("refuses a selector whose record name exceeds 253 characters", () => {
     const domain = "example.com";
     // "._domainkey.example.com" is 23 characters
-    expect(selectorProblem("a".repeat(230), domain)).toBeNull();
-    expect(selectorProblem("a".repeat(231), domain)).toBe("tooLong");
+    expect(selectorProblem({ selector: "a".repeat(230), domain })).toBeNull();
+    expect(selectorProblem({ selector: "a".repeat(231), domain })).toBe("tooLong");
   });
 
   it.each([

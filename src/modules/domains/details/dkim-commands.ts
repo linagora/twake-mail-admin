@@ -25,12 +25,18 @@ export interface DkimValues {
 
 export type SelectorProblem = "invalid" | "tooLong";
 
-export const dnsRecordName = (selector: string, domain: string): string => `${selector}._domainkey.${domain}`;
+/** Where a DKIM record is published: under the selector, in the domain's zone. */
+export interface DkimRecordLocation {
+  selector: string;
+  domain: string;
+}
 
-export const selectorProblem = (selector: string, domain: string): SelectorProblem | null => {
+export const dnsRecordName = ({ selector, domain }: DkimRecordLocation): string => `${selector}._domainkey.${domain}`;
+
+export const selectorProblem = ({ selector, domain }: DkimRecordLocation): SelectorProblem | null => {
   const trimmed = selector.trim();
   if (!SELECTOR.test(trimmed)) return "invalid";
-  if (dnsRecordName(trimmed, domain).length > MAX_DNS_NAME_LENGTH) return "tooLong";
+  if (dnsRecordName({ selector: trimmed, domain }).length > MAX_DNS_NAME_LENGTH) return "tooLong";
   return null;
 };
 
@@ -60,8 +66,12 @@ export const storeDkimCommand = (domain: string, request: DkimConfigurationReque
 
 export const deleteDkimCommand = (domain: string): string => `curl -XDELETE /domains/${domain}/dkim`;
 
-const chunks = (value: string, size: number): string[] =>
-  Array.from({ length: Math.ceil(value.length / size) }, (_, index) => value.slice(index * size, (index + 1) * size));
+/** The record value as quoted TXT strings of at most 255 characters. */
+const quotedStrings = ({ value }: DkimDnsRecord): string[] =>
+  Array.from(
+    { length: Math.ceil(value.length / MAX_TXT_STRING_LENGTH) },
+    (_, index) => `"${value.slice(index * MAX_TXT_STRING_LENGTH, (index + 1) * MAX_TXT_STRING_LENGTH)}"`,
+  );
 
 /**
  * The record as a zone file line, relative to the domain's zone: a value longer than a TXT string
@@ -70,6 +80,5 @@ const chunks = (value: string, size: number): string[] =>
 export const zoneFileLine = (record: DkimDnsRecord, domain: string): string => {
   const suffix = `.${domain}`;
   const name = record.name.endsWith(suffix) ? record.name.slice(0, -suffix.length) : `${record.name}.`;
-  const strings = chunks(record.value, MAX_TXT_STRING_LENGTH).map((chunk) => `"${chunk}"`);
-  return `${name} IN ${record.type} ( ${strings.join(" ")} )`;
+  return `${name} IN ${record.type} ( ${quotedStrings(record).join(" ")} )`;
 };

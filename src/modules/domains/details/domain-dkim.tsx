@@ -19,6 +19,7 @@ import {
   MAX_DNS_NAME_LENGTH,
   MAX_TXT_STRING_LENGTH,
   OPENSSL_COMMAND,
+  SelectorProblem,
   deleteDkimCommand,
   dnsRecordName,
   nextSelector,
@@ -43,64 +44,53 @@ const NOTE_CLASS = "rounded-md border border-orange-200 bg-orange-50 p-2 text-sm
  * configure, rotate and delete it. Its private key is write-only: never shown nor kept.
  */
 export default function DomainDkim({ domain, defaultOpen }: Props) {
-  const { t } = useTranslation();
-  const { toast } = useToast();
-  const confirm = useConfirm();
   const canView = useIsAllowed("GET", "/domains/{domain}/dkim");
-  const canStore = useIsAllowed("PUT", "/domains/{domain}/dkim");
-  const canDelete = useIsAllowed("DELETE", "/domains/{domain}/dkim");
+  return canView ? <DkimSection domain={domain} defaultOpen={defaultOpen ?? false} /> : null;
+}
 
-  const [open, setOpen, openContentId] = useSectionOpen("dkim", defaultOpen ?? false);
-  const unavailable = useFeatureUnavailable("dkim");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<unknown>(null);
+interface DkimState {
+  loading: boolean;
+  error: unknown;
   // undefined until loaded, null when the domain has none
-  const [configuration, setConfiguration] = useState<DkimConfiguration | null | undefined>(undefined);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  configuration: DkimConfiguration | null | undefined;
+}
 
-  const fetchConfiguration = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+function useDkimConfiguration(domain: string, wanted: boolean) {
+  const [state, setState] = useState<DkimState>({ loading: false, error: null, configuration: undefined });
+
+  const refresh = useCallback(async () => {
+    setState((previous) => ({ ...previous, loading: true, error: null }));
     try {
-      setConfiguration(await getDomainDkim(domain));
+      const configuration = await getDomainDkim(domain);
+      setState({ loading: false, error: null, configuration });
     } catch (err) {
-      if (isMissingRoute(err)) markFeatureUnavailable("dkim");
-      else setError(err);
-    } finally {
-      setLoading(false);
+      const missingRoute = isMissingRoute(err);
+      if (missingRoute) markFeatureUnavailable("dkim");
+      setState((previous) => ({ ...previous, loading: false, error: missingRoute ? null : err }));
     }
   }, [domain]);
 
-  useEffect(() => {
-    if (open && canView && !unavailable) fetchConfiguration();
-  }, [open, canView, unavailable, fetchConfiguration]);
+  const forget = () => setState({ loading: false, error: null, configuration: null });
 
-  if (!canView) return null;
+  useEffect(() => {
+    if (wanted) refresh();
+  }, [wanted, refresh]);
+
+  return { state, refresh, forget };
+}
+
+function DkimSection({ domain, defaultOpen }: { domain: string; defaultOpen: boolean }) {
+  const { t } = useTranslation();
+  const { toast } = useToast();
+  const [open, setOpen, openContentId] = useSectionOpen("dkim", defaultOpen);
+  const unavailable = useFeatureUnavailable("dkim");
+  const { state, refresh, forget } = useDkimConfiguration(domain, open && !unavailable);
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   const handleStored = async () => {
-    await fetchConfiguration();
+    await refresh();
     toast({ title: t("domains.dkim.stored"), description: t("domains.dkim.storedHint") });
   };
-
-  const handleDelete = () =>
-    confirm({
-      header: t("domains.dkim.deleteTitle", { domain }),
-      destructive: true,
-      confirmLabel: t("common.delete"),
-      message: (
-        <div className="space-y-2">
-          <p>{t("domains.dkim.deleteConfirm", { domain })}</p>
-          <CommandPreview command={deleteDkimCommand(domain)} />
-        </div>
-      ),
-      action: async () => {
-        await deleteDomainDkim(domain);
-        setConfiguration(null);
-        toast({ title: t("domains.dkim.deleted", { domain }) });
-      },
-    });
-
-  const loaded = !loading && !error && configuration !== undefined;
 
   return (
     <div className="mt-6">
@@ -120,48 +110,7 @@ export default function DomainDkim({ domain, defaultOpen }: Props) {
 
       {open && !unavailable && (
         <div id={openContentId} className="mt-2 space-y-3">
-          {loading && <div className="h-[58px] rounded-2 animate-pulse bg-gray-200" />}
-          {!!error && (
-            <div className="text-red-500 text-sm">
-              <ErrorDisplayer error={error} />
-            </div>
-          )}
-
-          {loaded && configuration === null && (
-            <div className="p-4 bg-gray-50 rounded-2 space-y-3 text-sm">
-              <p>{t("domains.dkim.empty")}</p>
-              {canStore && (
-                <Button size="sm" className="rounded-sm" onClick={() => setDialogOpen(true)}>
-                  <KeyRound className="w-4 h-4 mr-1" aria-hidden="true" />
-                  {t("domains.dkim.configure")}
-                </Button>
-              )}
-            </div>
-          )}
-
-          {loaded && configuration && (
-            <>
-              <DkimRecord domain={domain} configuration={configuration} />
-              {(canStore || canDelete) && (
-                <div className="flex flex-wrap gap-2">
-                  {canStore && (
-                    <Button size="sm" className="rounded-sm" onClick={() => setDialogOpen(true)}>
-                      <RefreshCw className="w-4 h-4 mr-1" aria-hidden="true" />
-                      {t("domains.dkim.rotate")}
-                    </Button>
-                  )}
-                  {canDelete && (
-                    <Button size="sm" variant="destructive" className="rounded-sm" onClick={handleDelete}>
-                      <Trash2 className="w-4 h-4 mr-1" aria-hidden="true" />
-                      {t("domains.dkim.delete")}
-                    </Button>
-                  )}
-                </div>
-              )}
-            </>
-          )}
-
-          {loaded && <p className="text-xs text-gray-500">{t("domains.dkim.privateKeyNeverShown")}</p>}
+          <DkimContent domain={domain} state={state} onConfigure={() => setDialogOpen(true)} onDeleted={forget} />
         </div>
       )}
 
@@ -169,10 +118,109 @@ export default function DomainDkim({ domain, defaultOpen }: Props) {
       {dialogOpen && (
         <ConfigureDkimDialog
           domain={domain}
-          current={configuration ?? null}
+          current={state.configuration ?? null}
           onClose={() => setDialogOpen(false)}
           onStored={handleStored}
         />
+      )}
+    </div>
+  );
+}
+
+interface ContentProps {
+  domain: string;
+  state: DkimState;
+  onConfigure: () => void;
+  onDeleted: () => void;
+}
+
+function DkimContent({ domain, state: { loading, error, configuration }, onConfigure, onDeleted }: ContentProps) {
+  const { t } = useTranslation();
+  const loaded = !loading && !error && configuration !== undefined;
+
+  return (
+    <>
+      {loading && <div className="h-[58px] rounded-2 animate-pulse bg-gray-200" />}
+      {!!error && (
+        <div className="text-red-500 text-sm">
+          <ErrorDisplayer error={error} />
+        </div>
+      )}
+      {loaded && configuration === null && <DkimEmptyState onConfigure={onConfigure} />}
+      {loaded && configuration && (
+        <>
+          <DkimRecord domain={domain} configuration={configuration} />
+          <DkimActions domain={domain} onRotate={onConfigure} onDeleted={onDeleted} />
+        </>
+      )}
+      {loaded && <p className="text-xs text-gray-500">{t("domains.dkim.privateKeyNeverShown")}</p>}
+    </>
+  );
+}
+
+function DkimEmptyState({ onConfigure }: { onConfigure: () => void }) {
+  const { t } = useTranslation();
+  const canStore = useIsAllowed("PUT", "/domains/{domain}/dkim");
+
+  return (
+    <div className="p-4 bg-gray-50 rounded-2 space-y-3 text-sm">
+      <p>{t("domains.dkim.empty")}</p>
+      {canStore && (
+        <Button size="sm" className="rounded-sm" onClick={onConfigure}>
+          <KeyRound className="w-4 h-4 mr-1" aria-hidden="true" />
+          {t("domains.dkim.configure")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+interface ActionsProps {
+  domain: string;
+  onRotate: () => void;
+  onDeleted: () => void;
+}
+
+function DkimActions({ domain, onRotate, onDeleted }: ActionsProps) {
+  const { t } = useTranslation();
+  const { toast } = useToast();
+  const confirm = useConfirm();
+  const canStore = useIsAllowed("PUT", "/domains/{domain}/dkim");
+  const canDelete = useIsAllowed("DELETE", "/domains/{domain}/dkim");
+
+  if (!canStore && !canDelete) return null;
+
+  const handleDelete = () =>
+    confirm({
+      header: t("domains.dkim.deleteTitle", { domain }),
+      destructive: true,
+      confirmLabel: t("common.delete"),
+      message: (
+        <div className="space-y-2">
+          <p>{t("domains.dkim.deleteConfirm", { domain })}</p>
+          <CommandPreview command={deleteDkimCommand(domain)} />
+        </div>
+      ),
+      action: async () => {
+        await deleteDomainDkim(domain);
+        onDeleted();
+        toast({ title: t("domains.dkim.deleted", { domain }) });
+      },
+    });
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {canStore && (
+        <Button size="sm" className="rounded-sm" onClick={onRotate}>
+          <RefreshCw className="w-4 h-4 mr-1" aria-hidden="true" />
+          {t("domains.dkim.rotate")}
+        </Button>
+      )}
+      {canDelete && (
+        <Button size="sm" variant="destructive" className="rounded-sm" onClick={handleDelete}>
+          <Trash2 className="w-4 h-4 mr-1" aria-hidden="true" />
+          {t("domains.dkim.delete")}
+        </Button>
       )}
     </div>
   );
@@ -277,35 +325,28 @@ function ConfigureDkimDialog({ domain, current, onClose, onStored }: DialogProps
     keySource: "generate",
     privateKey: "",
   });
-  const rotating = current !== null;
   const request = toDkimRequest(values);
-  const problem = selectorProblem(values.selector, domain);
+  const problem = selectorProblem({ selector: values.selector, domain });
   const keyMissing = values.keySource === "provide" && !values.privateKey.trim();
-  const reusesSelector = current !== null && request.selector === current.selector;
+  const labels = current
+    ? { title: t("domains.dkim.rotateTitle", { domain }), submit: t("domains.dkim.rotate") }
+    : { title: t("domains.dkim.configureTitle", { domain }), submit: t("domains.dkim.configure") };
 
   const update = (patch: Partial<DkimValues>) => setValues((previous) => ({ ...previous, ...patch }));
-
-  const selectorHint = () => {
-    if (problem === "invalid") return t("domains.dkim.invalidSelector");
-    if (problem === "tooLong") return t("domains.dkim.selectorTooLong", { name: dnsRecordName(request.selector, domain), max: MAX_DNS_NAME_LENGTH });
-    return t("domains.dkim.recordNamePreview", { name: dnsRecordName(request.selector, domain) });
-  };
 
   const handleSubmit = async () => {
     await storeDomainDkim(domain, request);
     // Not kept once sent
-    setValues((previous) => ({ ...previous, privateKey: "" }));
+    update({ privateKey: "" });
     await onStored();
   };
-
-  const title = rotating ? t("domains.dkim.rotateTitle", { domain }) : t("domains.dkim.configureTitle", { domain });
 
   return (
     <FormDialog
       open
       onClose={onClose}
-      title={title}
-      submitLabel={rotating ? t("domains.dkim.rotate") : t("domains.dkim.configure")}
+      title={labels.title}
+      submitLabel={labels.submit}
       submitDisabled={problem !== null || keyMissing}
       onSubmit={handleSubmit}
       className="max-w-lg max-h-[90vh] overflow-y-auto"
@@ -315,23 +356,75 @@ function ConfigureDkimDialog({ domain, current, onClose, onStored }: DialogProps
           {t("domains.dkim.rotateWarning", { selector: current.selector })}
         </p>
       )}
-      <div>
-        <label htmlFor={`${fieldId}-selector`} className="text-sm font-medium">{t("domains.dkim.selector")}</label>
-        <input
-          id={`${fieldId}-selector`}
-          autoFocus
-          required
-          value={values.selector}
-          onChange={(e) => update({ selector: e.target.value })}
-          aria-invalid={problem !== null}
-          aria-describedby={`${fieldId}-selector-hint`}
-          className={`${FIELD_CLASS} font-mono`}
-        />
-        <p id={`${fieldId}-selector-hint`} className={`mt-1 text-xs break-all ${problem ? "text-red-600" : "text-gray-500"}`}>
-          {selectorHint()}
-        </p>
-        {reusesSelector && <p className="mt-1 text-xs text-orange-700">{t("domains.dkim.sameSelector")}</p>}
-      </div>
+      <SelectorField
+        fieldId={fieldId}
+        domain={domain}
+        selector={values.selector}
+        problem={problem}
+        currentSelector={current?.selector}
+        onChange={(selector) => update({ selector })}
+      />
+      <KeySourceFields fieldId={fieldId} values={values} update={update} />
+      <p role="note" className={NOTE_CLASS}>
+        {t(values.keySource === "provide" ? "domains.dkim.signsRightAwayOwnKey" : "domains.dkim.signsRightAway")}
+      </p>
+      <p className="text-xs text-gray-500">{t("domains.dkim.cacheRetention")}</p>
+      <CommandPreview command={storeDkimCommand(domain, request)} />
+    </FormDialog>
+  );
+}
+
+interface SelectorFieldProps {
+  fieldId: string;
+  domain: string;
+  selector: string;
+  problem: SelectorProblem | null;
+  currentSelector?: string;
+  onChange: (selector: string) => void;
+}
+
+function SelectorField({ fieldId, domain, selector, problem, currentSelector, onChange }: SelectorFieldProps) {
+  const { t } = useTranslation();
+  const name = dnsRecordName({ selector: selector.trim(), domain });
+
+  const hint = () => {
+    if (problem === "invalid") return t("domains.dkim.invalidSelector");
+    if (problem === "tooLong") return t("domains.dkim.selectorTooLong", { name, max: MAX_DNS_NAME_LENGTH });
+    return t("domains.dkim.recordNamePreview", { name });
+  };
+
+  return (
+    <div>
+      <label htmlFor={`${fieldId}-selector`} className="text-sm font-medium">{t("domains.dkim.selector")}</label>
+      <input
+        id={`${fieldId}-selector`}
+        autoFocus
+        required
+        value={selector}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={problem !== null}
+        aria-describedby={`${fieldId}-selector-hint`}
+        className={`${FIELD_CLASS} font-mono`}
+      />
+      <p id={`${fieldId}-selector-hint`} className={`mt-1 text-xs break-all ${problem ? "text-red-600" : "text-gray-500"}`}>
+        {hint()}
+      </p>
+      {currentSelector === selector.trim() && <p className="mt-1 text-xs text-orange-700">{t("domains.dkim.sameSelector")}</p>}
+    </div>
+  );
+}
+
+interface KeySourceProps {
+  fieldId: string;
+  values: DkimValues;
+  update: (patch: Partial<DkimValues>) => void;
+}
+
+function KeySourceFields({ fieldId, values, update }: KeySourceProps) {
+  const { t } = useTranslation();
+
+  return (
+    <>
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{t("domains.dkim.keySource")}</legend>
         <label className="flex items-center gap-2 text-sm">
@@ -362,11 +455,6 @@ function ConfigureDkimDialog({ domain, current, onClose, onStored }: DialogProps
           </p>
         </div>
       )}
-      <p role="note" className={NOTE_CLASS}>
-        {t(values.keySource === "provide" ? "domains.dkim.signsRightAwayOwnKey" : "domains.dkim.signsRightAway")}
-      </p>
-      <p className="text-xs text-gray-500">{t("domains.dkim.cacheRetention")}</p>
-      <CommandPreview command={storeDkimCommand(domain, request)} />
-    </FormDialog>
+    </>
   );
 }
