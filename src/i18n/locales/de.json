@@ -432,6 +432,49 @@
       "unavailableTitle": "Signaturvorlagen sind auf diesem Server nicht verfügbar",
       "unavailableText": "Dieser Server stellt die Routen für Signaturvorlagen (/domains/{domain}/signature-templates) nicht bereit."
     },
+    "dkim": {
+      "title": "DKIM",
+      "empty": "Keine DKIM-Konfiguration: ausgehende E-Mails dieser Domain werden nicht DKIM-signiert.",
+      "configure": "DKIM konfigurieren",
+      "rotate": "DKIM-Schlüssel erneuern",
+      "delete": "DKIM-Konfiguration löschen",
+      "configureTitle": "DKIM für {{domain}} konfigurieren",
+      "rotateTitle": "DKIM-Schlüssel von {{domain}} erneuern",
+      "selector": "Selektor",
+      "recordName": "Name des DNS-Eintrags",
+      "recordType": "Typ",
+      "recordValue": "Wert",
+      "publicKey": "Öffentlicher Schlüssel",
+      "copy": "{{item}} kopieren",
+      "splitNote": "Veröffentlichen Sie diesen Eintrag in der DNS-Zone der Domain. Sein Wert ist länger als 255 Zeichen, das Maximum einer einzelnen TXT-Zeichenkette: DNS-Anbieter teilen ihn meist selbst auf; in einer Zonendatei teilen Sie ihn in mehrere Zeichenketten in Anführungszeichen, z. B. s1._domainkey IN TXT ( \"v=DKIM1; k=rsa; p=MIIBIjANBgkqh...\" \"...IDAQAB\" ).",
+      "privateKeyNeverShown": "Der private Schlüssel wird nie angezeigt: der Server speichert ihn und gibt nur den öffentlichen Schlüssel zurück.",
+      "keySource": "Privater Schlüssel",
+      "keySourceOption": {
+        "generate": "Einen neuen 2048-Bit-Schlüssel auf dem Server erzeugen",
+        "provide": "Meinen eigenen privaten Schlüssel angeben"
+      },
+      "privateKey": "Privater Schlüssel (PEM)",
+      "privateKeyHint": "Unverschlüsselter PEM-RSA-Schlüssel (BEGIN PRIVATE KEY oder BEGIN RSA PRIVATE KEY) mit {{min}} bis {{max}} Bit (2048 empfohlen). Er kann erzeugt werden mit:",
+      "keySizeProblem": {
+        "tooSmall": "Dieser Schlüssel hat {{bits}} Bit: der Server akzeptiert nur RSA-Schlüssel mit {{min}} bis {{max}} Bit.",
+        "tooLarge": "Dieser Schlüssel hat {{bits}} Bit: der Server akzeptiert nur RSA-Schlüssel mit {{min}} bis {{max}} Bit, größere Schlüssel verlangsamen die E-Mail-Verarbeitung aller Domains."
+      },
+      "selectorProblem": {
+        "invalid": "Ein Selektor besteht aus Buchstaben, Ziffern und Bindestrichen, in durch Punkte getrennten Labels.",
+        "tooLong": "Der Name des DNS-Eintrags <Selektor>._domainkey.<Domain> darf 253 Zeichen nicht überschreiten."
+      },
+      "rotateWarning": "Dies ersetzt die aktuelle Konfiguration (Selektor {{selector}}): ihr DNS-Eintrag passt nicht mehr zum Signaturschlüssel. Verwenden Sie einen neuen Selektor und lassen Sie den alten Eintrag noch eine Weile veröffentlicht, damit E-Mails unterwegs weiterhin geprüft werden können.",
+      "immediateUseGenerated": "Der neue Schlüssel signiert ausgehende E-Mails sofort, bevor sein DNS-Eintrag veröffentlicht ist: Empfänger sehen DKIM-Fehler, bis er es ist, außer validateDNSValidityPriorSigning ist im Mailet DomainDKIMSign aktiviert.",
+      "immediateUseOwnKey": "Der Schlüssel signiert ausgehende E-Mails sofort: veröffentlichen Sie zuerst seinen DNS-Eintrag oder aktivieren Sie validateDNSValidityPriorSigning im Mailet DomainDKIMSign, sonst sehen Empfänger DKIM-Fehler.",
+      "cacheNote": "Änderungen wirken auf signierte E-Mails innerhalb der Cache-Dauer des Mailets (standardmäßig 5 Minuten).",
+      "saved": "DKIM-Konfiguration gespeichert: veröffentlichen Sie den DNS-Eintrag unten",
+      "deleteTitle": "DKIM-Konfiguration löschen",
+      "deleteConfirm": "Die DKIM-Konfiguration von {{domain}} löschen? Ihre ausgehenden E-Mails werden nicht mehr DKIM-signiert, und ihr DKIM-DNS-Eintrag kann danach entfernt werden.",
+      "deleted": "DKIM-Konfiguration gelöscht",
+      "errorDeleting": "Fehler beim Löschen der DKIM-Konfiguration",
+      "unavailableTitle": "Die DKIM-Konfiguration ist auf diesem Server nicht verfügbar",
+      "unavailableText": "Dieser Server stellt die DKIM-Routen (/domains/{domain}/dkim) nicht bereit."
+    },
     "calendarDetail": {},
     "domainSettings": {
       "title": "Domain-Einstellungen",

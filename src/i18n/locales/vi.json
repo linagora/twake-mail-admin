@@ -428,6 +428,49 @@
       "unavailableTitle": "Mẫu chữ ký không khả dụng trên máy chủ này",
       "unavailableText": "Máy chủ này không cung cấp các route mẫu chữ ký (/domains/{domain}/signature-templates)."
     },
+    "dkim": {
+      "title": "DKIM",
+      "empty": "Chưa có cấu hình DKIM: email gửi đi của tên miền này không được ký DKIM.",
+      "configure": "Cấu hình DKIM",
+      "rotate": "Thay khóa DKIM",
+      "delete": "Xóa cấu hình DKIM",
+      "configureTitle": "Cấu hình DKIM cho {{domain}}",
+      "rotateTitle": "Thay khóa DKIM của {{domain}}",
+      "selector": "Selector",
+      "recordName": "Tên bản ghi DNS",
+      "recordType": "Loại",
+      "recordValue": "Giá trị",
+      "publicKey": "Khóa công khai",
+      "copy": "Sao chép {{item}}",
+      "splitNote": "Công bố bản ghi này trong vùng DNS của tên miền. Giá trị của nó dài hơn 255 ký tự, mức tối đa của một chuỗi TXT: nhà cung cấp DNS thường tự chia nhỏ; trong tệp vùng, hãy chia thành nhiều chuỗi trong dấu ngoặc kép, ví dụ s1._domainkey IN TXT ( \"v=DKIM1; k=rsa; p=MIIBIjANBgkqh...\" \"...IDAQAB\" ).",
+      "privateKeyNeverShown": "Khóa riêng không bao giờ được hiển thị: máy chủ lưu giữ nó và chỉ trả về khóa công khai.",
+      "keySource": "Khóa riêng",
+      "keySourceOption": {
+        "generate": "Tạo khóa mới 2048 bit trên máy chủ",
+        "provide": "Cung cấp khóa riêng của tôi"
+      },
+      "privateKey": "Khóa riêng (PEM)",
+      "privateKeyHint": "Khóa RSA PEM không mã hóa (BEGIN PRIVATE KEY hoặc BEGIN RSA PRIVATE KEY) từ {{min}} đến {{max}} bit (khuyến nghị 2048). Có thể tạo bằng:",
+      "keySizeProblem": {
+        "tooSmall": "Khóa này có {{bits}} bit: máy chủ chỉ chấp nhận khóa RSA từ {{min}} đến {{max}} bit.",
+        "tooLarge": "Khóa này có {{bits}} bit: máy chủ chỉ chấp nhận khóa RSA từ {{min}} đến {{max}} bit, khóa lớn hơn làm chậm việc xử lý thư của mọi tên miền."
+      },
+      "selectorProblem": {
+        "invalid": "Selector gồm chữ cái, chữ số và dấu gạch ngang, trong các nhãn phân cách bằng dấu chấm.",
+        "tooLong": "Tên bản ghi DNS <selector>._domainkey.<tên miền> không được vượt quá 253 ký tự."
+      },
+      "rotateWarning": "Thao tác này thay thế cấu hình hiện tại (selector {{selector}}): bản ghi DNS của nó không còn khớp với khóa ký. Hãy dùng selector mới và giữ bản ghi cũ được công bố một thời gian để email đang chuyển vẫn có thể được xác minh.",
+      "immediateUseGenerated": "Khóa mới ký email gửi đi ngay lập tức, trước khi bản ghi DNS được công bố: người nhận sẽ thấy lỗi DKIM cho đến khi công bố, trừ khi validateDNSValidityPriorSigning được bật trên mailet DomainDKIMSign.",
+      "immediateUseOwnKey": "Khóa ký email gửi đi ngay lập tức: hãy công bố bản ghi DNS trước, hoặc bật validateDNSValidityPriorSigning trên mailet DomainDKIMSign, nếu không người nhận sẽ thấy lỗi DKIM.",
+      "cacheNote": "Thay đổi áp dụng cho email được ký trong thời gian lưu cache của mailet (mặc định 5 phút).",
+      "saved": "Đã lưu cấu hình DKIM: hãy công bố bản ghi DNS bên dưới",
+      "deleteTitle": "Xóa cấu hình DKIM",
+      "deleteConfirm": "Xóa cấu hình DKIM của {{domain}}? Email gửi đi sẽ không còn được ký DKIM, và sau đó có thể gỡ bản ghi DNS DKIM.",
+      "deleted": "Đã xóa cấu hình DKIM",
+      "errorDeleting": "Lỗi khi xóa cấu hình DKIM",
+      "unavailableTitle": "Cấu hình DKIM không khả dụng trên máy chủ này",
+      "unavailableText": "Máy chủ này không cung cấp các route DKIM (/domains/{domain}/dkim)."
+    },
     "calendarDetail": {},
     "domainSettings": {
       "title": "Cài đặt tên miền",
