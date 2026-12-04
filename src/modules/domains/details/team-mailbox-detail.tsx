@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
 import { useFetchData } from "@/hooks/use-fetch-data";
 import { getTeamMailboxMembers, addTeamMailboxMember, removeTeamMailboxMember, searchTeamMailboxDeletedMessages } from "../api-client";
-import { GetTeamMailboxMembersResponseType } from "../types";
+import { GetTeamMailboxMembersResponseType, TEAM_MAILBOX_ROLES, TeamMailboxRole, isTeamMailboxRole } from "../types";
 import { useToast } from "@/hooks/use-toast";
 import { useConfirm } from "@/hooks/use-confirm";
 import { isSubmittableUserStatus, useCheckUserExists } from "@/hooks/use-check-user-exists";
@@ -70,12 +70,14 @@ function TeamMailboxDetailContent() {
   const [showAdd, setShowAdd] = useState(false);
   const fieldId = useId();
   const [newMember, setNewMember] = useState("");
-  const [role, setRole] = useState<"member" | "manager">("member");
+  const [role, setRole] = useState<TeamMailboxRole>("member");
   const memberStatus = useCheckUserExists(newMember);
   const existingMember = findMember(members ?? [], newMember);
   const isRoleChange = !!existingMember && existingMember.role !== role;
   const canSubmit = !!newMember.trim() && isSubmittableUserStatus(memberStatus) && (!existingMember || isRoleChange);
-  const roleLabel = (memberRole: string) => t(`domains.teamMailbox.${memberRole}`);
+  // A role the console does not know is shown as the server sent it
+  const roleLabel = (memberRole: string) => (isTeamMailboxRole(memberRole) ? t(`domains.teamMailbox.${memberRole}`) : memberRole);
+  const roleDescriptionId = `${fieldId}-role-description`;
   const otherDomain = isOtherDomain(newMember, domain!);
   const otherDomainHintId = `${fieldId}-other-domain`;
 
@@ -193,7 +195,7 @@ function TeamMailboxDetailContent() {
               <h4 className="min-w-0 text-sm font-medium leading-none break-all">
                 <span className="text-gray-500 mr-2">{(page - 1) * PAGE_LIMIT + index + 1}/</span>
                 <UserLink address={member.username} />
-                <span className="text-xs text-muted-foreground ml-2">({member.role})</span>
+                <span className="text-xs text-muted-foreground ml-2">({roleLabel(member.role)})</span>
               </h4>
               {canRemoveMember && (
                 <button
@@ -260,12 +262,17 @@ function TeamMailboxDetailContent() {
             <select
               id={`${fieldId}-role`}
               value={role}
-              onChange={(e) => setRole(e.target.value as "member" | "manager")}
+              onChange={(e) => setRole(e.target.value as TeamMailboxRole)}
               className={FIELD_CLASS}
+              aria-describedby={roleDescriptionId}
             >
-              <option value="member">{t("domains.teamMailbox.member")}</option>
-              <option value="manager">{t("domains.teamMailbox.manager")}</option>
+              {TEAM_MAILBOX_ROLES.map((option) => (
+                <option key={option} value={option}>{roleLabel(option)}</option>
+              ))}
             </select>
+            <p id={roleDescriptionId} className="mt-1 text-xs text-gray-500">
+              {t(`domains.teamMailbox.roleDescriptions.${role}`)}
+            </p>
           </div>
         </FormDialog>
       </div>

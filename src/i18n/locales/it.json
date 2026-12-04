@@ -248,6 +248,12 @@
       "members": "Membri",
       "member": "membro",
       "manager": "gestore",
+      "reader": "lettore",
+      "roleDescriptions": {
+        "member": "Legge e modifica i messaggi della casella di team.",
+        "manager": "Come membro e può anche gestire i membri della casella di team.",
+        "reader": "Può leggere la casella di team ma non modificarla (sola lettura)."
+      },
       "memberAdded": "Membro aggiunto",
       "memberRoleChanged": "Ruolo di {{username}} cambiato in {{role}}",
       "changeRole": "Cambia ruolo",

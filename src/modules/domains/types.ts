@@ -13,6 +13,13 @@ export interface TeamMailbox {
 
 export type GetTeamMailboxesResponseType = TeamMailbox[];
 
+// The roles the console offers; a member may still come back with a role it does not know
+export const TEAM_MAILBOX_ROLES = ["member", "manager", "reader"] as const;
+export type TeamMailboxRole = (typeof TEAM_MAILBOX_ROLES)[number];
+
+export const isTeamMailboxRole = (role: string): role is TeamMailboxRole =>
+  (TEAM_MAILBOX_ROLES as readonly string[]).includes(role);
+
 export interface TeamMailboxMember {
   username: string;
   role: string;

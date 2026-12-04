@@ -247,3 +247,43 @@ describe("team mailbox members: row buttons", () => {
     ]);
   });
 });
+
+describe("team mailbox members: read-only reader role", () => {
+  const roleDescription = () => document.getElementById(roleSelect().getAttribute("aria-describedby")!)?.textContent;
+
+  it("offers Reader next to Member and Manager, Member staying the default", () => {
+    typeMember("alice@example.com", "exists");
+
+    expect(Array.from(roleSelect().options).map((option) => option.value)).toEqual(["member", "manager", "reader"]);
+    expect(roleSelect().value).toBe("member");
+  });
+
+  it("explains the picked role under the selector", () => {
+    typeMember("alice@example.com", "exists");
+
+    expect(roleDescription()).toBe("domains.teamMailbox.roleDescriptions.member");
+    fireEvent.change(roleSelect(), { target: { value: "reader" } });
+    expect(roleDescription()).toBe("domains.teamMailbox.roleDescriptions.reader");
+  });
+
+  it("adds a reader", async () => {
+    typeMember("alice@example.com", "exists");
+    fireEvent.change(roleSelect(), { target: { value: "reader" } });
+    fireEvent.click(addButton());
+
+    await waitFor(() =>
+      expect(mocks.api.addTeamMailboxMember).toHaveBeenCalledWith("example.com", "sales", "alice@example.com", "reader")
+    );
+  });
+
+  it("shows a reader with its label, and an unknown role as sent by the server", async () => {
+    mocks.api.getTeamMailboxMembers.mockResolvedValue([
+      { username: "alice@example.com", role: "reader" },
+      { username: "bob@example.com", role: "auditor" },
+    ]);
+    render(<TeamMailboxDetail />);
+
+    expect(await screen.findByText("(domains.teamMailbox.reader)")).not.toBeNull();
+    expect(screen.getByText("(auditor)")).not.toBeNull();
+  });
+});

@@ -248,6 +248,12 @@
       "members": "Membres",
       "member": "membre",
       "manager": "gestionnaire",
+      "reader": "lecteur",
+      "roleDescriptions": {
+        "member": "Lit et modifie les messages de la boîte partagée.",
+        "manager": "Comme membre, et peut aussi gérer les membres de la boîte partagée.",
+        "reader": "Peut lire la boîte partagée sans la modifier (lecture seule)."
+      },
       "memberAdded": "Membre ajouté",
       "memberRoleChanged": "Rôle de {{username}} changé en {{role}}",
       "changeRole": "Changer le rôle",

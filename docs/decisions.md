@@ -219,3 +219,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #863](https://github.com/linagora/twake-mail-admin/issues/863); `--no-cache` on the whole build rather than a cache-busting build argument on the `apk upgrade` layer only, chosen by agent (PR for #863), to be confirmed by chibenwa.
 - Why: the Jenkins agent is persistent, so a plain `docker build` reused a stale `nginx:alpine` and the cached `apk upgrade` layer, and the published image kept busybox and OpenSSL flaws fixed upstream long before (Alpine 3.24.4 image: 7 HIGH). A fresh build of the same Dockerfile gets busybox 1.37.0-r32 and libcrypto3/libssl3 3.5.10-r0. Rebuilding `npm ci` on every delivery is the cost.
 - Scope: published images (`linagora/twake-mail-admin`, `linagora/twake-mail-admin-pr`). The local e2e and QA builds keep their cache.
+
+## 2026-12-04, [UX] Team mailbox members can be added as read-only readers
+
+- Decision: the team mailbox Add member dialog offers the roles Member (default), Manager and Reader, with a one-line description of the picked role under the selector (Reader: can read the team mailbox but not change it). Picking another role for an existing member still turns Add into Change role. The member list shows the translated role; a role the console does not know is shown as sent by the server, never as member. No extra permission: the role travels in the query string of the already gated `PUT /domains/{domain}/team-mailboxes/{mailbox}/members/{username}`.
+- Decided by: chibenwa, [issue #868](https://github.com/linagora/twake-mail-admin/issues/868), following tmail-backend [89aea32](https://github.com/linagora/tmail-backend/commit/89aea328301fd511aee696637109da2eba0d6a72) which adds the `reader` role; the Member and Manager descriptions chosen by agent (PR for #868), to be confirmed by chibenwa.
+- Why: tmail-backend now accepts `?role=reader`, and members holding it must be shown correctly.
+- Scope: desktop and mobile, team mailbox detail page Members section.
