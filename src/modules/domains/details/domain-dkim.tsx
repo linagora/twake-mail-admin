@@ -135,25 +135,39 @@ interface ContentProps {
 }
 
 function DkimContent({ domain, state: { loading, error, configuration }, onConfigure, onDeleted }: ContentProps) {
+  if (loading) return <div className="h-[58px] rounded-2 animate-pulse bg-gray-200" />;
+  if (error) {
+    return (
+      <div className="text-red-500 text-sm">
+        <ErrorDisplayer error={error} />
+      </div>
+    );
+  }
+  if (configuration === undefined) return null;
+  return <DkimLoaded domain={domain} configuration={configuration} onConfigure={onConfigure} onDeleted={onDeleted} />;
+}
+
+interface LoadedProps {
+  domain: string;
+  configuration: DkimConfiguration | null;
+  onConfigure: () => void;
+  onDeleted: () => void;
+}
+
+function DkimLoaded({ domain, configuration, onConfigure, onDeleted }: LoadedProps) {
   const { t } = useTranslation();
-  const loaded = !loading && !error && configuration !== undefined;
 
   return (
     <>
-      {loading && <div className="h-[58px] rounded-2 animate-pulse bg-gray-200" />}
-      {!!error && (
-        <div className="text-red-500 text-sm">
-          <ErrorDisplayer error={error} />
-        </div>
-      )}
-      {loaded && configuration === null && <DkimEmptyState onConfigure={onConfigure} />}
-      {loaded && configuration && (
+      {configuration ? (
         <>
           <DkimRecord domain={domain} configuration={configuration} />
           <DkimActions domain={domain} onRotate={onConfigure} onDeleted={onDeleted} />
         </>
+      ) : (
+        <DkimEmptyState onConfigure={onConfigure} />
       )}
-      {loaded && <p className="text-xs text-gray-500">{t("domains.dkim.privateKeyNeverShown")}</p>}
+      <p className="text-xs text-gray-500">{t("domains.dkim.privateKeyNeverShown")}</p>
     </>
   );
 }
