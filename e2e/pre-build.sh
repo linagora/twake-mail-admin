@@ -29,7 +29,47 @@ docker build --quiet --pull -f "$E2E_DIR/docker/Dockerfile.ldap" -t twake-admin-
 docker build --quiet --pull -f "$E2E_DIR/docker/Dockerfile.sabre" -t twake-admin-e2e-sabre "$E2E_DIR"
 
 echo "==> Playwright chromium"
-(cd "$E2E_DIR" && mvn -q test-compile exec:java -Dexec.classpathScope=test \
-  -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium")
+playwright() {
+  (cd "$E2E_DIR" && mvn -q test-compile exec:java -Dexec.classpathScope=test \
+    -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="$*")
+}
+
+# Copies the given browser directories out of the official Playwright image. Its failures are
+# returned explicitly: called on the left of ||, it runs without set -e.
+copy_browsers_from_image() {
+  local version image container dir status=0
+  version="$(sed -n 's:.*<playwright.version>\(.*\)</playwright.version>.*:\1:p' "$E2E_DIR/pom.xml")"
+  image="mcr.microsoft.com/playwright/java:v$version-noble"
+  echo "Copying from $image"
+  docker pull --quiet "$image" || return 1
+  container="$(docker create "$image")" || return 1
+  for dir in "$@"; do
+    echo "  $dir"
+    # Through .partial: an interrupted copy must not pass for an installed browser.
+    # chmod: everything is world-writable in the image.
+    rm -rf "$dir" "$dir.partial" && mkdir -p "$(dirname "$dir")" \
+      && docker cp "$container:/ms-playwright/$(basename "$dir")" "$dir.partial" \
+      && chmod -R go-w "$dir.partial" \
+      && mv "$dir.partial" "$dir" || { status=1; break; }
+  done
+  docker rm "$container" >/dev/null
+  return "$status"
+}
+
+# Google's storage, which Playwright downloads chromium from, refuses the IP of the CI agents
+# (geo-block): the browsers come from Microsoft's registry. The image only holds Linux ones.
+if [ "$(uname -s)" = Linux ]; then
+  install_plan="$(playwright install --dry-run chromium)"
+  missing=()
+  while IFS= read -r dir; do
+    # The marker Playwright itself goes by
+    [ -e "$dir/INSTALLATION_COMPLETE" ] || missing+=("$dir")
+  done < <(sed -n 's/^ *Install location: *//p' <<< "$install_plan")
+  if [ "${#missing[@]}" -gt 0 ]; then
+    copy_browsers_from_image "${missing[@]}" || echo "Copy failed, falling back on the download"
+  fi
+fi
+# Downloads nothing when the browsers are there
+playwright install chromium
 
 echo "==> All e2e images built"

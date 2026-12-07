@@ -247,3 +247,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #870](https://github.com/linagora/twake-mail-admin/issues/870), following tmail-backend [793cef8](https://github.com/linagora/tmail-backend/commit/793cef8a41386f2a2523f2a589c2466c99f040c1); placement, hiding on a missing route, no badge and the non-destructive confirmation chosen by agent (PR for #870), to be confirmed by chibenwa.
 - Why: tmail-backend can now refuse all mail, or mail from unauthenticated senders, for a team mailbox; both are on by default.
 - Scope: desktop and mobile, APPLICATION MAIL, team mailbox page (GLOBAL and DOMAIN modes). validation.md and the profile editor gain the section `mail-reception` with four actions; in DOMAIN profiles the `{domain}` of the routes is pinned to the admin's domain.
+
+## 2026-12-07, [Infra] The e2e browsers come from the Playwright image on Microsoft's registry
+
+- Decision: on Linux, `e2e/pre-build.sh` copies the browser directories `playwright install chromium` needs (Chromium, its headless shell, FFmpeg) from `mcr.microsoft.com/playwright/java:v<playwright.version>-noble` into the Playwright cache, when they are missing from it. The version is read from `e2e/pom.xml`. `playwright install chromium` still runs afterwards: it checks the result, and downloads as before when the copy failed.
+- Decided by: Rene Cordier; reading the directories from `playwright install --dry-run` and limiting the copy to Linux chosen by agent, to be confirmed by Rene Cordier.
+- Why: Playwright downloads Chrome for Testing from Google Cloud Storage, which answers 403 "not available in your location" to the IP of the CI agents, failing the End to end tests stage.
+- Scope: `e2e/pre-build.sh`, CI and local Linux runs.

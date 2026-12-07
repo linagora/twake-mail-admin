@@ -13,7 +13,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>21</maven.compiler.release>
-        <!-- Playwright bundles its own browsers, downloaded on first run into ~/.cache/ms-playwright -->
+        <!-- Playwright bundles its own browsers, installed by pre-build.sh into ~/.cache/ms-playwright -->
         <playwright.version>1.62.0</playwright.version>
         <junit.version>5.10.2</junit.version>
         <!-- Test classes running at the same time, against the shared docker stacks -->
