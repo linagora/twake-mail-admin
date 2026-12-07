@@ -37,7 +37,7 @@ playwright() {
 # Copies the given browser directories out of the official Playwright image. Its failures are
 # returned explicitly: called on the left of ||, it runs without set -e.
 copy_browsers_from_image() {
-  local version image container dir status=0
+  local version image dir
   version="$(sed -n 's:.*<playwright.version>\(.*\)</playwright.version>.*:\1:p' "$E2E_DIR/pom.xml")"
   image="mcr.microsoft.com/playwright/java:v$version-noble"
   echo "Copying from $image"
@@ -45,28 +45,50 @@ copy_browsers_from_image() {
   container="$(docker create "$image")" || return 1
   for dir in "$@"; do
     echo "  $dir"
-    # Through .partial: an interrupted copy must not pass for an installed browser.
-    # chmod: everything is world-writable in the image.
-    rm -rf "$dir" "$dir.partial" && mkdir -p "$(dirname "$dir")" \
-      && docker cp "$container:/ms-playwright/$(basename "$dir")" "$dir.partial" \
-      && chmod -R go-w "$dir.partial" \
-      && mv "$dir.partial" "$dir" || { status=1; break; }
+    # Staged: an interrupted copy must not pass for an installed browser. The leading dot hides it
+    # from Playwright's cleanup. chmod: everything is world-writable in the image.
+    staging="$(dirname "$dir")/.partial-$(basename "$dir")"
+    rm -rf "$staging" \
+      && docker cp "$container:/ms-playwright/$(basename "$dir")" "$staging" \
+      && chmod -R go-w "$staging" \
+      && rm -rf "$dir" && mv -T "$staging" "$dir" || return 1
   done
-  docker rm "$container" >/dev/null
-  return "$status"
+  cleanup_copy
+  # Only pulled on a cache miss: not worth 5 GB on the agents
+  docker image rm "$image" >/dev/null || true
 }
+
+container=""
+staging=""
+cleanup_copy() {
+  [ -z "$container" ] || docker rm --force "$container" >/dev/null || true
+  [ -z "$staging" ] || rm -rf "$staging" || true
+  container=""
+  staging=""
+}
+trap cleanup_copy EXIT
 
 # Google's storage, which Playwright downloads chromium from, refuses the IP of the CI agents
 # (geo-block): the browsers come from Microsoft's registry. The image only holds Linux ones.
 if [ "$(uname -s)" = Linux ]; then
-  install_plan="$(playwright install --dry-run chromium)"
+  # Maven reports its errors on stdout
+  install_plan="$(playwright install --dry-run chromium)" || { echo "$install_plan" >&2; exit 1; }
+  grep -q '^ *Install location: ' <<< "$install_plan" \
+    || echo "WARNING: no install location in the output of playwright install --dry-run, did its format change?" >&2
+
+  # The executors of an agent share the cache: locked until the end of the script
+  browsers_dir="${PLAYWRIGHT_BROWSERS_PATH:-${XDG_CACHE_HOME:-$HOME/.cache}/ms-playwright}"
+  mkdir -p "$browsers_dir"
+  exec 9> "$browsers_dir/.pre-build.lock"
+  flock 9
+
   missing=()
   while IFS= read -r dir; do
     # The marker Playwright itself goes by
     [ -e "$dir/INSTALLATION_COMPLETE" ] || missing+=("$dir")
   done < <(sed -n 's/^ *Install location: *//p' <<< "$install_plan")
   if [ "${#missing[@]}" -gt 0 ]; then
-    copy_browsers_from_image "${missing[@]}" || echo "Copy failed, falling back on the download"
+    copy_browsers_from_image "${missing[@]}" || { cleanup_copy; echo "Copy failed, falling back on the download"; }
   fi
 fi
 # Downloads nothing when the browsers are there
