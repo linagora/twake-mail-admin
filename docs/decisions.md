@@ -250,7 +250,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 
 ## 2026-12-07, [Infra] The e2e browsers come from the Playwright image on Microsoft's registry
 
-- Decision: on Linux, `e2e/pre-build.sh` copies the browser directories `playwright install chromium` needs (Chromium, its headless shell, FFmpeg) from `mcr.microsoft.com/playwright/java:v<playwright.version>-noble` into the Playwright cache, when they are missing from it. The version is read from `e2e/pom.xml`. `playwright install chromium` still runs afterwards: it checks the result, and downloads as before when the copy failed.
+- Decision: on Linux, `e2e/pre-build.sh` copies the browser directories `playwright install chromium` needs (Chromium, its headless shell, FFmpeg) from `mcr.microsoft.com/playwright/java:v<playwright.version>-noble` into the Playwright cache, when they are missing from it. The version is read from `e2e/pom.xml`. `playwright install chromium` still runs afterwards: it checks the result, and downloads as before when the copy failed. A lock file in the cache serializes the executors of an agent, and the image is removed once copied.
 - Decided by: Rene Cordier; reading the directories from `playwright install --dry-run` and limiting the copy to Linux chosen by agent, to be confirmed by Rene Cordier.
 - Why: Playwright downloads Chrome for Testing from Google Cloud Storage, which answers 403 "not available in your location" to the IP of the CI agents, failing the End to end tests stage.
 - Scope: `e2e/pre-build.sh`, CI and local Linux runs.
