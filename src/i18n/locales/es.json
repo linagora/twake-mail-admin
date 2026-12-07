@@ -1191,7 +1191,24 @@
         "deleteData": "Elimina definitivamente los buzones, mensajes y ajustes de este usuario; la cuenta se conserva.",
         "calendarDeleteData": "Elimina definitivamente los calendarios, libretas de direcciones y enlaces de reserva de este usuario.",
         "archive": "Mueve los eventos del calendario principal de este usuario que cumplen los criterios a un calendario «Archival». Sus demás calendarios no se modifican.",
-        "republishContacts": "Cuando faltan los contactos de este usuario para los demás. Los vuelve a publicar."
+        "republishContacts": "Cuando faltan los contactos de este usuario para los demás. Los vuelve a publicar.",
+        "restoreBackup": "Recupera los buzones de este usuario desde una copia de seguridad ZIP de una exportación de buzones."
+      },
+      "restoreBackup": {
+        "action": "Restaurar buzones desde una copia de seguridad",
+        "title": "Restaurar buzones desde una copia de seguridad",
+        "desc": "Restaurar los buzones de {{username}} desde un archivo de copia de seguridad. La cuenta no debe tener ningún buzón, salvo si se fuerza la restauración.",
+        "archive": "Archivo de copia de seguridad (ZIP)",
+        "archiveHint": "El archivo ZIP de una exportación de buzones.",
+        "archiveRequired": "Elija el archivo de copia de seguridad que desea restaurar.",
+        "emptyArchive": "Este archivo está vacío: elija una copia de seguridad ZIP no vacía.",
+        "notZip": "Este archivo no es un archivo ZIP: elija una copia de seguridad ZIP.",
+        "force": "Forzar la restauración",
+        "forceHelp": "Elimina los buzones existentes del usuario antes de restaurar. Si el archivo no se puede leer por completo, la tarea falla y los datos existentes se conservan.",
+        "forceConfirm": "Reemplazar buzones",
+        "forceConsequence": "Los buzones existentes de {{username}} y sus mensajes se eliminan y se reemplazan por el contenido del archivo. Esta acción no se puede deshacer.",
+        "refusedArchive": "El servidor rechazó el archivo: debe ser una copia de seguridad ZIP no vacía.",
+        "unknownUser": "El usuario {{username}} no existe: no se creó ninguna tarea de restauración."
       }
     },
     "calendarTasks": {

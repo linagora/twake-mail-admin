@@ -441,6 +441,7 @@ forwards are counted by their sections, whose own rows below apply; the strip it
 | "Reindex mailboxes" button | POST | `/users/{username}/mailboxes?task=reIndex` | MAY (do not show the button if missing) |
 | "Subscribe all" button | POST | `/users/{username}/mailboxes?task=subscribeAll` | MAY (do not show the button if missing) |
 | "Recompute projection" button | POST | `/users/{username}/mailboxes?task=recomputeFastViewProjectionItems` | MAY (do not show the button if missing) |
+| "Restore mailboxes from backup" button | POST | `/users/{username}/mailboxes?task=restore` (body: the ZIP backup; `&force=true` when forced) | MAY (do not show the button if missing) |
 
 ### User detail — Quota tab *(APPLICATION:"MAIL")*
 

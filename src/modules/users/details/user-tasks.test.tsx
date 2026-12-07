@@ -26,7 +26,7 @@ vi.mock("@/hooks/use-confirm", () => ({
     return false;
   },
 }));
-const api = vi.hoisted(() => ({ reindexUserMailboxes: vi.fn() }));
+const api = vi.hoisted(() => ({ reindexUserMailboxes: vi.fn(), restoreUserMailboxes: vi.fn() }));
 vi.mock("../api-client", () => api);
 
 import UserTasks from "./user-tasks";
@@ -294,6 +294,88 @@ describe("user tasks: reindexing an unknown user", () => {
 
 });
 
+describe("user tasks: restoring mailboxes from a backup", () => {
+  const LABEL = "users.tasks.restoreBackup.action";
+  const openRestoreDialog = async () => {
+    renderWithResolver({ isAllowed: () => true });
+    const row = screen.getByText(LABEL).closest("[data-task-row]") as HTMLElement;
+    fireEvent.click(within(row).getByRole("button"));
+    await waitFor(() => expect(dialog.message).not.toBeNull());
+    cleanup();
+    render(<>{dialog.message as ReactNode}</>);
+  };
+  const pick = (file: File) =>
+    fireEvent.change(screen.getByLabelText("users.tasks.restoreBackup.archive"), { target: { files: [file] } });
+  const zipFile = () => new File([new Uint8Array([0x50, 0x4b, 0x03, 0x04])], "backup.zip", { type: "application/zip" });
+  const refused = Object.assign(new AxiosError("Request failed with status code 400"), {
+    response: { status: 400, data: { message: "The request body is not a ZIP archive" } },
+  });
+
+  afterEach(() => {
+    dialog.message = null;
+    api.restoreUserMailboxes.mockReset();
+  });
+
+  it("gates the button on the restore call, not on the other mailbox tasks", () => {
+    renderWith([{ endpoint: "/users/%@{domain}/mailboxes?task=restore" }]);
+    expect(screen.queryByText(LABEL)).not.toBeNull();
+    cleanup();
+
+    renderWith([{ endpoint: "/users/%@{domain}/mailboxes?task=reIndex" }, { endpoint: "/users/%@{domain}/mailboxes?task=subscribeAll" }]);
+    expect(screen.queryByText(LABEL)).toBeNull();
+  });
+
+  it("refuses a non-ZIP file on the client: nothing is sent", async () => {
+    await openRestoreDialog();
+    pick(new File(["hello"], "backup.zip"));
+
+    await screen.findByText("users.tasks.restoreBackup.notZip");
+    expect(dialog.options!.validate!()).toBe("users.tasks.restoreBackup.archiveRequired");
+    expect(api.restoreUserMailboxes).not.toHaveBeenCalled();
+  });
+
+  it("shows the force help text", async () => {
+    await openRestoreDialog();
+    expect(screen.getByText("users.tasks.restoreBackup.forceHelp")).not.toBeNull();
+  });
+
+  it("uploads the picked archive, forced once ticked, and previews it", async () => {
+    await openRestoreDialog();
+    const file = zipFile();
+    pick(file);
+    await waitFor(() => expect(dialog.options!.validate!()).toBeNull());
+    fireEvent.click(screen.getByLabelText("users.tasks.restoreBackup.force"));
+    api.restoreUserMailboxes.mockResolvedValue({ taskId: "1234" });
+
+    await dialog.options!.action!();
+    expect(api.restoreUserMailboxes).toHaveBeenCalledWith("bob@linagora.com", file, true);
+    expect(screen.getByText(/curl -XPOST/).textContent)
+      .toBe('curl -XPOST "/users/bob@linagora.com/mailboxes?task=restore&force=true" --data-binary "@backup.zip"');
+  });
+
+  it("shows a 400 with the server message, and says the archive must be a non-empty ZIP backup", async () => {
+    await openRestoreDialog();
+    cleanup();
+    render(<>{dialog.options!.describeError!(refused)}</>);
+
+    expect(screen.getByText("users.tasks.restoreBackup.refusedArchive")).not.toBeNull();
+    expect(screen.getByText("The request body is not a ZIP archive")).not.toBeNull();
+  });
+
+  it("says that the user does not exist on a 404", async () => {
+    await openRestoreDialog();
+    cleanup();
+    render(<>{dialog.options!.describeError!({ response: { status: 404, data: { message: "unknown" } } })}</>);
+
+    expect(screen.getByText("users.tasks.restoreBackup.unknownUser")).not.toBeNull();
+  });
+
+  it("shows other errors as the server returned them", async () => {
+    await openRestoreDialog();
+    expect(dialog.options!.describeError!({ response: { status: 500 } })).toBeNull();
+  });
+});
+
 describe("user tasks: Run tooltips show the command run with the default parameters", () => {
   it.each([
     ["users.tasks.reindexAll", "curl -XPOST /users/bob@linagora.com/mailboxes?task=reIndex&messagesPerSecond=50"],
@@ -301,6 +383,7 @@ describe("user tasks: Run tooltips show the command run with the default paramet
     ["users.tasks.tierData", "curl -XPOST /users/bob@linagora.com/data?tiering=30d&messagesPerSecond=50"],
     ["users.tasks.renameUser", "curl -XPOST /users/bob@linagora.com/rename/{newUser}?action=rename"],
     ["users.tasks.restoreDeleted", `curl -XPOST /deletedMessages/users/bob@linagora.com?action=restore -d '{"combinator":"and","criteria":[]}'`],
+    ["users.tasks.restoreBackup.action", 'curl -XPOST "/users/bob@linagora.com/mailboxes?task=restore" --data-binary "@backup.zip"'],
   ])("%s", async (label, command) => {
     renderWithResolver({ isAllowed: () => true });
     const row = screen.getByText(label).closest("[data-task-row]") as HTMLElement;

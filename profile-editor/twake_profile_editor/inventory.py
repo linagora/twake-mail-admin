@@ -1056,6 +1056,12 @@ USERS = page(
                         )
                     ],
                 ),
+                action(
+                    "restore-backup",
+                    "Restore mailboxes from a backup",
+                    "Restaurer les boîtes aux lettres depuis une sauvegarde",
+                    endpoints=[may("POST", f"{_U}/mailboxes?task=restore")],
+                ),
             ],
         ),
         section(

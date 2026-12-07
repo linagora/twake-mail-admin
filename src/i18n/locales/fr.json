@@ -1191,7 +1191,24 @@
         "deleteData": "Supprime définitivement les boîtes, messages et paramètres de cet utilisateur ; le compte est conservé.",
         "calendarDeleteData": "Supprime définitivement les calendriers, carnets d'adresses et liens de réservation de cet utilisateur.",
         "archive": "Déplace les événements du calendrier principal de cet utilisateur correspondant aux critères dans un calendrier « Archival ». Ses autres calendriers ne sont pas modifiés.",
-        "republishContacts": "Quand les contacts de cet utilisateur manquent chez les autres. Les republie."
+        "republishContacts": "Quand les contacts de cet utilisateur manquent chez les autres. Les republie.",
+        "restoreBackup": "Ramène les boîtes aux lettres de cet utilisateur depuis une sauvegarde ZIP d'un export de boîtes aux lettres."
+      },
+      "restoreBackup": {
+        "action": "Restaurer les boîtes aux lettres depuis une sauvegarde",
+        "title": "Restaurer les boîtes aux lettres depuis une sauvegarde",
+        "desc": "Restaurer les boîtes aux lettres de {{username}} depuis une archive de sauvegarde. Le compte ne doit avoir aucune boîte aux lettres, sauf si la restauration est forcée.",
+        "archive": "Archive de sauvegarde (ZIP)",
+        "archiveHint": "L'archive ZIP d'un export de boîtes aux lettres.",
+        "archiveRequired": "Choisissez l'archive de sauvegarde à restaurer.",
+        "emptyArchive": "Ce fichier est vide : choisissez une sauvegarde ZIP non vide.",
+        "notZip": "Ce fichier n'est pas une archive ZIP : choisissez une sauvegarde ZIP.",
+        "force": "Forcer la restauration",
+        "forceHelp": "Supprime les boîtes aux lettres existantes de l'utilisateur avant la restauration. Si l'archive ne peut pas être lue entièrement, la tâche échoue et les données existantes sont conservées.",
+        "forceConfirm": "Remplacer les boîtes",
+        "forceConsequence": "Les boîtes aux lettres existantes de {{username}} et leurs messages sont supprimés, puis remplacés par le contenu de l'archive. Cette action est irréversible.",
+        "refusedArchive": "Le serveur a refusé l'archive : elle doit être une sauvegarde ZIP non vide.",
+        "unknownUser": "L'utilisateur {{username}} n'existe pas : aucune tâche de restauration n'a été créée."
       }
     },
     "calendarTasks": {

@@ -36,6 +36,10 @@ export interface ConfirmAppearance {
   consequence?: ReactNode;
   /** Disables the confirm button while the content shows a value that would be refused, e.g. an inline field error. */
   confirmDisabled?: boolean;
+  /** The confirm button stays disabled until this text is typed (surrounding spaces ignored). */
+  typeToConfirm?: string;
+  /** Compares the typed text case-insensitively: user names, domains. */
+  typeToConfirmIgnoreCase?: boolean;
 }
 
 export interface ConfirmOptions extends ConfirmAppearance {
@@ -44,10 +48,6 @@ export interface ConfirmOptions extends ConfirmAppearance {
   className?: string;
   validate?: ConfirmValidator;
   action?: ConfirmAction;
-  /** The confirm button stays disabled until this text is typed (surrounding spaces ignored). */
-  typeToConfirm?: string;
-  /** Compares the typed text case-insensitively: user names, domains. */
-  typeToConfirmIgnoreCase?: boolean;
   /** Replaces "Cancel", e.g. with "Keep editing". */
   cancelLabel?: string;
   /** Explains a failure of the action better than the server message, e.g. a missing feature; null to show it as-is. */
@@ -134,6 +134,12 @@ export function ConfirmProvider({ children }: ConfirmProviderProps) {
   const { t } = useTranslation();
   const [confirmState, setConfirmState] = useState<ConfirmState>(CLOSED_STATE);
   const [typed, setTyped] = useState("");
+  // Text typed for another expected value, e.g. before the content dropped then asked it again, is cleared
+  const [typedFor, setTypedFor] = useState<string | undefined>(undefined);
+  if (typedFor !== confirmState.typeToConfirm) {
+    setTypedFor(confirmState.typeToConfirm);
+    setTyped("");
+  }
   const { rememberFocus, restoreFocus } = useReturnFocus();
   const cancelRef = useRef<HTMLButtonElement>(null);
   const typeRef = useRef<HTMLInputElement>(null);

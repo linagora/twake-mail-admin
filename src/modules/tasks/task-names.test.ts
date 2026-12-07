@@ -42,7 +42,7 @@ describe("task names", () => {
     "cassandra-mappings-solve-inconsistencies", "UploadRepositoryCleanupTask", "ContactIndexing", "PopulateEmailQueryViewTask",
     "tmail-deleted-messages-blob-store-based-garbage-collection", "ExpireMailboxTask", "tasks-cleanup",
     "user-reindexing", "SubscribeAllTask", "RecomputeUserFastViewProjectionItemsTask", "deleted-messages-restore",
-    "UsernameChangeTask", "DeleteUserDataTask", "UserDataTieringTask", "UserTemplatesProvisionTask", "ClearMailboxContentTask",
+    "UsernameChangeTask", "DeleteUserDataTask", "UserDataTieringTask", "UserTemplatesProvisionTask", "ClearMailboxContentTask", "MailboxesRestoreTask",
     "DomainTemplatesProvisionTask", "DeleteUsersDataOfDomainTask",
     "reprocessing-all", "clear-mail-repository", "event-dead-letters-redeliver-group",
     "twake-space-purge", "twake-space-reindex",

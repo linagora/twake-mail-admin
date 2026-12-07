@@ -75,3 +75,14 @@ export const buildRestoreRequest = (criteria: RestoreCriterion[], limit: number 
 
 export const restoreDeletedMessagesCommand = (username: string, request: RestoreDeletedMessagesRequest) =>
   `curl -XPOST /deletedMessages/users/${username}?action=restore -d '${JSON.stringify(request)}'`;
+
+export interface RestoreMailboxesValues {
+  archive: File | null;
+  force: boolean;
+}
+
+export const restoreMailboxesCommand = (username: string, values: RestoreMailboxesValues) =>
+  `curl -XPOST "${withQuery(`/users/${username}/mailboxes`, [
+    ["task", "restore"],
+    ["force", values.force && "true"],
+  ])}" --data-binary "@${values.archive?.name || "backup.zip"}"`;

@@ -124,6 +124,24 @@ export const subscribeAllUserMailboxes = async (
   return response;
 };
 
+/**
+ * Restores the mailboxes of a user from a backup archive (ZIP). Forced, the existing mailboxes are
+ * deleted first; WebAdmin keeps them, and fails the task, when the archive cannot be read entirely.
+ */
+export const restoreUserMailboxes = async (
+  username: string,
+  archive: Blob,
+  force: boolean
+): Promise<RunTaskResponse> => {
+  const query = new URLSearchParams({ task: "restore" });
+  if (force) query.set("force", "true");
+  return apiClient.post<any, RunTaskResponse>(
+    `/users/${encodeURIComponent(username)}/mailboxes?${query.toString()}`,
+    archive,
+    { headers: { "Content-Type": "application/zip" } }
+  );
+};
+
 export const getUserAliases = async (username: string): Promise<GetUserAliasesResponseType> => {
   const response = await apiClient.get<any, GetUserAliasesResponseType>(
     `/address/aliases/${encodeURIComponent(username)}`

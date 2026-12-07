@@ -7,6 +7,7 @@ import {
   provisionTemplatesCommand,
   renameUserCommand,
   restoreDeletedMessagesCommand,
+  restoreMailboxesCommand,
   resumeStep,
   subscribeAllCommand,
 } from "./user-task-commands";
@@ -76,5 +77,16 @@ describe("user task commands", () => {
 
   it("omits the restore limit when none is set", () => {
     expect(buildRestoreRequest([], undefined)).toEqual({ combinator: "and", criteria: [] });
+  });
+
+  it("previews the mailboxes restore with a placeholder archive until one is picked", () => {
+    expect(restoreMailboxesCommand(USER, { archive: null, force: false }))
+      .toBe('curl -XPOST "/users/bob@example.com/mailboxes?task=restore" --data-binary "@backup.zip"');
+  });
+
+  it("previews a forced mailboxes restore of the picked archive", () => {
+    const archive = new File(["PK"], "bob export.zip");
+    expect(restoreMailboxesCommand(USER, { archive, force: true }))
+      .toBe('curl -XPOST "/users/bob@example.com/mailboxes?task=restore&force=true" --data-binary "@bob export.zip"');
   });
 });

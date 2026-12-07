@@ -1177,7 +1177,24 @@
         "deleteData": "Xóa vĩnh viễn hộp thư, thư và cài đặt của người dùng này; tài khoản được giữ lại.",
         "calendarDeleteData": "Xóa vĩnh viễn lịch, sổ địa chỉ và liên kết đặt lịch của người dùng này.",
         "archive": "Chuyển các sự kiện khớp tiêu chí trong lịch chính của người dùng này vào lịch \"Archival\". Các lịch khác của họ không bị thay đổi.",
-        "republishContacts": "Khi người khác thiếu liên hệ của người dùng này. Xuất bản lại chúng."
+        "republishContacts": "Khi người khác thiếu liên hệ của người dùng này. Xuất bản lại chúng.",
+        "restoreBackup": "Đưa các hộp thư của người dùng này trở lại từ một bản sao lưu ZIP của lần xuất hộp thư."
+      },
+      "restoreBackup": {
+        "action": "Khôi phục hộp thư từ bản sao lưu",
+        "title": "Khôi phục hộp thư từ bản sao lưu",
+        "desc": "Khôi phục các hộp thư của {{username}} từ một tệp lưu trữ sao lưu. Tài khoản không được có hộp thư nào, trừ khi buộc khôi phục.",
+        "archive": "Tệp sao lưu (ZIP)",
+        "archiveHint": "Tệp ZIP của một lần xuất hộp thư.",
+        "archiveRequired": "Chọn tệp sao lưu cần khôi phục.",
+        "emptyArchive": "Tệp này trống: hãy chọn một bản sao lưu ZIP không trống.",
+        "notZip": "Tệp này không phải là tệp ZIP: hãy chọn một bản sao lưu ZIP.",
+        "force": "Buộc khôi phục",
+        "forceHelp": "Xóa các hộp thư hiện có của người dùng trước khi khôi phục. Nếu không thể đọc toàn bộ tệp lưu trữ, tác vụ sẽ thất bại và dữ liệu hiện có được giữ nguyên.",
+        "forceConfirm": "Thay thế hộp thư",
+        "forceConsequence": "Các hộp thư hiện có của {{username}} cùng thư của chúng sẽ bị xóa, rồi được thay bằng nội dung của tệp lưu trữ. Không thể hoàn tác thao tác này.",
+        "refusedArchive": "Máy chủ đã từ chối tệp lưu trữ: đó phải là một bản sao lưu ZIP không trống.",
+        "unknownUser": "Người dùng {{username}} không tồn tại: không có tác vụ khôi phục nào được tạo."
       }
     },
     "calendarTasks": {

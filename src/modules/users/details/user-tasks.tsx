@@ -2,10 +2,11 @@ import { ComponentProps, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import TaskRow from "@/components/custom/task-row";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
-import { reindexUserMailboxes, subscribeAllUserMailboxes, recomputeFastViewProjection, deleteAllUserMailboxes, restoreDeletedMessages, renameUser, deleteUserData, cleanupUserMailbox, tierUserData, provisionUserTemplates } from "../api-client";
+import { reindexUserMailboxes, subscribeAllUserMailboxes, recomputeFastViewProjection, deleteAllUserMailboxes, restoreDeletedMessages, renameUser, deleteUserData, cleanupUserMailbox, tierUserData, provisionUserTemplates, restoreUserMailboxes } from "../api-client";
 import RestoreCriteriaBuilder from "../components/restore-criteria-builder";
 import RenameUserForm from "../components/rename-user-form";
 import DeleteUserDataForm from "../components/delete-user-data-form";
+import RestoreMailboxesForm from "../components/restore-mailboxes-form";
 import ProvisionTemplatesForm, { ProvisionTemplatesValues } from "@/components/custom/provision-templates-form";
 import { provisionValuesError } from "@/components/custom/provision-source";
 import { describeProvisionRefusal } from "@/components/custom/provision-refusal";
@@ -24,6 +25,8 @@ import {
   renameUserCommand,
   RenameUserValues,
   restoreDeletedMessagesCommand,
+  restoreMailboxesCommand,
+  RestoreMailboxesValues,
   resumeStep,
   subscribeAllCommand,
 } from "./user-task-commands";
@@ -39,7 +42,11 @@ const REINDEX_PARAMS: TaskParam[] = [
   { key: "force", defaultValue: false, type: "checkbox", flag: true },
 ];
 
-const isNotFound = (error: unknown) => (error as { response?: { status?: number } })?.response?.status === 404;
+const statusOf = (error: unknown) => (error as { response?: { status?: number } })?.response?.status;
+
+const isNotFound = (error: unknown) => statusOf(error) === 404;
+
+const isBadRequest = (error: unknown) => statusOf(error) === 400;
 
 const FAST_VIEW_PARAMS: TaskParam[] = [
   { key: "messagesPerSecond", defaultValue: "10", type: "input" },
@@ -65,6 +72,8 @@ const tieringErrorKey = (tiering: string | undefined): string | null => {
 };
 
 const INITIAL_PROVISION_VALUES: ProvisionTemplatesValues = { sourceUser: "", folderName: "", overwriteExisting: false, prune: false, usersPerSecond: "1" };
+
+const INITIAL_RESTORE_MAILBOXES_VALUES: RestoreMailboxesValues = { archive: null, force: false };
 
 const INITIAL_RENAME_VALUES: RenameUserValues = { newUsername: "", force: false, fromStep: "" };
 
@@ -110,6 +119,7 @@ export default function UserTasks({ username }: Props) {
   const canCleanupTrash = useIsAllowed("DELETE", "/messages?user={username}&mailbox=Trash");
   const canCleanupSpam = useIsAllowed("DELETE", "/messages?user={username}&mailbox=Spam");
   const canRename = useIsAllowed("POST", "/users/{username}/rename/{newUser}");
+  const canRestoreMailboxes = useIsAllowed("POST", "/users/{username}/mailboxes?task=restore");
   const canDeleteAllMailboxes = useIsAllowed("DELETE", "/users/{username}/mailboxes");
   const canDeleteData = useIsAllowed("POST", "/users/{username}?action=deleteData");
   const canTierData = useIsAllowed("POST", "/users/{username}/data?tiering={tiering}");
@@ -266,6 +276,37 @@ export default function UserTasks({ username }: Props) {
       action: async () => {
         const data = await restoreDeletedMessages(username, request);
         toastTaskCreated(data.taskId, undefined, taskTypeLabel(t, "deleted-messages-restore"));
+      },
+    });
+  };
+
+  const handleRestoreMailboxes = async () => {
+    let values = INITIAL_RESTORE_MAILBOXES_VALUES;
+
+    await confirm({
+      header: t("users.tasks.restoreBackup.title"),
+      message: (
+        <FormTaskContent
+          initialValues={values}
+          renderForm={(onChange) => <RestoreMailboxesForm username={username} onChange={onChange} />}
+          buildCommand={(v) => restoreMailboxesCommand(username, v)}
+          onChange={(v) => { values = v; }}
+        />
+      ),
+      validate: () => (values.archive ? null : t("users.tasks.restoreBackup.archiveRequired")),
+      // The dialog stays open with the picked file: another one can be picked and run again
+      describeError: (error) => {
+        if (!isBadRequest(error) && !isNotFound(error)) return null;
+        return (
+          <>
+            <p>{t(isBadRequest(error) ? "users.tasks.restoreBackup.refusedArchive" : "users.tasks.restoreBackup.unknownUser", { username })}</p>
+            <ErrorDisplayer error={error} />
+          </>
+        );
+      },
+      action: async () => {
+        const data = await restoreUserMailboxes(username, values.archive!, values.force);
+        toastTaskCreated(data.taskId, undefined, taskTypeLabel(t, "MailboxesRestoreTask"));
       },
     });
   };
@@ -497,6 +538,15 @@ export default function UserTasks({ username }: Props) {
               risk="caution"
               command={renameUserCommand(username, INITIAL_RENAME_VALUES)}
               onRun={handleRenameUser}
+            />
+          )}
+          {canRestoreMailboxes && appConfig.application === 'MAIL' && (
+            <TaskRow
+              title={t("users.tasks.restoreBackup.action")}
+              description={t("users.tasks.desc.restoreBackup")}
+              risk="caution"
+              command={restoreMailboxesCommand(username, INITIAL_RESTORE_MAILBOXES_VALUES)}
+              onRun={handleRestoreMailboxes}
             />
           )}
           {canDeleteAllMailboxes && (

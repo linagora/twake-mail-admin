@@ -1191,7 +1191,24 @@
         "deleteData": "Permanently deletes the mailboxes, messages and settings of this user; the account is kept.",
         "calendarDeleteData": "Permanently deletes the calendars, address books and booking links of this user.",
         "archive": "Moves the events of this user's main calendar matching the criteria into an \"Archival\" calendar. Their other calendars are left untouched.",
-        "republishContacts": "Use when this user's contacts are missing for other users. Publishes them again."
+        "republishContacts": "Use when this user's contacts are missing for other users. Publishes them again.",
+        "restoreBackup": "Brings back the mailboxes of this user from a ZIP backup of a mailboxes export."
+      },
+      "restoreBackup": {
+        "action": "Restore mailboxes from backup",
+        "title": "Restore mailboxes from backup",
+        "desc": "Restore the mailboxes of {{username}} from a backup archive. The account must have no mailbox, unless the restore is forced.",
+        "archive": "Backup archive (ZIP)",
+        "archiveHint": "The ZIP archive of a mailboxes export.",
+        "archiveRequired": "Pick the backup archive to restore.",
+        "emptyArchive": "This file is empty: pick a non-empty ZIP backup.",
+        "notZip": "This file is not a ZIP archive: pick a ZIP backup.",
+        "force": "Force the restore",
+        "forceHelp": "Deletes the user's existing mailboxes before restoring. If the archive cannot be read entirely, the task fails and the existing data is kept.",
+        "forceConfirm": "Replace mailboxes",
+        "forceConsequence": "The existing mailboxes of {{username}} and their messages are deleted, then replaced by the content of the archive. This cannot be undone.",
+        "refusedArchive": "The server refused the archive: it must be a non-empty ZIP backup.",
+        "unknownUser": "The user {{username}} does not exist: no restore task was created."
       }
     },
     "calendarTasks": {

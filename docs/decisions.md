@@ -254,3 +254,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Rene Cordier; reading the directories from `playwright install --dry-run` and limiting the copy to Linux chosen by agent, to be confirmed by Rene Cordier.
 - Why: Playwright downloads Chrome for Testing from Google Cloud Storage, which answers 403 "not available in your location" to the IP of the CI agents, failing the End to end tests stage.
 - Scope: `e2e/pre-build.sh`, CI and local Linux runs.
+
+## 2026-12-07, [UX] Restoring a user's mailboxes from a backup checks the archive first, and asks for the user name only when forced
+
+- Decision: the user's Tasks section offers "Restore mailboxes from backup" (`POST /users/{username}/mailboxes?task=restore`, the ZIP as body, gated on that pattern so that a profile granting only the reindex or subscribe tasks does not grant it). Run stays disabled until the picked file reads as a ZIP (its first bytes, not its name), with an inline error for an empty file or a non-ZIP. Ticking "Force the restore" turns the dialog destructive (red "Replace mailboxes" button, consequence block, typed confirmation of the user name); its help says the existing mailboxes are deleted first, and that a forced restore failing on an unreadable archive keeps them. A 400 keeps the dialog open, with the server message and a reminder that the archive must be a non-empty ZIP backup; a 404 names the unknown user. `MailboxesRestoreTask` reads as the button on the Tasks list and task page. The typed confirmation can now be asked by the dialog content (`useConfirmAppearance`), not only when the dialog opens.
+- Decided by: chibenwa, [issue #879](https://github.com/linagora/twake-mail-admin/issues/879), following james-project [7bd0660](https://github.com/apache/james-project/commit/7bd0660b1a285cc206ba005dce9070dc9af89963).
+- Why: WebAdmin now answers 400 to a body that is not a ZIP, and keeps the existing data when a forced restore cannot read the archive; an unforced restore of an empty account loses nothing, a forced one does.
+- Scope: desktop and mobile, MAIL only, user detail Tasks section, Tasks list and task page (task type `MailboxesRestoreTask`).

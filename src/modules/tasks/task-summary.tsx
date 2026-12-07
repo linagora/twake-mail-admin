@@ -306,6 +306,7 @@ export const TASK_TYPE_LABEL_KEYS: Record<string, string> = {
   UserDataTieringTask: "users.tasks.tierData",
   UserTemplatesProvisionTask: "users.tasks.provisionTemplates",
   ClearMailboxContentTask: "users.mailboxes.clearTooltip",
+  MailboxesRestoreTask: "users.tasks.restoreBackup.action",
   // Domain tasks
   DomainTemplatesProvisionTask: "domains.tasks.provisionTemplates",
   DeleteUsersDataOfDomainTask: "domains.tasks.deleteAllData",

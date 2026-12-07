@@ -1191,7 +1191,24 @@
         "deleteData": "Elimina definitivamente caselle, messaggi e impostazioni di questo utente; l'account resta.",
         "calendarDeleteData": "Elimina definitivamente calendari, rubriche e link di prenotazione di questo utente.",
         "archive": "Sposta gli eventi del calendario principale di questo utente che soddisfano i criteri in un calendario «Archival». Gli altri suoi calendari non vengono modificati.",
-        "republishContacts": "Quando i contatti di questo utente mancano agli altri. Li ripubblica."
+        "republishContacts": "Quando i contatti di questo utente mancano agli altri. Li ripubblica.",
+        "restoreBackup": "Riporta le caselle di questo utente da un backup ZIP di un'esportazione delle caselle."
+      },
+      "restoreBackup": {
+        "action": "Ripristina caselle da backup",
+        "title": "Ripristina caselle da backup",
+        "desc": "Ripristina le caselle di {{username}} da un archivio di backup. L'account non deve avere caselle, a meno che il ripristino non sia forzato.",
+        "archive": "Archivio di backup (ZIP)",
+        "archiveHint": "L'archivio ZIP di un'esportazione delle caselle.",
+        "archiveRequired": "Scegli l'archivio di backup da ripristinare.",
+        "emptyArchive": "Questo file è vuoto: scegli un backup ZIP non vuoto.",
+        "notZip": "Questo file non è un archivio ZIP: scegli un backup ZIP.",
+        "force": "Forza il ripristino",
+        "forceHelp": "Elimina le caselle esistenti dell'utente prima del ripristino. Se l'archivio non può essere letto interamente, l'attività fallisce e i dati esistenti vengono conservati.",
+        "forceConfirm": "Sostituisci caselle",
+        "forceConsequence": "Le caselle esistenti di {{username}} e i loro messaggi vengono eliminati, poi sostituiti dal contenuto dell'archivio. L'operazione è irreversibile.",
+        "refusedArchive": "Il server ha rifiutato l'archivio: deve essere un backup ZIP non vuoto.",
+        "unknownUser": "L'utente {{username}} non esiste: nessuna attività di ripristino è stata creata."
       }
     },
     "calendarTasks": {
