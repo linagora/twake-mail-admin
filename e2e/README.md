@@ -26,6 +26,11 @@ mvn clean test
 Re-run `./pre-build.sh` whenever the code under test changes: the suite tests the image, not the
 sources. `./pre-build.sh --skip-admin` only refreshes the backend images.
 
+On Linux, `pre-build.sh` copies Chromium from the official Playwright image
+(`mcr.microsoft.com/playwright/java`, at the `playwright.version` of `pom.xml`) into the Playwright
+cache, unless it is already there: Google's storage, where Playwright downloads it from, geo-blocks
+the IP of the CI agents. The download remains the fallback.
+
 Run one class, one test, or one area:
 
 ```bash
