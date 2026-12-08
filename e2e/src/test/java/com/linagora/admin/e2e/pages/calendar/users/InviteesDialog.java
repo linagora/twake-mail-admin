@@ -73,11 +73,11 @@ public class InviteesDialog {
     }
 
     public Locator removeButton(String email) {
-        return CollectionSection.button(entry(email), "Remove");
+        return CollectionSection.button(entry(email), "Remove " + email);
     }
 
     public Locator undoRemoveButton(String email) {
-        return CollectionSection.button(entry(email), "Undo removal");
+        return CollectionSection.button(entry(email), "Undo removal of " + email);
     }
 
     /** The user-existence hint under the e-mail input. */
