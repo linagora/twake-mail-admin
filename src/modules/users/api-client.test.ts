@@ -1,13 +1,40 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn() }));
 
 vi.mock("@/lib/apiClient", () => ({
-  apiClient: { get: http.get, post: http.post, put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
+  apiClient: { get: http.get, post: http.post, put: http.put, patch: vi.fn(), delete: vi.fn() },
   getRaw: vi.fn(),
 }));
 
-import { getUsers, listUsernames, reindexUserMailboxes } from "./api-client";
+import { addDelegatedUser, getDelegatedUsers, getUsers, listUsernames, reindexUserMailboxes } from "./api-client";
+
+describe("delegated users", () => {
+  beforeEach(() => {
+    http.get.mockReset();
+    http.put.mockReset();
+  });
+
+  it("asks for the details and reads both list shapes", async () => {
+    http.get.mockResolvedValue([{ username: "alice@a.tld", sendAs: false }, "bob@a.tld"]);
+    await expect(getDelegatedUsers("joe@a.tld")).resolves.toEqual([
+      { username: "alice@a.tld", sendMode: "onBehalf" },
+      { username: "bob@a.tld" },
+    ]);
+    expect(http.get).toHaveBeenCalledWith("/users/joe%40a.tld/authorizedUsers?details=true");
+  });
+
+  it("sends the sending mode only when given", async () => {
+    await addDelegatedUser("joe@a.tld", "alice@a.tld");
+    await addDelegatedUser("joe@a.tld", "alice@a.tld", "onBehalf");
+    await addDelegatedUser("joe@a.tld", "alice@a.tld", "sendAs");
+    expect(http.put.mock.calls.map(([url]) => url)).toEqual([
+      "/users/joe%40a.tld/authorizedUsers/alice%40a.tld",
+      "/users/joe%40a.tld/authorizedUsers/alice%40a.tld?sendAs=false",
+      "/users/joe%40a.tld/authorizedUsers/alice%40a.tld?sendAs=true",
+    ]);
+  });
+});
 
 describe("user list", () => {
   beforeEach(() => {

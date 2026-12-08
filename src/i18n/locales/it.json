@@ -901,6 +901,21 @@
       "removeNamed": "Rimuovi l'utente delegato «{{item}}»",
       "selfDelegation": "Non è possibile delegare un utente a sé stesso",
       "alreadyDelegated": "{{delegatedUser}} è già un utente delegato di {{username}}",
+      "alreadyDelegatedSameMode": "{{delegatedUser}} è già un utente delegato di {{username}}, con questa modalità di invio",
+      "modeUpdate": "{{delegatedUser}} è già un utente delegato di {{username}}: Aggiorna cambia il modo in cui invia",
+      "update": "Aggiorna",
+      "canSendAs": "Può inviare come {{username}}",
+      "canSendAsHint": "Se deselezionato, l'utente delegato invia solo per conto di {{username}}: il server lo aggiunge nell'intestazione Sender.",
+      "unknownUserOnBehalf": "Un utente sconosciuto non può essere limitato a inviare per conto di {{username}}",
+      "otherDomain": "Questo utente appartiene a un altro dominio: il server lo rifiuta se la delega tra domini non è consentita.",
+      "sendModeOf": "Modalità di invio di \"{{item}}\"",
+      "sendModeUpdated": "Modalità di invio aggiornata",
+      "errorUpdating": "Errore durante l'aggiornamento della modalità di invio",
+      "removeLiftsRestriction": "Questo rimuove anche la sua limitazione a inviare per conto di {{username}}.",
+      "sendModes": {
+        "sendAs": "Invia come",
+        "onBehalf": "Invia per conto di"
+      },
       "unknownUserTitle": "Utente sconosciuto",
       "unknownUserConfirm": "\"{{delegatedUser}}\" non esiste e non potrà accedere. Aggiungerlo comunque come utente delegato?",
       "fieldLabel": "Utente delegato"

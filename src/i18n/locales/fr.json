@@ -901,6 +901,21 @@
       "removeNamed": "Retirer l'utilisateur délégué « {{item}} »",
       "selfDelegation": "Un utilisateur ne peut pas être délégué à lui-même",
       "alreadyDelegated": "{{delegatedUser}} est déjà un utilisateur délégué de {{username}}",
+      "alreadyDelegatedSameMode": "{{delegatedUser}} est déjà un utilisateur délégué de {{username}}, avec ce mode d'envoi",
+      "modeUpdate": "{{delegatedUser}} est déjà un utilisateur délégué de {{username}} : Mettre à jour change sa façon d'envoyer",
+      "update": "Mettre à jour",
+      "canSendAs": "Peut envoyer en tant que {{username}}",
+      "canSendAsHint": "Décoché, l'utilisateur délégué envoie seulement de la part de {{username}} : le serveur l'ajoute dans l'en-tête Sender.",
+      "unknownUserOnBehalf": "Un utilisateur inconnu ne peut pas être restreint à envoyer de la part de {{username}}",
+      "otherDomain": "Cet utilisateur appartient à un autre domaine : le serveur le refuse si la délégation inter-domaines n'est pas autorisée.",
+      "sendModeOf": "Mode d'envoi de \"{{item}}\"",
+      "sendModeUpdated": "Mode d'envoi mis à jour",
+      "errorUpdating": "Erreur lors de la mise à jour du mode d'envoi",
+      "removeLiftsRestriction": "Cela lève aussi sa restriction à envoyer de la part de {{username}}.",
+      "sendModes": {
+        "sendAs": "Envoie en tant que",
+        "onBehalf": "Envoie de la part de"
+      },
       "unknownUserTitle": "Utilisateur inconnu",
       "unknownUserConfirm": "« {{delegatedUser}} » n'existe pas et ne pourra pas se connecter. L'ajouter quand même comme utilisateur délégué ?",
       "fieldLabel": "Utilisateur délégué"

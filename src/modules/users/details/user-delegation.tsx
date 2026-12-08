@@ -7,14 +7,122 @@ import { useFetchData } from "@/hooks/use-fetch-data";
 import { getDelegatedUsers, addDelegatedUser, removeDelegatedUser } from "../api-client";
 import { useToast } from "@/hooks/use-toast";
 import { useConfirm } from "@/hooks/use-confirm";
-import { useCheckUserExists } from "@/hooks/use-check-user-exists";
+import { useCheckUserExists, UserExistsStatus } from "@/hooks/use-check-user-exists";
 import ErrorDisplayer from "@/components/custom/error-displayer";
 import { SectionToggle, useSectionOpen } from "@/components/custom/collapsible-section";
 import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
 import UserSuggestInput from "@/components/custom/user-suggest-input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DelegatedUser, SendMode, findDelegatedUser, isOtherDomain, sameAddress, supportsSendMode } from "./delegated-users";
 
 interface Props {
   username: string;
+}
+
+const SEND_MODES: SendMode[] = ["sendAs", "onBehalf"];
+
+/** What the "Add delegated user" modal makes of the typed user and the chosen send mode. */
+function useAddRequest(username: string, delegated: DelegatedUser[], newUser: string, sendMode: SendMode) {
+  const userStatus = useCheckUserExists(newUser);
+  const typedUser = newUser.trim();
+  const canChooseMode = supportsSendMode(delegated);
+  const existing = findDelegatedUser(delegated, typedUser);
+  const isSelfDelegation = !!typedUser && sameAddress(typedUser, username);
+  // WebAdmin answers 200 to an existing delegation too: only a change of mode is worth sending
+  const isModeUpdate = !!existing?.sendMode && canChooseMode && existing.sendMode !== sendMode;
+  const isAlreadyDelegated = !!existing && !isModeUpdate;
+  // The server refuses to restrict a user that does not exist
+  const isUnknownOnBehalf = canChooseMode && !existing && userStatus === "not_found" && sendMode === "onBehalf";
+  const isRefused = isSelfDelegation || isAlreadyDelegated || isUnknownOnBehalf;
+  const canSubmit = !!typedUser && !isRefused && userStatus !== "checking" && userStatus !== "invalid";
+  return {
+    typedUser, userStatus, canChooseMode, existing, isSelfDelegation, isModeUpdate, isAlreadyDelegated,
+    isUnknownOnBehalf, canSubmit,
+    showUserStatus: !!typedUser && !existing && !isSelfDelegation,
+    isOtherDomain: !!typedUser && !existing && !isSelfDelegation && isOtherDomain(username, typedUser),
+  };
+}
+
+type AddRequest = ReturnType<typeof useAddRequest>;
+
+function UserStatusHint({ status }: { status: UserExistsStatus }) {
+  const { t } = useTranslation();
+  if (status === "checking") return <span className="text-gray-400">{t("common.checking")}</span>;
+  if (status === "exists") return <span className="text-green-700">{t("common.userExists")}</span>;
+  if (status === "not_found") return <span className="text-orange-600">{t("common.userNotFound")}</span>;
+  if (status === "invalid") return <span className="text-red-600">{t("common.invalidUsername")}</span>;
+  return null;
+}
+
+function AddRequestHints({ request, username }: { request: AddRequest; username: string }) {
+  const { t } = useTranslation();
+  const delegatedUser = request.typedUser;
+  return (
+    <>
+      {/* Reserved height: the status appearing does not resize the modal */}
+      <p className="min-h-4 mt-1 text-xs">
+        {request.isSelfDelegation && <span className="text-red-600">{t("users.delegation.selfDelegation")}</span>}
+        {request.isAlreadyDelegated && (
+          <span className="text-red-600">
+            {t(request.existing?.sendMode && request.canChooseMode ? "users.delegation.alreadyDelegatedSameMode" : "users.delegation.alreadyDelegated", { delegatedUser, username })}
+          </span>
+        )}
+        {request.isModeUpdate && (
+          <span className="text-orange-600">{t("users.delegation.modeUpdate", { delegatedUser, username })}</span>
+        )}
+        {request.showUserStatus && <UserStatusHint status={request.userStatus} />}
+      </p>
+      {request.isUnknownOnBehalf && (
+        <p className="mt-1 text-xs text-red-600">{t("users.delegation.unknownUserOnBehalf", { username })}</p>
+      )}
+      {request.isOtherDomain && (
+        <p className="mt-1 text-xs text-orange-600">{t("users.delegation.otherDomain")}</p>
+      )}
+    </>
+  );
+}
+
+function SendModeOption({ username, sendMode, onChange }: { username: string; sendMode: SendMode; onChange: (mode: SendMode) => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="mt-3">
+      <div className="flex items-center gap-2">
+        <Checkbox
+          id="add-delegated-user-send-as"
+          checked={sendMode === "sendAs"}
+          onCheckedChange={(checked) => onChange(checked === true ? "sendAs" : "onBehalf")}
+        />
+        <label htmlFor="add-delegated-user-send-as" className="text-sm cursor-pointer select-none [overflow-wrap:anywhere]">
+          {t("users.delegation.canSendAs", { username })}
+        </label>
+      </div>
+      <p className="mt-1 text-xs text-gray-500 [overflow-wrap:anywhere]">{t("users.delegation.canSendAsHint", { username })}</p>
+    </div>
+  );
+}
+
+function SendModeControl({ user, canChange, onChange }: { user: DelegatedUser; canChange: boolean; onChange: (mode: SendMode) => void }) {
+  const { t } = useTranslation();
+  if (!user.sendMode) return null;
+  if (!canChange) {
+    return (
+      <span className="shrink-0 px-2 py-0.5 rounded-full border text-xs text-gray-700">
+        {t(`users.delegation.sendModes.${user.sendMode}`)}
+      </span>
+    );
+  }
+  return (
+    <select
+      value={user.sendMode}
+      aria-label={t("users.delegation.sendModeOf", { item: user.username })}
+      onChange={(e) => onChange(e.target.value as SendMode)}
+      className="shrink-0 px-2 py-1 border rounded-md text-xs bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+    >
+      {SEND_MODES.map((mode) => (
+        <option key={mode} value={mode}>{t(`users.delegation.sendModes.${mode}`)}</option>
+      ))}
+    </select>
+  );
 }
 
 export default function UserDelegation({ username }: Props) {
@@ -31,24 +139,18 @@ export default function UserDelegation({ username }: Props) {
     isLoading,
     error,
     refresh,
-  } = useFetchData<string[]>(canView ? fetchDelegated : null);
+  } = useFetchData<DelegatedUser[]>(canView ? fetchDelegated : null);
 
   const [open, setOpen, openContentId] = useSectionOpen("delegation");
   const [newUser, setNewUser] = useState("");
+  // Matches the server default: a new delegated user sends as the user
+  const [newSendMode, setNewSendMode] = useState<SendMode>("sendAs");
   const [showAddDialog, setShowAddDialog] = useState(false);
-  const delegatedUserStatus = useCheckUserExists(newUser);
-  const typedUser = newUser.trim().toLowerCase();
-  const isSelfDelegation = typedUser === username.toLowerCase();
-  // WebAdmin answers 200 to an existing delegation too; addresses are case insensitive
-  const isAlreadyDelegated = !!typedUser && !!delegated?.some((user) => user.toLowerCase() === typedUser);
-  const isRefused = isSelfDelegation || isAlreadyDelegated;
-  const showUserStatus = !!typedUser && !isRefused;
-  const canSubmit =
-    !!typedUser && !isRefused && delegatedUserStatus !== "checking" && delegatedUserStatus !== "invalid";
+  const request = useAddRequest(username, delegated ?? [], newUser, newSendMode);
 
   const sorted = useMemo(() => {
     if (!delegated) return [];
-    return [...delegated].sort((a, b) => a.localeCompare(b));
+    return [...delegated].sort((a, b) => a.username.localeCompare(b.username));
   }, [delegated]);
 
   if (!canView) return null;
@@ -59,31 +161,62 @@ export default function UserDelegation({ username }: Props) {
       message: t("users.delegation.unknownUserConfirm", { delegatedUser: user }),
     });
 
+  // Only an explicit restriction is sent: an older server keeps working with the default
+  const requestedSendMode = (): SendMode | undefined =>
+    request.canChooseMode && (newSendMode === "onBehalf" || request.isModeUpdate) ? newSendMode : undefined;
+
   // A refusal throws: the modal shows it and keeps the typed user
   const handleAdd = async () => {
-    const user = newUser.trim();
-    if (delegatedUserStatus === "not_found" && !(await confirmUnknownUser(user))) {
+    const user = request.typedUser;
+    if (request.showUserStatus && request.userStatus === "not_found" && !(await confirmUnknownUser(user))) {
       // Declined: the modal stays open with the typed values
       return false;
     }
-    await addDelegatedUser(username, user);
-    toast({ title: t("users.delegation.added") });
+    await addDelegatedUser(username, user, requestedSendMode());
+    toast({ title: t(request.isModeUpdate ? "users.delegation.sendModeUpdated" : "users.delegation.added") });
     setNewUser("");
     await refresh();
   };
 
+  const openAddDialog = () => {
+    setOpen(true);
+    setNewUser("");
+    setNewSendMode("sendAs");
+    setShowAddDialog(true);
+  };
+
   const closeAddDialog = () => setShowAddDialog(false);
 
-  const handleRemove = async (delegatedUser: string) => {
+  const handleSendModeChange = async (delegatedUser: string, sendMode: SendMode) => {
+    try {
+      await addDelegatedUser(username, delegatedUser, sendMode);
+      toast({ title: t("users.delegation.sendModeUpdated") });
+      await refresh();
+    } catch (err) {
+      toast({
+        title: t("users.delegation.errorUpdating"),
+        description: <ErrorDisplayer error={err} />,
+      });
+    }
+  };
+
+  const removeMessage = (user: DelegatedUser) => {
+    const message = t("users.delegation.removeConfirm", { delegatedUser: user.username, username });
+    return user.sendMode === "onBehalf"
+      ? `${message} ${t("users.delegation.removeLiftsRestriction", { delegatedUser: user.username, username })}`
+      : message;
+  };
+
+  const handleRemove = async (user: DelegatedUser) => {
     const confirmed = await confirm({
       header: t("users.delegation.removeTitle"),
       destructive: true,
       confirmLabel: t("common.remove"),
-      message: t("users.delegation.removeConfirm", { delegatedUser, username }),
+      message: removeMessage(user),
     });
     if (!confirmed) return;
     try {
-      await removeDelegatedUser(username, delegatedUser);
+      await removeDelegatedUser(username, user.username);
       toast({ title: t("users.delegation.removed") });
       await refresh();
     } catch (err) {
@@ -108,7 +241,7 @@ export default function UserDelegation({ username }: Props) {
         {canAdd && (
           <button
             type="button"
-            onClick={() => { setOpen(true); setNewUser(""); setShowAddDialog(true); }}
+            onClick={openAddDialog}
             className="p-1 rounded-md hover:bg-gray-200 transition"
             title={t("users.delegation.addTooltip")}
           >
@@ -121,8 +254,8 @@ export default function UserDelegation({ username }: Props) {
         open={showAddDialog}
         onClose={closeAddDialog}
         title={t("users.delegation.addTooltip")}
-        submitLabel={t("common.add")}
-        submitDisabled={!canSubmit}
+        submitLabel={t(request.isModeUpdate ? "users.delegation.update" : "common.add")}
+        submitDisabled={!request.canSubmit}
         onSubmit={handleAdd}
       >
         <div>
@@ -137,17 +270,10 @@ export default function UserDelegation({ username }: Props) {
               className={FIELD_CLASS}
             />
           </div>
-          {/* Reserved height: the status appearing does not resize the modal */}
-          <p className="h-4 mt-1 text-xs">
-            {isSelfDelegation && <span className="text-red-600">{t("users.delegation.selfDelegation")}</span>}
-            {isAlreadyDelegated && (
-              <span className="text-red-600">{t("users.delegation.alreadyDelegated", { delegatedUser: newUser.trim(), username })}</span>
-            )}
-            {showUserStatus && delegatedUserStatus === "checking" && <span className="text-gray-400">{t("common.checking")}</span>}
-            {showUserStatus && delegatedUserStatus === "exists" && <span className="text-green-700">{t("common.userExists")}</span>}
-            {showUserStatus && delegatedUserStatus === "not_found" && <span className="text-orange-600">{t("common.userNotFound")}</span>}
-            {showUserStatus && delegatedUserStatus === "invalid" && <span className="text-red-600">{t("common.invalidUsername")}</span>}
-          </p>
+          <AddRequestHints request={request} username={username} />
+          {request.canChooseMode && (
+            <SendModeOption username={username} sendMode={newSendMode} onChange={setNewSendMode} />
+          )}
         </div>
       </FormDialog>
 
@@ -165,23 +291,30 @@ export default function UserDelegation({ username }: Props) {
             <div>
               {sorted.map((user, index) => (
                 <div
-                  key={user}
+                  key={user.username}
                   className="space-y-1 p-4 bg-gray-50 rounded-2 my-2 flex justify-between items-center gap-2 transition-colors hover:bg-gray-100"
                 >
                   <h4 className="min-w-0 text-sm font-medium leading-none break-all">
                     <span className="text-gray-500 mr-2">{index + 1}/</span>
-                    <UserLink address={user} />
+                    <UserLink address={user.username} />
                   </h4>
-                  {canRemove && (
-                    <button
-                      onClick={() => handleRemove(user)}
-                      className="shrink-0 p-2 rounded-md hover:bg-gray-200"
-                      title={t("users.delegation.removeTooltip")}
-                      aria-label={t("users.delegation.removeNamed", { item: user })}
-                    >
-                      <Trash2 className="w-4 h-4 text-red-600" />
-                    </button>
-                  )}
+                  <div className="flex shrink-0 items-center gap-2">
+                    <SendModeControl
+                      user={user}
+                      canChange={canAdd}
+                      onChange={(mode) => handleSendModeChange(user.username, mode)}
+                    />
+                    {canRemove && (
+                      <button
+                        onClick={() => handleRemove(user)}
+                        className="shrink-0 p-2 rounded-md hover:bg-gray-200"
+                        title={t("users.delegation.removeTooltip")}
+                        aria-label={t("users.delegation.removeNamed", { item: user.username })}
+                      >
+                        <Trash2 className="w-4 h-4 text-red-600" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
               {delegated.length === 0 && (

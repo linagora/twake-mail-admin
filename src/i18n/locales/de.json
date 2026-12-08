@@ -901,6 +901,21 @@
       "removeNamed": "Delegierten Benutzer „{{item}}“ entfernen",
       "selfDelegation": "Ein Benutzer kann nicht an sich selbst delegiert werden",
       "alreadyDelegated": "{{delegatedUser}} ist bereits ein delegierter Benutzer von {{username}}",
+      "alreadyDelegatedSameMode": "{{delegatedUser}} ist bereits ein delegierter Benutzer von {{username}}, mit diesem Sendemodus",
+      "modeUpdate": "{{delegatedUser}} ist bereits ein delegierter Benutzer von {{username}}: Aktualisieren ändert, wie er sendet",
+      "update": "Aktualisieren",
+      "canSendAs": "Darf als {{username}} senden",
+      "canSendAsHint": "Wenn deaktiviert, sendet der delegierte Benutzer nur im Auftrag von {{username}}: Der Server trägt ihn im Sender-Header ein.",
+      "unknownUserOnBehalf": "Ein unbekannter Benutzer kann nicht auf das Senden im Auftrag von {{username}} beschränkt werden",
+      "otherDomain": "Dieser Benutzer gehört zu einer anderen Domain: Der Server lehnt ihn ab, sofern domänenübergreifende Delegation nicht erlaubt ist.",
+      "sendModeOf": "Sendemodus von \"{{item}}\"",
+      "sendModeUpdated": "Sendemodus aktualisiert",
+      "errorUpdating": "Fehler beim Aktualisieren des Sendemodus",
+      "removeLiftsRestriction": "Damit wird auch seine Beschränkung auf das Senden im Auftrag von {{username}} aufgehoben.",
+      "sendModes": {
+        "sendAs": "Senden als",
+        "onBehalf": "Senden im Auftrag"
+      },
       "unknownUserTitle": "Unbekannter Benutzer",
       "unknownUserConfirm": "\"{{delegatedUser}}\" existiert nicht und kann sich nicht anmelden. Trotzdem als delegierten Benutzer hinzufügen?",
       "fieldLabel": "Delegierter Benutzer"

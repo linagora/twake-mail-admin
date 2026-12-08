@@ -901,6 +901,21 @@
       "removeNamed": "Remove delegated user \"{{item}}\"",
       "selfDelegation": "You cannot delegate a user to themself",
       "alreadyDelegated": "{{delegatedUser}} is already a delegated user of {{username}}",
+      "alreadyDelegatedSameMode": "{{delegatedUser}} is already a delegated user of {{username}}, with this sending mode",
+      "modeUpdate": "{{delegatedUser}} is already a delegated user of {{username}}: Update changes how they send",
+      "update": "Update",
+      "canSendAs": "Can send as {{username}}",
+      "canSendAsHint": "When unchecked, the delegated user only sends on behalf of {{username}}: the server adds them to the Sender header field.",
+      "unknownUserOnBehalf": "An unknown user cannot be restricted to sending on behalf of {{username}}",
+      "otherDomain": "This user belongs to another domain: the server refuses it unless cross-domain delegation is allowed.",
+      "sendModeOf": "Sending mode of \"{{item}}\"",
+      "sendModeUpdated": "Sending mode updated",
+      "errorUpdating": "Error updating the sending mode",
+      "removeLiftsRestriction": "This also lifts their restriction to sending on behalf of {{username}}.",
+      "sendModes": {
+        "sendAs": "Send as",
+        "onBehalf": "Send on behalf"
+      },
       "unknownUserTitle": "Unknown user",
       "unknownUserConfirm": "\"{{delegatedUser}}\" does not exist and will not be able to log in. Add it as delegated user anyway?",
       "fieldLabel": "Delegated user"

@@ -901,6 +901,21 @@
       "removeNamed": "Quitar el usuario delegado «{{item}}»",
       "selfDelegation": "No se puede delegar un usuario a sí mismo",
       "alreadyDelegated": "{{delegatedUser}} ya es un usuario delegado de {{username}}",
+      "alreadyDelegatedSameMode": "{{delegatedUser}} ya es un usuario delegado de {{username}}, con este modo de envío",
+      "modeUpdate": "{{delegatedUser}} ya es un usuario delegado de {{username}}: Actualizar cambia cómo envía",
+      "update": "Actualizar",
+      "canSendAs": "Puede enviar como {{username}}",
+      "canSendAsHint": "Si se desmarca, el usuario delegado solo envía en nombre de {{username}}: el servidor lo añade en el encabezado Sender.",
+      "unknownUserOnBehalf": "Un usuario desconocido no puede limitarse a enviar en nombre de {{username}}",
+      "otherDomain": "Este usuario pertenece a otro dominio: el servidor lo rechaza salvo que se permita la delegación entre dominios.",
+      "sendModeOf": "Modo de envío de \"{{item}}\"",
+      "sendModeUpdated": "Modo de envío actualizado",
+      "errorUpdating": "Error al actualizar el modo de envío",
+      "removeLiftsRestriction": "Esto también levanta su restricción a enviar en nombre de {{username}}.",
+      "sendModes": {
+        "sendAs": "Enviar como",
+        "onBehalf": "Enviar en nombre de"
+      },
       "unknownUserTitle": "Usuario desconocido",
       "unknownUserConfirm": "\"{{delegatedUser}}\" no existe y no podrá iniciar sesión. ¿Añadirlo de todos modos como usuario delegado?",
       "fieldLabel": "Usuario delegado"
