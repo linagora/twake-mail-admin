@@ -267,3 +267,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #884](https://github.com/linagora/twake-mail-admin/issues/884).
 - Why: every row's button was named just "Remove" (by its `title` only, never shown on a touch screen), so a screen reader user could not tell which invitee a button removes; the team calendar Members dialog already names them.
 - Scope: desktop and mobile, user page, Calendars and Address books sections.
+
+## 2026-12-08, [UX] A team mailbox extra sender of another domain can always be removed
+
+- Decision: in a team mailbox's Extra Senders section, the remove button stays enabled for every listed sender, including one of another domain, whatever the cross-domain sharing setting; no warning is shown on removal. A failed removal toasts "Error removing extra sender" with the server message, and the console names no cause of its own (a 400 now means an invalid address, a system user or a team mailbox member; a 404 a missing team mailbox). Adding is unchanged: the other-domain warning of the add modal and the 400 shown in it stay.
+- Decided by: chibenwa, [issue #888](https://github.com/linagora/twake-mail-admin/issues/888), following tmail-backend [cf6d127](https://github.com/linagora/tmail-backend/commit/cf6d127f2cabdaaa38f7246c7b1b0379cb6487f2) where `DELETE /domains/{domain}/team-mailboxes/{mailbox}/extraSenders/{username}` answers 204 for a user of another domain even with cross-domain sharing disabled.
+- Why: an admin must be able to clean up senders added while cross-domain sharing was on, after turning it off.
+- Scope: desktop and mobile, mail domain page and domain admin pages, team mailbox Extra Senders section.
