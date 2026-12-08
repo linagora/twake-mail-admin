@@ -261,3 +261,9 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #883](https://github.com/linagora/twake-mail-admin/issues/883); keying on the location key rather than an `onClick` on each entry chosen by agent, to be confirmed by chibenwa.
 - Why: a tap on an entry means "show me this page"; leaving the sheet over the page forced the operator to close it by hand.
 - Scope: mobile, every layout rendering `MobileSidebarBar` (global, domain admin, calendar domain admin).
+## 2026-12-08, [UX] Each remove button of the calendar Delegation and address book Sharing dialogs names its invitee
+
+- Decision: in a user's calendar "Delegation (invitees)" dialog and address book "Sharing" dialog, the − button of an existing invitee / sharee is announced "Remove <email>", and "Undo removal of <email>" once its removal is staged; the − button of a staged addition is announced "Remove <email>". As in the team calendar Members dialog, the name is an `aria-label` built like the row's "Right of <email>" select, in every locale (keys `removeInvitee` / `undoRemoveInvitee`); the hover `title` stays the short "Remove" / "Undo removal".
+- Decided by: chibenwa, [issue #884](https://github.com/linagora/twake-mail-admin/issues/884).
+- Why: every row's button was named just "Remove" (by its `title` only, never shown on a touch screen), so a screen reader user could not tell which invitee a button removes; the team calendar Members dialog already names them.
+- Scope: desktop and mobile, user page, Calendars and Address books sections.

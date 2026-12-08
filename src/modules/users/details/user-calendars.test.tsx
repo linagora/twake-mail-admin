@@ -190,6 +190,16 @@ describe("calendar dialogs: field labels", () => {
     expect(screen.getByRole("button", { name: "users.calendars.invitees.add" })).toBeTruthy();
   });
 
+  it("names the remove button of each invitee after the invitee, undo included", async () => {
+    await openCalendars();
+    const [, workDelegation] = screen.getAllByTitle("users.calendars.invitees.title");
+    fireEvent.click(workDelegation);
+
+    fireEvent.click(screen.getByRole("button", { name: "users.calendars.invitees.removeInvitee alice@example.com" }));
+
+    expect(screen.getByRole("button", { name: "users.calendars.invitees.undoRemoveInvitee alice@example.com" })).toBeTruthy();
+  });
+
   it("lets the add row of the delegation dialog wrap so it fits a phone-width dialog", async () => {
     await openCalendars();
     const [, workDelegation] = screen.getAllByTitle("users.calendars.invitees.title");
@@ -228,6 +238,13 @@ describe("calendar delegation: stage an invitee", () => {
     fireEvent.click(stageButton());
 
     await waitFor(() => expect(screen.getByText(BOB)).toBeTruthy());
+  });
+
+  it("names the remove button of a staged invitee after the invitee", async () => {
+    await typeInvitee(BOB, "exists");
+    fireEvent.click(stageButton());
+
+    expect(await screen.findByRole("button", { name: `users.calendars.invitees.removeInvitee ${BOB}` })).toBeTruthy();
   });
 });
 

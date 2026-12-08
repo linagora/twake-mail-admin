@@ -49,14 +49,15 @@ export default function UsersWithSpecificQuotas({ formatCount, formatSize }: Use
         <div className="p-4 bg-gray-50 rounded-2 space-y-3">
           <div className="space-y-1">
             {paginated.map((u, i) => (
-              <div key={u.user} className="flex justify-between items-center py-1 text-sm">
-                <span>
+              // On a narrow screen the limits wrap under the address instead of squeezing it
+              <div key={u.user} className="flex flex-wrap justify-between items-center gap-x-4 py-1 text-sm">
+                <span className="min-w-0">
                   <span className="text-gray-500 mr-2">{offset + i + 1}/</span>
                   <UserLink address={u.user} known />
                 </span>
-                <span>
-                  <span className="mr-4">{t("common.count")} <strong>{formatCount(u.countLimit)}</strong></span>
-                  {t("common.size")} <strong>{formatSize(u.storageLimit)}</strong>
+                <span className="ml-auto flex flex-wrap justify-end gap-x-4">
+                  <span>{t("common.count")} <strong>{formatCount(u.countLimit)}</strong></span>
+                  <span>{t("common.size")} <strong>{formatSize(u.storageLimit)}</strong></span>
                 </span>
               </div>
             ))}

@@ -183,6 +183,22 @@ describe("address book dialogs: field labels", () => {
     expect(screen.getByRole("button", { name: "users.addressBooks.invitees.add" })).toBeTruthy();
   });
 
+  it("names the remove button of each sharee after the sharee, undo included", async () => {
+    await openSection();
+    fireEvent.click(screen.getByTitle("users.addressBooks.invitees.title"));
+
+    fireEvent.click(screen.getByRole("button", { name: "users.addressBooks.invitees.removeInvitee alice@example.com" }));
+
+    expect(screen.getByRole("button", { name: "users.addressBooks.invitees.undoRemoveInvitee alice@example.com" })).toBeTruthy();
+  });
+
+  it("names the remove button of a staged sharee after the sharee", async () => {
+    await typeSharee(BOB, "exists");
+    fireEvent.click(stageButton());
+
+    expect(await screen.findByRole("button", { name: `users.addressBooks.invitees.removeInvitee ${BOB}` })).toBeTruthy();
+  });
+
   it("lets the add row of the sharing dialog wrap so it fits a phone-width dialog", async () => {
     await openSection();
     fireEvent.click(screen.getByTitle("users.addressBooks.invitees.title"));

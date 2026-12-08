@@ -778,6 +778,9 @@ function InviteesModal({
                     onClick={() => toggleRemoval(href)}
                     className="p-1.5 rounded-md hover:bg-gray-200 transition"
                     title={removed ? t("users.addressBooks.invitees.undoRemove") : t("users.addressBooks.invitees.remove")}
+                    aria-label={removed
+                      ? t("users.addressBooks.invitees.undoRemoveInvitee", { email: sharee.email })
+                      : t("users.addressBooks.invitees.removeInvitee", { email: sharee.email })}
                   >
                     {removed
                       ? <Plus className="w-3.5 h-3.5 text-gray-500" />
@@ -796,6 +799,7 @@ function InviteesModal({
                   onClick={() => setAdditions((prev) => prev.filter((_, i) => i !== index))}
                   className="p-1.5 rounded-md hover:bg-gray-200 transition"
                   title={t("users.addressBooks.invitees.remove")}
+                  aria-label={t("users.addressBooks.invitees.removeInvitee", { email: addition.email })}
                 >
                   <Minus className="w-3.5 h-3.5 text-red-600" />
                 </button>
