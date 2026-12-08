@@ -1052,6 +1052,20 @@
       "errorSearch": "Erreur lors de la recherche des messages supprimés",
       "hasAttachment": "Avec pièce jointe",
       "originMailboxes": "Boîtes d’origine",
+      "view": "Afficher le message « {{item}} »",
+      "download": "Télécharger le message « {{item}} » (.eml)",
+      "messageGone": "Ce message n'est plus dans le coffre de l'utilisateur",
+      "errorReading": "Erreur lors de la lecture du message supprimé",
+      "readUnavailable": "L'affichage et le téléchargement d'un message supprimé ne sont pas disponibles sur ce serveur.",
+      "viewer": {
+        "title": "Message supprimé : {{item}}",
+        "from": "De",
+        "to": "À",
+        "subject": "Objet",
+        "date": "Date",
+        "source": "Source MIME",
+        "download": "Télécharger (.eml)"
+      },
       "criteria": {
         "description": "Définissez des critères pour filtrer les messages supprimés à restaurer.",
         "fieldPlaceholder": "Champ",

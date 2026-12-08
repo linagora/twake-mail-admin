@@ -309,7 +309,20 @@ export const searchDeletedMessages = async (
   );
 };
 
-export const getUserRateLimits = async (username: string): Promise<RateLimits> => {
+/**
+ * The raw MIME content of one message of a user's Deleted Message Vault.
+ *
+ * API: `GET /deletedMessages/users/{user}/messages/{messageId}`, answering `message/rfc822`.
+ * Read as a Blob so that it can be shown as text or saved as an `.eml` file unchanged.
+ */
+export const getDeletedMessageContent = async (username: string, messageId: string): Promise<Blob> => {
+  return apiClient.get(
+    `/deletedMessages/users/${encodeURIComponent(username)}/messages/${encodeURIComponent(messageId)}`,
+    { headers: { Accept: "message/rfc822" }, responseType: "blob" }
+  );
+};
+
+export const getUserRateLimits =async (username: string): Promise<RateLimits> => {
   return apiClient.get(`/users/${encodeURIComponent(username)}/ratelimits`);
 };
 

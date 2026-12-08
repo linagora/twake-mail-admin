@@ -1052,6 +1052,20 @@
       "errorSearch": "Errore durante la ricerca dei messaggi eliminati",
       "hasAttachment": "Con allegato",
       "originMailboxes": "Caselle di origine",
+      "view": "Visualizza il messaggio \"{{item}}\"",
+      "download": "Scarica il messaggio \"{{item}}\" (.eml)",
+      "messageGone": "Questo messaggio non è più nel vault dell'utente",
+      "errorReading": "Errore durante la lettura del messaggio eliminato",
+      "readUnavailable": "La visualizzazione e il download di un messaggio eliminato non sono disponibili su questo server.",
+      "viewer": {
+        "title": "Messaggio eliminato: {{item}}",
+        "from": "Da",
+        "to": "A",
+        "subject": "Oggetto",
+        "date": "Data",
+        "source": "Sorgente MIME",
+        "download": "Scarica (.eml)"
+      },
       "criteria": {
         "description": "Definisci i criteri a cui devono corrispondere i messaggi eliminati da ripristinare.",
         "fieldPlaceholder": "Campo",

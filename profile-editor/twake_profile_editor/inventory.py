@@ -1339,6 +1339,17 @@ USERS = page(
                         )
                     ],
                 ),
+                action(
+                    "read",
+                    "View and download a deleted message",
+                    "Afficher et télécharger un message supprimé",
+                    endpoints=[
+                        may(
+                            "GET",
+                            "/deletedMessages/users/{username}/messages/{messageId}",
+                        )
+                    ],
+                ),
             ],
         ),
         section(

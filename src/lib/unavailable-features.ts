@@ -6,7 +6,7 @@ import { apiClient } from "./apiClient";
  * Remembered for the browser session, for the WebAdmin it was found on: a reload on another
  * base URL forgets it.
  */
-export type OptionalFeature = "messageSearch" | "signatureTemplates" | "dkim";
+export type OptionalFeature = "messageSearch" | "signatureTemplates" | "dkim" | "deletedMessageContent";
 
 const storageKey = (feature: OptionalFeature) => `twake-admin.${feature}Unavailable`;
 

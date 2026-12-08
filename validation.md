@@ -543,6 +543,7 @@ that tenant's mail to a user of the domain.
 |---------|------|---------|----------|
 | "Search deleted messages" button | POST | `/deletedMessages/users/{username}/messages` | MAY (do not show the button if missing) |
 | "Restore messages" button | POST | `/deletedMessages/users/{username}?action=restore` | MAY (do not show the button if missing) |
+| "View message" and "Download message (.eml)" row buttons | GET | `/deletedMessages/users/{username}/messages/{messageId}` | MAY (do not show the buttons if missing) |
 
 Same than for team mailbox: if both are missing do not display the section...
 

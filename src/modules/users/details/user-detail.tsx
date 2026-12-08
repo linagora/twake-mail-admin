@@ -21,7 +21,7 @@ import { UserMappingsRevisionContext, useUserMappingsRevisionState } from "./use
 import { UserQuotaRevisionContext, useUserQuotaRevisionState } from "./user-quota-revision";
 import RateLimitsSection from "@/components/custom/rate-limits-section";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
-import { getUserRateLimits, updateUserRateLimits, searchDeletedMessages, restoreDeletedMessages } from "../api-client";
+import { getUserRateLimits, updateUserRateLimits, searchDeletedMessages, restoreDeletedMessages, getDeletedMessageContent } from "../api-client";
 import { appConfig } from "@/lib/config";
 import Header from "@/components/custom/header";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
@@ -35,6 +35,7 @@ export default function UserDetail() {
   const canUpdateRateLimits = useIsAllowed("PUT", "/users/{username}/ratelimits");
   const canSearchDeleted = useIsAllowed("POST", "/deletedMessages/users/{username}/messages");
   const canRestoreDeleted = useIsAllowed("POST", "/deletedMessages/users/{username}");
+  const canReadDeleted = useIsAllowed("GET", "/deletedMessages/users/{username}/messages/{messageId}");
 
   const breadcrumbs = useBreadcrumbs();
   const mappingsRevision = useUserMappingsRevisionState();
@@ -93,6 +94,8 @@ export default function UserDetail() {
           onRestore={(body) => restoreDeletedMessages(username!, body)}
           canSearch={canSearchDeleted}
           canRestore={canRestoreDeleted}
+          onReadMessage={(messageId) => getDeletedMessageContent(username!, messageId)}
+          canRead={canReadDeleted}
         />
       )}
       <UserTasks username={username!} />

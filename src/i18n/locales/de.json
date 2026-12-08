@@ -1052,6 +1052,20 @@
       "errorSearch": "Fehler beim Suchen gelöschter Nachrichten",
       "hasAttachment": "Mit Anhang",
       "originMailboxes": "Ursprungspostfächer",
+      "view": "Nachricht „{{item}}“ anzeigen",
+      "download": "Nachricht „{{item}}“ herunterladen (.eml)",
+      "messageGone": "Diese Nachricht ist nicht mehr im Tresor des Benutzers",
+      "errorReading": "Fehler beim Lesen der gelöschten Nachricht",
+      "readUnavailable": "Das Anzeigen und Herunterladen gelöschter Nachrichten ist auf diesem Server nicht verfügbar.",
+      "viewer": {
+        "title": "Gelöschte Nachricht: {{item}}",
+        "from": "Von",
+        "to": "An",
+        "subject": "Betreff",
+        "date": "Datum",
+        "source": "MIME-Quelltext",
+        "download": "Herunterladen (.eml)"
+      },
       "criteria": {
         "description": "Legen Sie Kriterien fest, nach denen gelöschte Nachrichten zur Wiederherstellung ausgewählt werden.",
         "fieldPlaceholder": "Feld",

@@ -1052,6 +1052,20 @@
       "errorSearch": "Error searching deleted messages",
       "hasAttachment": "Has attachment",
       "originMailboxes": "Origin mailboxes",
+      "view": "View message \"{{item}}\"",
+      "download": "Download message \"{{item}}\" (.eml)",
+      "messageGone": "This message is no longer in the user's vault",
+      "errorReading": "Error reading the deleted message",
+      "readUnavailable": "Viewing and downloading a deleted message are not available on this server.",
+      "viewer": {
+        "title": "Deleted message: {{item}}",
+        "from": "From",
+        "to": "To",
+        "subject": "Subject",
+        "date": "Date",
+        "source": "MIME source",
+        "download": "Download (.eml)"
+      },
       "criteria": {
         "description": "Define criteria to match deleted messages for restoration.",
         "fieldPlaceholder": "Field",

@@ -1,5 +1,5 @@
 import { ReactNode, useState } from "react";
-import { Loader2, Search, RotateCcw } from "lucide-react";
+import { Download, Eye, Loader2, Search, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import RestoreCriteriaBuilder from "../components/restore-criteria-builder";
@@ -14,6 +14,9 @@ import { formatByteSize } from "@/i18n/format-size";
 import { SectionToggle, useSectionOpen } from "@/components/custom/collapsible-section";
 import { PaginationControls } from "@/components/custom/pagination-controls";
 import { taskTypeLabel } from "@/modules/tasks/task-summary";
+import { markFeatureUnavailable, useFeatureUnavailable } from "@/lib/unavailable-features";
+import DeletedMessageViewer, { ViewedMessage } from "./deleted-message-viewer";
+import { deletedMessageLabel, isMessageGone, isReadUnsupported, saveAsEml } from "./deleted-message-content";
 
 const PAGE_SIZE = 10;
 
@@ -24,6 +27,9 @@ interface Props {
   onRestore?: (body: RestoreDeletedMessagesRequest) => Promise<RunTaskResponse>;
   canSearch?: boolean;
   canRestore?: boolean;
+  // Without it the content of a deleted message can neither be viewed nor downloaded
+  onReadMessage?: (messageId: string) => Promise<Blob>;
+  canRead?: boolean;
   // Shown first in the open section, e.g. an action of its own
   intro?: ReactNode;
   // Replaces the description of the criteria, when they do not drive a restore
@@ -44,6 +50,8 @@ export default function UserDeletedMessageVault({
   onRestore,
   canSearch = true,
   canRestore: restoreAllowed = true,
+  onReadMessage,
+  canRead: readAllowed = true,
   intro,
   criteriaDescription,
 }: Props) {
@@ -61,7 +69,13 @@ export default function UserDeletedMessageVault({
   const [searchedRequest, setSearchedRequest] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [restoringId, setRestoringId] = useState<string | null>(null);
+  const [readingId, setReadingId] = useState<string | null>(null);
+  const [viewed, setViewed] = useState<ViewedMessage | null>(null);
   const canRestore = restoreAllowed && !!onRestore;
+  const readUnavailable = useFeatureUnavailable("deletedMessageContent");
+  const readGranted = readAllowed && !!onReadMessage;
+  const canRead = readGranted && !readUnavailable;
+  const hasActions = canRestore || canRead;
 
   const buildRequest = (): RestoreDeletedMessagesRequest => ({
     combinator: "and",
@@ -146,6 +160,38 @@ export default function UserDeletedMessageVault({
     }
   };
 
+  // The message is gone from the vault: the list is read again, or the row dropped when that fails
+  const refreshAfterGone = async (gone: DeletedMessage) => {
+    const refreshed = await onSearch(JSON.parse(searchedRequest!))
+      .catch(() => (results ?? []).filter((msg) => msg.messageId !== gone.messageId));
+    setResults(refreshed);
+    setPage((current) => Math.min(current, Math.ceil(refreshed.length / PAGE_SIZE) || 1));
+  };
+
+  const readMessage = async (msg: DeletedMessage, handleContent: (content: Blob) => Promise<void> | void) => {
+    setReadingId(msg.messageId);
+    try {
+      await handleContent(await onReadMessage!(msg.messageId));
+    } catch (err) {
+      if (isReadUnsupported(err)) {
+        markFeatureUnavailable("deletedMessageContent");
+      } else if (isMessageGone(err)) {
+        toast({ title: t("users.deletedVault.messageGone") });
+        await refreshAfterGone(msg);
+      } else {
+        toast({ title: t("users.deletedVault.errorReading"), description: <ErrorDisplayer error={err} /> });
+      }
+    } finally {
+      setReadingId(null);
+    }
+  };
+
+  const handleView = (msg: DeletedMessage) =>
+    readMessage(msg, async (content) => setViewed({ message: msg, content, text: await content.text() }));
+
+  const handleDownload = (msg: DeletedMessage) =>
+    readMessage(msg, (content) => saveAsEml(content, msg.messageId));
+
   const totalPages = results ? Math.ceil(results.length / PAGE_SIZE) || 1 : 1;
   const pageItems = results
     ? results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
@@ -200,6 +246,10 @@ export default function UserDeletedMessageVault({
             </>
           )}
 
+          {readGranted && readUnavailable && results !== null && (
+            <p role="status" className="text-sm text-muted-foreground">{t("users.deletedVault.readUnavailable")}</p>
+          )}
+
           {results !== null && (
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground">
@@ -220,7 +270,7 @@ export default function UserDeletedMessageVault({
                       <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">{t("users.deletedVault.attachment")}</th>
                       <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">{t("users.deletedVault.size")}</th>
                       <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">{t("users.deletedVault.messageId")}</th>
-                      {canRestore && (
+                      {hasActions && (
                         <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground w-10">{t("users.deletedVault.actions")}</th>
                       )}
                     </tr>
@@ -228,16 +278,18 @@ export default function UserDeletedMessageVault({
                   <tbody>
                     {pageItems.length === 0 ? (
                       <tr>
-                        <td colSpan={canRestore ? 10 : 9} className="px-3 py-4 text-center text-muted-foreground">
+                        <td colSpan={hasActions ? 10 : 9} className="px-3 py-4 text-center text-muted-foreground">
                           {t("users.deletedVault.empty")}
                         </td>
                       </tr>
                     ) : (
                       pageItems.map((msg, i) => {
                         const rowNum = (page - 1) * PAGE_SIZE + i + 1;
-                        const restoreOneLabel = t("users.deletedVault.restoreOne", {
-                          item: msg.subject || msg.messageId,
-                        });
+                        const item = deletedMessageLabel(msg);
+                        const restoreOneLabel = t("users.deletedVault.restoreOne", { item });
+                        const viewLabel = t("users.deletedVault.view", { item });
+                        const downloadLabel = t("users.deletedVault.download", { item });
+                        const reading = readingId === msg.messageId;
                         return (
                           <tr key={msg.messageId} className="border-b last:border-0 hover:bg-gray-50">
                             <td className="px-3 py-2 text-muted-foreground text-xs">{rowNum}</td>
@@ -257,23 +309,53 @@ export default function UserDeletedMessageVault({
                             <td className="px-3 py-2 font-mono text-xs text-muted-foreground whitespace-nowrap">
                               {msg.messageId}
                             </td>
-                            {canRestore && (
+                            {hasActions && (
                               <td className="px-3 py-2">
-                                <Button
-                                  variant="outline"
-                                  size="icon"
-                                  className="rounded-sm text-green-700 border-green-600 hover:bg-green-50"
-                                  onClick={() => handleRestoreOne(msg)}
-                                  disabled={restoringId === msg.messageId || restoreLoading}
-                                  title={restoreOneLabel}
-                                  aria-label={restoreOneLabel}
-                                >
-                                  {restoringId === msg.messageId ? (
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                  ) : (
-                                    <RotateCcw className="w-4 h-4" />
+                                <div className="flex items-center gap-1">
+                                  {canRead && (
+                                    <>
+                                      <Button
+                                        variant="outline"
+                                        size="icon"
+                                        className="rounded-sm"
+                                        onClick={() => handleView(msg)}
+                                        disabled={reading}
+                                        title={viewLabel}
+                                        aria-label={viewLabel}
+                                      >
+                                        {reading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />}
+                                      </Button>
+                                      <Button
+                                        variant="outline"
+                                        size="icon"
+                                        className="rounded-sm"
+                                        onClick={() => handleDownload(msg)}
+                                        disabled={reading}
+                                        title={downloadLabel}
+                                        aria-label={downloadLabel}
+                                      >
+                                        <Download className="w-4 h-4" />
+                                      </Button>
+                                    </>
                                   )}
-                                </Button>
+                                  {canRestore && (
+                                    <Button
+                                      variant="outline"
+                                      size="icon"
+                                      className="rounded-sm text-green-700 border-green-600 hover:bg-green-50"
+                                      onClick={() => handleRestoreOne(msg)}
+                                      disabled={restoringId === msg.messageId || restoreLoading}
+                                      title={restoreOneLabel}
+                                      aria-label={restoreOneLabel}
+                                    >
+                                      {restoringId === msg.messageId ? (
+                                        <Loader2 className="w-4 h-4 animate-spin" />
+                                      ) : (
+                                        <RotateCcw className="w-4 h-4" />
+                                      )}
+                                    </Button>
+                                  )}
+                                </div>
                               </td>
                             )}
                           </tr>
@@ -300,6 +382,7 @@ export default function UserDeletedMessageVault({
           )}
         </div>
       )}
+      <DeletedMessageViewer viewed={viewed} onClose={() => setViewed(null)} />
     </div>
   );
 }

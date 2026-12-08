@@ -88,8 +88,17 @@ describe("user deleted message vault", () => {
     expect(rowButton.getAttribute("title")).toBe("users.deletedVault.restoreOne:Hello");
   });
 
-  it("names a row Restore button after the message ID when the message has no subject", async () => {
+  it("names a row Restore button after the sender when the message has no subject", async () => {
     renderVault([{ ...deletedMessage, subject: "" }]);
+
+    fireEvent.click(searchButton());
+
+    await waitFor(() => expect(screen.getByText(deletedMessage.messageId)).toBeTruthy());
+    expect(screen.getByRole("button", { name: "users.deletedVault.restoreOne:bob@example.com" })).toBeTruthy();
+  });
+
+  it("names a row Restore button after the message ID when the message has neither subject nor sender", async () => {
+    renderVault([{ ...deletedMessage, subject: "", sender: "" }]);
 
     fireEvent.click(searchButton());
 

@@ -1052,6 +1052,20 @@
       "errorSearch": "Error al buscar los mensajes eliminados",
       "hasAttachment": "Con archivo adjunto",
       "originMailboxes": "Buzones de origen",
+      "view": "Ver el mensaje \"{{item}}\"",
+      "download": "Descargar el mensaje \"{{item}}\" (.eml)",
+      "messageGone": "Este mensaje ya no está en la bóveda del usuario",
+      "errorReading": "Error al leer el mensaje eliminado",
+      "readUnavailable": "Ver y descargar un mensaje eliminado no está disponible en este servidor.",
+      "viewer": {
+        "title": "Mensaje eliminado: {{item}}",
+        "from": "De",
+        "to": "Para",
+        "subject": "Asunto",
+        "date": "Fecha",
+        "source": "Fuente MIME",
+        "download": "Descargar (.eml)"
+      },
       "criteria": {
         "description": "Defina los criterios que deben cumplir los mensajes eliminados para restaurarlos.",
         "fieldPlaceholder": "Campo",

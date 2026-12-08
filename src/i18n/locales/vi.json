@@ -1038,6 +1038,20 @@
       "errorSearch": "Lỗi khi tìm thư đã xóa",
       "hasAttachment": "Có tệp đính kèm",
       "originMailboxes": "Hộp thư gốc",
+      "view": "Xem thư \"{{item}}\"",
+      "download": "Tải xuống thư \"{{item}}\" (.eml)",
+      "messageGone": "Thư này không còn trong kho lưu trữ của người dùng",
+      "errorReading": "Lỗi khi đọc thư đã xóa",
+      "readUnavailable": "Máy chủ này không hỗ trợ xem và tải xuống thư đã xóa.",
+      "viewer": {
+        "title": "Thư đã xóa: {{item}}",
+        "from": "Từ",
+        "to": "Đến",
+        "subject": "Chủ đề",
+        "date": "Ngày",
+        "source": "Mã nguồn MIME",
+        "download": "Tải xuống (.eml)"
+      },
       "criteria": {
         "description": "Xác định tiêu chí để khớp các thư đã xóa cần khôi phục.",
         "fieldPlaceholder": "Trường",
