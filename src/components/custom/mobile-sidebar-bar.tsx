@@ -15,12 +15,14 @@ export function MobileSidebarBar() {
 }
 
 // The mobile sheet overlays the page: once an entry is chosen, close it so
-// the destination page is visible.
+// the destination page is visible. Keyed on the location key rather than the
+// pathname: tapping the entry of the current page navigates to the same path
+// (a replace, with a fresh key) and must close the sheet too.
 function useCloseMobileSidebarOnNavigation() {
-  const { pathname } = useLocation();
+  const { key } = useLocation();
   const { setOpenMobile } = useSidebar();
 
   useEffect(() => {
     setOpenMobile(false);
-  }, [pathname, setOpenMobile]);
+  }, [key, setOpenMobile]);
 }

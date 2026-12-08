@@ -254,3 +254,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Rene Cordier; reading the directories from `playwright install --dry-run` and limiting the copy to Linux chosen by agent, to be confirmed by Rene Cordier.
 - Why: Playwright downloads Chrome for Testing from Google Cloud Storage, which answers 403 "not available in your location" to the IP of the CI agents, failing the End to end tests stage.
 - Scope: `e2e/pre-build.sh`, CI and local Linux runs.
+
+## 2026-12-08, [UX] Tapping any entry of the mobile navigation sheet closes it, the current page's included
+
+- Decision: below the `md` breakpoint, the navigation sheet closes on every navigation, including a tap on the entry of the page already shown (a same-path navigation): the sheet close is keyed on the location key, not the pathname.
+- Decided by: chibenwa, [issue #883](https://github.com/linagora/twake-mail-admin/issues/883); keying on the location key rather than an `onClick` on each entry chosen by agent, to be confirmed by chibenwa.
+- Why: a tap on an entry means "show me this page"; leaving the sheet over the page forced the operator to close it by hand.
+- Scope: mobile, every layout rendering `MobileSidebarBar` (global, domain admin, calendar domain admin).

@@ -25,6 +25,7 @@ function renderLayout() {
       <SidebarProvider>
         <Sidebar>
           <Link to="/domains">Domains</Link>
+          <Link to="/users">Users</Link>
         </Sidebar>
         <MobileSidebarBar />
       </SidebarProvider>
@@ -61,6 +62,15 @@ describe("mobile sidebar bar", () => {
     openSidebar();
 
     fireEvent.click(screen.getByText("Domains"));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("closes the mobile sidebar when the entry of the current page is chosen", () => {
+    renderLayout();
+    openSidebar();
+
+    fireEvent.click(screen.getByText("Users"));
 
     expect(screen.queryByRole("dialog")).toBeNull();
   });
