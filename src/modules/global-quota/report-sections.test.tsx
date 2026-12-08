@@ -52,6 +52,23 @@ describe("users with specific quotas", () => {
     expect(screen.getByRole("button", { expanded: true }).closest(".bg-gray-50")).toBeNull();
   });
 
+  // On a phone the limits wrap under the address rather than squeezing it mid-word (#882).
+  it("lets the limits wrap under the address, spaced from it", async () => {
+    api.getUsersWithSpecificQuotas.mockResolvedValue([{ user: "bob@domain.tld", storageLimit: 42, countLimit: 7 }]);
+    renderSection();
+
+    fireEvent.click(screen.getByRole("button", { name: "globalQuota.usersSpecific" }));
+
+    const row = (await screen.findByText("bob@domain.tld")).closest(".py-1");
+    expect(row?.className).toContain("flex-wrap");
+    expect(row?.className).toContain("gap-x-4");
+    const count = screen.getByText("7").parentElement;
+    const size = screen.getByText("42").parentElement;
+    expect(count).not.toBe(size);
+    expect(count?.parentElement).toBe(size?.parentElement);
+    expect(count?.parentElement?.className).toContain("flex-wrap");
+  });
+
   it("shows the failure instead of the list", async () => {
     api.getUsersWithSpecificQuotas.mockRejectedValue(new Error("boom"));
     renderSection();
