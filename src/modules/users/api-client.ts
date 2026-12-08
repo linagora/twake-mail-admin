@@ -4,6 +4,7 @@ import { GetUsersResponseType, GetUserMailboxesResponseType, UserQuota, GetUserA
 import { RateLimits } from "@/components/custom/rate-limits";
 import { CollectionCount } from "@/components/custom/dav-collection-actions";
 import { GetUserChannelsResponseType } from "@/modules/network-channels/types";
+import { DelegatedUser, DelegatedUserEntry, SendMode, toDelegatedUsers } from "./details/delegated-users";
 
 export interface GetUsersParams {
   limit?: number;
@@ -241,12 +242,18 @@ export const getAllowedFromHeaders = async (username: string): Promise<string[]>
   return apiClient.get(`/users/${encodeURIComponent(username)}/allowedFromHeaders`);
 };
 
-export const getDelegatedUsers = async (username: string): Promise<string[]> => {
-  return apiClient.get(`/users/${encodeURIComponent(username)}/authorizedUsers`);
+export const getDelegatedUsers = async (username: string): Promise<DelegatedUser[]> => {
+  const entries: DelegatedUserEntry[] = await apiClient.get(`/users/${encodeURIComponent(username)}/authorizedUsers?details=true`);
+  return toDelegatedUsers(entries);
 };
 
-export const addDelegatedUser = async (username: string, delegated: string): Promise<void> => {
-  await apiClient.put(`/users/${encodeURIComponent(username)}/authorizedUsers/${encodeURIComponent(delegated)}`);
+/**
+ * Adds a delegated user, or changes how an already delegated one sends. Without a mode, a new
+ * delegated user sends as the base user and an existing one keeps their mode.
+ */
+export const addDelegatedUser = async (username: string, delegated: string, sendMode?: SendMode): Promise<void> => {
+  const query = sendMode ? `?sendAs=${sendMode === "sendAs"}` : "";
+  await apiClient.put(`/users/${encodeURIComponent(username)}/authorizedUsers/${encodeURIComponent(delegated)}${query}`);
 };
 
 export const removeDelegatedUser = async (username: string, delegated: string): Promise<void> => {
