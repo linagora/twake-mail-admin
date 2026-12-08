@@ -1,4 +1,5 @@
 import { useState } from "react";
+import axios from "axios";
 import { Contact } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
@@ -32,6 +33,13 @@ const exportContacts = (domain: string, addressBookId: string): Promise<Blob> =>
 
 const importContacts = (domain: string, addressBookId: string, vcards: string): Promise<RunTaskResponse> =>
   importDomainAddressBook(domain, addressBookId as DomainAddressBookId, vcards);
+
+// The server creates a missing "dab" on import: a 404 can only mean the domain is unknown.
+const importErrorTitleKey = (err: unknown): string | undefined =>
+  axios.isAxiosError(err) && err.response?.status === 404 ? "domains.addressBookCounts.errorImportUnknownDomain" : undefined;
+
+// A vCard file holding no contact: the server would refuse it and create nothing.
+const holdsNoContact = (vcards: string): boolean => !/^BEGIN:VCARD/im.test(vcards);
 
 interface AddressBookPermissions {
   count: boolean;
@@ -98,6 +106,13 @@ function AddressBookRow({
             title={t("domains.addressBookCounts.importTitle")}
             taskType="domain-addressbook-import"
             errorTitle={t("domains.addressBookCounts.errorImport")}
+            errorTitleFor={(err) => {
+              const key = importErrorTitleKey(err);
+              return key && t(key);
+            }}
+            isEmpty={holdsNoContact}
+            emptyTitle={t("domains.addressBookCounts.errorImportEmpty")}
+            // Once over, the counter is read again: it shows a "dab" the import just created.
             onImported={refreshCount}
             label={t("domains.addressBookCounts.actions.import")}
           />

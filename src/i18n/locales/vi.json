@@ -690,7 +690,7 @@
       "dab": "Sổ địa chỉ chung của miền",
       "domainMembers": "Thành viên tên miền",
       "hints": {
-        "dab": "Liên hệ được chia sẻ với mọi người dùng của miền, do quản trị viên miền quản lý hoặc được nhập tại đây.",
+        "dab": "Liên hệ được chia sẻ với mọi người dùng của miền, do quản trị viên miền quản lý hoặc được nhập tại đây. Nếu chưa có, lần nhập đầu tiên sẽ tạo nó, người dùng của tên miền có thể đọc.",
         "domainMembers": "Mọi người dùng của miền, được điền bởi tác vụ “{{task}}”. Người dùng của miền chỉ đọc được sổ khi chế độ tìm người dùng là Bật."
       },
       "actions": {
@@ -704,6 +704,8 @@
       "errorExport": "Lỗi khi xuất sổ địa chỉ",
       "importTitle": "Nhập liên hệ (vCard)",
       "errorImport": "Lỗi khi nhập liên hệ",
+      "errorImportUnknownDomain": "Tên miền không tồn tại",
+      "errorImportEmpty": "Tệp không chứa liên hệ nào để nhập",
       "clear": {
         "title": "Xóa danh bạ",
         "warning": "Thao tác này xóa vĩnh viễn các liên hệ của sổ địa chỉ. Không thể hoàn tác.",

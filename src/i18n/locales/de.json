@@ -696,7 +696,7 @@
       "dab": "Gemeinsames Adressbuch der Domain",
       "domainMembers": "Domain-Mitglieder",
       "hints": {
-        "dab": "Kontakte, die mit allen Benutzern der Domain geteilt werden, von den Domain-Admins gepflegt oder hier importiert.",
+        "dab": "Kontakte, die mit allen Benutzern der Domain geteilt werden, von den Domain-Admins gepflegt oder hier importiert. Fehlt es, wird es beim ersten Import angelegt und ist für die Benutzer der Domain lesbar.",
         "domainMembers": "Alle Benutzer der Domain, befüllt durch die Aufgabe „{{task}}“. Die Benutzer der Domain können es nur lesen, wenn ihr Benutzersuchmodus Aktiviert ist."
       },
       "actions": {
@@ -710,6 +710,8 @@
       "errorExport": "Fehler beim Exportieren des Adressbuchs",
       "importTitle": "Kontakte importieren (vCard)",
       "errorImport": "Fehler beim Importieren der Kontakte",
+      "errorImportUnknownDomain": "Die Domain existiert nicht",
+      "errorImportEmpty": "Die Datei enthält keinen Kontakt zum Importieren",
       "clear": {
         "title": "Kontakte leeren",
         "warning": "Dadurch werden die Kontakte des Adressbuchs endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",

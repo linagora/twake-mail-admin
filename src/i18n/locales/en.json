@@ -696,7 +696,7 @@
       "dab": "Shared domain address book",
       "domainMembers": "Domain members",
       "hints": {
-        "dab": "Contacts shared with every user of the domain, managed by the domain admins or imported here.",
+        "dab": "Contacts shared with every user of the domain, managed by the domain admins or imported here. Created by the first import if missing, readable by the users of the domain.",
         "domainMembers": "Every user of the domain, filled by the “{{task}}” task. The users of the domain can read it only when its user search mode is Enabled."
       },
       "actions": {
@@ -710,6 +710,8 @@
       "errorExport": "Error exporting address book",
       "importTitle": "Import contacts (vCard)",
       "errorImport": "Error importing contacts",
+      "errorImportUnknownDomain": "Domain does not exist",
+      "errorImportEmpty": "The file holds no contact to import",
       "clear": {
         "title": "Clear contacts",
         "warning": "This permanently deletes the contacts of the address book. This cannot be undone.",

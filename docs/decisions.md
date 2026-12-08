@@ -267,3 +267,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #884](https://github.com/linagora/twake-mail-admin/issues/884).
 - Why: every row's button was named just "Remove" (by its `title` only, never shown on a touch screen), so a screen reader user could not tell which invitee a button removes; the team calendar Members dialog already names them.
 - Scope: desktop and mobile, user page, Calendars and Address books sections.
+
+## 2026-12-08, [UX] Contacts can be imported into a domain without a `dab` address book, which the import creates
+
+- Decision: in the calendar domain "Domain contacts" section (and the DOMAIN mode page), "Import" on the Shared domain address book (`dab`) stays offered whether or not the domain has one; its hint adds, in every locale, that a missing book is created by the first import, readable by the users of the domain. Once the import task is over the row reads its contact counter again, so a `dab` the import created shows its count without reloading. A file holding no `BEGIN:VCARD` is refused with "The file holds no contact to import" and sends no request. A 404 from the import is titled "Domain does not exist" (key `errorImportUnknownDomain`) with the server message as details; other failures keep "Error importing contacts".
+- Decided by: chibenwa, [issue #891](https://github.com/linagora/twake-mail-admin/issues/891), following twake-calendar-side-service [4b69326](https://github.com/linagora/twake-calendar-side-service/commit/4b69326fac6dc12e2c87de2e90c22f60ec3c2e38).
+- Why: neither Sabre nor the side service creates `dab` with the domain; the import now creates it, so its 404 can only mean an unknown domain, and an empty import still answers 400 and creates nothing.
+- Scope: desktop and mobile, domain page and domain admin "Domain contacts" section.

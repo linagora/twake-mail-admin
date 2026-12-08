@@ -696,7 +696,7 @@
       "dab": "Rubrica condivisa del dominio",
       "domainMembers": "Membri del dominio",
       "hints": {
-        "dab": "Contatti condivisi con tutti gli utenti del dominio, gestiti dagli amministratori del dominio o importati qui.",
+        "dab": "Contatti condivisi con tutti gli utenti del dominio, gestiti dagli amministratori del dominio o importati qui. Se manca, viene creato dalla prima importazione, leggibile dagli utenti del dominio.",
         "domainMembers": "Tutti gli utenti del dominio, compilati dall'attività «{{task}}». Gli utenti del dominio possono leggerla solo se la sua modalità di ricerca utenti è Attivata."
       },
       "actions": {
@@ -710,6 +710,8 @@
       "errorExport": "Errore durante l'esportazione della rubrica",
       "importTitle": "Importa contatti (vCard)",
       "errorImport": "Errore durante l'importazione dei contatti",
+      "errorImportUnknownDomain": "Il dominio non esiste",
+      "errorImportEmpty": "Il file non contiene alcun contatto da importare",
       "clear": {
         "title": "Svuota i contatti",
         "warning": "Questa azione elimina definitivamente i contatti della rubrica. Non può essere annullata.",

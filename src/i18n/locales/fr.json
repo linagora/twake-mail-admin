@@ -696,7 +696,7 @@
       "dab": "Carnet d'adresses partagé du domaine",
       "domainMembers": "Membres du domaine",
       "hints": {
-        "dab": "Contacts partagés avec tous les utilisateurs du domaine, gérés par les administrateurs du domaine ou importés ici.",
+        "dab": "Contacts partagés avec tous les utilisateurs du domaine, gérés par les administrateurs du domaine ou importés ici. Créé par le premier import s'il n'existe pas, lisible par les utilisateurs du domaine.",
         "domainMembers": "Tous les utilisateurs du domaine, remplis par la tâche « {{task}} ». Les utilisateurs du domaine ne peuvent le lire que si son mode de recherche d'utilisateurs est Activé."
       },
       "actions": {
@@ -710,6 +710,8 @@
       "errorExport": "Erreur lors de l'export du carnet d'adresses",
       "importTitle": "Importer des contacts (vCard)",
       "errorImport": "Erreur lors de l'import des contacts",
+      "errorImportUnknownDomain": "Le domaine n'existe pas",
+      "errorImportEmpty": "Le fichier ne contient aucun contact à importer",
       "clear": {
         "title": "Vider les contacts",
         "warning": "Cette action supprime définitivement les contacts du carnet d'adresses. Elle est irréversible.",

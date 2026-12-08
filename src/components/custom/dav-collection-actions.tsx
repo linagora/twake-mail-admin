@@ -129,6 +129,9 @@ export function ImportCollectionButton({
   title,
   taskType,
   errorTitle,
+  errorTitleFor,
+  emptyTitle,
+  isEmpty,
   onImported,
   label,
 }: CollectionProps & {
@@ -142,6 +145,11 @@ export function ImportCollectionButton({
   // The WebAdmin type of the import task: its toast names it as the Tasks list does
   taskType: string;
   errorTitle: string;
+  // A title naming what a failure means for this collection, errorTitle otherwise
+  errorTitleFor?: (err: unknown) => string | undefined;
+  // A file holding nothing to import is refused with emptyTitle, without any request.
+  isEmpty?: (content: string) => boolean;
+  emptyTitle?: string;
   // Called once the import task is over, so the row can re-read its counter.
   onImported: () => void;
   // A short name shown next to the icon on wide screens
@@ -167,12 +175,17 @@ export function ImportCollectionButton({
     if (!file) return;
     setImporting(true);
     try {
-      const { taskId } = await importCollection(owner, collectionId, await file.text());
+      const content = await file.text();
+      if (isEmpty?.(content)) {
+        toast({ title: emptyTitle ?? errorTitle });
+        return;
+      }
+      const { taskId } = await importCollection(owner, collectionId, content);
       toastTaskCreated(taskId, undefined, taskTypeLabel(t, taskType));
       await waitForTask(taskId, domain, () => mounted.current);
       if (mounted.current) onImported();
     } catch (err) {
-      toast({ title: errorTitle, description: <ErrorDisplayer error={err} /> });
+      toast({ title: errorTitleFor?.(err) ?? errorTitle, description: <ErrorDisplayer error={err} /> });
     } finally {
       if (mounted.current) setImporting(false);
     }

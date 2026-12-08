@@ -16,8 +16,12 @@ vi.mock("@/lib/proxy-resolver-context", () => ({
   useIsAllowed: (verb: HttpVerb, pattern: string) => proxy.resolver!.isAllowed(verb as never, pattern),
 }));
 vi.mock("../api-client", () => api);
-vi.mock("@/modules/common-tasks/api-client", () => ({}));
+const ui = vi.hoisted(() => ({ toast: vi.fn(), taskCreatedToast: vi.fn(), getTaskDetail: vi.fn() }));
+vi.mock("@/modules/common-tasks/api-client", () => ({ getTaskDetail: ui.getTaskDetail }));
+vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: ui.toast }) }));
+vi.mock("@/hooks/use-task-created-toast", () => ({ useTaskCreatedToast: () => ui.taskCreatedToast }));
 
+import { AxiosError, AxiosHeaders } from "axios";
 import DomainAddressBookCounts from "./domain-address-book-counts";
 
 const ALL = [{ endpoint: "/domains/{domain}/addressbooks/*" }];
@@ -35,6 +39,9 @@ beforeEach(() => {
   api.importDomainAddressBook.mockReset();
   api.clearDomainAddressBook.mockReset();
   api.copyIntoDomainAddressBook.mockReset();
+  ui.toast.mockReset();
+  ui.taskCreatedToast.mockReset();
+  ui.getTaskDetail.mockReset();
 });
 
 afterEach(cleanup);
@@ -214,5 +221,78 @@ describe("domain address book contact counts", () => {
 
     expect(screen.getByText(problem)).not.toBeNull();
     expect((screen.getByRole("button", { name: "domains.addressBookCounts.copy.submit" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  describe("import into the domain address book", () => {
+    const VCARD = "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:1\r\nFN:Jane\r\nEND:VCARD\r\n";
+    const IMPORT_AND_COUNT = [
+      { endpoint: "/domains/{domain}/addressbooks/dab?action=import" },
+      { endpoint: "/domains/{domain}/addressbooks/dab/contactCount" },
+    ];
+
+    const pick = (content: string) => {
+      const input = document.querySelector("input[type=file]") as HTMLInputElement;
+      fireEvent.change(input, { target: { files: [new File([content], "contacts.vcf", { type: "text/vcard" })] } });
+    };
+
+    const notFound = () => new AxiosError("Not Found", "ERR_BAD_REQUEST", undefined, undefined, {
+      status: 404, statusText: "Not Found", headers: {}, config: { headers: new AxiosHeaders() },
+      data: { message: "Domain unknown.com does not exist" },
+    });
+
+    it("is offered while the domain has no dab, then shows the dab the import created", async () => {
+      // No "dab" yet: its counter cannot be read until the import creates it
+      api.getDomainAddressBookContactCount
+        .mockRejectedValueOnce(new Error("Address book does not exist"))
+        .mockResolvedValue({ count: 1 });
+      api.importDomainAddressBook.mockResolvedValue({ taskId: "6d3bb34e" });
+      ui.getTaskDetail.mockResolvedValue({ status: "completed" });
+      renderWith(IMPORT_AND_COUNT);
+      unfold();
+      await waitFor(() => expect(api.getDomainAddressBookContactCount).toHaveBeenCalledTimes(1));
+      expect(screen.queryByText("1")).toBeNull();
+
+      pick(VCARD);
+
+      await waitFor(() => expect(api.importDomainAddressBook).toHaveBeenCalledWith("linagora.com", "dab", VCARD));
+      expect(ui.taskCreatedToast).toHaveBeenCalledWith("6d3bb34e", undefined, expect.anything());
+      expect(await screen.findByText("1", undefined, { timeout: 4000 })).not.toBeNull();
+      expect(api.getDomainAddressBookContactCount).toHaveBeenCalledTimes(2);
+    });
+
+    it("refuses a file holding no contact without any request", async () => {
+      renderWith(IMPORT_AND_COUNT);
+      unfold();
+
+      pick("   \n");
+
+      await waitFor(() => expect(ui.toast).toHaveBeenCalledWith({ title: "domains.addressBookCounts.errorImportEmpty" }));
+      expect(api.importDomainAddressBook).not.toHaveBeenCalled();
+    });
+
+    it("reports a 404 as an unknown domain", async () => {
+      api.importDomainAddressBook.mockRejectedValue(notFound());
+      renderWith(IMPORT_AND_COUNT);
+      unfold();
+
+      pick(VCARD);
+
+      await waitFor(() => expect(ui.toast).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "domains.addressBookCounts.errorImportUnknownDomain" })
+      ));
+      expect(ui.taskCreatedToast).not.toHaveBeenCalled();
+    });
+
+    it("keeps the generic title for other failures", async () => {
+      api.importDomainAddressBook.mockRejectedValue(new Error("boom"));
+      renderWith(IMPORT_AND_COUNT);
+      unfold();
+
+      pick(VCARD);
+
+      await waitFor(() => expect(ui.toast).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "domains.addressBookCounts.errorImport" })
+      ));
+    });
   });
 });
