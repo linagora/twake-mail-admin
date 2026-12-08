@@ -1203,13 +1203,27 @@ USERS = page(
             "Delegated users tab",
             "Onglet Utilisateurs délégués",
             applications=MAIL,
-            endpoints=[must("GET", f"{_U}/authorizedUsers")],
+            endpoints=[
+                must("GET", f"{_U}/authorizedUsers?details=true", gates=(f"{_U}/authorizedUsers",))
+            ],
             children=[
                 action(
                     "add",
                     "Add a delegated user",
                     "Ajouter un utilisateur délégué",
                     endpoints=[may("PUT", f"{_U}/authorizedUsers/{{delegated}}")],
+                ),
+                action(
+                    "send-mode",
+                    "Choose whether a delegated user sends as the user or on behalf of them",
+                    "Choisir si un utilisateur délégué envoie en tant que l'utilisateur ou de sa part",
+                    endpoints=[
+                        may(
+                            "PUT",
+                            f"{_U}/authorizedUsers/{{delegated}}?sendAs={{sendAs}}",
+                            gates=(f"{_U}/authorizedUsers/{{authorizedUser}}",),
+                        )
+                    ],
                 ),
                 action(
                     "remove",

@@ -889,6 +889,21 @@
       "removeNamed": "Xóa người dùng được ủy quyền \"{{item}}\"",
       "selfDelegation": "Không thể ủy quyền người dùng cho chính họ",
       "alreadyDelegated": "{{delegatedUser}} đã là người dùng được ủy quyền của {{username}}",
+      "alreadyDelegatedSameMode": "{{delegatedUser}} đã là người dùng được ủy quyền của {{username}}, với chế độ gửi này",
+      "modeUpdate": "{{delegatedUser}} đã là người dùng được ủy quyền của {{username}}: Cập nhật sẽ thay đổi cách họ gửi",
+      "update": "Cập nhật",
+      "canSendAs": "Có thể gửi với tư cách {{username}}",
+      "canSendAsHint": "Nếu bỏ chọn, người dùng được ủy quyền chỉ gửi thay mặt {{username}}: máy chủ thêm họ vào tiêu đề Sender.",
+      "unknownUserOnBehalf": "Không thể giới hạn người dùng không xác định chỉ gửi thay mặt {{username}}",
+      "otherDomain": "Người dùng này thuộc miền khác: máy chủ sẽ từ chối trừ khi cho phép ủy quyền liên miền.",
+      "sendModeOf": "Chế độ gửi của \"{{item}}\"",
+      "sendModeUpdated": "Đã cập nhật chế độ gửi",
+      "errorUpdating": "Lỗi khi cập nhật chế độ gửi",
+      "removeLiftsRestriction": "Thao tác này cũng gỡ bỏ giới hạn chỉ gửi thay mặt {{username}} của họ.",
+      "sendModes": {
+        "sendAs": "Gửi với tư cách",
+        "onBehalf": "Gửi thay mặt"
+      },
       "unknownUserTitle": "Người dùng không xác định",
       "unknownUserConfirm": "\"{{delegatedUser}}\" không tồn tại và sẽ không thể đăng nhập. Vẫn thêm làm người dùng được ủy quyền?",
       "fieldLabel": "Người dùng được ủy quyền"

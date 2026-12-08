@@ -45,6 +45,7 @@ a task or action parameter.
 | `GET /tasks` | `GET /tasks?{query_params}` |
 | `GET /tasks/{id}/await` | `GET /tasks/{id}/await?timeout={timeout}` |
 | `GET /domains/{domain}/tasks/{id}/await` | `GET /domains/{domain}/tasks/{id}/await?timeout={timeout}` |
+| `GET /users/{username}/authorizedUsers` | `GET /users/{username}/authorizedUsers?details=true` |
 | `PATCH /registeredUsers` | `PATCH /registeredUsers?id={id}` |
 | `PATCH /domains/{domain}/registeredUsers` | `PATCH /domains/{domain}/registeredUsers?id={id}` |
 | `POST /addressbook/domain-members/{domain}` | `POST /addressbook/domain-members/{domain}?task=sync` |
@@ -64,6 +65,7 @@ a task or action parameter.
 | `POST /users/{username}/mails` | `POST /users/{username}/mails?limit={limit}&offset={offset}` |
 | `POST /users/{username}/rename/{newUser}` | `POST /users/{username}/rename/{newUsername}?action=rename` |
 | `PUT /mailRepositories/{encodedPath}` | `PUT /mailRepositories/{encodedPath}?protocol={protocol}` |
+| `PUT /users/{username}/authorizedUsers/{authorizedUser}` | `PUT /users/{username}/authorizedUsers/{delegated}?sendAs={sendAs}` |
 
 The gate patterns are also the reason a rule cannot simply be written against the
 documented call. They are kept in step by
@@ -500,8 +502,9 @@ that tenant's mail to a user of the domain.
 
 | Trigger | Verb | Pattern | MUST/MAY |
 |---------|------|---------|----------|
-| Tab load | GET | `/users/{username}/authorizedUsers` | MUST |
+| Tab load | GET | `/users/{username}/authorizedUsers?details=true` | MUST |
 | "Add delegated user" button | PUT | `/users/{username}/authorizedUsers/{delegated}` | MAY (do not show the button if missing) |
+| "Can send as" option of the add modal, "Send as / Send on behalf" select of a row | PUT | `/users/{username}/authorizedUsers/{delegated}?sendAs={sendAs}` | MAY (a read-only badge replaces the select if missing) |
 | "Remove delegated user" button | DELETE | `/users/{username}/authorizedUsers/{delegated}` | MAY (do not show the button if missing) |
 
 ### User detail — Channels tab *(APPLICATION:"MAIL")*
