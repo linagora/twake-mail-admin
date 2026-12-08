@@ -275,3 +275,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #890](https://github.com/linagora/twake-mail-admin/issues/890), following apache/james-project [60fc169](https://github.com/apache/james-project/commit/60fc169b968306ed9611c6c0af0f916b2deb8bca); a select rather than a switch per row, the "Update" offer in the add modal and treating an empty list as supporting the mode chosen by agent (PR for #890), to be confirmed by chibenwa.
 - Why: James now lets a delegator restrict a delegatee to sending on behalf; the admin must see and set it where delegations are managed.
 - Scope: desktop and mobile, user page, Delegated Users section (MAIL).
+
+## 2026-12-08, [UX] A team mailbox extra sender of another domain can always be removed
+
+- Decision: in a team mailbox's Extra Senders section, the remove button stays enabled for every listed sender, including one of another domain, whatever the cross-domain sharing setting; no warning is shown on removal. A failed removal toasts "Error removing extra sender" with the server message, and the console names no cause of its own (a 400 now means an invalid address, a system user or a team mailbox member; a 404 a missing team mailbox). Adding is unchanged: the other-domain warning of the add modal and the 400 shown in it stay.
+- Decided by: chibenwa, [issue #888](https://github.com/linagora/twake-mail-admin/issues/888), following tmail-backend [cf6d127](https://github.com/linagora/tmail-backend/commit/cf6d127f2cabdaaa38f7246c7b1b0379cb6487f2) where `DELETE /domains/{domain}/team-mailboxes/{mailbox}/extraSenders/{username}` answers 204 for a user of another domain even with cross-domain sharing disabled.
+- Why: an admin must be able to clean up senders added while cross-domain sharing was on, after turning it off.
+- Scope: desktop and mobile, mail domain page and domain admin pages, team mailbox Extra Senders section.

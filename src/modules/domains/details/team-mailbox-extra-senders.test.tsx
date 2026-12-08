@@ -157,6 +157,29 @@ describe("team mailbox extra senders: add a sender", () => {
 });
 
 describe("team mailbox extra senders: remove a sender", () => {
+  // Cross-domain sharing may have been disabled since: the server removes them anyway (204)
+  it("removes a sender of another domain, without any warning, and drops its row", async () => {
+    mocks.confirm.mockResolvedValue(true);
+    mocks.userStatus.mockReturnValue("idle");
+    mocks.api.getTeamMailboxExtraSenders
+      .mockResolvedValueOnce(["alice@other.org", "bob@example.com"])
+      .mockResolvedValue(["bob@example.com"]);
+    mocks.api.removeTeamMailboxExtraSender.mockResolvedValue(undefined);
+    render(<TeamMailboxExtraSenders domain="example.com" mailbox="sales" />);
+
+    const remove = await screen.findByRole("button", { name: 'domains.extraSenders.removeNamed {"item":"alice@other.org"}' });
+    expect((remove as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.queryByText(/otherDomain/)).toBeNull();
+    fireEvent.click(remove);
+
+    await waitFor(() =>
+      expect(mocks.api.removeTeamMailboxExtraSender).toHaveBeenCalledWith("example.com", "sales", "alice@other.org")
+    );
+    await waitFor(() => expect(screen.queryByText("alice@other.org")).toBeNull());
+    expect(screen.getByText("bob@example.com")).not.toBeNull();
+    expect(mocks.toast).toHaveBeenCalledWith({ title: "domains.extraSenders.removed" });
+  });
+
   it("toasts the reason of a 400 and keeps the row", async () => {
     mocks.confirm.mockResolvedValue(true);
     mocks.userStatus.mockReturnValue("idle");
@@ -172,6 +195,8 @@ describe("team mailbox extra senders: remove a sender", () => {
     render(description);
     expect(screen.getByText("bob@example.com is a team mailbox member")).not.toBeNull();
     expect(screen.getByText("bob@example.com")).not.toBeNull();
+    // Another domain is no longer a cause of a removal failure
+    expect(screen.queryByText(/another domain|otherDomain/i)).toBeNull();
   });
 
   it("names each remove button after the sender of its row, keeping the short tooltip", async () => {
