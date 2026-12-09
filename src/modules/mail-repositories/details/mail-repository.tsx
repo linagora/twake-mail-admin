@@ -82,6 +82,8 @@ export default function MailRepositoryDetail() {
   const breadcrumbs = useBreadcrumbs();
   const confirm = useConfirm();
   const canViewMail = useIsAllowed("GET", "/mailRepositories/{encodedPath}/mails/{mailKey}");
+  // A profile may grant the mail as JSON only: the proxy would then answer the download with JSON
+  const canDownloadMail = useIsAllowed("GET", "/mailRepositories/{encodedPath}/mails/{mailKey}", "message/rfc822");
   const canPatchMail = useIsAllowed("PATCH", "/mailRepositories/{encodedPath}/mails/{mailKey}");
   const canDeleteMail = useIsAllowed("DELETE", "/mailRepositories/{encodedPath}/mails/{mailKey}");
 
@@ -342,7 +344,7 @@ export default function MailRepositoryDetail() {
                       {t("common.viewJson")}
                     </Button>
                   )}
-                  {canViewMail && (
+                  {canDownloadMail && (
                     // Runs a download, goes nowhere: a button, named after its mail like the other actions
                     <button
                       type="button"

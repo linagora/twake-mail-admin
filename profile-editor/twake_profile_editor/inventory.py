@@ -44,6 +44,10 @@ class Discrepancy:
     decision: str
 
 
+#: The representations of a route serving several (see ``Endpoint.accept``).
+JSON = "application/json"
+RFC822 = "message/rfc822"
+
 DISCREPANCIES: tuple[Discrepancy, ...] = (
     Discrepancy(
         where="Mail repositories — Download mail",
@@ -52,8 +56,11 @@ DISCREPANCIES: tuple[Discrepancy, ...] = (
             "identical to the mail detail load once the header is ignored."
         ),
         decision=(
-            "Kept as its own action so the interview stays readable; the duplicate "
-            "rule is collapsed at emission time."
+            "Kept as its own action, asking for message/rfc822 while the detail "
+            "load asks for application/json. Both granted, one rule serves the "
+            "route; the download refused, the rule carries \"accept\": "
+            "\"application/json\" and the mail content read through "
+            "?additionalFields is denied (webadmin-proxy #80)."
         ),
     ),
 )
@@ -1838,17 +1845,30 @@ MAIL_REPOSITORIES = page(
                     "mail",
                     "Mail details",
                     "Détail d'un message",
-                    endpoints=[must("GET", f"{_MR}/mails/{{mailKey}}")],
+                    endpoints=[
+                        must("GET", f"{_MR}/mails/{{mailKey}}", accept=JSON),
+                        # The Extended view lists each mail with its size; refused, without
+                        may(
+                            "GET",
+                            f"{_MR}/mails/{{mailKey}}?additionalFields=messageSize",
+                            accept=JSON,
+                        ),
+                    ],
                     children=[
                         action(
                             "download",
                             "Download a mail",
                             "Télécharger un message",
                             note=(
-                                "Same endpoint as the detail load once the Accept "
-                                "header is ignored; see DISCREPANCIES."
+                                "The detail route asked for the raw mail; refused, the "
+                                "detail is granted as JSON only, without the headers, "
+                                "bodies and attributes of ?additionalFields. See "
+                                "DISCREPANCIES."
                             ),
-                            endpoints=[may("GET", f"{_MR}/mails/{{mailKey}}")],
+                            endpoints=[
+                                may("GET", f"{_MR}/mails/{{mailKey}}", accept=RFC822)
+                            ],
+                            withholds=[("GET", f"{_MR}/mails/{{mailKey}}?additionalFields")],
                         ),
                         action(
                             "reprocess",
@@ -2329,7 +2349,7 @@ UNSENT_MAILS = page(
     modes=GLOBAL,
     endpoints=[
         must("GET", "/unsentMails"),
-        must("GET", "/unsentMails/{id}"),
+        must("GET", "/unsentMails/{id}", accept=JSON),
     ],
     children=[
         action(
@@ -2363,7 +2383,7 @@ UNSENT_MAILS = page(
             "detail",
             "Mail details",
             "Détail d'un mail",
-            endpoints=[must("GET", "/unsentMails/{id}")],
+            endpoints=[must("GET", "/unsentMails/{id}", accept=JSON)],
             children=[
                 action(
                     "resend",
@@ -2388,10 +2408,12 @@ UNSENT_MAILS = page(
                     "Download a mail",
                     "Télécharger un mail",
                     note=(
-                        "Same endpoint as the detail load once the Accept "
-                        "header is ignored."
+                        "The detail route asked for the raw mail; refused, the "
+                        "detail is granted as JSON only. That JSON still carries "
+                        "the body of the mail: refusing the download hides the "
+                        "button, it does not withhold the content."
                     ),
-                    endpoints=[may("GET", "/unsentMails/{id}")],
+                    endpoints=[may("GET", "/unsentMails/{id}", accept=RFC822)],
                 ),
             ],
         ),

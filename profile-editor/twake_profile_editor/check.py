@@ -52,7 +52,9 @@ def _evaluate(node: Node, resolver: Resolver, *, parent_available: bool) -> Comp
     missing = [
         e
         for e in node.endpoints
-        if not all(resolver.is_allowed(verb, pattern) for verb, pattern in e.keys)
+        if not all(
+            resolver.is_allowed(verb, pattern, accept) for verb, pattern, accept in e.requests
+        )
     ]
     missing_must = [e for e in missing if e.requirement is Requirement.MUST]
     degraded = [e for e in missing if e.requirement is Requirement.MAY]

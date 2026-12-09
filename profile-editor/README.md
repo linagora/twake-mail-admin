@@ -197,6 +197,28 @@ actions are GLOBAL only, so a DOMAIN profile is never offered them; in GLOBAL mo
 the generator emits them before the include, where they still win. A hand-written
 grant placed after the include is dead, and `--check` reports it forbidden.
 
+### A route granted in one representation
+
+James serves `GET /mailRepositories/{encodedPath}/mails/{mailKey}` as JSON, or
+as the raw mail when asked with `Accept: message/rfc822`; `GET /unsentMails/{id}`
+likewise. Answering *Download a mail* no while granting *Mail details* emits the
+detail with `"accept": "application/json"`: the proxy then sends that header to
+the backend in place of the caller's, and the console hides the download button.
+For mail repositories the headers, bodies and attributes the download would give
+are also read through `?additionalFields`: that call is denied, after a grant of
+`?additionalFields=messageSize`, the size the Extended view lists.
+
+```json
+{ "verb": ["GET"], "endpoint": "/mailRepositories/{encodedPath}/mails/{mailKey}?additionalFields=messageSize", "accept": "application/json" },
+{ "denied": true, "verb": ["GET"], "endpoint": "/mailRepositories/{encodedPath}/mails/{mailKey}?additionalFields" },
+{ "verb": ["GET"], "endpoint": "/mailRepositories/{encodedPath}/mails/{mailKey}", "accept": "application/json" }
+```
+
+`accept` needs a webadmin-proxy that knows it (linagora/webadmin-proxy#81); an
+older one refuses to start on it. It is only emitted when a download is refused.
+The JSON of an unsent mail carries its body: refusing that download hides the
+button, it does not withhold the content.
+
 ### Checking an existing profile
 
 `--check` walks the same tree with the ported frontend resolver and reports what

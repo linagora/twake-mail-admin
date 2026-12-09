@@ -700,3 +700,75 @@ class GeneratorTest(unittest.TestCase):
         for pattern, expected in cases:
             with self.subTest(pattern=pattern):
                 assert domain_scope(pattern) == expected
+
+
+# ---------------------------------------------------------------------------
+# A route granted in one representation only (webadmin-proxy #80)
+# ---------------------------------------------------------------------------
+
+MAIL_DETAIL = "/mailRepositories/{encodedPath}/mails/{mailKey}"
+MAIL_SIZE = f"{MAIL_DETAIL}?additionalFields=messageSize"
+DOWNLOAD = "mail-repositories.detail.mail.download"
+
+
+def without_download() -> dict[str, bool]:
+    answers = grant_all(MAIL_GLOBAL)
+    answers[DOWNLOAD] = False
+    return answers
+
+
+class RepresentationTest(unittest.TestCase):
+    def test_a_refused_download_grants_the_mail_detail_as_json_only(self):
+        rules = generate(INVENTORY, MAIL_GLOBAL, without_download()).rules
+        gets = [rule for rule in rules if rule.endpoint == MAIL_DETAIL and "GET" in (rule.verb or ())]
+        assert gets == [Rule(endpoint=MAIL_DETAIL, verb=("GET",), accept="application/json")], gets
+        # The writes on the mail keep a rule of their own, serving every representation
+        writes = [rule for rule in rules if rule.endpoint == MAIL_DETAIL and rule not in gets]
+        assert [rule.accept for rule in writes] == [None], writes
+
+    def test_a_refused_download_refuses_it_to_the_frontend_and_keeps_the_detail(self):
+        resolver = Resolver(generate(INVENTORY, MAIL_GLOBAL, without_download()).rules)
+        assert resolver.is_allowed("GET", MAIL_DETAIL, "message/rfc822") is False
+        assert resolver.is_allowed("GET", MAIL_DETAIL, "application/json") is True
+        assert resolver.is_allowed("GET", MAIL_SIZE, "application/json") is True
+
+    def test_a_refused_download_denies_the_mail_content_of_additional_fields(self):
+        rules = generate(INVENTORY, MAIL_GLOBAL, without_download()).rules
+        resolver = Resolver(rules)
+        for fields in ("textBody,htmlBody", "headers", "attributes", "messageSize,headers"):
+            with self.subTest(fields=fields):
+                assert resolver.is_allowed("GET", f"{MAIL_DETAIL}?additionalFields={fields}") is False
+        # The size stays granted: its rule precedes the deny
+        index = {rule.endpoint: position for position, rule in enumerate(rules)}
+        assert index[MAIL_SIZE] < index[f"{MAIL_DETAIL}?additionalFields"] < index[MAIL_DETAIL]
+
+    def test_a_granted_download_grants_the_route_whole(self):
+        rules = generate(INVENTORY, MAIL_GLOBAL, grant_all(MAIL_GLOBAL)).rules
+        assert not any(rule.accept for rule in rules), [rule for rule in rules if rule.accept]
+        assert not any(rule.denied for rule in rules)
+        assert Resolver(rules).is_allowed("GET", MAIL_DETAIL, "message/rfc822") is True
+
+    def test_a_refused_detail_withholds_nothing_more(self):
+        answers = grant_all(MAIL_GLOBAL)
+        answers["mail-repositories.detail.mail"] = False
+        rules = generate(INVENTORY, MAIL_GLOBAL, answers).rules
+        assert not any(MAIL_DETAIL in rule.endpoint for rule in rules if rule.denied)
+        assert Resolver(rules).is_allowed("GET", f"{MAIL_DETAIL}?additionalFields=textBody") is False
+
+    def test_a_refused_unsent_mail_download_grants_its_detail_as_json_only(self):
+        scope = Scope(Application.CALENDAR, Mode.GLOBAL)
+        answers = grant_all(scope)
+        answers["unsent-mails.detail.download"] = False
+        resolver = Resolver(generate(INVENTORY, scope, answers).rules)
+        assert resolver.is_allowed("GET", "/unsentMails/{id}", "message/rfc822") is False
+        assert resolver.is_allowed("GET", "/unsentMails/{id}", "application/json") is True
+
+    def test_over_a_baseline_granting_every_representation_the_json_grant_comes_first(self):
+        baseline = find_profile("classpath://linagora-mail-support-profile.json")
+        rules = generate(INVENTORY, MAIL_GLOBAL, without_download(), baseline).rules
+        resolver = Resolver(expand(rules, baseline))
+        assert resolver.is_allowed("GET", MAIL_DETAIL, "message/rfc822") is False
+        assert resolver.is_allowed("GET", MAIL_DETAIL, "application/json") is True
+        assert resolver.is_allowed("GET", MAIL_SIZE, "application/json") is True
+        assert resolver.is_allowed("GET", f"{MAIL_DETAIL}?additionalFields=textBody") is False
+        assert isinstance(rules[-1], IncludeDirective)

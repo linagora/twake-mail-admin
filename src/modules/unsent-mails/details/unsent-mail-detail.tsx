@@ -28,6 +28,8 @@ export default function UnsentMailDetail() {
   const breadcrumbs = useBreadcrumbs();
   const canResend = useIsAllowed("POST", "/unsentMails/{id}");
   const canDelete = useIsAllowed("DELETE", "/unsentMails/{id}");
+  // A profile may grant the mail as JSON only: the proxy would then answer the download with JSON
+  const canDownload = useIsAllowed("GET", "/unsentMails/{id}", "message/rfc822");
 
   const fetchMail = useCallback(() => getUnsentMail(id!), [id]);
   const { data: mail, isLoading, error } = useFetchData<UnsentMail>(fetchMail);
@@ -100,13 +102,15 @@ export default function UnsentMailDetail() {
               <RefreshCw className="w-4 h-4 text-blue-600" />
             </button>
           )}
-          <button
-            className="p-2 rounded-md hover:bg-gray-200"
-            title={t("unsentMails.downloadTooltip")}
-            onClick={handleDownload}
-          >
-            <Download className="w-4 h-4 text-blue-600" />
-          </button>
+          {canDownload && (
+            <button
+              className="p-2 rounded-md hover:bg-gray-200"
+              title={t("unsentMails.downloadTooltip")}
+              onClick={handleDownload}
+            >
+              <Download className="w-4 h-4 text-blue-600" />
+            </button>
+          )}
           {canDelete && (
             <button
               className="p-2 rounded-md hover:bg-gray-200"

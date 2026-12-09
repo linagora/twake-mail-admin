@@ -10,7 +10,11 @@ vi.mock(import("@/lib/apiClient"), async (importOriginal) => ({
   apiClient: { get: http.get } as never,
 }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => vi.fn(async () => false) }));
-vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
+// Everything is allowed, unless a test refuses some (verb, pattern, accept)
+const refused = vi.hoisted(() => new Set<string>());
+vi.mock("@/lib/proxy-resolver-context", () => ({
+  useIsAllowed: (verb: string, pattern: string, accept?: string) => !refused.has(`${verb} ${pattern} ${accept ?? ""}`),
+}));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }), toast: vi.fn() }));
 // The keys as text; the labelled key wraps its label
 const t = vi.hoisted(() => (key: string, options?: Record<string, unknown>) =>
@@ -51,6 +55,7 @@ const columnClasses = (element: HTMLElement) =>
   Array.from(element.classList).filter((name) => name.includes("grid-cols-"));
 
 beforeEach(() => {
+  refused.clear();
   http.get.mockReset().mockImplementation(answer);
 });
 
@@ -171,5 +176,38 @@ describe("mail repository extended view: size", () => {
 
     expect([firstOrder, secondOrder]).toContainEqual(["long 300", "short 900"]);
     expect([firstOrder, secondOrder]).toContainEqual(["short 900", "long 300"]);
+  });
+});
+
+describe("mail repository extended view: a profile withholding the mail content", () => {
+  const mail = "/mailRepositories/{encodedPath}/mails/{mailKey}";
+
+  it("lists the mails without their size when additionalFields=messageSize is refused", async () => {
+    refused.add(`GET ${mail}?additionalFields=messageSize `);
+    renderExtended();
+
+    const row = await screen.findByTestId("mail-repository-extended-row");
+
+    expect(within(row).getByText("qa@example.com")).not.toBeNull();
+    expect(http.get).toHaveBeenCalledWith("/mailRepositories/var%2Fmail%2Ferror/mails/mail-001", expect.anything());
+    expect(http.get.mock.calls.map(([url]) => url)).not.toContainEqual(expect.stringContaining("additionalFields"));
+  });
+
+  it("hides Download when the mail is granted as JSON only", async () => {
+    refused.add(`GET ${mail} message/rfc822`);
+    renderExtended();
+
+    const row = await screen.findByTestId("mail-repository-extended-row");
+
+    expect(within(row).queryByLabelText("mailRepositories.downloadMailNamed")).toBeNull();
+    expect(within(row).getByText("qa@example.com")).not.toBeNull();
+  });
+
+  it("offers Download when the raw mail is granted", async () => {
+    renderExtended();
+
+    const row = await screen.findByTestId("mail-repository-extended-row");
+
+    expect(within(row).getByLabelText("mailRepositories.downloadMailNamed")).not.toBeNull();
   });
 });

@@ -11,6 +11,13 @@ answered-yes node" would get wrong:
 3. **Baseline reuse** — when a classpath profile is reused, the output is a
    short deny list plus an ``include``, never a flattened copy: the profile then
    keeps tracking the proxy.
+
+A route can also be granted in some representations only. The mail detail is
+granted as JSON while the download, the same ``GET`` asking for
+``message/rfc822``, is refused: the rule then carries ``"accept"``, which the
+proxy sends to the backend in place of the caller's. What the refused node
+reads by other calls (:attr:`~twake_profile_editor.model.Node.withholds`) is
+denied ahead of the grant that would let it through.
 """
 
 from __future__ import annotations
@@ -98,6 +105,10 @@ class Generated:
         return [rule.to_json() for rule in self.rules]
 
 
+#: ``(verb, pattern)`` -> the only representation it is granted in.
+Accepts = Mapping[tuple[str, str], str]
+
+
 def generate(
     inventory: Inventory,
     scope: Scope,
@@ -109,14 +120,22 @@ def generate(
 
     granted_keys: list[tuple[str, str]] = []
     all_keys: list[tuple[str, str]] = []
+    granted_requests: list[tuple[str, str, str | None]] = []
+    refused_requests: list[tuple[str, str, str | None]] = []
     warnings: list[Label] = []
 
     for node in scoped.nodes:
         for endpoint in node.endpoints:
-            for key in _scoped_keys(endpoint, scope):
-                _append_unique(all_keys, key)
+            for verb, pattern in _scoped_keys(endpoint, scope):
+                _append_unique(all_keys, (verb, pattern))
                 if resolved.get(node.id, False):
-                    _append_unique(granted_keys, key)
+                    _append_unique(granted_keys, (verb, pattern))
+                    _append_unique(granted_requests, (verb, pattern, endpoint.accept))
+                else:
+                    _append_unique(refused_requests, (verb, pattern, endpoint.accept))
+
+    accepts = _forced_accepts(granted_requests, refused_requests)
+    withheld = _withheld(scoped, resolved, granted_keys, accepts, scope)
 
     result = Generated(
         corrections=corrections,
@@ -129,13 +148,91 @@ def generate(
         _refuse_always_denied_grants(granted_keys)
 
     if baseline is None:
-        result.rules = _merge_rules(granted_keys, denied=False) or _deny_all(result)
+        result.rules = _withholding(granted_keys, withheld, accepts) or _deny_all(result)
         return result
 
     result.rules = _rules_against_baseline(
-        granted_keys, all_keys, baseline, result, domain=scope.is_domain
+        granted_keys, all_keys, baseline, result, accepts, withheld, domain=scope.is_domain
     )
     return result
+
+
+# ---------------------------------------------------------------------------
+# Representations and withheld calls
+# ---------------------------------------------------------------------------
+
+
+def _forced_accepts(
+    granted: Sequence[tuple[str, str, str | None]],
+    refused: Sequence[tuple[str, str, str | None]],
+) -> dict[tuple[str, str], str]:
+    """The ``(verb, pattern)`` granted for a single representation, and which.
+
+    Only when another representation of the same path is refused: the backend
+    picks it on the path and the ``Accept`` header, whatever the query, so
+    ``?additionalFields=messageSize`` would serve the raw mail of a refused
+    download. A grant asking for no representation, or for several, keeps the
+    route whole. Nothing refused, nothing is forced: the profile then also runs
+    on a proxy that does not know ``accept`` yet.
+    """
+    asked: dict[tuple[str, str], set[str | None]] = {}
+    for verb, pattern, accept in granted:
+        asked.setdefault((verb, pattern), set()).add(accept)
+    withheld = {(verb, _path(pattern), accept) for verb, pattern, accept in refused if accept}
+    return {
+        key: accept
+        for key, accepts in asked.items()
+        if len(accepts) == 1
+        and (accept := next(iter(accepts))) is not None
+        and any(
+            verb == key[0] and path == _path(key[1]) and other != accept
+            for verb, path, other in withheld
+        )
+    }
+
+
+def _path(pattern: str) -> str:
+    return pattern.partition("?")[0]
+
+
+def _withheld(
+    scoped: Inventory,
+    resolved: Mapping[str, bool],
+    granted: Sequence[tuple[str, str]],
+    accepts: Accepts,
+    scope: Scope,
+) -> list[tuple[str, str]]:
+    """The calls of refused nodes' ``withholds`` that the grants would let through."""
+    grants = Resolver(_merge_rules(granted, denied=False, accepts=accepts))
+    withheld: list[tuple[str, str]] = []
+    for node in scoped.nodes:
+        if resolved.get(node.id, False):
+            continue
+        for verb, pattern in node.withholds:
+            key = (verb, domain_scope(pattern) if scope.is_domain else pattern)
+            if grants.is_allowed(*key):
+                _append_unique(withheld, key)
+    return withheld
+
+
+def _withholding(
+    granted: Sequence[tuple[str, str]],
+    withheld: Sequence[tuple[str, str]],
+    accepts: Accepts,
+) -> list[Rule]:
+    """The grants, with the withheld calls denied ahead of the grants covering them.
+
+    A grant the deny would also block (``?additionalFields=messageSize`` under a
+    deny of ``?additionalFields``) goes first: it is narrower and still granted.
+    """
+    denies = [Rule(endpoint=pattern, verb=(verb,), denied=True) for verb, pattern in withheld]
+    first = [key for key in granted if _shadowed_by_any(key, denies)]
+    rest = [key for key in granted if key not in first]
+    return [
+        *_merge_rules(first, denied=False, accepts=accepts),
+        *_merge_rules(list(withheld), denied=True),
+        *_merge_rules(rest, denied=False, accepts=accepts),
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -183,6 +280,8 @@ def _rules_against_baseline(
     candidates: Sequence[tuple[str, str]],
     baseline: Profile,
     result: Generated,
+    accepts: Accepts,
+    withheld: Sequence[tuple[str, str]],
     *,
     domain: bool = False,
 ) -> list[Rule | IncludeDirective]:
@@ -209,10 +308,15 @@ def _rules_against_baseline(
         to_deny.append(key)
 
     fallback = DOMAIN_FALLBACK_DENIED if domain else ()
+    withheld_denies = [Rule(endpoint=pattern, verb=(verb,), denied=True) for verb, pattern in withheld]
     extra = [
         key
         for key in granted
-        if not resolver.is_allowed(*key) or _shadowed_by_any(key, fallback)
+        if not resolver.is_allowed(*key)
+        or _shadowed_by_any(key, fallback)
+        # The baseline grants every representation, and what the withheld denies cover
+        or key in accepts
+        or _shadowed_by_any(key, withheld_denies)
     ]
 
     # Denies first so they win the first-match race, then the endpoints the
@@ -221,7 +325,7 @@ def _rules_against_baseline(
     return [
         *(DOMAIN_ALWAYS_DENIED if domain else ()),
         *_merge_rules([(verb, _deny_pattern(pattern)) for verb, pattern in to_deny], denied=True),
-        *_merge_rules(extra, denied=False),
+        *_withholding(extra, withheld, accepts),
         *fallback,
         IncludeDirective(baseline.uri),
     ]
@@ -282,16 +386,19 @@ def _deny_all(result: Generated) -> list[Rule]:
     return [DENY_ALL]
 
 
-def _merge_rules(keys: Sequence[tuple[str, str]], *, denied: bool) -> list[Rule]:
-    """One rule per endpoint, listing every verb granted on it."""
-    by_pattern: dict[str, list[str]] = {}
+def _merge_rules(
+    keys: Sequence[tuple[str, str]], *, denied: bool, accepts: Accepts | None = None
+) -> list[Rule]:
+    """One rule per endpoint and representation, listing every verb granted on it."""
+    accepts = accepts or {}
+    by_pattern: dict[tuple[str, str | None], list[str]] = {}
     for verb, pattern in keys:
-        verbs = by_pattern.setdefault(pattern, [])
+        verbs = by_pattern.setdefault((pattern, accepts.get((verb, pattern))), [])
         if verb not in verbs:
             verbs.append(verb)
     return [
-        Rule(endpoint=pattern, verb=tuple(verbs), denied=denied)
-        for pattern, verbs in by_pattern.items()
+        Rule(endpoint=pattern, verb=tuple(verbs), denied=denied, accept=accept)
+        for (pattern, accept), verbs in by_pattern.items()
     ]
 
 
