@@ -973,6 +973,7 @@
       },
       "removeAllSources": "Xóa tất cả nguồn {{type}}",
       "removeAllSourcesConfirm": "Xóa tất cả nguồn {{type}} của {{username}} ({{sources}})?",
+      "keptCopySource": "(một bản sao được giữ trong hộp thư này)",
       "sourcesRemoved": "Đã xóa các nguồn {{type}} của {{username}}",
       "errorRemovingSources": "Lỗi khi xóa các nguồn {{type}} của {{username}}",
       "errorLoading": "Lỗi khi tải ánh xạ:",

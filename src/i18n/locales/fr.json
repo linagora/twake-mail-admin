@@ -983,6 +983,7 @@
       },
       "removeAllSources": "Supprimer toutes les sources {{type}}",
       "removeAllSourcesConfirm": "Supprimer toutes les sources {{type}} de {{username}} ({{sources}}) ?",
+      "keptCopySource": "(une copie est conservée dans cette boîte)",
       "sourcesRemoved": "Sources {{type}} de {{username}} supprimées",
       "errorRemovingSources": "Erreur lors de la suppression des sources {{type}} de {{username}}",
       "errorLoading": "Erreur lors du chargement des réécritures d'adresses :",

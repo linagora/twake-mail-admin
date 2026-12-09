@@ -983,6 +983,7 @@
       },
       "removeAllSources": "Quitar todos los orígenes de tipo {{type}}",
       "removeAllSourcesConfirm": "¿Quitar todos los orígenes de tipo {{type}} de {{username}} ({{sources}})?",
+      "keptCopySource": "(se conserva una copia en este buzón)",
       "sourcesRemoved": "Orígenes de tipo {{type}} de {{username}} quitados",
       "errorRemovingSources": "Error al quitar los orígenes de tipo {{type}} de {{username}}",
       "errorLoading": "Error al cargar las asignaciones:",

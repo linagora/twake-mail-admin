@@ -988,6 +988,7 @@
       },
       "removeAllSources": "Удалить все источники типа {{type}}",
       "removeAllSourcesConfirm": "Удалить все источники типа {{type}} для {{username}} ({{sources}})?",
+      "keptCopySource": "(копия сохраняется в этом почтовом ящике)",
       "sourcesRemoved": "Источники типа {{type}} для {{username}} удалены",
       "errorRemovingSources": "Ошибка при удалении источников типа {{type}} для {{username}}",
       "errorLoading": "Ошибка при загрузке сопоставлений:",

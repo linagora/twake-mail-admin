@@ -84,6 +84,67 @@ describe("user mappings: sources pointing to the user", () => {
   });
 });
 
+describe("user mappings: the copy kept in the user's mailbox", () => {
+  const FORWARD_DESTINATION = "david@example.com";
+
+  beforeEach(() => {
+    mocks.api.getUserMappings.mockResolvedValue([
+      { type: "Forward", mapping: EMMA },
+      { type: "Forward", mapping: FORWARD_DESTINATION },
+    ]);
+    mocks.api.getUserMappingSources.mockImplementation(async (_user: string, type: string) =>
+      type === "forward" ? [EMMA] : []
+    );
+  });
+
+  const openMappings = async () => {
+    render(<UserMappings username={EMMA} />);
+    fireEvent.click(await screen.findByRole("button", { name: /Mappings/ }));
+    await screen.findByText(FORWARD_DESTINATION);
+  };
+
+  it("names the forward to the user itself as the kept copy, as the Mappings page does", async () => {
+    await openMappings();
+
+    const rows = screen.getAllByRole("row").map((row) => row.textContent);
+    expect(rows).toContain(`1Forward (copy kept)${EMMA}`);
+    expect(rows).toContain(`2Forward${FORWARD_DESTINATION}`);
+  });
+
+  it("says the user among its own forward sources is the kept copy", async () => {
+    await openMappings();
+
+    expect(screen.getByText("(a copy is kept in this mailbox)")).toBeTruthy();
+  });
+
+  it("says the user stops keeping a copy when its forward sources are removed", async () => {
+    await openMappings();
+
+    fireEvent.click(screen.getByTitle("Remove all Forward sources"));
+
+    await waitFor(() => expect(mocks.api.deleteUserMappingSources).toHaveBeenCalledWith(EMMA, "forward"));
+    expect(mocks.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: `Remove all Forward sources of ${EMMA} (${EMMA})?`,
+        consequence: `${EMMA} will no longer receive its own mail: it will only be forwarded.`,
+      })
+    );
+  });
+
+  it("adds no consequence when the user is not among the removed sources", async () => {
+    mocks.api.getUserMappingSources.mockImplementation(async (_user: string, type: string) =>
+      type === "forward" ? [ALIAS] : []
+    );
+    await openMappings();
+
+    fireEvent.click(screen.getByTitle("Remove all Forward sources"));
+
+    await waitFor(() => expect(mocks.api.deleteUserMappingSources).toHaveBeenCalled());
+    expect(mocks.confirm.mock.calls[0][0]).not.toHaveProperty("consequence");
+    expect(screen.queryByText("(a copy is kept in this mailbox)")).toBeNull();
+  });
+});
+
 describe("user mappings: a profile without the reverse lookup", () => {
   const OWN_DESTINATION = "emma.forward@example.com";
 

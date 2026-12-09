@@ -983,6 +983,7 @@
       },
       "removeAllSources": "Remove all {{type}} sources",
       "removeAllSourcesConfirm": "Remove all {{type}} sources of {{username}} ({{sources}})?",
+      "keptCopySource": "(a copy is kept in this mailbox)",
       "sourcesRemoved": "{{type}} sources of {{username}} removed",
       "errorRemovingSources": "Error removing the {{type}} sources of {{username}}",
       "errorLoading": "Error loading mappings:",

@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useConfirm } from "@/hooks/use-confirm";
 import ErrorDisplayer from "@/components/custom/error-displayer";
 import { SectionToggle, useSectionOpen } from "@/components/custom/collapsible-section";
+import { isKeptCopy } from "@/modules/mappings/kept-copies";
 
 interface Props {
   username: string;
@@ -21,6 +22,13 @@ interface Props {
 
 const SOURCE_TYPES = ["address", "alias", "forward", "group"] as const;
 type SourceType = (typeof SOURCE_TYPES)[number];
+
+// The user forwarding to itself is the copy kept in its mailbox, not a forward: same rule as the Mappings page
+const isOwnKeptCopy = (username: string, mapping: UserMappingEntry) =>
+  isKeptCopy({ source: username, type: mapping.type, destination: mapping.mapping });
+
+const isKeptCopySource = (username: string, type: SourceType, source: string) =>
+  type === "forward" && source === username;
 
 export default function UserMappings({ username }: Props) {
   const { t } = useTranslation();
@@ -73,13 +81,26 @@ export default function UserMappings({ username }: Props) {
 
   const typeLabel = (type: SourceType) => t(`users.mappings.sourceTypes.${type}`);
 
+  // WebAdmin names the types in English: shown in the UI language, the kept copy as on the Mappings page
+  const mappingTypeLabel = (mapping: UserMappingEntry) =>
+    isOwnKeptCopy(username, mapping)
+      ? t("mappings.forwardCopyKept")
+      : t(`mappings.typeNames.${mapping.type}`, { defaultValue: mapping.type });
+
+  const removalConsequence = (type: SourceType, sources: string[]) =>
+    sources.some((source) => isKeptCopySource(username, type, source))
+      ? t("mappings.removeKeptCopyConsequence", { source: username })
+      : undefined;
+
   const handleDeleteSources = async (type: SourceType, sources: string[]) => {
     const label = typeLabel(type);
+    const consequence = removalConsequence(type, sources);
     const confirmed = await confirm({
       header: t("users.mappings.removeAllSources", { type: label }),
       destructive: true,
       confirmLabel: t("common.remove"),
       message: t("users.mappings.removeAllSourcesConfirm", { type: label, username, sources: sources.join(", ") }),
+      ...(consequence && { consequence }),
     });
     if (!confirmed) return;
     try {
@@ -138,7 +159,7 @@ export default function UserMappings({ username }: Props) {
                   {sortedMappings.map((m, index) => (
                     <tr key={`${m.type}-${m.mapping}-${index}`} className="border-b hover:bg-gray-50">
                       <td className="px-4 py-2 text-sm text-gray-500">{index + 1}</td>
-                      <td className="px-4 py-2 text-sm">{m.type}</td>
+                      <td className="px-4 py-2 text-sm">{mappingTypeLabel(m)}</td>
                       <td className="px-4 py-2 text-sm [overflow-wrap:anywhere]">{m.mapping}</td>
                     </tr>
                   ))}
@@ -173,6 +194,9 @@ export default function UserMappings({ username }: Props) {
                     >
                       <span className="text-gray-500 mr-2 text-sm">{index + 1}/</span>
                       <span className="text-sm min-w-0 [overflow-wrap:anywhere]">{source}</span>
+                      {isKeptCopySource(username, type, source) && (
+                        <span className="ml-2 text-sm text-gray-500">{t("users.mappings.keptCopySource")}</span>
+                      )}
                     </div>
                   ))}
                 </div>

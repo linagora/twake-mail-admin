@@ -976,6 +976,7 @@
       },
       "removeAllSources": "Бүх {{type}} эх сурвалжийг устгах",
       "removeAllSourcesConfirm": "{{username}}-ийн бүх {{type}} эх сурвалжийг ({{sources}}) устгах уу?",
+      "keptCopySource": "(энэ шуудангийн хайрцагт хуулбар хадгалагдана)",
       "sourcesRemoved": "{{username}}-ийн {{type}} эх сурвалжууд устгагдлаа",
       "errorRemovingSources": "{{username}}-ийн {{type}} эх сурвалжуудыг устгахад алдаа гарлаа",
       "errorLoading": "Зураглал ачаалахад алдаа гарлаа:",

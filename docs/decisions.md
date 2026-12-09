@@ -310,3 +310,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #899](https://github.com/linagora/twake-mail-admin/issues/899); the label format chosen by agent (PR for #899), to be confirmed by chibenwa.
 - Why: a team calendar has no owner e-mail, so it was named like one of the user's own calendars.
 - Scope: desktop and mobile, user page Booking Links section.
+
+## 2026-12-09, [UX] The user page Mappings section names the kept copy as the Mappings page does
+
+- Decision: in the Mappings section of a user page, a "Forward" of the user to itself is shown as "Forward (copy kept)" in "Mappings from this user" (the other types are shown by their translated name, as on the Mappings page), and in "Sources pointing to this user" the user listed among its own Forward sources is followed by "(a copy is kept in this mailbox)". The "Remove all Forward sources" confirmation then adds the consequence of the Mappings page: "{user} will no longer receive its own mail: it will only be forwarded." The user is still listed and removed with its other Forward sources.
+- Decided by: chibenwa, [issue #903](https://github.com/linagora/twake-mail-admin/issues/903); labelling the entry rather than leaving the user out of its own sources chosen by agent (PR for #903), to be confirmed by chibenwa.
+- Why: the user page showed the kept copy as a forward of the user to itself, and removing it silently stopped keeping the copy.
+- Scope: desktop and mobile, user page Mappings section.
