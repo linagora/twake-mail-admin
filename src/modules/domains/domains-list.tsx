@@ -239,7 +239,7 @@ export default function DomainsList() {
         ))}
       </CompactList>
       {search && domainsResult && filtered.length === 0 && (
-        <p className="text-gray-500 mt-4">{t("domains.noMatch", { query: search })}</p>
+        <p className="text-gray-500 mt-4 [overflow-wrap:anywhere]">{t("domains.noMatch", { query: search })}</p>
       )}
     </div>
   );

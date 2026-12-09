@@ -48,6 +48,7 @@ describe("live metrics", () => {
     expect(await screen.findByText("jvm_threads_current")).not.toBeNull();
     fireEvent.change(screen.getByPlaceholderText("liveMetrics.filterPlaceholder"), { target: { value: "nope" } });
     expect(screen.queryByText("liveMetrics.noMatch")).not.toBeNull();
+    expect(screen.getByText("liveMetrics.noMatch").className).toContain("[overflow-wrap:anywhere]");
     expect(screen.queryByText("jvm_threads_current")).toBeNull();
   });
 

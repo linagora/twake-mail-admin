@@ -49,7 +49,7 @@ export default function TaskGroups({ entries, order }: Props) {
         />
       </div>
       {visible.length === 0 && (
-        <p className="text-sm text-muted-foreground">{t("commonTasks.noMatch", { q: query.trim() })}</p>
+        <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{t("commonTasks.noMatch", { q: query.trim() })}</p>
       )}
       {order.map((group) => {
         // Stable: within a risk, the rows keep their order

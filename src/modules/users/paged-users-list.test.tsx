@@ -46,6 +46,7 @@ describe("paged users list: empty state", () => {
     await screen.findByText("bob@linagora.com");
     fireEvent.change(screen.getByPlaceholderText("users.searchPlaceholder"), { target: { value: "zzz" } });
     expect(await screen.findByText("users.noMatch")).not.toBeNull();
+    expect(screen.getByText("users.noMatch").className).toContain("[overflow-wrap:anywhere]");
   });
 
   it("shows the error rather than an empty-state message when listing fails", async () => {

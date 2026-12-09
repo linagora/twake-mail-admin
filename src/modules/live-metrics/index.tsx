@@ -141,7 +141,7 @@ export default function LiveMetrics() {
       )}
 
       {families.length > 0 && filtered.length === 0 && (
-        <p className="text-sm text-muted-foreground mt-4">{t("liveMetrics.noMatch", { search })}</p>
+        <p className="text-sm text-muted-foreground mt-4 [overflow-wrap:anywhere]">{t("liveMetrics.noMatch", { search })}</p>
       )}
 
       <div className="mt-4 space-y-2">

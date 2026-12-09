@@ -55,6 +55,7 @@ describe("domains list: search", () => {
     await renderList();
     search("zzz");
     expect(screen.getByText("domains.noMatch")).not.toBeNull();
+    expect(screen.getByText("domains.noMatch").className).toContain("[overflow-wrap:anywhere]");
     expect(screen.queryByText("example.com")).toBeNull();
   });
 
