@@ -331,3 +331,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #900](https://github.com/linagora/twake-mail-admin/issues/900); refusing rather than offering an edit from the create modal chosen by agent (PR for #900), to be confirmed by chibenwa.
 - Why: `POST /domains/{domain}/contacts` upserts and answers 201 to an existing contact, replacing its first name and erasing an omitted surname, so the console used to report "Contact created" while it overwrote the contact.
 - Scope: desktop and mobile, mail domain page, Domain Contacts section (including the contact of a team mailbox). A contact not yet visible in the eventually consistent listing is not detected.
+
+## 2026-12-09, [UX] A dialog whose action removes its opener gives the focus to the opener's neighbour
+
+- Decision: when a controlled dialog (confirmation, form dialog...) closes and the control that opened it is no longer in the page, or is removed within 5 seconds of the close (e.g. once the list is reloaded without the deleted row) while the focus is on the page body, the focus goes to the next control after it within its closest container still shown (the next row's first action), else the previous one (the previous row, the section's "Create calendar" / "Add team calendar" button), else that container's first control. An opener still in the page gets the focus back as before (#210).
+- Decided by: chibenwa, [issue #904](https://github.com/linagora/twake-mail-admin/issues/904); next then previous neighbour within the closest container, and the 5 second watch, chosen by agent (PR for #904), to be confirmed by chibenwa.
+- Why: deleting a calendar, a team calendar or any row through its confirmation dropped the keyboard focus to the body, so the next Tab started again from the top of the page.
+- Scope: desktop and mobile, every dialog using `useReturnFocus` (confirmations and form dialogs).
