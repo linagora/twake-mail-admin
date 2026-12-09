@@ -1450,6 +1450,7 @@
     "summary": {
       "quota": "Cuota: {{used}} / {{limit}} ({{percent}})",
       "quotaUnlimited": "Cuota: {{used}}, Ilimitado",
+      "quotaCount": "Cuota: {{used}} / {{limit}} mensajes ({{percent}})",
       "mailboxes": "Buzones: {{count}}",
       "aliases": "Alias: {{count}}",
       "forwards": "Reenvíos: {{count}}",

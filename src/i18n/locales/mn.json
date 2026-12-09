@@ -1439,6 +1439,7 @@
     "summary": {
       "quota": "Квот: {{used}} / {{limit}} ({{percent}})",
       "quotaUnlimited": "Квот: {{used}}, Хязгааргүй",
+      "quotaCount": "Квот: {{used}} / {{limit}} зурвас ({{percent}})",
       "mailboxes": "Шуудангийн хайрцгууд: {{count}}",
       "aliases": "Өөр нэрс: {{count}}",
       "forwards": "Дамжуулалт: {{count}}",

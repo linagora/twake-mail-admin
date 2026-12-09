@@ -1435,6 +1435,7 @@
     "summary": {
       "quota": "Hạn mức: {{used}} / {{limit}} ({{percent}})",
       "quotaUnlimited": "Hạn mức: {{used}}, Không giới hạn",
+      "quotaCount": "Hạn mức: {{used}} / {{limit}} thư ({{percent}})",
       "mailboxes": "Hộp thư: {{count}}",
       "aliases": "Bí danh: {{count}}",
       "forwards": "Chuyển tiếp: {{count}}",

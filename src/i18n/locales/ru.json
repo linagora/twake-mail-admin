@@ -1462,6 +1462,7 @@
     "summary": {
       "quota": "Квота: {{used}} / {{limit}} ({{percent}})",
       "quotaUnlimited": "Квота: {{used}}, Без ограничений",
+      "quotaCount": "Квота: {{used}} / {{limit}} сообщений ({{percent}})",
       "mailboxes": "Почтовые ящики: {{count}}",
       "aliases": "Псевдонимы: {{count}}",
       "forwards": "Пересылки: {{count}}",
