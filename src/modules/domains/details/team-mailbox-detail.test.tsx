@@ -227,6 +227,13 @@ describe("team mailbox members: member of another domain", () => {
     expect(hint()).toBeNull();
     expect(input().getAttribute("aria-describedby")).toBeNull();
   });
+
+  it("does not warn for an input that is no user name, only invalid", () => {
+    typeMember("a@b@c", "invalid");
+
+    expect(hint()).toBeNull();
+    expect(addButton().disabled).toBe(true);
+  });
 });
 
 describe("team mailbox members: row buttons", () => {

@@ -331,3 +331,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #900](https://github.com/linagora/twake-mail-admin/issues/900); refusing rather than offering an edit from the create modal chosen by agent (PR for #900), to be confirmed by chibenwa.
 - Why: `POST /domains/{domain}/contacts` upserts and answers 201 to an existing contact, replacing its first name and erasing an omitted surname, so the console used to report "Contact created" while it overwrote the contact.
 - Scope: desktop and mobile, mail domain page, Domain Contacts section (including the contact of a team mailbox). A contact not yet visible in the eventually consistent listing is not detected.
+
+## 2026-12-09, [UX] The other-domain warning of Add delegated user and Add member only follows a well-formed user name
+
+- Decision: in the "Add delegated user" dialog of a user and the "Add member" dialog of a team mailbox, the warning that the typed user belongs to another domain is only shown for a well-formed user name (no space, at most one "@"). An input such as `a@b@c` is only reported "Invalid username", as the team mailbox Extra Senders dialog already does.
+- Decided by: chibenwa, [issue #906](https://github.com/linagora/twake-mail-admin/issues/906).
+- Why: the warning is about a valid address of another domain; on an input that is not an address it contradicts the "Invalid username" status and resizes the dialog.
+- Scope: desktop and mobile, user Delegated Users and team mailbox Members sections.
