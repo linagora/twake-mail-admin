@@ -912,6 +912,9 @@
       "sendModeUpdated": "Mode d'envoi mis à jour",
       "errorUpdating": "Erreur lors de la mise à jour du mode d'envoi",
       "removeLiftsRestriction": "Cela lève aussi sa restriction à envoyer de la part de {{username}}.",
+      "onBehalfIgnoredTitle": "Restriction non appliquée",
+      "onBehalfIgnored": "Le serveur a ignoré la restriction à envoyer de la part : {{delegatedUser}} a été délégué et peut envoyer en tant que {{username}}. Ce serveur ne prend pas en charge l'envoi de la part. Retirer cette délégation ?",
+      "keepDelegation": "Garder la délégation",
       "sendModes": {
         "sendAs": "Envoie en tant que",
         "onBehalf": "Envoie de la part de"

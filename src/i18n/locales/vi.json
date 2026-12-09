@@ -902,6 +902,9 @@
       "sendModeUpdated": "Đã cập nhật chế độ gửi",
       "errorUpdating": "Lỗi khi cập nhật chế độ gửi",
       "removeLiftsRestriction": "Thao tác này cũng gỡ bỏ giới hạn chỉ gửi thay mặt {{username}} của họ.",
+      "onBehalfIgnoredTitle": "Giới hạn không được áp dụng",
+      "onBehalfIgnored": "Máy chủ đã bỏ qua giới hạn chỉ gửi thay mặt: {{delegatedUser}} đã được ủy quyền và có thể gửi với tư cách {{username}}. Máy chủ này không hỗ trợ gửi thay mặt. Xóa ủy quyền này?",
+      "keepDelegation": "Giữ ủy quyền",
       "sendModes": {
         "sendAs": "Gửi với tư cách",
         "onBehalf": "Gửi thay mặt"

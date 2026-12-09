@@ -912,6 +912,9 @@
       "sendModeUpdated": "Modalità di invio aggiornata",
       "errorUpdating": "Errore durante l'aggiornamento della modalità di invio",
       "removeLiftsRestriction": "Questo rimuove anche la sua limitazione a inviare per conto di {{username}}.",
+      "onBehalfIgnoredTitle": "Limitazione non applicata",
+      "onBehalfIgnored": "Il server ha ignorato la limitazione a inviare per conto: {{delegatedUser}} è stato delegato e può inviare come {{username}}. Questo server non supporta l'invio per conto. Rimuovere questa delega?",
+      "keepDelegation": "Mantieni la delega",
       "sendModes": {
         "sendAs": "Invia come",
         "onBehalf": "Invia per conto di"

@@ -912,6 +912,9 @@
       "sendModeUpdated": "Sending mode updated",
       "errorUpdating": "Error updating the sending mode",
       "removeLiftsRestriction": "This also lifts their restriction to sending on behalf of {{username}}.",
+      "onBehalfIgnoredTitle": "Restriction not applied",
+      "onBehalfIgnored": "The server ignored the restriction to sending on behalf: {{delegatedUser}} was delegated and can send as {{username}}. This server does not support sending on behalf. Remove this delegation?",
+      "keepDelegation": "Keep the delegation",
       "sendModes": {
         "sendAs": "Send as",
         "onBehalf": "Send on behalf"

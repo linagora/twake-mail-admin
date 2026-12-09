@@ -13,7 +13,9 @@ import { SectionToggle, useSectionOpen } from "@/components/custom/collapsible-s
 import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
 import UserSuggestInput from "@/components/custom/user-suggest-input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DelegatedUser, SendMode, findDelegatedUser, isOtherDomain, sameAddress, supportsSendMode } from "./delegated-users";
+import {
+  DelegatedUser, SendMode, findDelegatedUser, ignoredOnBehalf, isOtherDomain, sameAddress, supportsSendMode,
+} from "./delegated-users";
 
 interface Props {
   username: string;
@@ -165,6 +167,37 @@ export default function UserDelegation({ username }: Props) {
   const requestedSendMode = (): SendMode | undefined =>
     request.canChooseMode && (newSendMode === "onBehalf" || request.isModeUpdate) ? newSendMode : undefined;
 
+  const removeDelegation = async (delegatedUser: string) => {
+    try {
+      await removeDelegatedUser(username, delegatedUser);
+      toast({ title: t("users.delegation.removed") });
+    } catch (err) {
+      toast({
+        title: t("users.delegation.errorRemoving"),
+        description: <ErrorDisplayer error={err} />,
+      });
+    }
+  };
+
+  // The list is re-read: a server without sending modes ignores `sendAs=false` and answers 200.
+  // A failed re-read tells nothing: the refreshed list then shows its own error
+  const isOnBehalfIgnored = (delegatedUser: string): Promise<boolean> =>
+    getDelegatedUsers(username)
+      .then((list) => ignoredOnBehalf(list, delegatedUser))
+      .catch(() => false);
+
+  // The operator must not believe a restriction is in place when it is not
+  const offerToRemoveUnrestricted = async (delegatedUser: string) => {
+    const confirmed = await confirm({
+      header: t("users.delegation.onBehalfIgnoredTitle"),
+      destructive: true,
+      confirmLabel: t("common.remove"),
+      cancelLabel: t("users.delegation.keepDelegation"),
+      message: t("users.delegation.onBehalfIgnored", { delegatedUser, username }),
+    });
+    if (confirmed) await removeDelegation(delegatedUser);
+  };
+
   // A refusal throws: the modal shows it and keeps the typed user
   const handleAdd = async () => {
     const user = request.typedUser;
@@ -172,9 +205,14 @@ export default function UserDelegation({ username }: Props) {
       // Declined: the modal stays open with the typed values
       return false;
     }
-    await addDelegatedUser(username, user, requestedSendMode());
-    toast({ title: t(request.isModeUpdate ? "users.delegation.sendModeUpdated" : "users.delegation.added") });
+    const sendMode = requestedSendMode();
+    await addDelegatedUser(username, user, sendMode);
     setNewUser("");
+    if (sendMode === "onBehalf" && (await isOnBehalfIgnored(user))) {
+      await offerToRemoveUnrestricted(user);
+    } else {
+      toast({ title: t(request.isModeUpdate ? "users.delegation.sendModeUpdated" : "users.delegation.added") });
+    }
     await refresh();
   };
 
@@ -215,16 +253,8 @@ export default function UserDelegation({ username }: Props) {
       message: removeMessage(user),
     });
     if (!confirmed) return;
-    try {
-      await removeDelegatedUser(username, user.username);
-      toast({ title: t("users.delegation.removed") });
-      await refresh();
-    } catch (err) {
-      toast({
-        title: t("users.delegation.errorRemoving"),
-        description: <ErrorDisplayer error={err} />,
-      });
-    }
+    await removeDelegation(user.username);
+    await refresh();
   };
 
   return (

@@ -296,3 +296,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #656](https://github.com/linagora/twake-mail-admin/issues/656); removing the copy rather than only warning about it, and the bulk rules, chosen by agent (PR for #656), to be confirmed by chibenwa.
 - Why: a self forward left alone keeps a forward mapping the user page does not show ("Forwards: 0" while the server still has one), reachable only from the Mappings page.
 - Scope: desktop and mobile, Mappings page.
+
+## 2026-12-09, [UX] A restriction to sending on behalf that the server ignored is reported, with an offer to remove the delegation
+
+- Decision: after "Add delegated user" (or "Update") sends `?sendAs=false`, the console re-reads `GET /users/{user}/authorizedUsers?details=true`. When the new entry is listed as a bare address (older server) or as sending as the user, no "added" toast is shown; a confirmation titled "Restriction not applied" says the server ignored it, that {delegated user} was delegated and can send as {user}, and that the server does not support sending on behalf; "Remove" removes the delegation ("Delegated user removed", or the usual removal error toast), "Keep the delegation" keeps it. An entry missing from the re-read list, or a failed re-read, reports nothing more. The empty-list rule of 2026-12-08 (checkbox offered) is kept: no capability probe is added.
+- Decided by: chibenwa, [issue #898](https://github.com/linagora/twake-mail-admin/issues/898); the confirmation offering removal rather than a plain warning chosen by agent (PR for #898), to be confirmed by chibenwa.
+- Why: on a server without send modes, the first delegatee of an account could be "restricted" to sending on behalf yet keep full send-as rights, with no message telling the operator.
+- Scope: desktop and mobile, user page, Delegated Users section (MAIL).

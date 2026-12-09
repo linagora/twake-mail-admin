@@ -912,6 +912,9 @@
       "sendModeUpdated": "Sendemodus aktualisiert",
       "errorUpdating": "Fehler beim Aktualisieren des Sendemodus",
       "removeLiftsRestriction": "Damit wird auch seine Beschränkung auf das Senden im Auftrag von {{username}} aufgehoben.",
+      "onBehalfIgnoredTitle": "Beschränkung nicht angewendet",
+      "onBehalfIgnored": "Der Server hat die Beschränkung auf das Senden im Auftrag ignoriert: {{delegatedUser}} wurde delegiert und kann als {{username}} senden. Dieser Server unterstützt das Senden im Auftrag nicht. Diese Delegierung entfernen?",
+      "keepDelegation": "Delegierung behalten",
       "sendModes": {
         "sendAs": "Senden als",
         "onBehalf": "Senden im Auftrag"

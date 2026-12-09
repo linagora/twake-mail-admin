@@ -912,6 +912,9 @@
       "sendModeUpdated": "Modo de envío actualizado",
       "errorUpdating": "Error al actualizar el modo de envío",
       "removeLiftsRestriction": "Esto también levanta su restricción a enviar en nombre de {{username}}.",
+      "onBehalfIgnoredTitle": "Restricción no aplicada",
+      "onBehalfIgnored": "El servidor ignoró la restricción a enviar en nombre: {{delegatedUser}} fue delegado y puede enviar como {{username}}. Este servidor no admite el envío en nombre. ¿Quitar esta delegación?",
+      "keepDelegation": "Conservar la delegación",
       "sendModes": {
         "sendAs": "Enviar como",
         "onBehalf": "Enviar en nombre de"
