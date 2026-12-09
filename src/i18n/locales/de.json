@@ -2260,6 +2260,7 @@
     },
     "forwardCopyKept": "Weiterleitung (Kopie behalten)",
     "removeKeptCopyConsequence": "{{source}} erhält seine eigenen E-Mails nicht mehr: Sie werden nur noch weitergeleitet.",
+    "removeLastForwardConsequence": "Dies ist die letzte Weiterleitung von {{source}}: Die in seinem Postfach behaltene Kopie wird ebenfalls entfernt, und seine E-Mails werden wieder normal zugestellt.",
     "typeNames": {
       "Address": "Adresse",
       "Alias": "Alias",

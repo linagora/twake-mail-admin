@@ -136,20 +136,22 @@ class MappingsTest extends MailAdminE2ETest {
         // The forward of brian to himself is the copy kept in his mailbox
         Locator keptCopy = mappings.row(brian, "Forward (copy kept)", brian);
         assertThat(keptCopy).hasCount(1);
+        mappings.removeButton(keptCopy).click();
+        assertThat(app.dialog()).containsText(brian + " will no longer receive its own mail: it will only be forwarded.");
+        app.cancel();
+        assertThat(keptCopy).hasCount(1);
+
+        // Removing his last forward removes the copy kept for it too (#656)
         Locator forward = mappings.row(brian, "Forward", charlotte);
         mappings.removeButton(forward).click();
         assertThat(app.dialog().getByRole(AriaRole.HEADING)).hasText("Remove forward mapping");
+        assertThat(app.dialog()).containsText("This is the last forward of " + brian
+            + ": the copy kept in its mailbox is removed too, and its mail is delivered normally again.");
         mappings.confirmRemove();
         app.expectToast("Forward mapping removed successfully");
         assertThat(forward).hasCount(0);
-        assertThat(webAdmin.get("/address/forwards/" + brian).body()).doesNotContain(charlotte);
-
-        mappings.removeButton(keptCopy).click();
-        assertThat(app.dialog()).containsText(brian + " will no longer receive its own mail: it will only be forwarded.");
-        mappings.confirmRemove();
-        app.expectToast("Forward mapping removed successfully");
         assertThat(keptCopy).hasCount(0);
-        assertThat(webAdmin.get("/address/forwards/" + brian).body()).doesNotContain(brian);
+        assertThat(webAdmin.get("/address/forwards/" + brian).body()).doesNotContain(charlotte).doesNotContain(brian);
 
         Locator aliasRow = mappings.row(alias, "Alias", brian);
         mappings.removeButton(aliasRow).click();

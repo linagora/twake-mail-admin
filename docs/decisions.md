@@ -289,3 +289,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #888](https://github.com/linagora/twake-mail-admin/issues/888), following tmail-backend [cf6d127](https://github.com/linagora/tmail-backend/commit/cf6d127f2cabdaaa38f7246c7b1b0379cb6487f2) where `DELETE /domains/{domain}/team-mailboxes/{mailbox}/extraSenders/{username}` answers 204 for a user of another domain even with cross-domain sharing disabled.
 - Why: an admin must be able to clean up senders added while cross-domain sharing was on, after turning it off.
 - Scope: desktop and mobile, mail domain page and domain admin pages, team mailbox Extra Senders section.
+
+## 2026-12-09, [UX] Removing a source's last forward from the Mappings page removes its kept copy too
+
+- Decision: on the Mappings page, removing a "Forward" row that is the last real forward of its source (the others being only the source to itself, "Forward (copy kept)") also removes that self forward, after the forward itself, so that the source is back to plain delivery as on the user page (#464). The confirmation then says "This is the last forward of {source}: the copy kept in its mailbox is removed too, and its mail is delivered normally again." The "Delete the N matching mappings" action lists those kept copies among the mappings to delete, counts them in the number to type, and removes each only once every forward it was kept for has been removed; a failed forward keeps its copy. A kept copy without any forward at all is left alone.
+- Decided by: chibenwa, [issue #656](https://github.com/linagora/twake-mail-admin/issues/656); removing the copy rather than only warning about it, and the bulk rules, chosen by agent (PR for #656), to be confirmed by chibenwa.
+- Why: a self forward left alone keeps a forward mapping the user page does not show ("Forwards: 0" while the server still has one), reachable only from the Mappings page.
+- Scope: desktop and mobile, Mappings page.

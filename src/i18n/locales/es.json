@@ -2263,6 +2263,7 @@
     },
     "forwardCopyKept": "Reenvío (copia conservada)",
     "removeKeptCopyConsequence": "{{source}} dejará de recibir su propio correo: solo se reenviará.",
+    "removeLastForwardConsequence": "Es el último reenvío de {{source}}: la copia conservada en su buzón también se quita, y su correo vuelve a entregarse con normalidad.",
     "typeNames": {
       "Address": "Dirección",
       "Alias": "Alias",

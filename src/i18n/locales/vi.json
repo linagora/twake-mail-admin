@@ -2236,6 +2236,7 @@
     },
     "forwardCopyKept": "Chuyển tiếp (giữ bản sao)",
     "removeKeptCopyConsequence": "{{source}} sẽ không nhận thư của chính mình nữa: thư chỉ được chuyển tiếp.",
+    "removeLastForwardConsequence": "Đây là chuyển tiếp cuối cùng của {{source}}: bản sao được giữ trong hộp thư cũng bị xóa, và thư lại được gửi bình thường.",
     "typeNames": {
       "Address": "Địa chỉ",
       "Alias": "Bí danh",

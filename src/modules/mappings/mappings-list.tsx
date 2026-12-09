@@ -25,14 +25,12 @@ import ListToolbar from "@/components/custom/list-toolbar";
 import CreateMappingDialog, { MappingKind } from "./create-mapping-dialog";
 import UserLink from "@/components/custom/user-link";
 import RegexLimitsWarning from "./regex-limits-warning";
+import { isKeptCopy, orphanedKeptCopies } from "./kept-copies";
 
 // Mappings between addresses, whose ends can be users; regex and domain mappings are not
 const ADDRESS_TYPES = ["Address", "Alias", "Forward", "Group"];
 
 const PAGE_LIMIT = Number(import.meta.env.VITE_PAGE_LIMIT) || 50;
-
-// A forward of an address to itself is how a copy is kept in its mailbox while it is forwarded
-const isKeptCopy = (mapping: FlatMapping) => mapping.type === "Forward" && mapping.source === mapping.destination;
 
 // The type as its cell reads it, which the search matches too
 const displayedType = (mapping: FlatMapping, t: TFunction) =>
@@ -70,6 +68,22 @@ export default function MappingsList() {
   // WebAdmin names the types in English (Forward, DomainAlias...): shown in the UI language
   const typeName = (type: string) => t(`mappings.typeNames.${type}`, { defaultValue: type });
 
+  const flatMappings = useMemo<FlatMapping[]>(() => {
+    if (!mappingsResult) return [];
+    const rows: FlatMapping[] = [];
+    for (const [source, entries] of Object.entries(mappingsResult)) {
+      for (const entry of entries) {
+        rows.push({
+          source,
+          type: entry.type,
+          destination: entry.mapping,
+        });
+      }
+    }
+    rows.sort((a, b) => a.source.localeCompare(b.source));
+    return rows;
+  }, [mappingsResult]);
+
   const deleteMapping = async (mapping: FlatMapping) => {
     switch (mapping.type) {
       case "Address":
@@ -91,18 +105,35 @@ export default function MappingsList() {
     }
   };
 
+  // Removes the kept copies of the sources that no longer forward anywhere, once their forwards are removed
+  const deleteOrphanedKeptCopies = async (removed: FlatMapping[]) => {
+    for (const keptCopy of orphanedKeptCopies(flatMappings, removed)) {
+      await deleteMapping(keptCopy);
+    }
+  };
+
+  const removalConsequence = (mapping: FlatMapping) => {
+    if (isKeptCopy(mapping)) return t("mappings.removeKeptCopyConsequence", { source: mapping.source });
+    if (orphanedKeptCopies(flatMappings, [mapping]).length > 0) {
+      return t("mappings.removeLastForwardConsequence", { source: mapping.source });
+    }
+    return undefined;
+  };
+
   const handleDelete = async (mapping: FlatMapping) => {
     const typeLabel = typeName(mapping.type).toLowerCase();
+    const consequence = removalConsequence(mapping);
     const confirmed = await confirm({
       header: t("mappings.removeTitle", { typeLabel }),
       destructive: true,
       confirmLabel: t("mappings.removeAction"),
       message: t("mappings.removeConfirm", { typeLabel, source: mapping.source, destination: mapping.destination }),
-      ...(isKeptCopy(mapping) && { consequence: t("mappings.removeKeptCopyConsequence", { source: mapping.source }) }),
+      ...(consequence && { consequence }),
     });
     if (!confirmed) return;
     try {
       await deleteMapping(mapping);
+      await deleteOrphanedKeptCopies([mapping]);
       toast({ title: t("mappings.removed", { type: typeName(mapping.type) }) });
       await refresh();
     } catch (err) {
@@ -110,12 +141,15 @@ export default function MappingsList() {
         title: t("mappings.errorRemoving", { typeLabel }),
         description: <ErrorDisplayer error={err} />,
       });
+      // The forward may be gone while its kept copy could not be removed: the list shows what is left
+      await refresh();
     }
   };
 
   // Every mapping the search found, on all its pages: the count the operator types to confirm
   const handleDeleteMatching = async () => {
-    const targets = deletableMatchingMappings;
+    // The kept copies the matching forwards leave behind are listed and removed with them
+    const targets = [...deletableMatchingMappings, ...orphanedKeptCopies(flatMappings, deletableMatchingMappings)];
     const count = targets.length;
     if (count === 0) return;
     const confirmed = await confirm({
@@ -147,21 +181,30 @@ export default function MappingsList() {
     setDeletingMatching(true);
     try {
       const failures: unknown[] = [];
-      for (const mapping of targets) {
+      const removed: FlatMapping[] = [];
+      const tryDelete = async (mapping: FlatMapping) => {
         try {
           await deleteMapping(mapping);
+          removed.push(mapping);
         } catch (err) {
           failures.push(err);
         }
+      };
+      for (const mapping of deletableMatchingMappings) {
+        await tryDelete(mapping);
       }
-      const removed = count - failures.length;
+      // A copy stays kept while a forward it was kept for could not be removed
+      const attempted = (mapping: FlatMapping) => deletableMatchingMappings.includes(mapping);
+      for (const keptCopy of orphanedKeptCopies(flatMappings, removed).filter((m) => !attempted(m))) {
+        await tryDelete(keptCopy);
+      }
       if (failures.length > 0) {
         toast({
-          title: t("mappings.errorRemovingPage", { count: failures.length, removed }),
+          title: t("mappings.errorRemovingPage", { count: failures.length, removed: removed.length }),
           description: <ErrorDisplayer error={failures[0]} />,
         });
       } else {
-        toast({ title: t("mappings.removedPage", { count: removed }) });
+        toast({ title: t("mappings.removedPage", { count: removed.length }) });
         // Nothing left to find: back to the full list
         setSearch("");
         setPage(1);
@@ -171,22 +214,6 @@ export default function MappingsList() {
       setDeletingMatching(false);
     }
   };
-
-  const flatMappings = useMemo<FlatMapping[]>(() => {
-    if (!mappingsResult) return [];
-    const rows: FlatMapping[] = [];
-    for (const [source, entries] of Object.entries(mappingsResult)) {
-      for (const entry of entries) {
-        rows.push({
-          source,
-          type: entry.type,
-          destination: entry.mapping,
-        });
-      }
-    }
-    rows.sort((a, b) => a.source.localeCompare(b.source));
-    return rows;
-  }, [mappingsResult]);
 
   const filteredMappings = useMemo(() => {
     if (!search) return flatMappings;

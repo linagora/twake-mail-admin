@@ -412,3 +412,66 @@ describe("mappings list: removing a domain alias or a domain mapping", () => {
     expect(api.deleteDomainAliasMapping).not.toHaveBeenCalled();
   });
 });
+
+describe("mappings list: removing the last forward of a source that keeps a copy", () => {
+  const DAVID = "david@example.com";
+  const EMMA = "emma@example.com";
+  const forwards = (...targets: string[]) => ({ [DAVID]: targets.map((mapping) => ({ type: "Forward", mapping })) });
+
+  afterEach(() => {
+    api.getMappings.mockReset();
+    api.getMappings.mockResolvedValue({ "alice@example.com": [{ type: "Alias", mapping: "al@example.com" }] } as never);
+    api.deleteForwardMapping.mockReset();
+  });
+
+  const removeForwardTo = async (destination: string, seeded: Record<string, unknown>) => {
+    api.getMappings.mockResolvedValue(seeded as never);
+    render(<MemoryRouter><MappingsList /></MemoryRouter>);
+    const row = (await screen.findByText(destination)).closest("tr")!;
+    confirmFn.mockResolvedValueOnce(true);
+    fireEvent.click(within(row).getByRole("button", { name: "mappings.removeNamed" }));
+    await vi.waitFor(() => expect(confirmFn).toHaveBeenCalled());
+  };
+
+  const searchAndDeleteMatching = async (seeded: Record<string, unknown>, value: string) => {
+    api.getMappings.mockResolvedValue(seeded as never);
+    render(<MemoryRouter><MappingsList /></MemoryRouter>);
+    await screen.findByText(EMMA);
+    confirmFn.mockResolvedValueOnce(true);
+    fireEvent.change(screen.getByPlaceholderText("mappings.searchPlaceholder"), { target: { value } });
+    fireEvent.click(screen.getByRole("button", { name: /mappings\.removeMatching/ }));
+    await vi.waitFor(() => expect(confirmFn).toHaveBeenCalled());
+  };
+
+  it("removes the kept copy too, after the forward, and says so", async () => {
+    await removeForwardTo(EMMA, forwards(DAVID, EMMA));
+
+    expect(confirmFn.mock.calls[0][0].consequence).toBe("mappings.removeLastForwardConsequence");
+    await vi.waitFor(() => expect(api.deleteForwardMapping).toHaveBeenCalledTimes(2));
+    expect(api.deleteForwardMapping.mock.calls).toEqual([[DAVID, EMMA], [DAVID, DAVID]]);
+  });
+
+  it("keeps the copy while another forward remains", async () => {
+    await removeForwardTo(EMMA, forwards(DAVID, EMMA, "fred@example.com"));
+
+    expect(confirmFn.mock.calls[0][0].consequence).toBeUndefined();
+    await vi.waitFor(() => expect(api.deleteForwardMapping).toHaveBeenCalledWith(DAVID, EMMA));
+    expect(api.deleteForwardMapping).toHaveBeenCalledTimes(1);
+  });
+
+  it("lists and removes the kept copy with the matching forwards of a bulk deletion", async () => {
+    await searchAndDeleteMatching(forwards(DAVID, EMMA), "emma");
+
+    expect(confirmFn.mock.calls[0][0].typeToConfirm).toBe("2");
+    await vi.waitFor(() => expect(api.deleteForwardMapping).toHaveBeenCalledTimes(2));
+    expect(api.deleteForwardMapping.mock.calls).toEqual([[DAVID, EMMA], [DAVID, DAVID]]);
+  });
+
+  it("keeps the copy when its forward could not be removed in a bulk deletion", async () => {
+    api.deleteForwardMapping.mockRejectedValueOnce(new Error("refused"));
+    await searchAndDeleteMatching(forwards(DAVID, EMMA), "emma");
+
+    await vi.waitFor(() => expect(api.getMappings).toHaveBeenCalledTimes(2));
+    expect(api.deleteForwardMapping.mock.calls).toEqual([[DAVID, EMMA]]);
+  });
+});
