@@ -8,7 +8,7 @@ import { useFetchData } from "@/hooks/use-fetch-data";
 import { getUserBookingLinks, createUserBookingLink, updateUserBookingLink, deleteUserBookingLink, resetUserBookingLinkPublicId, deleteUserBookingLinkEvents, getUserCalendars } from "../api-client";
 import { BookingLink, AvailabilityRule, CreateBookingLinkPayload, UpdateBookingLinkPayload, GetUserCalendarsResponseType, UserCalendar } from "../types";
 import { isBookableCalendar } from "./bookable-calendars";
-import { buildOwnerEmailMap, ownerEmail } from "./calendar-owner";
+import { buildOwnerEmailMap, ownerEmail, teamCalendarSourceId } from "./calendar-owner";
 import { isValidDurationMinutes, parseDurationMinutes } from "./booking-link-duration";
 import { areValidRules, DEFAULT_RULE_END, DEFAULT_RULE_START, listTimeZones, ruleErrors } from "./booking-link-rules";
 import { useToast } from "@/hooks/use-toast";
@@ -68,9 +68,16 @@ function findListedCalendar(url: string, calendars: ListedCalendar[]): ListedCal
   return calendars.find((c) => c.urls.includes(url));
 }
 
+const domainOf = (username: string) => username.slice(username.lastIndexOf("@") + 1);
+
 // A delegated calendar keeps the name of its source one (often "#default"): its owner tells it
-// apart from the user's own calendar of the same name.
-function calendarLabel(calendar: UserCalendar, ownerEmails: Record<string, string>, t: TFunction): string {
+// apart from the user's own calendar of the same name. A team calendar has no owner: like the
+// Calendars section, it is named after the domain of the user.
+function calendarLabel(calendar: UserCalendar, ownerEmails: Record<string, string>, username: string, t: TFunction): string {
+  if (teamCalendarSourceId(calendar)) {
+    const name = calendarDisplayName(calendar, t) || calendarHref(calendar);
+    return `${name} (${t("users.calendars.teamCalendarOf")} ${domainOf(username)})`;
+  }
   const owner = ownerEmail(calendar, ownerEmails);
   const name = calendarDisplayName(calendar, t, owner) || calendarHref(calendar);
   const isMainOfOwner = owner && name === t("users.calendars.mainCalendarOf", { owner });
@@ -489,13 +496,13 @@ export default function UserBookingLinks({ username, calendarsVersion }: Props) 
   // Full list, used only to name the calendar of each link (a link may point
   // to a calendar the user cannot book on).
   const listedCalendars: ListedCalendar[] = allCalendars
-    .map((c) => ({ urls: calendarUrls(c), label: calendarLabel(c, ownerEmails, t), bookable: isBookableCalendar(c, username) }))
+    .map((c) => ({ urls: calendarUrls(c), label: calendarLabel(c, ownerEmails, username, t), bookable: isBookableCalendar(c, username) }))
     .filter((c) => c.urls.length > 0);
   // Restricted list offered in the create/edit dropdowns: only calendars the
   // user can write to (owned or write-delegated), never resources.
   const bookableCalendarOptions: CalendarOption[] = allCalendars
     .filter((c) => isBookableCalendar(c, username))
-    .map((c) => ({ value: calendarHref(c), label: calendarLabel(c, ownerEmails, t) }))
+    .map((c) => ({ value: calendarHref(c), label: calendarLabel(c, ownerEmails, username, t) }))
     .filter((o) => o.value);
 
   const [showCreate, setShowCreate] = useState(false);

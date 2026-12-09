@@ -303,3 +303,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #908](https://github.com/linagora/twake-mail-admin/issues/908); keeping the checkbox on an empty list and checking afterwards, rather than hiding it, and offering removal through a confirmation, chosen by agent (PR for #908), to be confirmed by chibenwa.
 - Why: an empty list cannot tell whether the server supports the restriction, and an older server silently grants "send as"; the operator must never be told a security restriction applied when it did not.
 - Scope: desktop and mobile, user page, Delegated Users section (MAIL).
+
+## 2026-12-09, [UX] Booking links name a team calendar after its domain
+
+- Decision: in a user's Booking Links section, the Calendar dropdown and the calendar of each link name a team calendar the user manages "<name> (team calendar of <domain of the user>)", with the Calendars section's "team calendar of" wording, as a delegated personal calendar reads "<name> (<owner>)". Resource calendars keep their bare name: they are never offered in the dropdown.
+- Decided by: chibenwa, [issue #899](https://github.com/linagora/twake-mail-admin/issues/899); the label format chosen by agent (PR for #899), to be confirmed by chibenwa.
+- Why: a team calendar has no owner e-mail, so it was named like one of the user's own calendars.
+- Scope: desktop and mobile, user page Booking Links section.
