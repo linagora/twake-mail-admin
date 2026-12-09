@@ -37,4 +37,8 @@ describe("delegated users", () => {
     expect(isOtherDomain("bob@a.tld", "Alice@A.tld")).toBe(false);
     expect(isOtherDomain("bob@a.tld", "alice")).toBe(false);
   });
+
+  it.each(["a@b@c", "alice@", "al ice@b.tld"])("does not tell %s, which is no user name, of another domain", (typed) => {
+    expect(isOtherDomain("bob@a.tld", typed)).toBe(false);
+  });
 });

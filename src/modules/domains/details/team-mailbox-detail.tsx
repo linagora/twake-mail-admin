@@ -9,7 +9,7 @@ import { getTeamMailboxMembers, addTeamMailboxMember, removeTeamMailboxMember, s
 import { GetTeamMailboxMembersResponseType, TEAM_MAILBOX_ROLES, TeamMailboxRole, isTeamMailboxRole } from "../types";
 import { useToast } from "@/hooks/use-toast";
 import { useConfirm } from "@/hooks/use-confirm";
-import { isSubmittableUserStatus, useCheckUserExists } from "@/hooks/use-check-user-exists";
+import { isSubmittableUserStatus, isWellFormedUsername, useCheckUserExists } from "@/hooks/use-check-user-exists";
 import ErrorDisplayer from "@/components/custom/error-displayer";
 import { PaginationControls } from "@/components/custom/pagination-controls";
 import TeamMailboxFolders from "./team-mailbox-folders";
@@ -30,8 +30,10 @@ const PAGE_LIMIT = Number(import.meta.env.VITE_PAGE_LIMIT) || 50;
 
 const domainOf = (username: string) => username.trim().split("@").slice(1).pop()?.toLowerCase() ?? "";
 
-// Only a hint: the console cannot know whether the server allows cross-domain sharing
+// Only a hint: the console cannot know whether the server allows cross-domain sharing.
+// An input that is not a user name, e.g. "a@b@c", is only reported invalid.
 const isOtherDomain = (username: string, mailboxDomain: string) => {
+  if (!isWellFormedUsername(username.trim())) return false;
   const userDomain = domainOf(username);
   return userDomain !== "" && userDomain !== mailboxDomain.toLowerCase();
 };
