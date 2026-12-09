@@ -23,7 +23,11 @@ const ui = vi.hoisted(() => ({
 }));
 
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => vi.fn(async () => ui.confirmed) }));
-vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
+// Everything is allowed, unless the raw mail is refused: the profile grants it as JSON only
+const rawRefused = vi.hoisted(() => ({ value: false }));
+vi.mock("@/lib/proxy-resolver-context", () => ({
+  useIsAllowed: (_verb: string, _pattern: string, accept?: string) => !(rawRefused.value && accept === "message/rfc822"),
+}));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: ui.toast }), toast: ui.toast }));
 vi.mock("../api-client", () => ({
   getUnsentMail: vi.fn(async () => MAIL),
@@ -48,6 +52,7 @@ function renderDetail() {
 
 afterEach(() => {
   cleanup();
+  rawRefused.value = false;
   ui.confirmed = false;
   ui.toast.mockReset();
   ui.resendUnsentMail.mockReset();
@@ -82,5 +87,20 @@ describe("unsent mail detail: long addresses", () => {
     const recipient = await screen.findByText(LONG_RECIPIENT);
     expect(recipient.closest("dl")!.className).toContain("[overflow-wrap:anywhere]");
     expect(recipient.parentElement!.className).toContain("min-w-0");
+  });
+});
+
+describe("unsent mail detail: download", () => {
+  it("offers the download when the raw mail is granted", async () => {
+    renderDetail();
+    await screen.findByText(LONG_SENDER);
+    expect(screen.getByTitle("unsentMails.downloadTooltip")).not.toBeNull();
+  });
+
+  it("hides the download when the mail is granted as JSON only", async () => {
+    rawRefused.value = true;
+    renderDetail();
+    await screen.findByText(LONG_SENDER);
+    expect(screen.queryByTitle("unsentMails.downloadTooltip")).toBeNull();
   });
 });

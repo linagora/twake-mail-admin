@@ -97,9 +97,13 @@ export function ProxyResolverProvider({ children }: { children: ReactNode }) {
 
 /** Returns true if the given verb+pattern is allowed by the proxy rules.
  *  Always returns true when no SSO is configured (no restrictions apply). */
-export function useIsAllowed(verb: HttpVerb, pattern: string): boolean {
+/**
+ * @param accept for a route serving several representations, the one the call asks for
+ *   (e.g. `message/rfc822` to download a mail): a profile may grant only another one.
+ */
+export function useIsAllowed(verb: HttpVerb, pattern: string, accept?: string): boolean {
   const state = useContext(ProxyResolverContext);
   if (state.status !== "ready") return false;
   if (state.resolver === null) return true; // no restrictions
-  return state.resolver.isAllowed(verb, pattern);
+  return state.resolver.isAllowed(verb, pattern, accept);
 }

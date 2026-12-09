@@ -24,6 +24,8 @@
  *   - ?p=       present and valueless
  *   - ?p        present, with any value or none (same as ?p=*)
  *   - ?{params} a whole {…} chunk stands for "any other parameters": no constraint
+ *   - `accept` on an allow rule: the backend receives that media type as `Accept`
+ *     instead of the caller's. The route is granted in that representation only
  *
  * The component side is a pattern too (`/users/{username}?action=deleteData`): its
  * {var} stands for any value without '/', its % for any local part, and a `{params}`
@@ -40,12 +42,19 @@
  *     supply a parameter an allow rule requires, never one a deny rule requires.
  * Everything else matches when some call could: a rule literal meets a component
  * variable (`/domains/a.com` vs `/domains/{domain}`), for allow and deny rules alike.
+ *
+ * A component asking for one representation (`isAllowed("GET", p, "message/rfc822")`)
+ * is refused by a first matching allow rule forcing another one: the proxy would let
+ * the call through, but the backend would answer it in the forced representation.
+ * Asked without `accept`, the question is only whether the call goes through.
  */
 
 export interface ProxyRule {
   endpoint: string;
   verb?: string[];
   denied?: boolean;
+  /** Media type the proxy sends as `Accept` for the calls this rule allows. */
+  accept?: string;
 }
 
 export type HttpVerb = "GET" | "HEAD" | "POST" | "PUT" | "DELETE" | "PATCH";
@@ -58,21 +67,27 @@ export class ProxyResolver {
     this.compiled = rules.map(compileRule);
   }
 
-  isAllowed(verb: HttpVerb, urlPattern: string): boolean {
-    const key = `${verb} ${urlPattern}`;
+  /**
+   * @param accept the representation the call asks for (its `Accept` header), when the
+   *   route serves several; omitted, any representation will do.
+   */
+  isAllowed(verb: HttpVerb, urlPattern: string, accept?: string): boolean {
+    const key = `${verb} ${urlPattern} ${accept ?? ""}`;
     let allowed = this.cache.get(key);
     if (allowed === undefined) {
-      allowed = this.resolve(verb, urlPattern);
+      allowed = this.resolve(verb, urlPattern, accept);
       this.cache.set(key, allowed);
     }
     return allowed;
   }
 
-  private resolve(verb: HttpVerb, urlPattern: string): boolean {
+  private resolve(verb: HttpVerb, urlPattern: string, accept?: string): boolean {
     const component = compileComponent(urlPattern);
     for (const rule of this.compiled) {
       if (ruleMatches(rule, verb, component)) {
-        return rule.denied !== true;
+        if (rule.denied === true) return false;
+        // The proxy forwards the call, but asking the backend for another representation
+        return accept === undefined || rule.accept === undefined || sameMediaType(rule.accept, accept);
       }
     }
     return false; // no match → forbidden
@@ -82,6 +97,11 @@ export class ProxyResolver {
 // ---------------------------------------------------------------------------
 // Matching helpers
 // ---------------------------------------------------------------------------
+
+/** Media types are case-insensitive (RFC 9110 section 8.3.1). */
+function sameMediaType(a: string, b: string): boolean {
+  return a.trim().toLowerCase() === b.trim().toLowerCase();
+}
 
 function ruleMatches(
   rule: CompiledRule,
@@ -140,6 +160,7 @@ interface Atom {
 interface CompiledRule {
   verb?: string[];
   denied?: boolean;
+  accept?: string;
   path: Atom[];
   query: Map<string, Atom[]>;
 }
@@ -163,7 +184,7 @@ function compileRule(rule: ProxyRule): CompiledRule {
       params.set(chunk.slice(0, eq), compile(chunk.slice(eq + 1)));
     }
   }
-  return { verb: rule.verb, denied: rule.denied, path: compile(path), query: params };
+  return { verb: rule.verb, denied: rule.denied, accept: rule.accept, path: compile(path), query: params };
 }
 
 function compileComponent(pattern: string): CompiledComponent {

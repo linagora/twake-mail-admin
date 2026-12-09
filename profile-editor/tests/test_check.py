@@ -182,3 +182,26 @@ class CheckTest(unittest.TestCase):
             with self.subTest(profile=uri):
                 text = render(check(scoped, find_profile(uri).rules), lang="en")
                 assert "pages visible" in text
+
+
+class RepresentationCheckTest(unittest.TestCase):
+    """A profile granting the mail detail as JSON only, as webadmin-proxy's domain-support."""
+
+    MAIL = "/mailRepositories/{encodedPath}/mails/{mailKey}"
+    RULES = [
+        Rule("/mailRepositories", verb=("GET",)),
+        Rule("/mailRepositories/{encodedPath}", verb=("GET",)),
+        Rule("/mailRepositories/{encodedPath}/mails", verb=("GET",)),
+        Rule(MAIL, verb=("GET",), accept="application/json"),
+    ]
+
+    def test_the_download_is_forbidden_and_the_mail_detail_visible(self):
+        scoped = INVENTORY.for_scope(Application.MAIL, Mode.GLOBAL)
+        statuses = statuses_by_id(check(scoped, self.RULES))
+        assert statuses["mail-repositories.detail.mail"].available
+        assert not statuses["mail-repositories.detail.mail.download"].available
+
+    def test_the_same_rule_without_accept_grants_the_download(self):
+        rules = [*self.RULES[:-1], Rule(self.MAIL, verb=("GET",))]
+        scoped = INVENTORY.for_scope(Application.MAIL, Mode.GLOBAL)
+        assert statuses_by_id(check(scoped, rules))["mail-repositories.detail.mail.download"].available

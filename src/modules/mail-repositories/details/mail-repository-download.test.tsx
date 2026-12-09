@@ -12,7 +12,11 @@ vi.mock(import("@/lib/apiClient"), async (importOriginal) => ({
   apiClient: { get: http.get } as never,
 }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => vi.fn(async () => false) }));
-vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
+// Everything is allowed, unless the raw mail is refused: the profile grants it as JSON only
+const rawRefused = vi.hoisted(() => ({ value: false }));
+vi.mock("@/lib/proxy-resolver-context", () => ({
+  useIsAllowed: (_verb: string, _pattern: string, accept?: string) => !(rawRefused.value && accept === "message/rfc822"),
+}));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }), toast: vi.fn() }));
 
 import MailRepositoryDetail from "./mail-repository";
@@ -50,6 +54,7 @@ function renderAt(path: string) {
 let downloadedNames: string[];
 
 beforeEach(() => {
+  rawRefused.value = false;
   http.get.mockReset().mockImplementation(answer);
   window.URL.createObjectURL = vi.fn(() => "blob:mail");
   window.URL.revokeObjectURL = vi.fn();
@@ -81,5 +86,15 @@ describe("mail repository extended view: download", () => {
 
     await waitFor(() => expect(window.URL.revokeObjectURL).toHaveBeenCalledWith("blob:mail"));
     expect(downloadedNames).toEqual([`${MAIL_KEY}.eml`]);
+  });
+});
+
+describe("mail repository: a profile granting the mail as JSON only", () => {
+  it("offers no (MIME) download in the basic view, and still View JSON", async () => {
+    rawRefused.value = true;
+    renderAt("/mail-repositories/repository/var%2Fmail%2Ferror?size=1");
+
+    expect(await screen.findByText("common.viewJson")).not.toBeNull();
+    expect(screen.queryByText("(MIME)")).toBeNull();
   });
 });

@@ -1021,3 +1021,36 @@ describe("proxy conformance: repeated variables", () => {
     expect(resolve([{ endpoint: "/tasks/{task_id}" }], "GET", "/tasks/abc")).toBe(true);
   });
 });
+
+describe("proxy conformance: accept", () => {
+  const mail = "/mailRepositories/{encodedPath}/mails/{mailKey}";
+  const jsonOnly: ProxyRule[] = [{ verb: ["GET"], endpoint: mail, accept: "application/json" }];
+
+  it("a rule forcing a representation refuses a call asking for another one", () => {
+    const resolver = new ProxyResolver(jsonOnly);
+    expect(resolver.isAllowed("GET", mail, "message/rfc822")).toBe(false);
+    expect(resolver.isAllowed("GET", mail, "application/json")).toBe(true);
+    expect(resolver.isAllowed("GET", mail, "Application/JSON")).toBe(true);
+  });
+
+  it("a call asking for no representation only asks whether it goes through", () => {
+    expect(resolve(jsonOnly, "GET", mail)).toBe(true);
+  });
+
+  it("a rule without accept serves every representation", () => {
+    expect(new ProxyResolver([{ endpoint: mail }]).isAllowed("GET", mail, "message/rfc822")).toBe(true);
+  });
+
+  it("the first matching rule decides, as in the proxy", () => {
+    const rules: ProxyRule[] = [...jsonOnly, { endpoint: mail }];
+    expect(new ProxyResolver(rules).isAllowed("GET", mail, "message/rfc822")).toBe(false);
+    const denyFirst: ProxyRule[] = [{ endpoint: mail, denied: true }, ...jsonOnly];
+    expect(new ProxyResolver(denyFirst).isAllowed("GET", mail, "application/json")).toBe(false);
+  });
+
+  it("the answer is cached per representation", () => {
+    const resolver = new ProxyResolver(jsonOnly);
+    expect(resolver.isAllowed("GET", mail)).toBe(true);
+    expect(resolver.isAllowed("GET", mail, "message/rfc822")).toBe(false);
+  });
+});

@@ -66,6 +66,11 @@ class Endpoint:
     component asks about the bare path while the call carries a query string.
     Both must be granted: the gate decides whether the control is rendered, the
     pattern decides whether pressing it succeeds.
+
+    ``accept`` is the representation the call asks for, on a route serving
+    several (``GET .../mails/{mailKey}``: JSON, or the raw mail with
+    ``message/rfc822``). The proxy can grant such a route in one representation
+    only; ``None`` means the call does not care.
     """
 
     verb: str
@@ -75,6 +80,7 @@ class Endpoint:
     modes: frozenset[Mode] = ALL_MODES
     gates: tuple[str, ...] = ()
     note: str = ""
+    accept: str | None = None
 
     def applies_to(self, application: Application, mode: Mode) -> bool:
         return application in self.applications and mode in self.modes
@@ -87,6 +93,11 @@ class Endpoint:
     def keys(self) -> tuple[tuple[str, str], ...]:
         """Every (verb, pattern) a profile must grant for this call to work."""
         return ((self.verb, self.pattern), *((self.verb, gate) for gate in self.gates))
+
+    @property
+    def requests(self) -> tuple[tuple[str, str, str | None], ...]:
+        """:attr:`keys`, each with the representation it asks for."""
+        return tuple((verb, pattern, self.accept) for verb, pattern in self.keys)
 
 
 @dataclass(frozen=True)
@@ -102,6 +113,10 @@ class Node:
     modes: frozenset[Mode] = ALL_MODES
     help: Label | None = None
     note: str = ""
+    #: ``(verb, pattern)`` calls the frontend never makes but which read what this
+    #: node grants by other means -- ``?additionalFields=textBody`` gives the mail
+    #: the download gives. Refused with the node, granted otherwise.
+    withholds: tuple[tuple[str, str], ...] = ()
 
     # -- structure ---------------------------------------------------------
 
@@ -225,6 +240,7 @@ def node(
     modes: frozenset[Mode] = ALL_MODES,
     help: Label | None = None,
     note: str = "",
+    withholds: Sequence[tuple[str, str]] = (),
 ) -> Node:
     """Build a node, rewriting child ids so they are prefixed by this one."""
     return Node(
@@ -237,6 +253,7 @@ def node(
         modes=modes,
         help=help,
         note=note,
+        withholds=tuple(withholds),
     )
 
 

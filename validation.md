@@ -10,7 +10,7 @@
 - **DOMAIN mode — tasks**: only `/domains/{domain}/tasks/{id}` is evaluated (the global `/tasks/{id}` pattern is ignored in DOMAIN mode).
 - **DOMAIN mode — never a global route**: a domain administrator is only ever asked about, and only ever calls, routes that the proxy pins to its own domain (`{domain}` or `%@{domain}`). The global `/registeredUsers`, `/tasks` and `/mailingLists` routes span every tenant: a DOMAIN profile must not grant them, and no DOMAIN-mode control depends on them.
 - **`.proxy/` calls**: never blocked, not subject to evaluation.
-- **`Accept` header**: ignored by the resolver (download and regular GET share the same pattern).
+- **`Accept` header**: a rule may carry `"accept"`: the proxy then sends that media type to the backend instead of the caller's, and grants the route in that representation only (webadmin-proxy #80). A control calling a route that serves several representations asks the resolver for the one it wants (`useIsAllowed("GET", pattern, "message/rfc822")` for a download); a rule forcing another one refuses it. Rows marked `(Accept: …)` say which.
 - **Gate ≠ call**: a number of components ask the resolver about one pattern and then call another — almost always the bare path while the call carries a query string. A query-less rule on the path grants both (the proxy applies it to every query); a rule written against the call alone does not match the bare gate, and the control never renders. They are all listed under [Permission gates that differ from the call](#permission-gates-that-differ-from-the-call).
 - **Two left bars**: GLOBAL and DOMAIN mode do not share a page tree. See [DOMAIN mode left bar](#domain-mode-left-bar).
 - **Application scope**: MAIL and CALENDAR mount different components. Every section below is annotated `MAIL`, `CALENDAR`, or both.
@@ -741,8 +741,9 @@ tenant.
 | "Clear all mails" button | DELETE | `/mailRepositories/{encodedPath}/mails` | MAY (do not show the button if missing) |
 | "Reprocess all" button | PATCH | `/mailRepositories/{encodedPath}/mails?action=reprocess` | MAY (do not show the button if missing) |
 | "Move all mails" button | PATCH | `/mailRepositories/{encodedPath}/mails` | MAY (do not show the button if missing) |
-| Mail detail load | GET | `/mailRepositories/{encodedPath}/mails/{mailKey}` | MUST |
-| "Download mail" button | GET | `/mailRepositories/{encodedPath}/mails/{mailKey}` (Accept: message/rfc822) | MAY |
+| Mail detail load | GET | `/mailRepositories/{encodedPath}/mails/{mailKey}` (Accept: application/json) | MUST |
+| Extended view: size of each listed mail | GET | `/mailRepositories/{encodedPath}/mails/{mailKey}?additionalFields=messageSize` (Accept: application/json) | MAY (missing, the mails are listed without their size) |
+| "Download mail" button | GET | `/mailRepositories/{encodedPath}/mails/{mailKey}` (Accept: message/rfc822) | MAY (do not show the button if missing) |
 | "Reprocess mail" button | PATCH | `/mailRepositories/{encodedPath}/mails/{mailKey}?action=reprocess` | MAY (do not show the button if missing) |
 | "Move mail" button | PATCH | `/mailRepositories/{encodedPath}/mails/{mailKey}` | MAY (do not show the button if missing) |
 | "Delete mail" button | DELETE | `/mailRepositories/{encodedPath}/mails/{mailKey}` | MAY (do not show the button if missing) |
@@ -926,7 +927,8 @@ If both are missing hide the page
 | Trigger | Verb | Pattern | MUST/MAY |
 |---------|------|---------|----------|
 | Page load | GET | `/unsentMails` | MUST |
-| Mail detail (for list display) | GET | `/unsentMails/{id}` | MUST |
+| Mail detail (for list display) | GET | `/unsentMails/{id}` (Accept: application/json) | MUST |
+| "Download mail" button | GET | `/unsentMails/{id}` (Accept: message/rfc822) | MAY (do not show the button if missing) |
 | "Resend all" button | POST | `/unsentMails?action=resend` | MAY (do not show the button if missing) |
 | "Delete all" button | POST | `/unsentMails?action=delete` | MAY (do not show the button if missing) |
 
@@ -937,10 +939,10 @@ the task never covers more than what is being looked at.
 
 | Trigger | Verb | Pattern | MUST/MAY |
 |---------|------|---------|----------|
-| Detail load | GET | `/unsentMails/{id}` | MUST |
+| Detail load | GET | `/unsentMails/{id}` (Accept: application/json) | MUST |
 | "Resend mail" button | POST | `/unsentMails/{id}?action=resend` | MAY (do not show the button if missing) |
 | "Delete mail" button | DELETE | `/unsentMails/{id}` | MAY (do not show the button if missing) |
-| "Download mail" button | GET | `/unsentMails/{id}` (Accept: message/rfc822) | MAY |
+| "Download mail" button | GET | `/unsentMails/{id}` (Accept: message/rfc822) | MAY (do not show the button if missing) |
 
 ---
 

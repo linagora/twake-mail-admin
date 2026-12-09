@@ -304,6 +304,13 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: an empty list cannot tell whether the server supports the restriction, and an older server silently grants "send as"; the operator must never be told a security restriction applied when it did not.
 - Scope: desktop and mobile, user page, Delegated Users section (MAIL).
 
+## 2026-12-09, [Product] A mail granted as JSON only offers no download, and the profile editor grants it that way when the download is refused
+
+- Decision: a webadmin-proxy rule may carry `"accept"` (the backend then receives that media type as `Accept`); the console's resolver and its port in the profile editor read it. The Download buttons of mail repositories (basic "(MIME)" and Extended views) and of unsent mails (list and detail) ask for `GET … message/rfc822` and are hidden when the matching rule forces another representation. The Extended view asks for `?additionalFields=messageSize` only when it is granted, otherwise it lists the mails without their size. The profile editor answers *Download a mail* no, with *Mail details* yes, by emitting the detail with `"accept": "application/json"`; for mail repositories it also grants `?additionalFields=messageSize` as JSON and then denies every other `?additionalFields`. `accept` is emitted only when a download is refused, so other profiles still run on a proxy that does not know it.
+- Decided by: chibenwa, following webadmin-proxy [PR #81](https://github.com/linagora/webadmin-proxy/pull/81) (issue #80); the size grant ahead of the deny is mirrored in webadmin-proxy's `domain-support.json`.
+- Why: `domain-support` now answers a raw-mail request with JSON, so the console offered a download that saved JSON as `.eml`, and its `?additionalFields` deny also refused the size, leaving every Extended row empty. Generated profiles granted the download whatever the answer.
+- Scope: desktop and mobile, mail repository pages (basic and Extended) and Unsent Mails pages; profile editor (generation and `--check`). The JSON of an unsent mail carries its body: refusing that download hides the button, it does not withhold the content.
+
 ## 2026-12-09, [UX] Booking links name a team calendar after its domain
 
 - Decision: in a user's Booking Links section, the Calendar dropdown and the calendar of each link name a team calendar the user manages "<name> (team calendar of <domain of the user>)", with the Calendars section's "team calendar of" wording, as a delegated personal calendar reads "<name> (<owner>)". Resource calendars keep their bare name: they are never offered in the dropdown.

@@ -38,6 +38,8 @@ export default function UnsentMailsList() {
   const canRunBulkTask = useIsAllowed("POST", "/unsentMails");
   const canResendOne = useIsAllowed("POST", "/unsentMails/{id}");
   const canDelete = useIsAllowed("DELETE", "/unsentMails/{id}");
+  // A profile may grant the mail as JSON only: the proxy would then answer the download with JSON
+  const canDownload = useIsAllowed("GET", "/unsentMails/{id}", "message/rfc822");
 
   const fetchIds = useCallback(() => getUnsentMailIds(), []);
   const { data: ids, isLoading, error, refresh } =
@@ -342,13 +344,15 @@ export default function UnsentMailsList() {
                       <RefreshCw className="w-4 h-4 text-blue-600" />
                     </button>
                   )}
-                  <button
-                    className="p-2 rounded-md hover:bg-gray-200"
-                    title={t("unsentMails.downloadTooltip")}
-                    onClick={(e) => handleDownload(id, e)}
-                  >
-                    <Download className="w-4 h-4 text-blue-600" />
-                  </button>
+                  {canDownload && (
+                    <button
+                      className="p-2 rounded-md hover:bg-gray-200"
+                      title={t("unsentMails.downloadTooltip")}
+                      onClick={(e) => handleDownload(id, e)}
+                    >
+                      <Download className="w-4 h-4 text-blue-600" />
+                    </button>
+                  )}
                   {canDelete && (
                     <button
                       className="p-2 rounded-md hover:bg-gray-200"

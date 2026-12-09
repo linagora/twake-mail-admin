@@ -24,11 +24,13 @@ RESOLVER_TEST_TS = FRONTEND_SRC / "lib" / "proxy-resolver.test.ts"
 
 CHECKSUMS = PROJECT_DIR / "checksums.sha256"
 
-#: A ``useIsAllowed("VERB", "/pattern")`` call with both arguments literal. Call
+#: A ``useIsAllowed("VERB", "/pattern")`` call with both arguments literal, and
+#: optionally the literal representation it asks for (``"message/rfc822"``). Call
 #: sites that build their arguments at runtime cannot be read statically and are
 #: counted separately.
 _GATE_CALL = re.compile(
-    r"""useIsAllowed\(\s*["']([A-Z]+)["']\s*,\s*["']([^"']*)["']\s*\)"""
+    r"""useIsAllowed\(\s*["']([A-Z]+)["']\s*,\s*["']([^"']*)["']"""
+    r"""(?:\s*,\s*["']([^"']*)["'])?\s*\)"""
 )
 _ANY_CALL = re.compile(r"useIsAllowed\(")
 

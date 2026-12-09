@@ -945,7 +945,44 @@ class ResolverTest(unittest.TestCase):
         assert rule.verb is None
         assert resolve([rule], "GET", "/x") is True
 
+    def test_rule_with_accept_round_trips_through_json(self):
+        raw = {"verb": ["GET"], "endpoint": "/x", "accept": "application/json"}
+        assert Rule.from_json(raw).to_json() == raw
+
     def test_spec_example_rule_set(self):
         for verb, pattern, expected in SPEC_EXAMPLE_CASES:
             with self.subTest(verb=verb, pattern=pattern):
                 assert resolve(SPEC_RULES, verb, pattern) is expected
+
+
+# ---------------------------------------------------------------------------
+# proxy conformance: accept
+# ---------------------------------------------------------------------------
+
+MAIL = "/mailRepositories/{encodedPath}/mails/{mailKey}"
+JSON_ONLY = [Rule(MAIL, verb=("GET",), accept="application/json")]
+
+
+class AcceptTest(unittest.TestCase):
+    def test_a_rule_forcing_a_representation_refuses_a_call_asking_for_another_one(self):
+        resolver = Resolver(JSON_ONLY)
+        assert resolver.is_allowed("GET", MAIL, "message/rfc822") is False
+        assert resolver.is_allowed("GET", MAIL, "application/json") is True
+        assert resolver.is_allowed("GET", MAIL, "Application/JSON") is True
+
+    def test_a_call_asking_for_no_representation_only_asks_whether_it_goes_through(self):
+        assert resolve(JSON_ONLY, "GET", MAIL) is True
+
+    def test_a_rule_without_accept_serves_every_representation(self):
+        assert Resolver([Rule(MAIL)]).is_allowed("GET", MAIL, "message/rfc822") is True
+
+    def test_the_first_matching_rule_decides_as_in_the_proxy(self):
+        rules = [*JSON_ONLY, Rule(MAIL)]
+        assert Resolver(rules).is_allowed("GET", MAIL, "message/rfc822") is False
+        deny_first = [Rule(MAIL, denied=True), *JSON_ONLY]
+        assert Resolver(deny_first).is_allowed("GET", MAIL, "application/json") is False
+
+    def test_the_answer_is_cached_per_representation(self):
+        resolver = Resolver(JSON_ONLY)
+        assert resolver.is_allowed("GET", MAIL) is True
+        assert resolver.is_allowed("GET", MAIL, "message/rfc822") is False

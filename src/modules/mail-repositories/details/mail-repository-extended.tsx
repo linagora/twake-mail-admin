@@ -92,9 +92,12 @@ export default function MailRepositoryExtended() {
   const id = useRepositoryId();
   const breadcrumbs = useBreadcrumbs();
   const [searchParams, setSearchParams] = useSearchParams();
-  const canViewMail = useIsAllowed("GET", "/mailRepositories/{encodedPath}/mails/{mailKey}");
+  // A profile may grant the mail as JSON only: the proxy would then answer the download with JSON
+  const canDownloadMail = useIsAllowed("GET", "/mailRepositories/{encodedPath}/mails/{mailKey}", "message/rfc822");
   const canPatchMail = useIsAllowed("PATCH", "/mailRepositories/{encodedPath}/mails/{mailKey}");
   const canDeleteMail = useIsAllowed("DELETE", "/mailRepositories/{encodedPath}/mails/{mailKey}");
+  // A profile withholding the mail content may refuse every additionalFields: the rows are listed without size
+  const canReadSize = useIsAllowed("GET", "/mailRepositories/{encodedPath}/mails/{mailKey}?additionalFields=messageSize");
 
   const { size: repoSize, confirmed: sizeConfirmed } = useRepositorySizeInfo(id!);
 
@@ -153,7 +156,7 @@ export default function MailRepositoryExtended() {
       const details = await Promise.all(
         keys.map(async (key) => {
           try {
-            const detail = await getMailDetail(encodedRepo, key, ["messageSize"]);
+            const detail = await getMailDetail(encodedRepo, key, canReadSize ? ["messageSize"] : []);
             return { ...detail, size: detail.messageSize ?? null } as MailRow;
           } catch {
             return {
@@ -178,6 +181,7 @@ export default function MailRepositoryExtended() {
     }
   }, [
     encodedRepo,
+    canReadSize,
     offset,
     activeFilters.sender,
     activeFilters.recipient,
@@ -438,7 +442,7 @@ export default function MailRepositoryExtended() {
                     </span>
                   </div>
                   <div className="col-start-2 md:col-auto flex flex-wrap md:justify-center gap-1" onClick={(e) => e.stopPropagation()}>
-                    {canViewMail && (
+                    {canDownloadMail && (
                       <button
                         onClick={() => handleDownload(mail.name)}
                         className="p-1.5 rounded-md hover:bg-gray-200"

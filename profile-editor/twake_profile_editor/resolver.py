@@ -32,6 +32,10 @@ class Rule:
     endpoint: str
     verb: tuple[str, ...] | None = None
     denied: bool = False
+    #: Media type the proxy sends to the backend as ``Accept`` for a call this
+    #: rule allows, in place of the caller's: the route is granted in that
+    #: representation only.
+    accept: str | None = None
 
     #: The spelling the proxy reads. Its documentation shows ``verbs`` in one
     #: example; the Java configuration parser looks only at ``verb``, so a rule
@@ -46,6 +50,7 @@ class Rule:
             endpoint=raw["endpoint"],
             verb=tuple(verb) if verb is not None else None,
             denied=bool(raw.get("denied", False)),
+            accept=raw.get("accept"),
         )
 
     def to_json(self) -> dict:
@@ -55,6 +60,8 @@ class Rule:
         if self.verb is not None:
             out["verb"] = list(self.verb)
         out["endpoint"] = self.endpoint
+        if self.accept is not None:
+            out["accept"] = self.accept
         return out
 
 
@@ -70,18 +77,27 @@ class Resolver:
         object.__setattr__(self, "_compiled", tuple(_compile_rule(r) for r in self.rules))
         object.__setattr__(self, "_cache", {})
 
-    def is_allowed(self, verb: str, url_pattern: str) -> bool:
-        key = (verb, url_pattern)
+    def is_allowed(self, verb: str, url_pattern: str, accept: str | None = None) -> bool:
+        """``accept``: the representation the call asks for; ``None``, any will do."""
+        key = (verb, url_pattern, accept)
         if key not in self._cache:
-            self._cache[key] = self._resolve(verb, url_pattern)
+            self._cache[key] = self._resolve(verb, url_pattern, accept)
         return self._cache[key]
 
-    def _resolve(self, verb: str, url_pattern: str) -> bool:
+    def _resolve(self, verb: str, url_pattern: str, accept: str | None) -> bool:
         component = _compile_component(url_pattern)
         for rule in self._compiled:
             if _rule_matches(rule, verb, component):
-                return not rule.denied
+                if rule.denied:
+                    return False
+                # The proxy forwards the call, but asking the backend for another representation
+                return accept is None or rule.accept is None or _same_media_type(rule.accept, accept)
         return False  # no match -> forbidden
+
+
+def _same_media_type(a: str, b: str) -> bool:
+    """Media types are case-insensitive (RFC 9110 section 8.3.1)."""
+    return a.strip().lower() == b.strip().lower()
 
 
 # ---------------------------------------------------------------------------
@@ -146,6 +162,7 @@ class _Atom:
 class _CompiledRule:
     verb: tuple[str, ...] | None
     denied: bool
+    accept: str | None
     path: tuple[_Atom, ...]
     query: dict[str, tuple[_Atom, ...]]
 
@@ -169,7 +186,7 @@ def _compile_rule(rule: Rule) -> _CompiledRule:
             params[chunk] = (_Atom(_ANY, True),)
         else:
             params[name] = _compile(value)
-    return _CompiledRule(rule.verb, rule.denied, _compile(path), params)
+    return _CompiledRule(rule.verb, rule.denied, rule.accept, _compile(path), params)
 
 
 def _compile_component(pattern: str) -> _CompiledComponent:

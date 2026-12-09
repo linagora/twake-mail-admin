@@ -102,6 +102,16 @@ class StructuralInvariantsTest(unittest.TestCase):
             if not node.children:
                 assert node.endpoints, node.id
 
+    def test_a_route_asked_in_a_representation_is_always_asked_in_one(self):
+        """An endpoint without ``accept`` would grant every representation of a route
+        another endpoint asks in one only: a refused download would go through."""
+        asked: dict[tuple[str, str], set] = {}
+        for endpoint in INVENTORY.endpoints():
+            for verb, pattern, accept in endpoint.requests:
+                asked.setdefault((verb, pattern.partition("?")[0]), set()).add(accept)
+        mixed = sorted(key for key, accepts in asked.items() if None in accepts and len(accepts) > 1)
+        assert not mixed, mixed
+
     def test_containers_without_a_must_endpoint_derive_their_visibility(self):
         for node in INVENTORY.nodes:
             if node.kind is not Kind.ACTION and not node.must_endpoints:
