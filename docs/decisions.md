@@ -310,3 +310,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, following webadmin-proxy [PR #81](https://github.com/linagora/webadmin-proxy/pull/81) (issue #80); the size grant ahead of the deny is mirrored in webadmin-proxy's `domain-support.json`.
 - Why: `domain-support` now answers a raw-mail request with JSON, so the console offered a download that saved JSON as `.eml`, and its `?additionalFields` deny also refused the size, leaving every Extended row empty. Generated profiles granted the download whatever the answer.
 - Scope: desktop and mobile, mail repository pages (basic and Extended) and Unsent Mails pages; profile editor (generation and `--check`). The JSON of an unsent mail carries its body: refusing that download hides the button, it does not withhold the content.
+
+## 2026-12-09, [UX] Booking links name a team calendar after its domain
+
+- Decision: in a user's Booking Links section, the Calendar dropdown and the calendar of each link name a team calendar the user manages "<name> (team calendar of <domain of the user>)", with the Calendars section's "team calendar of" wording, as a delegated personal calendar reads "<name> (<owner>)". Resource calendars keep their bare name: they are never offered in the dropdown.
+- Decided by: chibenwa, [issue #899](https://github.com/linagora/twake-mail-admin/issues/899); the label format chosen by agent (PR for #899), to be confirmed by chibenwa.
+- Why: a team calendar has no owner e-mail, so it was named like one of the user's own calendars.
+- Scope: desktop and mobile, user page Booking Links section.
