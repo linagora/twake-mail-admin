@@ -259,7 +259,7 @@ export default function RegisteredUsersList() {
         ))}
       </CompactList>
       {search && usersResult && filtered.length === 0 && (
-        <p className="text-gray-500 mt-4">{t("registeredUsers.noMatch", { query: search })}</p>
+        <p className="text-gray-500 mt-4 [overflow-wrap:anywhere]">{t("registeredUsers.noMatch", { query: search })}</p>
       )}
     </div>
   );

@@ -187,6 +187,7 @@ describe("mail repositories list: order and filter", () => {
 
     expect(screen.queryAllByRole("link")).toEqual([]);
     expect(screen.getByText("mailRepositories.noMatch")).not.toBeNull();
+    expect(screen.getByText("mailRepositories.noMatch").className).toContain("[overflow-wrap:anywhere]");
   });
 });
 

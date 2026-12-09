@@ -111,7 +111,7 @@ export function PagedUsersList({ source, domain, domainChoices = [] }: PagedUser
         />
       )}
       {isEmpty && (
-        <p className="text-gray-500 mt-4">{prefix ? t("users.noMatch", { query: prefix }) : t("users.empty")}</p>
+        <p className="text-gray-500 mt-4 [overflow-wrap:anywhere]">{prefix ? t("users.noMatch", { query: prefix }) : t("users.empty")}</p>
       )}
       <CompactList>
         {pages.usernames.map((username, index) => (

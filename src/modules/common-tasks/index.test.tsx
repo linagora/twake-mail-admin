@@ -179,6 +179,7 @@ describe("common tasks: groups and filter", () => {
 
     fireEvent.change(filter, { target: { value: "zzz" } });
     expect(screen.queryByText("commonTasks.noMatch")).not.toBeNull();
+    expect(screen.getByText("commonTasks.noMatch").className).toContain("[overflow-wrap:anywhere]");
     expect(groupHeadings()).toEqual([]);
   });
 });

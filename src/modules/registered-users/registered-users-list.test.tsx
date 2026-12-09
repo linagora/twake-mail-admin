@@ -322,6 +322,7 @@ describe("registered users list: search", () => {
     await renderList();
     search("zzz");
     expect(screen.getByText("registeredUsers.noMatch")).not.toBeNull();
+    expect(screen.getByText("registeredUsers.noMatch").className).toContain("[overflow-wrap:anywhere]");
     expect(screen.queryByText("alice@example.com")).toBeNull();
   });
 
