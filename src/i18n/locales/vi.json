@@ -901,6 +901,8 @@
       "sendModeOf": "Chế độ gửi của \"{{item}}\"",
       "sendModeUpdated": "Đã cập nhật chế độ gửi",
       "errorUpdating": "Lỗi khi cập nhật chế độ gửi",
+      "restrictionIgnoredTitle": "Chưa áp dụng gửi thay mặt",
+      "restrictionIgnored": "Máy chủ này không thể giới hạn ở việc gửi thay mặt: {{delegatedUser}} có thể gửi với tư cách {{username}}. Xóa ủy quyền này?",
       "removeLiftsRestriction": "Thao tác này cũng gỡ bỏ giới hạn chỉ gửi thay mặt {{username}} của họ.",
       "sendModes": {
         "sendAs": "Gửi với tư cách",

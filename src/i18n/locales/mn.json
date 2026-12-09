@@ -904,6 +904,8 @@
       "sendModeOf": "\"{{item}}\"-ийн илгээх горим",
       "sendModeUpdated": "Илгээх горим шинэчлэгдлээ",
       "errorUpdating": "Илгээх горимыг шинэчлэхэд алдаа гарлаа",
+      "restrictionIgnoredTitle": "Өмнөөс илгээх хязгаарлалт хэрэгжээгүй",
+      "restrictionIgnored": "Энэ сервер өмнөөс илгээхээр хязгаарлаж чадахгүй: {{delegatedUser}} нь {{username}} нэрээр илгээх боломжтой. Энэ төлөөлөлийг устгах уу?",
       "removeLiftsRestriction": "Энэ нь түүний {{username}}-ийн өмнөөс л илгээх хязгаарлалтыг мөн цуцална.",
       "sendModes": {
         "sendAs": "Нэрээр илгээх",

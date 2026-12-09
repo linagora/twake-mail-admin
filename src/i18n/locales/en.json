@@ -911,6 +911,8 @@
       "sendModeOf": "Sending mode of \"{{item}}\"",
       "sendModeUpdated": "Sending mode updated",
       "errorUpdating": "Error updating the sending mode",
+      "restrictionIgnoredTitle": "Sending on behalf not applied",
+      "restrictionIgnored": "This server cannot restrict sending on behalf: {{delegatedUser}} can send as {{username}}. Remove this delegation?",
       "removeLiftsRestriction": "This also lifts their restriction to sending on behalf of {{username}}.",
       "sendModes": {
         "sendAs": "Send as",

@@ -911,6 +911,8 @@
       "sendModeOf": "Sendemodus von \"{{item}}\"",
       "sendModeUpdated": "Sendemodus aktualisiert",
       "errorUpdating": "Fehler beim Aktualisieren des Sendemodus",
+      "restrictionIgnoredTitle": "Senden im Auftrag nicht angewendet",
+      "restrictionIgnored": "Dieser Server kann nicht auf das Senden im Auftrag beschränken: {{delegatedUser}} kann als {{username}} senden. Diese Delegierung entfernen?",
       "removeLiftsRestriction": "Damit wird auch seine Beschränkung auf das Senden im Auftrag von {{username}} aufgehoben.",
       "sendModes": {
         "sendAs": "Senden als",

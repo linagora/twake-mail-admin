@@ -13,7 +13,9 @@ import { SectionToggle, useSectionOpen } from "@/components/custom/collapsible-s
 import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
 import UserSuggestInput from "@/components/custom/user-suggest-input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DelegatedUser, SendMode, findDelegatedUser, isOtherDomain, sameAddress, supportsSendMode } from "./delegated-users";
+import {
+  DelegatedUser, SendMode, findDelegatedUser, isOtherDomain, isRestrictedOnBehalf, sameAddress, supportsSendMode,
+} from "./delegated-users";
 
 interface Props {
   username: string;
@@ -165,6 +167,23 @@ export default function UserDelegation({ username }: Props) {
   const requestedSendMode = (): SendMode | undefined =>
     request.canChooseMode && (newSendMode === "onBehalf" || request.isModeUpdate) ? newSendMode : undefined;
 
+  // A server predating the restriction ignores `sendAs=false` yet answers 200: the list is read back
+  const isRestrictionIgnored = async (delegatedUser: string, sendMode: SendMode | undefined) =>
+    sendMode === "onBehalf" && !isRestrictedOnBehalf(await getDelegatedUsers(username), delegatedUser);
+
+  // The delegated user can send as the user: the operator is told so and may remove the delegation
+  const offerToRemoveUnrestricted = async (delegatedUser: string) => {
+    const confirmed = await confirm({
+      header: t("users.delegation.restrictionIgnoredTitle"),
+      destructive: true,
+      confirmLabel: t("common.remove"),
+      message: t("users.delegation.restrictionIgnored", { delegatedUser, username }),
+    });
+    if (!confirmed) return;
+    await removeDelegatedUser(username, delegatedUser);
+    toast({ title: t("users.delegation.removed") });
+  };
+
   // A refusal throws: the modal shows it and keeps the typed user
   const handleAdd = async () => {
     const user = request.typedUser;
@@ -172,8 +191,13 @@ export default function UserDelegation({ username }: Props) {
       // Declined: the modal stays open with the typed values
       return false;
     }
-    await addDelegatedUser(username, user, requestedSendMode());
-    toast({ title: t(request.isModeUpdate ? "users.delegation.sendModeUpdated" : "users.delegation.added") });
+    const sendMode = requestedSendMode();
+    await addDelegatedUser(username, user, sendMode);
+    if (await isRestrictionIgnored(user, sendMode)) {
+      await offerToRemoveUnrestricted(user);
+    } else {
+      toast({ title: t(request.isModeUpdate ? "users.delegation.sendModeUpdated" : "users.delegation.added") });
+    }
     setNewUser("");
     await refresh();
   };
@@ -190,7 +214,11 @@ export default function UserDelegation({ username }: Props) {
   const handleSendModeChange = async (delegatedUser: string, sendMode: SendMode) => {
     try {
       await addDelegatedUser(username, delegatedUser, sendMode);
-      toast({ title: t("users.delegation.sendModeUpdated") });
+      if (await isRestrictionIgnored(delegatedUser, sendMode)) {
+        await offerToRemoveUnrestricted(delegatedUser);
+      } else {
+        toast({ title: t("users.delegation.sendModeUpdated") });
+      }
       await refresh();
     } catch (err) {
       toast({

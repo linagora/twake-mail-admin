@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findDelegatedUser, isOtherDomain, supportsSendMode, toDelegatedUsers } from "./delegated-users";
+import { findDelegatedUser, isOtherDomain, isRestrictedOnBehalf, supportsSendMode, toDelegatedUsers } from "./delegated-users";
 
 describe("delegated users", () => {
   it("reads the detailed list of a recent server", () => {
@@ -23,6 +23,13 @@ describe("delegated users", () => {
     const delegated = toDelegatedUsers([{ username: "alice@a.tld", sendAs: false }]);
     expect(findDelegatedUser(delegated, " Alice@A.tld ")?.sendMode).toBe("onBehalf");
     expect(findDelegatedUser(delegated, " ")).toBeUndefined();
+  });
+
+  it("tells a restriction to sending on behalf only when the server lists it", () => {
+    expect(isRestrictedOnBehalf(toDelegatedUsers([{ username: "alice@a.tld", sendAs: false }]), " Alice@A.tld")).toBe(true);
+    expect(isRestrictedOnBehalf(toDelegatedUsers([{ username: "alice@a.tld", sendAs: true }]), "alice@a.tld")).toBe(false);
+    expect(isRestrictedOnBehalf(toDelegatedUsers(["alice@a.tld"]), "alice@a.tld")).toBe(false);
+    expect(isRestrictedOnBehalf([], "alice@a.tld")).toBe(false);
   });
 
   it("tells a delegated user of another domain", () => {
