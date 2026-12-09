@@ -324,3 +324,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #903](https://github.com/linagora/twake-mail-admin/issues/903); labelling the entry rather than leaving the user out of its own sources chosen by agent (PR for #903), to be confirmed by chibenwa.
 - Why: the user page showed the kept copy as a forward of the user to itself, and removing it silently stopped keeping the copy.
 - Scope: desktop and mobile, user page Mappings section.
+
+## 2026-12-09, [UX] "Create contact" refuses an address that is already a contact of the domain
+
+- Decision: in the Domain Contacts "Create contact" modal, an e-mail already in the listed contacts of the domain (case insensitive, surrounding spaces ignored; the list includes the contacts just created or removed from the console) shows "<email> is already a contact of <domain>: use its Edit action to change its names" in red under the field, marks the field invalid, and disables Create. Nothing is sent. Names of an existing contact are changed from its row's Edit action only.
+- Decided by: chibenwa, [issue #900](https://github.com/linagora/twake-mail-admin/issues/900); refusing rather than offering an edit from the create modal chosen by agent (PR for #900), to be confirmed by chibenwa.
+- Why: `POST /domains/{domain}/contacts` upserts and answers 201 to an existing contact, replacing its first name and erasing an omitted surname, so the console used to report "Contact created" while it overwrote the contact.
+- Scope: desktop and mobile, mail domain page, Domain Contacts section (including the contact of a team mailbox). A contact not yet visible in the eventually consistent listing is not detected.

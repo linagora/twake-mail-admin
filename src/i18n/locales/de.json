@@ -197,6 +197,7 @@
       "emailPlaceholder": "email@domain.tld",
       "firstnamePlaceholder": "Vorname (optional)",
       "surnamePlaceholder": "Nachname (optional)",
+      "alreadyExists": "{{email}} ist bereits ein Kontakt von {{domain}}: Ändern Sie die Namen über die Aktion Bearbeiten",
       "created": "Kontakt erstellt",
       "errorCreating": "Fehler beim Erstellen des Kontakts",
       "deleteTitle": "Kontakt löschen",
