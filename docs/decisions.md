@@ -332,6 +332,13 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: `POST /domains/{domain}/contacts` upserts and answers 201 to an existing contact, replacing its first name and erasing an omitted surname, so the console used to report "Contact created" while it overwrote the contact.
 - Scope: desktop and mobile, mail domain page, Domain Contacts section (including the contact of a team mailbox). A contact not yet visible in the eventually consistent listing is not detected.
 
+## 2026-12-09, [UX] The user page's quota chip states the limit that binds
+
+- Decision: the "Quota:" chip of the user page summary takes both the size and the message-count limits into account. Its percentage and bar colour come from the max ratio, as the Quota section's "Max". It shows the message figures ("Quota: 4 / 4 messages (100%)") when the count limit is set and is the fuller one, or when only the count is limited; otherwise the size figures. It says "Unlimited" only when neither the size nor the count is limited. A zero limit counts as full as soon as something is used (#724).
+- Decided by: chibenwa, [issue #902](https://github.com/linagora/twake-mail-admin/issues/902); the choice of showing the figures of the binding limit, rather than the size figures with a count mention, made by agent (PR for #902), to be confirmed by chibenwa.
+- Why: a user who can no longer receive mail because of the message-count limit looked healthy ("(0.0%)", green) or "Unlimited" in the summary, while the Quota section said 100%.
+- Scope: desktop and mobile, user page summary strip.
+
 ## 2026-12-09, [UX] The other-domain warning of Add delegated user and Add member only follows a well-formed user name
 
 - Decision: in the "Add delegated user" dialog of a user and the "Add member" dialog of a team mailbox, the warning that the typed user belongs to another domain is only shown for a well-formed user name (no space, at most one "@"). An input such as `a@b@c` is only reported "Invalid username", as the team mailbox Extra Senders dialog already does.

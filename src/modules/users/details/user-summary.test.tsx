@@ -62,6 +62,53 @@ describe("mail user summary", () => {
     expect(bar?.style.width).toBe("100%");
   });
 
+  it("states the message count when the count limit is the one that binds", async () => {
+    api.getUserQuota.mockResolvedValue({
+      global: null, domain: null, user: { size: null, count: 4 },
+      computed: { size: 50 * 1024 * 1024, count: 4 },
+      occupation: { size: 1638, count: 4, ratio: { size: 0.000032, count: 1, max: 1 } },
+    });
+    render(
+      <SectionsProvider page="user">
+        <MailUserSummary username="bob@example.com" />
+      </SectionsProvider>
+    );
+
+    expect(await screen.findByText("users.summary.quotaCount")).not.toBeNull();
+    expect(document.querySelector<HTMLElement>(".bg-red-500")?.style.width).toBe("100%");
+  });
+
+  it("shows a zero count limit without size limit as full, not unlimited", async () => {
+    api.getUserQuota.mockResolvedValue({
+      global: null, domain: null, user: { size: null, count: 0 },
+      computed: { size: null, count: 0 },
+      occupation: { size: 0, count: 0, ratio: { size: 0, count: 0, max: 0 } },
+    });
+    render(
+      <SectionsProvider page="user">
+        <MailUserSummary username="david@example.com" />
+      </SectionsProvider>
+    );
+
+    expect(await screen.findByText("users.summary.quotaCount")).not.toBeNull();
+    expect(screen.queryByText("users.summary.quotaUnlimited")).toBeNull();
+  });
+
+  it("says unlimited only when neither the size nor the count is limited", async () => {
+    api.getUserQuota.mockResolvedValue({
+      global: null, domain: null, user: null,
+      computed: { size: null, count: -1 },
+      occupation: { size: 1126, count: 2, ratio: { size: 0, count: 0, max: 0 } },
+    });
+    render(
+      <SectionsProvider page="user">
+        <MailUserSummary username="bob@example.com" />
+      </SectionsProvider>
+    );
+
+    expect(await screen.findByText("users.summary.quotaUnlimited")).not.toBeNull();
+  });
+
   it("opens the section of a fact when clicked", async () => {
     render(
       <SectionsProvider page="user">

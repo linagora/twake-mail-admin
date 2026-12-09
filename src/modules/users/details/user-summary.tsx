@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useFetchData } from "@/hooks/use-fetch-data";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
 import { formatByteSize } from "@/i18n/format-size";
-import { barWidth, formatRatio, occupationRatio } from "@/components/custom/quota-ratio";
+import { barWidth, formatRatio, occupationRatios, QuotaRatios } from "@/components/custom/quota-ratio";
 import { useSectionFacts } from "@/components/custom/collapsible-section";
 import { CountFact, Fact, Strip } from "@/components/custom/summary-facts";
 import { getUserQuota, getUserVacation } from "../api-client";
@@ -13,18 +13,34 @@ import type { ForwardsFact } from "./user-forwards";
 // Same thresholds as the quota bars of the sections
 const quotaBarClass = (ratio: number | null) => (ratio === null ? "bg-gray-400" : ratio > 0.9 ? "bg-red-500" : ratio >= 0.7 ? "bg-amber-500" : "bg-green-500");
 
+type QuotaFigures = { key: "users.summary.quota" | "users.summary.quotaCount"; used: string; limit: string };
+
+const isLimited = (limit: number | null | undefined): limit is number => limit != null && limit >= 0;
+
+// The chip states the limit that binds: the count one when it is the fuller, else the size one
+function bindingFigures(quota: UserQuota, ratios: QuotaRatios): QuotaFigures {
+  const sizeLimit = quota.computed?.size;
+  const countLimit = quota.computed?.count;
+  const countBinds = isLimited(countLimit) && (!isLimited(sizeLimit) || (ratios.count ?? 0) > (ratios.size ?? 0));
+  return countBinds
+    ? { key: "users.summary.quotaCount", used: String(quota.occupation.count), limit: String(countLimit) }
+    : { key: "users.summary.quota", used: formatByteSize(quota.occupation.size), limit: formatByteSize(sizeLimit ?? 0) };
+}
+
 function QuotaFact({ quota }: { quota: UserQuota }) {
   const { t } = useTranslation();
-  const limit = quota.computed?.size;
-  const used = formatByteSize(quota.occupation.size);
-  if (limit == null || limit < 0) return <Fact section="quota">{t("users.summary.quotaUnlimited", { used })}</Fact>;
-  const ratio = occupationRatio(quota.occupation.ratio?.size, quota.occupation.size, limit);
+  const limits = quota.computed;
+  if (!isLimited(limits?.size) && !isLimited(limits?.count)) {
+    return <Fact section="quota">{t("users.summary.quotaUnlimited", { used: formatByteSize(quota.occupation.size) })}</Fact>;
+  }
+  const ratios = occupationRatios(quota.occupation, limits);
+  const { key, used, limit } = bindingFigures(quota, ratios);
   return (
     <Fact section="quota">
       <span className="flex flex-col gap-1">
-        <span>{t("users.summary.quota", { used, limit: formatByteSize(limit), percent: formatRatio(ratio) })}</span>
+        <span>{t(key, { used, limit, percent: formatRatio(ratios.max) })}</span>
         <span className="block h-1 w-full rounded-full bg-gray-200" aria-hidden="true">
-          <span className={`block h-1 rounded-full ${quotaBarClass(ratio)}`} style={{ width: barWidth(ratio) }} />
+          <span className={`block h-1 rounded-full ${quotaBarClass(ratios.max)}`} style={{ width: barWidth(ratios.max) }} />
         </span>
       </span>
     </Fact>
