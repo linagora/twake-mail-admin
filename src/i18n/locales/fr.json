@@ -2263,6 +2263,7 @@
     },
     "forwardCopyKept": "Redirection (copie conservée)",
     "removeKeptCopyConsequence": "{{source}} ne recevra plus son propre courrier : il sera seulement redirigé.",
+    "removeLastForwardConsequence": "C'est la dernière redirection de {{source}} : la copie conservée dans sa boîte est aussi supprimée, et son courrier lui est de nouveau distribué normalement.",
     "typeNames": {
       "Address": "Adresse",
       "Alias": "Alias",

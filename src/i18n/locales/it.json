@@ -2263,6 +2263,7 @@
     },
     "forwardCopyKept": "Inoltro (copia conservata)",
     "removeKeptCopyConsequence": "{{source}} non riceverà più la propria posta: verrà solo inoltrata.",
+    "removeLastForwardConsequence": "È l'ultimo inoltro di {{source}}: anche la copia conservata nella sua casella viene rimossa, e la sua posta torna a essere consegnata normalmente.",
     "typeNames": {
       "Address": "Indirizzo",
       "Alias": "Alias",

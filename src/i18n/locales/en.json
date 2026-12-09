@@ -2261,6 +2261,7 @@
     },
     "forwardCopyKept": "Forward (copy kept)",
     "removeKeptCopyConsequence": "{{source}} will no longer receive its own mail: it will only be forwarded.",
+    "removeLastForwardConsequence": "This is the last forward of {{source}}: the copy kept in its mailbox is removed too, and its mail is delivered normally again.",
     "typeNames": {
       "Address": "Address",
       "Alias": "Alias",
