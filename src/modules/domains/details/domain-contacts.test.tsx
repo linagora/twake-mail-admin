@@ -79,14 +79,33 @@ describe("domain contacts", () => {
   });
 
   it("keeps the modal open with the typed address when the creation is refused", async () => {
-    api.createDomainContact.mockRejectedValue(new Error("Contact already exists"));
+    api.createDomainContact.mockRejectedValue(new Error("Invalid address"));
     fireEvent.click(screen.getByTitle("domains.contacts.createButton"));
     const dialog = screen.getByRole("dialog");
-    fireEvent.change(within(dialog).getByLabelText("domains.contacts.email"), { target: { value: "alice@example.com" } });
+    fireEvent.change(within(dialog).getByLabelText("domains.contacts.email"), { target: { value: "carol@example.com" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "common.create" }));
 
-    expect(await within(dialog).findByText("Contact already exists")).not.toBeNull();
-    expect((within(dialog).getByLabelText("domains.contacts.email") as HTMLInputElement).value).toBe("alice@example.com");
+    expect(await within(dialog).findByText("Invalid address")).not.toBeNull();
+    expect((within(dialog).getByLabelText("domains.contacts.email") as HTMLInputElement).value).toBe("carol@example.com");
+  });
+
+  it("refuses an address already listed, whatever its case, without sending it", async () => {
+    fireEvent.click(screen.getByTitle("domains.contacts.createButton"));
+    const dialog = screen.getByRole("dialog");
+    const email = within(dialog).getByLabelText("domains.contacts.email");
+    fireEvent.change(email, { target: { value: " Alice@Example.com " } });
+
+    const hint = `domains.contacts.alreadyExists ${JSON.stringify({ email: "Alice@Example.com", domain: "example.com" })}`;
+    expect(within(dialog).getByText(hint)).not.toBeNull();
+    expect(email.getAttribute("aria-invalid")).toBe("true");
+    const create = within(dialog).getByRole("button", { name: "common.create" }) as HTMLButtonElement;
+    expect(create.disabled).toBe(true);
+    fireEvent.submit(create.closest("form")!);
+    expect(api.createDomainContact).not.toHaveBeenCalled();
+
+    fireEvent.change(email, { target: { value: "alice2@example.com" } });
+    expect(within(dialog).queryByText(hint)).toBeNull();
+    expect(create.disabled).toBe(false);
   });
 
   it("lists a created contact even though the listing is not yet up to date", async () => {

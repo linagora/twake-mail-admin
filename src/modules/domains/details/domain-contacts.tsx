@@ -140,6 +140,12 @@ export default function DomainContacts({ domain, teamMailboxChange }: Props) {
     return sorted.filter((c) => c.toLowerCase().includes(lower));
   }, [contacts, search]);
 
+  // WebAdmin upserts: creating a listed contact would silently replace its names (#900)
+  const isAlreadyContact = useMemo(() => {
+    const typed = createEmail.trim().toLowerCase();
+    return !!typed && !!contacts?.some((email) => email.toLowerCase() === typed);
+  }, [contacts, createEmail]);
+
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_LIMIT));
   const paginated = filtered.slice((page - 1) * PAGE_LIMIT, page * PAGE_LIMIT);
 
@@ -371,7 +377,7 @@ export default function DomainContacts({ domain, teamMailboxChange }: Props) {
         onClose={() => setShowCreate(false)}
         title={t("domains.contacts.newTitle")}
         submitLabel={t("common.create")}
-        submitDisabled={!createEmail.trim()}
+        submitDisabled={!createEmail.trim() || isAlreadyContact}
         onSubmit={handleCreate}
       >
         <div>
@@ -383,8 +389,15 @@ export default function DomainContacts({ domain, teamMailboxChange }: Props) {
             value={createEmail}
             onChange={(e) => setCreateEmail(e.target.value)}
             placeholder={t("domains.contacts.emailPlaceholder")}
+            aria-invalid={isAlreadyContact || undefined}
+            aria-describedby={isAlreadyContact ? `${createIdPrefix}-email-hint` : undefined}
             className={FIELD_CLASS}
           />
+          {isAlreadyContact && (
+            <p id={`${createIdPrefix}-email-hint`} className="mt-1 text-xs text-red-600">
+              {t("domains.contacts.alreadyExists", { email: createEmail.trim(), domain })}
+            </p>
+          )}
         </div>
         <div>
           <label htmlFor={`${createIdPrefix}-firstname`} className="text-sm font-medium">{t("domains.contacts.firstname")}</label>

@@ -202,6 +202,7 @@
       "emailPlaceholder": "email@domain.tld",
       "firstnamePlaceholder": "Имя (необязательно)",
       "surnamePlaceholder": "Фамилия (необязательно)",
+      "alreadyExists": "{{email}} уже является контактом {{domain}}: измените имена через действие «Изменить»",
       "created": "Контакт создан",
       "errorCreating": "Ошибка при создании контакта",
       "deleteTitle": "Удалить контакт",

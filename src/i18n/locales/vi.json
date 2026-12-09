@@ -193,6 +193,7 @@
       "emailPlaceholder": "email@domain.tld",
       "firstnamePlaceholder": "Tên (tùy chọn)",
       "surnamePlaceholder": "Họ (tùy chọn)",
+      "alreadyExists": "{{email}} đã là liên hệ của {{domain}}: dùng thao tác Sửa để thay đổi tên",
       "created": "Đã tạo liên hệ",
       "errorCreating": "Lỗi khi tạo liên hệ",
       "deleteTitle": "Xóa liên hệ",

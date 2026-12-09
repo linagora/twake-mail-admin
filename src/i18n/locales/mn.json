@@ -194,6 +194,7 @@
       "emailPlaceholder": "email@domain.tld",
       "firstnamePlaceholder": "Нэр (заавал биш)",
       "surnamePlaceholder": "Овог (заавал биш)",
+      "alreadyExists": "{{email}} нь {{domain}}-ийн харилцагч аль хэдийн байна: нэрийг өөрчлөхийн тулд Засах үйлдлийг ашиглана уу",
       "created": "Харилцагч үүслээ",
       "errorCreating": "Харилцагч үүсгэхэд алдаа гарлаа",
       "deleteTitle": "Харилцагч устгах",
