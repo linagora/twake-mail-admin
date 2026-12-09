@@ -1,3 +1,5 @@
+import { isWellFormedUsername } from "@/hooks/use-check-user-exists";
+
 /** How a delegated user may send: as the base user, or only on behalf of them (`Sender` header). */
 export type SendMode = "sendAs" | "onBehalf";
 
@@ -41,8 +43,12 @@ export const isRestrictedOnBehalf = (delegated: DelegatedUser[], address: string
 
 const domainOf = (address: string): string => address.trim().toLowerCase().split("@")[1] ?? "";
 
-/** Whether the delegated user belongs to another domain: the server refuses it unless cross-domain access is allowed. */
+/**
+ * Whether the delegated user belongs to another domain: the server refuses it unless cross-domain access is allowed.
+ * An input that is not a user name, e.g. `a@b@c`, has no domain: it is only reported invalid.
+ */
 export const isOtherDomain = (username: string, delegatedUser: string): boolean => {
+  if (!isWellFormedUsername(delegatedUser.trim())) return false;
   const delegatedDomain = domainOf(delegatedUser);
   return !!delegatedDomain && !!domainOf(username) && delegatedDomain !== domainOf(username);
 };

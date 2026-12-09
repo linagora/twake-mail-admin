@@ -338,3 +338,17 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #902](https://github.com/linagora/twake-mail-admin/issues/902); the choice of showing the figures of the binding limit, rather than the size figures with a count mention, made by agent (PR for #902), to be confirmed by chibenwa.
 - Why: a user who can no longer receive mail because of the message-count limit looked healthy ("(0.0%)", green) or "Unlimited" in the summary, while the Quota section said 100%.
 - Scope: desktop and mobile, user page summary strip.
+
+## 2026-12-09, [UX] The other-domain warning of Add delegated user and Add member only follows a well-formed user name
+
+- Decision: in the "Add delegated user" dialog of a user and the "Add member" dialog of a team mailbox, the warning that the typed user belongs to another domain is only shown for a well-formed user name (no space, at most one "@"). An input such as `a@b@c` is only reported "Invalid username", as the team mailbox Extra Senders dialog already does.
+- Decided by: chibenwa, [issue #906](https://github.com/linagora/twake-mail-admin/issues/906).
+- Why: the warning is about a valid address of another domain; on an input that is not an address it contradicts the "Invalid username" status and resizes the dialog.
+- Scope: desktop and mobile, user Delegated Users and team mailbox Members sections.
+  
+## 2026-12-09, [UX] A dialog whose action removes its opener gives the focus to the opener's neighbour
+
+- Decision: when a controlled dialog (confirmation, form dialog...) closes and the control that opened it is no longer in the page, or is removed within 5 seconds of the close (e.g. once the list is reloaded without the deleted row) while the focus is on the page body, the focus goes to the next control after it within its closest container still shown (the next row's first action), else the previous one (the previous row, the section's "Create calendar" / "Add team calendar" button), else that container's first control. An opener still in the page gets the focus back as before (#210).
+- Decided by: chibenwa, [issue #904](https://github.com/linagora/twake-mail-admin/issues/904); next then previous neighbour within the closest container, and the 5 second watch, chosen by agent (PR for #904), to be confirmed by chibenwa.
+- Why: deleting a calendar, a team calendar or any row through its confirmation dropped the keyboard focus to the body, so the next Tab started again from the top of the page.
+- Scope: desktop and mobile, every dialog using `useReturnFocus` (confirmations and form dialogs).

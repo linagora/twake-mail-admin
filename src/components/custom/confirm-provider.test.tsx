@@ -224,6 +224,67 @@ describe("confirm dialog focus", () => {
     // Radix moves the focus on close from a timeout
     await waitFor(() => expect(document.activeElement).toBe(opener));
   });
+
+  // The rows are removed when the action succeeds, or only once the list is reloaded after the dialog closed
+  function DeletableRows({ removeOnSuccess }: { removeOnSuccess: boolean }) {
+    const confirm = useConfirm();
+    const [rows, setRows] = useState(["a", "b", "c"]);
+    const remove = (row: string) => setRows((current) => current.filter((other) => other !== row));
+    const askDelete = async (row: string) => {
+      const confirmed = await confirm({
+        header: "Delete row",
+        message: "Delete it?",
+        action: async () => { if (removeOnSuccess) remove(row); },
+      });
+      if (confirmed && !removeOnSuccess) setTimeout(() => remove(row), 50);
+    };
+    return (
+      <section>
+        <button>Create row</button>
+        <ul>
+          {rows.map((row) => (
+            <li key={row}><button onClick={() => askDelete(row)}>Delete {row}</button></li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+
+  const deleteThroughConfirm = async (row: string) => {
+    const opener = screen.getByText(`Delete ${row}`);
+    opener.focus();
+    fireEvent.click(opener);
+    await screen.findByRole("dialog");
+    clickConfirm();
+    await waitFor(() => expect(screen.queryByText(`Delete ${row}`)).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  };
+
+  it.each([true, false])("moves the focus to the next row when the action removes the opener (removed on success: %s)", async (removeOnSuccess) => {
+    render(<ConfirmProvider><DeletableRows removeOnSuccess={removeOnSuccess} /></ConfirmProvider>);
+
+    await deleteThroughConfirm("b");
+
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByText("Delete c")));
+  });
+
+  it("moves the focus to the previous row when the last row is removed", async () => {
+    render(<ConfirmProvider><DeletableRows removeOnSuccess={false} /></ConfirmProvider>);
+
+    await deleteThroughConfirm("c");
+
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByText("Delete b")));
+  });
+
+  it("moves the focus to the section's control when its only row is removed", async () => {
+    render(<ConfirmProvider><DeletableRows removeOnSuccess={true} /></ConfirmProvider>);
+
+    await deleteThroughConfirm("a");
+    await deleteThroughConfirm("b");
+    await deleteThroughConfirm("c");
+
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByText("Create row")));
+  });
 });
 
 describe("confirm dialog validation without message", () => {

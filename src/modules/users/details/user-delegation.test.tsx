@@ -23,7 +23,10 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => mocks.confirm }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: mocks.toast }) }));
-vi.mock("@/hooks/use-check-user-exists", () => ({ useCheckUserExists: mocks.userStatus }));
+vi.mock("@/hooks/use-check-user-exists", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-check-user-exists")>()),
+  useCheckUserExists: mocks.userStatus,
+}));
 vi.mock("../api-client", () => mocks.api);
 vi.mock("@/components/custom/user-link", () => ({ default: ({ address }: { address: string }) => <span>{address}</span> }));
 
@@ -279,6 +282,14 @@ describe("user delegation: sending mode", () => {
     await typeDelegatedUser("carol@other.org", "exists");
 
     expect(screen.getByText("users.delegation.otherDomain")).toBeTruthy();
+  });
+
+  it("only tells an input that is no user name invalid, without the other-domain warning", async () => {
+    await typeDelegatedUser("a@b@c", "invalid");
+
+    expect(screen.getByText("common.invalidUsername")).toBeTruthy();
+    expect(screen.queryByText("users.delegation.otherDomain")).toBeNull();
+    expect(addButton().disabled).toBe(true);
   });
 
   it("tells that removing a user sending on behalf lifts the restriction", async () => {
