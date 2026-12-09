@@ -481,6 +481,48 @@ describe("UserBookingLinks calendar of a delegated calendar", () => {
   });
 });
 
+describe("UserBookingLinks calendar of a team calendar the user manages", () => {
+  const TEAM_CALENDAR = "7c1b8d10-c9f3-41d3-895d-2adb2104b330";
+  const TEAM_LABEL = "QA Team (users.calendars.teamCalendarOf open-paas.org)";
+
+  beforeEach(() => {
+    mocks.canListCalendars = true;
+    mocks.api.getUserBookingLinks.mockResolvedValue([
+      { publicId: "abc", calendarUrl: "/calendars/alice/team-copy", durationMinutes: 30, active: true, name: "QA Team link" },
+    ]);
+    mocks.api.getUserCalendars.mockResolvedValue({
+      _embedded: {
+        "dav:calendar": [
+          { "dav:name": "#default", _links: { self: { href: "/calendars/alice/alice.json" } } },
+          {
+            "dav:name": "QA Team",
+            _links: { self: { href: "/calendars/alice/team-copy.json" } },
+            "calendarserver:delegatedsource": `/calendars/${TEAM_CALENDAR}/${TEAM_CALENDAR}.json`,
+            invite: [
+              { href: `mailto:${USERNAME}`, principal: "principals/users/alice", access: 3 },
+              { href: "mailto:qa-team@open-paas.org", principal: `principals/team-calendars/${TEAM_CALENDAR}`, access: 1 },
+            ],
+          },
+        ],
+      },
+    });
+    mocks.getRegisteredUsers.mockResolvedValue([]);
+  });
+
+  it("is offered under the name of its domain", async () => {
+    await openSection();
+    fireEvent.click(screen.getByTitle("users.bookingLinks.create"));
+
+    expect(await screen.findByRole("option", { name: TEAM_LABEL })).toBeTruthy();
+  });
+
+  it("names the calendar of its links after its domain", async () => {
+    await openSection();
+
+    expect(await screen.findByText(TEAM_LABEL)).toBeTruthy();
+  });
+});
+
 describe("booking link on a resource calendar the user administers", () => {
   const ROOM = "6b0f7b0804425d0251e409de";
 
