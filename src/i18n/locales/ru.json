@@ -916,6 +916,8 @@
       "sendModeOf": "Режим отправки \"{{item}}\"",
       "sendModeUpdated": "Режим отправки обновлён",
       "errorUpdating": "Ошибка при обновлении режима отправки",
+      "restrictionIgnoredTitle": "Отправка от имени не применена",
+      "restrictionIgnored": "Этот сервер не может ограничить отправку от имени пользователя: {{delegatedUser}} может отправлять как {{username}}. Удалить это делегирование?",
       "removeLiftsRestriction": "Это также снимает его ограничение на отправку от имени {{username}}.",
       "sendModes": {
         "sendAs": "Отправка как",

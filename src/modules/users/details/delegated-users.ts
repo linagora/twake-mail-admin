@@ -24,7 +24,8 @@ export const toDelegatedUsers = (entries: DelegatedUserEntry[]): DelegatedUser[]
 
 /**
  * Whether the server lets a delegated user be restricted to sending on behalf. An older server
- * ignores `details` and lists bare addresses; an empty list tells nothing, so it is assumed able.
+ * ignores `details` and lists bare addresses; an empty list tells nothing, so it is assumed able:
+ * every restriction is then checked with `isRestrictedOnBehalf` once sent.
  */
 export const supportsSendMode = (delegated: DelegatedUser[]): boolean =>
   delegated.every((user) => user.sendMode !== undefined);
@@ -33,6 +34,10 @@ export const sameAddress = (a: string, b: string): boolean => a.trim().toLowerCa
 
 export const findDelegatedUser = (delegated: DelegatedUser[], address: string): DelegatedUser | undefined =>
   address.trim() ? delegated.find((user) => sameAddress(user.username, address)) : undefined;
+
+/** Whether the server lists the delegated user as restricted to sending on behalf: an older server ignores `sendAs=false`. */
+export const isRestrictedOnBehalf = (delegated: DelegatedUser[], address: string): boolean =>
+  findDelegatedUser(delegated, address)?.sendMode === "onBehalf";
 
 const domainOf = (address: string): string => address.trim().toLowerCase().split("@")[1] ?? "";
 

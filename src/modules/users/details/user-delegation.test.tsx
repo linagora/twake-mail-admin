@@ -156,7 +156,8 @@ describe("user delegation: sending mode", () => {
   };
 
   it("shows and changes how each delegated user sends", async () => {
-    mocks.api.getDelegatedUsers.mockResolvedValue([{ username: ALICE, sendMode: "sendAs" }]);
+    mocks.api.getDelegatedUsers.mockResolvedValue([{ username: ALICE, sendMode: "onBehalf" }]);
+    mocks.api.getDelegatedUsers.mockResolvedValueOnce([{ username: ALICE, sendMode: "sendAs" }]);
     openSection();
 
     const select = (await modeOf(ALICE)) as HTMLSelectElement;
@@ -165,7 +166,21 @@ describe("user delegation: sending mode", () => {
 
     await waitFor(() => expect(mocks.api.addDelegatedUser).toHaveBeenCalledWith(BOB, ALICE, "onBehalf"));
     await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith({ title: "users.delegation.sendModeUpdated" }));
-    expect(mocks.api.getDelegatedUsers).toHaveBeenCalledTimes(2);
+    // The initial load, the restriction read back, the refresh
+    await waitFor(() => expect(mocks.api.getDelegatedUsers).toHaveBeenCalledTimes(3));
+    expect(mocks.confirm).not.toHaveBeenCalled();
+  });
+
+  it("reports a change to sending on behalf the server did not apply", async () => {
+    mocks.api.getDelegatedUsers.mockResolvedValue([{ username: ALICE, sendMode: "sendAs" }]);
+    mocks.confirm.mockResolvedValue(false);
+    openSection();
+
+    fireEvent.change(await modeOf(ALICE), { target: { value: "onBehalf" } });
+
+    await waitFor(() => expect(mocks.confirm.mock.calls[0]?.[0].header).toBe("users.delegation.restrictionIgnoredTitle"));
+    expect(mocks.toast).not.toHaveBeenCalledWith({ title: "users.delegation.sendModeUpdated" });
+    expect(mocks.api.removeDelegatedUser).not.toHaveBeenCalled();
   });
 
   it("reports a refused change of sending mode", async () => {
@@ -197,6 +212,46 @@ describe("user delegation: sending mode", () => {
     await waitFor(() => expect(mocks.api.addDelegatedUser).toHaveBeenCalledWith(BOB, ALICE, "onBehalf"));
   });
 
+  it("confirms a restriction to sending on behalf the server lists back", async () => {
+    mocks.api.getDelegatedUsers.mockResolvedValueOnce([]).mockResolvedValue([{ username: ALICE, sendMode: "onBehalf" }]);
+    await typeDelegatedUser(ALICE, "exists");
+    fireEvent.click(sendAsBox());
+    fireEvent.click(addButton());
+
+    await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith({ title: "users.delegation.added" }));
+    expect(mocks.confirm).not.toHaveBeenCalled();
+  });
+
+  it("does not claim a restriction an older server ignored, and offers to remove the delegation", async () => {
+    mocks.confirm.mockResolvedValue(true);
+    // The server answers 200 to `sendAs=false` then lists a bare address: ALICE can send as BOB
+    mocks.api.getDelegatedUsers.mockResolvedValueOnce([]).mockResolvedValue([{ username: ALICE }]);
+    await typeDelegatedUser(ALICE, "exists");
+    fireEvent.click(sendAsBox());
+    fireEvent.click(addButton());
+
+    await waitFor(() => expect(mocks.api.removeDelegatedUser).toHaveBeenCalledWith(BOB, ALICE));
+    const { header, message, destructive } = mocks.confirm.mock.calls[0][0];
+    expect(header).toBe("users.delegation.restrictionIgnoredTitle");
+    expect(message).toBe(`users.delegation.restrictionIgnored ${JSON.stringify({ delegatedUser: ALICE, username: BOB })}`);
+    expect(destructive).toBe(true);
+    expect(mocks.toast).not.toHaveBeenCalledWith({ title: "users.delegation.added" });
+    expect(mocks.toast).toHaveBeenCalledWith({ title: "users.delegation.removed" });
+  });
+
+  it("keeps the unrestricted delegation when the operator declines to remove it", async () => {
+    mocks.confirm.mockResolvedValue(false);
+    mocks.api.getDelegatedUsers.mockResolvedValueOnce([]).mockResolvedValue([{ username: ALICE }]);
+    await typeDelegatedUser(ALICE, "exists");
+    fireEvent.click(sendAsBox());
+    fireEvent.click(addButton());
+
+    await waitFor(() => expect(mocks.confirm).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "users.delegation.addTooltip" })).toBeNull());
+    expect(mocks.api.removeDelegatedUser).not.toHaveBeenCalled();
+    expect(mocks.toast).not.toHaveBeenCalledWith({ title: "users.delegation.added" });
+  });
+
   it("offers to update the sending mode of a user already delegated", async () => {
     mocks.api.getDelegatedUsers.mockResolvedValue([{ username: ALICE, sendMode: "sendAs" }]);
     await typeDelegatedUser(ALICE, "exists");
@@ -206,6 +261,7 @@ describe("user delegation: sending mode", () => {
     fireEvent.click(sendAsBox());
 
     expect(screen.getByText(/^users\.delegation\.modeUpdate/)).toBeTruthy();
+    mocks.api.getDelegatedUsers.mockResolvedValue([{ username: ALICE, sendMode: "onBehalf" }]);
     fireEvent.click(screen.getByRole("button", { name: "users.delegation.update" }));
     await waitFor(() => expect(mocks.api.addDelegatedUser).toHaveBeenCalledWith(BOB, ALICE, "onBehalf"));
     await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith({ title: "users.delegation.sendModeUpdated" }));

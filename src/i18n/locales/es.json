@@ -911,6 +911,8 @@
       "sendModeOf": "Modo de envío de \"{{item}}\"",
       "sendModeUpdated": "Modo de envío actualizado",
       "errorUpdating": "Error al actualizar el modo de envío",
+      "restrictionIgnoredTitle": "Envío en nombre no aplicado",
+      "restrictionIgnored": "Este servidor no puede restringir al envío en nombre del usuario: {{delegatedUser}} puede enviar como {{username}}. ¿Eliminar esta delegación?",
       "removeLiftsRestriction": "Esto también levanta su restricción a enviar en nombre de {{username}}.",
       "sendModes": {
         "sendAs": "Enviar como",

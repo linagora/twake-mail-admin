@@ -911,6 +911,8 @@
       "sendModeOf": "Mode d'envoi de \"{{item}}\"",
       "sendModeUpdated": "Mode d'envoi mis à jour",
       "errorUpdating": "Erreur lors de la mise à jour du mode d'envoi",
+      "restrictionIgnoredTitle": "Envoi de la part non appliqué",
+      "restrictionIgnored": "Ce serveur ne peut pas restreindre à l'envoi de la part de l'utilisateur : {{delegatedUser}} peut envoyer en tant que {{username}}. Supprimer cette délégation ?",
       "removeLiftsRestriction": "Cela lève aussi sa restriction à envoyer de la part de {{username}}.",
       "sendModes": {
         "sendAs": "Envoie en tant que",

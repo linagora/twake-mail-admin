@@ -911,6 +911,8 @@
       "sendModeOf": "Modalità di invio di \"{{item}}\"",
       "sendModeUpdated": "Modalità di invio aggiornata",
       "errorUpdating": "Errore durante l'aggiornamento della modalità di invio",
+      "restrictionIgnoredTitle": "Invio per conto non applicato",
+      "restrictionIgnored": "Questo server non può limitare all'invio per conto dell'utente: {{delegatedUser}} può inviare come {{username}}. Rimuovere questa delega?",
       "removeLiftsRestriction": "Questo rimuove anche la sua limitazione a inviare per conto di {{username}}.",
       "sendModes": {
         "sendAs": "Invia come",
