@@ -983,6 +983,7 @@
       },
       "removeAllSources": "Alle Quellen vom Typ {{type}} entfernen",
       "removeAllSourcesConfirm": "Alle Quellen vom Typ {{type}} von {{username}} ({{sources}}) entfernen?",
+      "keptCopySource": "(eine Kopie wird in diesem Postfach behalten)",
       "sourcesRemoved": "Quellen vom Typ {{type}} von {{username}} entfernt",
       "errorRemovingSources": "Fehler beim Entfernen der Quellen vom Typ {{type}} von {{username}}",
       "errorLoading": "Fehler beim Laden der Zuordnungen:",
