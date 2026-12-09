@@ -338,3 +338,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #906](https://github.com/linagora/twake-mail-admin/issues/906).
 - Why: the warning is about a valid address of another domain; on an input that is not an address it contradicts the "Invalid username" status and resizes the dialog.
 - Scope: desktop and mobile, user Delegated Users and team mailbox Members sections.
+  
+## 2026-12-09, [UX] A dialog whose action removes its opener gives the focus to the opener's neighbour
+
+- Decision: when a controlled dialog (confirmation, form dialog...) closes and the control that opened it is no longer in the page, or is removed within 5 seconds of the close (e.g. once the list is reloaded without the deleted row) while the focus is on the page body, the focus goes to the next control after it within its closest container still shown (the next row's first action), else the previous one (the previous row, the section's "Create calendar" / "Add team calendar" button), else that container's first control. An opener still in the page gets the focus back as before (#210).
+- Decided by: chibenwa, [issue #904](https://github.com/linagora/twake-mail-admin/issues/904); next then previous neighbour within the closest container, and the 5 second watch, chosen by agent (PR for #904), to be confirmed by chibenwa.
+- Why: deleting a calendar, a team calendar or any row through its confirmation dropped the keyboard focus to the body, so the next Tab started again from the top of the page.
+- Scope: desktop and mobile, every dialog using `useReturnFocus` (confirmations and form dialogs).
