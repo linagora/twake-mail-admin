@@ -1509,6 +1509,9 @@
       "domainMembers": "Quita las fichas del usuario de la libreta «Miembros del dominio»",
       "search": "Quita los eventos del usuario del índice de búsqueda",
       "bookingLinks": "Elimina los enlaces de reserva del usuario",
+      "userSettings": "Elimina la configuración del usuario (idioma, zona horaria, horario laboral...)",
+      "secretLinks": "Elimina los enlaces secretos de los feeds ICS privados del usuario",
+      "unsentMails": "Elimina los correos no enviados que envió el usuario y lo quita de los destinatarios de los demás",
       "user": "Elimina el registro del usuario"
     }
   },
@@ -2537,7 +2540,7 @@
       "clearMailbox": "Todos los mensajes de «{{mailbox}}» se eliminan definitivamente; la carpeta se conserva.",
       "clearRepository": "Los {{count}} correos de {{path}} se eliminan definitivamente y ya no podrán reprocesarse.",
       "clearGroup": "Los eventos se eliminan sin reenviarse: lo que debían actualizar queda desactualizado.",
-      "deleteCalendarUserData": "Se eliminarán todos los calendarios, eventos, libretas de direcciones, contactos y enlaces de reserva de este usuario. Las fichas de este usuario también se quitan de la libreta «Miembros del dominio» de su dominio. No se puede deshacer.",
+      "deleteCalendarUserData": "Se eliminarán todos los calendarios, eventos, libretas de direcciones, contactos y enlaces de reserva de este usuario, así como su configuración (idioma, zona horaria, horario laboral...), los enlaces secretos de sus feeds ICS privados y los correos no enviados que envió. Este usuario también se quita de los destinatarios de los demás correos no enviados; un correo que se queda sin destinatarios se elimina. Las fichas de este usuario también se quitan de la libreta «Miembros del dominio» de su dominio. No se puede deshacer.",
       "deleteRegisteredUser": "{{user}} pierde el acceso a todos los calendarios de usuario, de equipo y de recurso que tiene delegados. Las delegaciones que {{user}} concedió sobre sus propios calendarios se revocan: sus delegados pierden esos calendarios.",
       "clearDomainMembersContacts": "Se vacía la libreta «Miembros del dominio» de cada dominio, salvo los omitidos; no se crea ninguna donde falta. No se puede deshacer.",
       "fixMailboxInconsistencies": "Detenga todos los demás servicios de Twake Mail antes de ejecutar esta tarea.",

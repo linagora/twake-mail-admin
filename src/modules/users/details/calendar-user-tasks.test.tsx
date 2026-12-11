@@ -162,7 +162,7 @@ describe("calendar user tasks: the steps of a data deletion", () => {
     return [...list.querySelectorAll("option")].map((o) => [o.value, o.label]);
   };
 
-  it("offers the side service steps in their order, the booking links before the user record", async () => {
+  it("offers the side service steps in their order, the settings, secret links and unsent mails before the user record", async () => {
     renderTasks();
     runTask("users.tasks.deleteData");
     await screen.findByLabelText("confirm.typeToConfirm");
@@ -173,6 +173,9 @@ describe("calendar user tasks: the steps of a data deletion", () => {
       ["DavDomainMemberDeletionTaskStep", "deleteUserDataForm.calendarSteps.domainMembers"],
       ["CalendarSearchDeletionTaskStep", "deleteUserDataForm.calendarSteps.search"],
       ["BookingLinkDeletionTaskStep", "deleteUserDataForm.calendarSteps.bookingLinks"],
+      ["UserConfigurationDeletionTaskStep", "deleteUserDataForm.calendarSteps.userSettings"],
+      ["SecretLinkDeletionTaskStep", "deleteUserDataForm.calendarSteps.secretLinks"],
+      ["UnsentMailDeletionTaskStep", "deleteUserDataForm.calendarSteps.unsentMails"],
       ["OpenPaaSUserDeletionTaskStep", "deleteUserDataForm.calendarSteps.user"],
     ]);
   });
@@ -189,6 +192,20 @@ describe("calendar user tasks: the steps of a data deletion", () => {
     fireEvent.click(screen.getByRole("button", { name: "confirm.deleteUserData" }));
 
     await waitFor(() => expect(api.deleteUserData).toHaveBeenCalledWith(USERNAME, "BookingLinkDeletionTaskStep"));
+  });
+
+  it("resumes from the unsent mails step, the request matching the preview", async () => {
+    api.deleteUserData.mockResolvedValueOnce({ taskId: "task-4b" });
+    renderTasks();
+    runTask("users.tasks.deleteData");
+    await screen.findByLabelText("confirm.typeToConfirm");
+
+    fireEvent.change(screen.getByLabelText("deleteUserDataForm.fromStep"), { target: { value: "  UnsentMailDeletionTaskStep " } });
+    expect(await screen.findByText(/action=deleteData&fromStep=UnsentMailDeletionTaskStep/)).not.toBeNull();
+    fireEvent.change(screen.getByLabelText("confirm.typeToConfirm"), { target: { value: USERNAME } });
+    fireEvent.click(screen.getByRole("button", { name: "confirm.deleteUserData" }));
+
+    await waitFor(() => expect(api.deleteUserData).toHaveBeenCalledWith(USERNAME, "UnsentMailDeletionTaskStep"));
   });
 });
 
