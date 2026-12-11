@@ -42,6 +42,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Regex mappings explain the RE2 limits and warn while typing.
 - The calendar Delete user data dialog supports the `DavDomainMemberDeletionTaskStep` step (#591).
 - The calendar Delete user data dialog suggests the side service deletion steps, `BookingLinkDeletionTaskStep` included, and the user page is read again once the deletion ended (#856).
+- The calendar Delete user data dialog suggests `UserConfigurationDeletionTaskStep`, `SecretLinkDeletionTaskStep` and `UnsentMailDeletionTaskStep`, and its confirmation says the user's settings, the secret links of their private ICS feeds and the unsent mails they sent are deleted, and that they leave the recipients of the other unsent mails (#920).
 - The delete confirmation for a registered user states that their calendar delegations are revoked (#590).
 - Calendar resources: all 40 icons of the side service are available (#409).
 - Domain contacts explain the two address books (#452).

@@ -1492,6 +1492,9 @@
       "domainMembers": "Xóa các thẻ của người dùng khỏi sổ địa chỉ \"Thành viên miền\"",
       "search": "Xóa sự kiện của người dùng khỏi chỉ mục tìm kiếm",
       "bookingLinks": "Xóa liên kết đặt lịch của người dùng",
+      "userSettings": "Xóa cài đặt của người dùng (ngôn ngữ, múi giờ, giờ làm việc...)",
+      "secretLinks": "Xóa các liên kết bí mật của nguồn cấp ICS riêng tư của người dùng",
+      "unsentMails": "Xóa các thư chưa gửi do người dùng gửi và gỡ người dùng khỏi người nhận của các thư khác",
       "user": "Xóa bản ghi của người dùng"
     }
   },
@@ -2509,7 +2512,7 @@
       "clearMailbox": "Mọi thư trong \"{{mailbox}}\" sẽ bị xóa vĩnh viễn; thư mục được giữ.",
       "clearRepository": "{{count}} thư trong {{path}} sẽ bị xóa vĩnh viễn và không thể xử lý lại.",
       "clearGroup": "Các sự kiện bị xóa mà không được gửi lại: những gì chúng cần cập nhật sẽ vẫn lỗi thời.",
-      "deleteCalendarUserData": "Mọi lịch, sự kiện, sổ địa chỉ, liên hệ và liên kết đặt lịch của người dùng này sẽ bị xóa. Các thẻ của người dùng này cũng sẽ bị xóa khỏi sổ địa chỉ \"Thành viên miền\" của miền họ. Không thể hoàn tác.",
+      "deleteCalendarUserData": "Mọi lịch, sự kiện, sổ địa chỉ, liên hệ và liên kết đặt lịch của người dùng này sẽ bị xóa, cùng với cài đặt (ngôn ngữ, múi giờ, giờ làm việc...), các liên kết bí mật của nguồn cấp ICS riêng tư và các thư chưa gửi do họ gửi. Người dùng này cũng bị gỡ khỏi người nhận của các thư chưa gửi khác; thư không còn người nhận nào sẽ bị xóa. Các thẻ của người dùng này cũng sẽ bị xóa khỏi sổ địa chỉ \"Thành viên miền\" của miền họ. Không thể hoàn tác.",
       "deleteRegisteredUser": "{{user}} mất quyền truy cập vào mọi lịch người dùng, lịch nhóm và lịch tài nguyên được ủy quyền cho người dùng này. Các ủy quyền mà {{user}} đã cấp trên lịch của chính mình bị thu hồi: những người được ủy quyền sẽ mất các lịch đó.",
       "clearDomainMembersContacts": "Sổ địa chỉ \"Thành viên miền\" của mọi miền, trừ các miền bỏ qua, sẽ bị làm trống; không tạo sổ ở nơi bị thiếu. Không thể hoàn tác.",
       "fixMailboxInconsistencies": "Hãy dừng mọi dịch vụ Twake Mail khác trước khi chạy tác vụ này.",

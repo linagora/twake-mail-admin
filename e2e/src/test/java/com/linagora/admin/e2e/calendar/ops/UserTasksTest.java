@@ -116,8 +116,9 @@ class UserTasksTest extends CalendarAdminE2ETest {
         assertThat(dialog.title()).hasText("Delete all data of " + user);
         // What is lost, counted by the page, then the user to type before the data can be wiped
         assertThat(dialog.root()).containsText("Calendars: 1");
-        assertThat(dialog.root()).containsText("Every calendar, event, address book, contact and booking link of this user will be deleted.");
+        assertThat(dialog.root()).containsText("Every calendar, event, address book, contact and booking link of this user will be deleted, as well as their settings");
         assertThat(dialog.root()).containsText("This user's cards are also removed from the \"Domain members\" address book of their domain.");
+        assertThat(dialog.root()).containsText("the secret links of their private ICS feeds and the unsent mails they sent. This user is also removed from the recipients of the other unsent mails; a mail left without any recipient is deleted.");
         dialog.expectCommand("curl -XPOST /users/" + user + "?action=deleteData");
         dialog.root().getByText("Advanced: resume an interrupted deletion").click();
         Locator fromStep = dialog.root().getByLabel("Resume from step", new Locator.GetByLabelOptions().setExact(true));
@@ -126,6 +127,8 @@ class UserTasksTest extends CalendarAdminE2ETest {
         // The side service steps are offered, each with what it deletes
         Locator bookingLinkStep = dialog.root().locator("datalist option[value='BookingLinkDeletionTaskStep']");
         assertThat(bookingLinkStep).hasAttribute("label", "Deletes the user's booking links");
+        Locator unsentMailStep = dialog.root().locator("datalist option[value='UnsentMailDeletionTaskStep']");
+        assertThat(unsentMailStep).hasAttribute("label", "Deletes the unsent mails the user sent and removes the user from the recipients of the others");
         // The preview follows the typed step; it is cleared so that the whole deletion below runs
         fromStep.fill("DavDomainMemberDeletionTaskStep");
         dialog.expectCommand("curl -XPOST /users/" + user + "?action=deleteData&fromStep=DavDomainMemberDeletionTaskStep");
