@@ -1661,7 +1661,8 @@
       "failedMailCount": "Mail non riuscite",
       "deletedMailCount": "Mail eliminate",
       "unsentMail": "Mail non inviata",
-      "limit": "Limite"
+      "limit": "Limite",
+      "mailsCreatedBefore": "Mail create prima del"
     },
     "cancelTarget": " per {{target}}",
     "targetCalendar": {
@@ -1866,7 +1867,8 @@
           "domain": "Contatti di dominio",
           "user": "Contatti utente"
         }
-      }
+      },
+      "invalidRetention": "Inserisci una durata maggiore di 0 e di al massimo 36500 giorni, ad es. 30d, 12h o 15"
     },
     "units": {
       "h": "Ore",
@@ -2471,7 +2473,12 @@
     "showContent": "Mostra il contenuto",
     "hideContent": "Nascondi il contenuto",
     "empty": "Nessuna email non inviata.",
-    "noMatch": "Nessuna email non inviata corrisponde ai filtri."
+    "noMatch": "Nessuna email non inviata corrisponde ai filtri.",
+    "purgeTitle": "Elimina vecchie mail non inviate",
+    "purgeDesc": "Elimina, senza inviarle, le mail non inviate create da più tempo della durata indicata (30 giorni per impostazione predefinita). La data limite è calcolata all'invio dell'attività. Questa rotta può anche essere eseguita periodicamente, ad esempio da un CronJob Kubernetes.",
+    "purgeConsequence": "Le mail non inviate corrispondenti, con i dettagli delle riunioni e gli indirizzi dei destinatari che contengono, vengono eliminate definitivamente senza essere inviate. L'operazione è irreversibile.",
+    "purgeOlderThanHelp": "Vengono eliminate le mail non inviate create da più di questo tempo, ad es. 30d (giorni), 12h (ore), 90m (minuti); un numero da solo conta i giorni. Al massimo 36500 giorni. Vuoto: 30 giorni.",
+    "purgeTaskSubmitted": "Attività di eliminazione inviata"
   },
   "domainAdminPages": {
     "quota": "Quota",

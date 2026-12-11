@@ -1661,7 +1661,8 @@
       "failedMailCount": "Mails en échec",
       "deletedMailCount": "Mails supprimés",
       "unsentMail": "Mail non envoyé",
-      "limit": "Limite"
+      "limit": "Limite",
+      "mailsCreatedBefore": "Mails créés avant le"
     },
     "cancelTarget": " pour {{target}}",
     "targetCalendar": {
@@ -1866,7 +1867,8 @@
           "domain": "Contacts de domaine",
           "user": "Contacts utilisateur"
         }
-      }
+      },
+      "invalidRetention": "Saisissez une durée supérieure à 0 et d'au plus 36500 jours, par ex. 30d, 12h ou 15"
     },
     "units": {
       "h": "Heures",
@@ -2471,7 +2473,12 @@
     "showContent": "Afficher le contenu",
     "hideContent": "Masquer le contenu",
     "empty": "Aucun mail non envoyé.",
-    "noMatch": "Aucun mail non envoyé ne correspond aux filtres."
+    "noMatch": "Aucun mail non envoyé ne correspond aux filtres.",
+    "purgeTitle": "Purger les anciens mails non envoyés",
+    "purgeDesc": "Supprime, sans les envoyer, les mails non envoyés créés il y a plus longtemps que la durée indiquée (30 jours par défaut). La date limite est calculée à la soumission de la tâche. Cette route peut aussi être lancée périodiquement, par exemple par un CronJob Kubernetes.",
+    "purgeConsequence": "Les mails non envoyés concernés, avec les détails de réunion et les adresses des destinataires qu'ils contiennent, sont supprimés définitivement sans être envoyés. Cette action est irréversible.",
+    "purgeOlderThanHelp": "Les mails non envoyés créés il y a plus longtemps que cette durée sont supprimés, par ex. 30d (jours), 12h (heures), 90m (minutes) ; un nombre seul compte des jours. 36500 jours au plus. Vide : 30 jours.",
+    "purgeTaskSubmitted": "Tâche de purge soumise"
   },
   "domainAdminPages": {
     "quota": "Quota",

@@ -36,4 +36,18 @@ describe("task parameter validation", () => {
   it.each(["5d", "12h", "2w", "1y", "3 days", "7"])("accepts the duration %s", (value) => {
     expect(paramErrorKey(olderThan, value)).toBeNull();
   });
+
+  const retention: TaskParam = { key: "olderThan", defaultValue: "30d", type: "input", validation: "retention" };
+
+  it.each(["abc", "0d", "0", "-5d", "5x", "36501d", "36501", "101y", "5215w"])("refuses the retention %s", (value) => {
+    expect(paramErrorKey(retention, value)).toBe("commonTasks.params.invalidRetention");
+  });
+
+  it.each(["30d", "15", "12h", "90m", "45s", "36500d", "36500", "5214 weeks", "99y"])("accepts the retention %s", (value) => {
+    expect(paramErrorKey(retention, value)).toBeNull();
+  });
+
+  it("leaves an empty retention to the server default", () => {
+    expect(paramErrorKey(retention, "")).toBeNull();
+  });
 });

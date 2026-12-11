@@ -18,15 +18,29 @@ import {
   resendUnsentMail,
   downloadUnsentMail,
   isUnsentMailGone,
+  purgeUnsentMails,
 } from "./api-client";
 import { bulkSelection, matchesFilters } from "./filters";
 import type { UnsentMailId, UnsentMail } from "./types";
 import { currentLocale } from "@/i18n/locale";
 import EmptyState from "@/components/custom/empty-state";
+import TaskRow from "@/components/custom/task-row";
 import { resendUnsentMailLabel, taskTypeLabel } from "@/modules/tasks/task-summary";
+import ConfirmTaskContent from "@/modules/common-tasks/components/confirm-task-content";
+import { defaultCommand } from "@/modules/common-tasks/components/command-preview";
+import type { TaskParam } from "@/modules/common-tasks/types";
+import { calendarWebadminDoc } from "@/lib/calendar-docs";
 
 const PAGE_SIZE = 50;
 const BULK_HINT_ID = "unsent-mails-bulk-hint";
+
+// The purge of the mails past their retention: never with the sender, recipient or limit of the page
+const PURGE_TASK_TYPE = "purge-unsent-mails";
+const PURGE_COMMAND = `curl -XPOST "/unsentMails?action=purge"`;
+const PURGE_PARAMS: TaskParam[] = [
+  { key: "olderThan", defaultValue: "30d", type: "input", validation: "retention", helpKey: "unsentMails.purgeOlderThanHelp" },
+];
+const PURGE_DOC = calendarWebadminDoc("purging-the-unsent-mails-past-their-retention");
 
 export default function UnsentMailsList() {
   const { t } = useTranslation();
@@ -36,6 +50,8 @@ export default function UnsentMailsList() {
 
   // Both bulk actions are the very same route, so they share a single gate.
   const canRunBulkTask = useIsAllowed("POST", "/unsentMails");
+  // Granted apart from the selective deletion: it only removes the mails past their retention
+  const canPurge = useIsAllowed("POST", "/unsentMails?action=purge");
   const canResendOne = useIsAllowed("POST", "/unsentMails/{id}");
   const canDelete = useIsAllowed("DELETE", "/unsentMails/{id}");
   // A profile may grant the mail as JSON only: the proxy would then answer the download with JSON
@@ -142,6 +158,30 @@ export default function UnsentMailsList() {
     }
   };
 
+  const handlePurge = async () => {
+    let olderThan = String(PURGE_PARAMS[0].defaultValue);
+    await confirm({
+      header: t("unsentMails.purgeTitle"),
+      destructive: true,
+      confirmLabel: t("common.delete"),
+      consequence: t("unsentMails.purgeConsequence"),
+      message: (
+        <ConfirmTaskContent
+          message={<p>{t("unsentMails.purgeDesc")}</p>}
+          command={PURGE_COMMAND}
+          params={PURGE_PARAMS}
+          getParamValues={(key, value) => {
+            if (key === "olderThan") olderThan = String(value);
+          }}
+        />
+      ),
+      action: async () => {
+        const { taskId } = await purgeUnsentMails(olderThan);
+        toastTaskCreated(taskId, t("unsentMails.purgeTaskSubmitted"), taskTypeLabel(t, PURGE_TASK_TYPE), () => refresh());
+      },
+    });
+  };
+
   const handleResendOne = async (id: string, e: MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -246,6 +286,19 @@ export default function UnsentMailsList() {
               {t("unsentMails.bulkNeedsFullAddress")}
             </p>
           )}
+        </div>
+      )}
+
+      {canPurge && (
+        <div className="mb-4">
+          <TaskRow
+            title={t("unsentMails.purgeTitle")}
+            description={t("unsentMails.purgeDesc")}
+            doc={PURGE_DOC}
+            risk="destructive"
+            command={defaultCommand(PURGE_COMMAND, PURGE_PARAMS)}
+            onRun={handlePurge}
+          />
         </div>
       )}
 

@@ -7,7 +7,25 @@ const MAX_INT = 2147483647;
 const DURATION_PATTERN =
   /^\s*(\d+)\s*(ms|msec|msecs|s|sec|secs|second|seconds|m|min|mins|minute|minutes|h|hour|hours|d|day|days|w|week|weeks|month|months|y|year|years)?\s*$/i;
 
-export type ParamValidation = "positiveInteger" | "duration";
+// How long each unit lasts, as Java's ChronoUnit estimates it (a month is 1/12 of a year)
+const SECOND_MS = 1000;
+const DAY_MS = 86_400 * SECOND_MS;
+const YEAR_MS = 365.2425 * DAY_MS;
+const UNIT_MS: [RegExp, number][] = [
+  [/^(ms|msecs?)$/, 1],
+  [/^(s|secs?|seconds?)$/, SECOND_MS],
+  [/^(m|mins?|minutes?)$/, 60 * SECOND_MS],
+  [/^(h|hours?)$/, 3600 * SECOND_MS],
+  [/^(d|days?)$/, DAY_MS],
+  [/^(w|weeks?)$/, 7 * DAY_MS],
+  [/^months?$/, YEAR_MS / 12],
+  [/^(y|years?)$/, YEAR_MS],
+];
+
+// The longest retention the unsent mails purge accepts
+export const MAX_RETENTION_DAYS = 36500;
+
+export type ParamValidation = "positiveInteger" | "duration" | "retention";
 
 // How a parameter is checked: given by the parameter, else every rate (`...PerSecond`) is a
 // whole number greater than 0 and an "older than" is a duration
@@ -26,9 +44,24 @@ const isDuration = (value: string) => {
   return match !== null && isPositiveInteger(match[1]);
 };
 
+const durationMillis = (value: string): number | null => {
+  const match = DURATION_PATTERN.exec(value);
+  if (!match) return null;
+  const unit = (match[2] ?? "d").toLowerCase();
+  const unitMs = UNIT_MS.find(([pattern]) => pattern.test(unit))?.[1];
+  return unitMs === undefined ? null : Number(match[1]) * unitMs;
+};
+
+// A duration greater than 0 and of at most MAX_RETENTION_DAYS
+const isRetention = (value: string) => {
+  const millis = durationMillis(value);
+  return millis !== null && millis > 0 && millis <= MAX_RETENTION_DAYS * DAY_MS;
+};
+
 const CHECKS: Record<ParamValidation, { isValid: (value: string) => boolean; errorKey: string }> = {
   positiveInteger: { isValid: isPositiveInteger, errorKey: "commonTasks.params.invalidPositiveInteger" },
   duration: { isValid: isDuration, errorKey: "commonTasks.params.invalidDuration" },
+  retention: { isValid: isRetention, errorKey: "commonTasks.params.invalidRetention" },
 };
 
 /**

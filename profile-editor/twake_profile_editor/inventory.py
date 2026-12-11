@@ -2379,6 +2379,16 @@ UNSENT_MAILS = page(
                 )
             ],
         ),
+        action(
+            "purge-old",
+            "Purge the mails past their retention",
+            "Purger les mails dépassant leur durée de rétention",
+            note=(
+                "Deletes, without sending them, the mails older than the "
+                "retention typed (30 days by default)."
+            ),
+            endpoints=[may("POST", "/unsentMails?action=purge")],
+        ),
         section(
             "detail",
             "Mail details",

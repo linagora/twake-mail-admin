@@ -1661,7 +1661,8 @@
       "failedMailCount": "Correos fallidos",
       "deletedMailCount": "Correos eliminados",
       "unsentMail": "Correo no enviado",
-      "limit": "Límite"
+      "limit": "Límite",
+      "mailsCreatedBefore": "Correos creados antes del"
     },
     "cancelTarget": " para {{target}}",
     "targetCalendar": {
@@ -1866,7 +1867,8 @@
           "domain": "Contactos de dominio",
           "user": "Contactos de usuario"
         }
-      }
+      },
+      "invalidRetention": "Introduzca una duración mayor que 0 y de 36500 días como máximo, p. ej. 30d, 12h o 15"
     },
     "units": {
       "h": "Horas",
@@ -2471,7 +2473,12 @@
     "showContent": "Mostrar el contenido",
     "hideContent": "Ocultar el contenido",
     "empty": "No hay correos no enviados.",
-    "noMatch": "Ningún correo no enviado coincide con los filtros."
+    "noMatch": "Ningún correo no enviado coincide con los filtros.",
+    "purgeTitle": "Purgar correos no enviados antiguos",
+    "purgeDesc": "Elimina, sin enviarlos, los correos no enviados creados hace más tiempo que la duración indicada (30 días por defecto). La fecha límite se calcula al enviar la tarea. Esta ruta también puede ejecutarse periódicamente, por ejemplo con un CronJob de Kubernetes.",
+    "purgeConsequence": "Los correos no enviados correspondientes, con los detalles de reunión y las direcciones de los destinatarios que contienen, se eliminan definitivamente sin ser enviados. Esta acción no se puede deshacer.",
+    "purgeOlderThanHelp": "Se eliminan los correos no enviados creados hace más de este tiempo, p. ej. 30d (días), 12h (horas), 90m (minutos); un número solo cuenta días. 36500 días como máximo. Vacío: 30 días.",
+    "purgeTaskSubmitted": "Tarea de purga enviada"
   },
   "domainAdminPages": {
     "quota": "Cuota",
