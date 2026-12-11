@@ -98,6 +98,16 @@ describe("calendar user data deletion", () => {
   ])("%s says the user leaves the \"%s\" address book", (lng, addressBook) => {
     expect(i18n.getFixedT(lng)("confirm.consequence.deleteCalendarUserData")).toContain(addressBook);
   });
+
+  it.each(["en", "fr", "de", "es", "it", "ru", "mn", "vi"])("%s says the secret links of the private ICS feeds are deleted", (lng) => {
+    expect(i18n.getFixedT(lng)("confirm.consequence.deleteCalendarUserData")).toContain("ICS");
+  });
+
+  it.each(["en", "fr", "de", "es", "it", "ru", "mn", "vi"])("%s describes the settings, secret links and unsent mails steps", (lng) => {
+    const t = i18n.getFixedT(lng);
+    ["userSettings", "secretLinks", "unsentMails"].forEach((step) =>
+      expect(t(`deleteUserDataForm.calendarSteps.${step}`)).not.toBe(`deleteUserDataForm.calendarSteps.${step}`));
+  });
 });
 
 describe("populate email query view description", () => {

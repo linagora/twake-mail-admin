@@ -1509,6 +1509,9 @@
       "domainMembers": "Removes the user's cards from the \"Domain members\" address book",
       "search": "Removes the user's events from the search index",
       "bookingLinks": "Deletes the user's booking links",
+      "userSettings": "Deletes the user's settings (language, timezone, business hours...)",
+      "secretLinks": "Deletes the secret links of the user's private ICS feeds",
+      "unsentMails": "Deletes the unsent mails the user sent and removes the user from the recipients of the others",
       "user": "Deletes the user's record"
     }
   },
@@ -2543,7 +2546,7 @@
       "clearMailbox": "All messages of \"{{mailbox}}\" are permanently deleted; the folder is kept.",
       "clearRepository": "The {{count}} mails stored in {{path}} are permanently deleted and can no longer be reprocessed.",
       "clearGroup": "The dead-lettered events are deleted without being redelivered: what they would have updated stays out of date.",
-      "deleteCalendarUserData": "Every calendar, event, address book, contact and booking link of this user will be deleted. This user's cards are also removed from the \"Domain members\" address book of their domain. This cannot be undone.",
+      "deleteCalendarUserData": "Every calendar, event, address book, contact and booking link of this user will be deleted, as well as their settings (language, timezone, business hours...), the secret links of their private ICS feeds and the unsent mails they sent. This user is also removed from the recipients of the other unsent mails; a mail left without any recipient is deleted. This user's cards are also removed from the \"Domain members\" address book of their domain. This cannot be undone.",
       "deleteRegisteredUser": "{{user}} loses access to every user, team and resource calendar delegated to them. The delegations {{user}} granted on their own calendars are revoked, so their delegates lose those calendars.",
       "clearDomainMembersContacts": "The \"Domain members\" address book of every domain, except the skipped ones, is emptied; none is created where it is missing. This cannot be undone.",
       "fixMailboxInconsistencies": "Stop every other Twake Mail service before running this task.",

@@ -1509,6 +1509,9 @@
       "domainMembers": "Entfernt die Kontaktkarten des Benutzers aus dem Adressbuch „Domänenmitglieder“",
       "search": "Entfernt die Termine des Benutzers aus dem Suchindex",
       "bookingLinks": "Löscht die Buchungslinks des Benutzers",
+      "userSettings": "Löscht die Einstellungen des Benutzers (Sprache, Zeitzone, Arbeitszeiten...)",
+      "secretLinks": "Löscht die geheimen Links der privaten ICS-Feeds des Benutzers",
+      "unsentMails": "Löscht die vom Benutzer gesendeten nicht zugestellten Mails und entfernt ihn aus den Empfängern der anderen",
       "user": "Löscht den Datensatz des Benutzers"
     }
   },
@@ -2542,7 +2545,7 @@
       "clearMailbox": "Alle Nachrichten in „{{mailbox}}“ werden endgültig gelöscht; der Ordner bleibt.",
       "clearRepository": "Die {{count}} in {{path}} gespeicherten Mails werden endgültig gelöscht und können nicht mehr erneut verarbeitet werden.",
       "clearGroup": "Die Ereignisse werden gelöscht, ohne erneut zugestellt zu werden: Was sie aktualisieren sollten, bleibt veraltet.",
-      "deleteCalendarUserData": "Alle Kalender, Termine, Adressbücher, Kontakte und Buchungslinks dieses Benutzers werden gelöscht. Die Kontaktkarten dieses Benutzers werden außerdem aus dem Adressbuch „Domänenmitglieder“ seiner Domäne entfernt. Dies kann nicht rückgängig gemacht werden.",
+      "deleteCalendarUserData": "Alle Kalender, Termine, Adressbücher, Kontakte und Buchungslinks dieses Benutzers werden gelöscht, ebenso seine Einstellungen (Sprache, Zeitzone, Arbeitszeiten...), die geheimen Links seiner privaten ICS-Feeds und die von ihm gesendeten nicht zugestellten Mails. Dieser Benutzer wird außerdem aus den Empfängern der anderen nicht zugestellten Mails entfernt; eine Mail ohne verbleibenden Empfänger wird gelöscht. Die Kontaktkarten dieses Benutzers werden außerdem aus dem Adressbuch „Domänenmitglieder“ seiner Domäne entfernt. Dies kann nicht rückgängig gemacht werden.",
       "deleteRegisteredUser": "{{user}} verliert den Zugriff auf alle an diesen Benutzer delegierten Benutzer-, Team- und Ressourcenkalender. Die von {{user}} für die eigenen Kalender erteilten Delegierungen werden widerrufen: Die Delegierten verlieren diese Kalender.",
       "clearDomainMembersContacts": "Das Adressbuch „Domänenmitglieder“ jeder Domäne, außer den übersprungenen, wird geleert; wo es fehlt, wird keines angelegt. Dies kann nicht rückgängig gemacht werden.",
       "fixMailboxInconsistencies": "Beenden Sie alle anderen Twake-Mail-Dienste, bevor Sie diese Aufgabe starten.",
