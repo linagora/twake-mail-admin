@@ -1646,7 +1646,8 @@
       "failedMailCount": "Thư gửi lỗi",
       "deletedMailCount": "Thư đã xóa",
       "unsentMail": "Thư chưa gửi",
-      "limit": "Giới hạn"
+      "limit": "Giới hạn",
+      "mailsCreatedBefore": "Thư được tạo trước"
     },
     "cancelTarget": " cho {{target}}",
     "targetCalendar": {
@@ -1850,7 +1851,8 @@
           "domain": "Liên hệ của miền",
           "user": "Liên hệ của người dùng"
         }
-      }
+      },
+      "invalidRetention": "Nhập khoảng thời gian lớn hơn 0 và tối đa 36500 ngày, ví dụ 30d, 12h hoặc 15"
     },
     "units": {
       "h": "Giờ",
@@ -2446,7 +2448,12 @@
     "showContent": "Hiển thị nội dung",
     "hideContent": "Ẩn nội dung",
     "empty": "Không có thư chưa gửi.",
-    "noMatch": "Không có thư chưa gửi nào khớp với bộ lọc."
+    "noMatch": "Không có thư chưa gửi nào khớp với bộ lọc.",
+    "purgeTitle": "Xóa thư chưa gửi cũ",
+    "purgeDesc": "Xóa, mà không gửi, các thư chưa gửi được tạo cách đây lâu hơn khoảng thời gian đã nhập (mặc định 30 ngày). Mốc thời gian được tính khi gửi tác vụ. Có thể chạy route này định kỳ, ví dụ bằng một Kubernetes CronJob.",
+    "purgeConsequence": "Các thư chưa gửi tương ứng, cùng thông tin cuộc họp và địa chỉ người nhận trong đó, bị xóa vĩnh viễn mà không được gửi. Không thể hoàn tác.",
+    "purgeOlderThanHelp": "Các thư chưa gửi được tạo cách đây lâu hơn khoảng này sẽ bị xóa, ví dụ 30d (ngày), 12h (giờ), 90m (phút); chỉ nhập số thì tính theo ngày. Tối đa 36500 ngày. Để trống: 30 ngày.",
+    "purgeTaskSubmitted": "Đã gửi tác vụ xóa"
   },
   "domainAdminPages": {
     "quota": "Hạn ngạch",

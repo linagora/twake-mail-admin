@@ -931,9 +931,15 @@ If both are missing hide the page
 | "Download mail" button | GET | `/unsentMails/{id}` (Accept: message/rfc822) | MAY (do not show the button if missing) |
 | "Resend all" button | POST | `/unsentMails?action=resend` | MAY (do not show the button if missing) |
 | "Delete all" button | POST | `/unsentMails?action=delete` | MAY (do not show the button if missing) |
+| "Purge old unsent mails" task | POST | `/unsentMails?action=purge` | MAY (do not show the task if missing) |
 
 Both bulk buttons carry the sender and recipient filters typed in the page, so
 the task never covers more than what is being looked at.
+
+The purge carries only `olderThan` (the retention, `30d` when left empty), never
+the sender, recipient or limit of the page: the server refuses them on this action.
+It is gated on its own `action=purge`, so that a profile may grant it, e.g. to a
+periodic job, without granting the selective resend and deletion.
 
 ### Unsent mail detail
 

@@ -1663,7 +1663,8 @@
       "failedMailCount": "Failed mails",
       "deletedMailCount": "Deleted mails",
       "unsentMail": "Unsent mail",
-      "limit": "Limit"
+      "limit": "Limit",
+      "mailsCreatedBefore": "Mails created before"
     },
     "cancelTarget": " for {{target}}",
     "targetCalendar": {
@@ -1868,7 +1869,8 @@
           "domain": "Domain contacts",
           "user": "User contacts"
         }
-      }
+      },
+      "invalidRetention": "Enter a duration greater than 0 and of at most 36500 days, such as 30d, 12h or 15"
     },
     "units": {
       "h": "Hours",
@@ -2473,7 +2475,12 @@
     "showContent": "Show content",
     "hideContent": "Hide content",
     "empty": "No unsent mail.",
-    "noMatch": "No unsent mail matches the filters."
+    "noMatch": "No unsent mail matches the filters.",
+    "purgeTitle": "Purge old unsent mails",
+    "purgeDesc": "Deletes, without sending them, the unsent mails created more than the given duration ago (30 days by default). The cutoff is computed when the task is submitted. Operators may also run this route periodically, e.g. from a Kubernetes CronJob.",
+    "purgeConsequence": "The matching unsent mails, with the meeting details and the recipient addresses they hold, are permanently deleted without being sent. This cannot be undone.",
+    "purgeOlderThanHelp": "Unsent mails created more than this ago are deleted, e.g. 30d (days), 12h (hours), 90m (minutes); a bare number counts days. At most 36500 days. Empty: 30 days.",
+    "purgeTaskSubmitted": "Purge task submitted"
   },
   "domainAdminPages": {
     "quota": "Quota",

@@ -1663,7 +1663,8 @@
       "failedMailCount": "Fehlgeschlagene Mails",
       "deletedMailCount": "Gelöschte Mails",
       "unsentMail": "Nicht gesendete Mail",
-      "limit": "Limit"
+      "limit": "Limit",
+      "mailsCreatedBefore": "Mails erstellt vor"
     },
     "cancelTarget": " für {{target}}",
     "targetCalendar": {
@@ -1868,7 +1869,8 @@
           "domain": "Domänenkontakte",
           "user": "Benutzerkontakte"
         }
-      }
+      },
+      "invalidRetention": "Geben Sie eine Dauer größer als 0 und von höchstens 36500 Tagen ein, z. B. 30d, 12h oder 15"
     },
     "units": {
       "h": "Stunden",
@@ -2472,7 +2474,12 @@
     "showContent": "Inhalt anzeigen",
     "hideContent": "Inhalt ausblenden",
     "empty": "Keine nicht zugestellten E-Mails.",
-    "noMatch": "Keine nicht zugestellte E-Mail entspricht den Filtern."
+    "noMatch": "Keine nicht zugestellte E-Mail entspricht den Filtern.",
+    "purgeTitle": "Alte nicht gesendete Mails löschen",
+    "purgeDesc": "Löscht, ohne sie zu senden, die nicht gesendeten Mails, die vor mehr als der angegebenen Dauer erstellt wurden (standardmäßig 30 Tage). Der Stichtag wird beim Absenden der Aufgabe berechnet. Diese Route kann auch regelmäßig ausgeführt werden, z. B. über einen Kubernetes-CronJob.",
+    "purgeConsequence": "Die betroffenen nicht gesendeten Mails, mit den Besprechungsdetails und Empfängeradressen, die sie enthalten, werden dauerhaft gelöscht, ohne gesendet zu werden. Dies kann nicht rückgängig gemacht werden.",
+    "purgeOlderThanHelp": "Nicht gesendete Mails, die vor mehr als dieser Dauer erstellt wurden, werden gelöscht, z. B. 30d (Tage), 12h (Stunden), 90m (Minuten); eine Zahl allein zählt Tage. Höchstens 36500 Tage. Leer: 30 Tage.",
+    "purgeTaskSubmitted": "Bereinigungsaufgabe übermittelt"
   },
   "domainAdminPages": {
     "quota": "Kontingent",

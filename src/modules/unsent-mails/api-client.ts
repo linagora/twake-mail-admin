@@ -49,6 +49,18 @@ export const deleteAllUnsentMails = async (
 };
 
 /**
+ * Deletes, without sending them, the unsent mails created more than `olderThan` ago
+ * (the server defaults to 30d). Never carries the sender, recipient or limit selection:
+ * the server refuses them on this action.
+ */
+export const purgeUnsentMails = async (olderThan?: string): Promise<TaskResponse> => {
+  const params = new URLSearchParams({ action: "purge" });
+  const trimmed = olderThan?.trim();
+  if (trimmed) params.append("olderThan", trimmed);
+  return apiClient.post<any, TaskResponse>(`/unsentMails?${params.toString()}`);
+};
+
+/**
  * The resend of a single mail answers 404, and submits no task, when the mail
  * is gone: already resent or deleted since the page was loaded.
  */

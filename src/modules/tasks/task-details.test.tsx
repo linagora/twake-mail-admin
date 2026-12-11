@@ -12,7 +12,7 @@ vi.mock("@/modules/domains/api-client", () => ({
   getResource: async () => ({ id: "r1", name: "ux-audit-1 Room" }),
 }));
 
-import { TaskDetails, TaskSummary, TaskTarget, taskTarget } from "./task-summary";
+import { formatDate, TaskDetails, TaskSummary, TaskTarget, taskTarget } from "./task-summary";
 
 const renderDetails = (additionalInformation: Record<string, unknown>) => {
   const task = { taskId: "t1", type: "x", status: "completed", additionalInformation } as unknown as TaskDetailResponse;
@@ -252,6 +252,20 @@ describe("task summary: what a calendar task worked on", () => {
     expect(grid.textContent).toContain("unsentMails.senderalice@example.com");
     expect(grid.textContent).toContain("tasks.info.limit10");
     expect(grid.textContent).not.toMatch(/deletedCount|failedCount|recipient/);
+  });
+
+  it("labels the counters and the cutoff date of the purge of the unsent mails", () => {
+    const grid = renderTaskOfType("purge-unsent-mails", {
+      type: "purge-unsent-mails",
+      timestamp: "2026-09-26T10:05:00Z",
+      createdBefore: "2026-08-27T10:05:00Z",
+      deletedCount: 5,
+      failedCount: 0,
+    });
+    expect(grid.textContent).toContain(`tasks.info.mailsCreatedBefore${formatDate("2026-08-27T10:05:00Z")}`);
+    expect(grid.textContent).toContain("tasks.info.deletedMailCount5");
+    expect(grid.textContent).toContain("tasks.info.failedMailCount0");
+    expect(grid.textContent).not.toMatch(/createdBefore|deletedCount|failedCount|2026-08-27T/);
   });
 });
 
