@@ -35,6 +35,7 @@ export enum TaskKey {
   CALENDAR_EVENT_ARCHIVAL = 'calendarEventArchival',
   CLEAR_DOMAIN_MEMBERS_CONTACTS = 'clear-domain-members-contacts-dav',
   REPUBLISH_COMMON_CONTACTS = 'republish-common-contacts',
+  PURGE_UNSENT_MAILS = 'purge-unsent-mails',
 };
 
 export type TaskRequest = {
@@ -62,6 +63,7 @@ export type AdditionalParams = {
   isNotRecurring?: string;
   contactsPerSecond?: string;
   scope?: string;
+  olderThan?: string;
 }
 
 export type TaskProps = {
@@ -134,7 +136,7 @@ export interface TaskParam {
   // A checkbox WebAdmin reads by presence: sent and previewed bare (`&force`), not `force=true`.
   flag?: boolean;
   // How the typed value is checked before it can be sent; see paramValidation for the defaults.
-  validation?: "positiveInteger" | "duration";
+  validation?: import("./param-validation").ParamValidation;
 }
 
 export interface CommonTask {

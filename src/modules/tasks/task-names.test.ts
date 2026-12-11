@@ -50,6 +50,7 @@ describe("task names", () => {
     // Calendar
     "reindex-calendar-events", "schedule-alarms", "add-missing-fields", "calendar-archival", "calendar-import",
     "addressbook-import", "domain-calendar-import", "resend-unsent-mails", "delete-unsent-mails",
+    "purge-unsent-mails",
   ])("names %s", (type) => {
     expect(taskTypeLabel(t, type)).not.toBe(type);
   });
@@ -125,6 +126,7 @@ describe("task targets", () => {
     const resendAll = task("resend-unsent-mails", { sentCount: 3, failedCount: 0, unsentMailId: null, sender: "alice@example.com" });
     expect(taskHeading(t, resendAll)).toBe("unsentMails.resendAllTitle");
     expect(taskName(t, task("delete-unsent-mails", { deletedCount: 2, unsentMailId: "x" }))).toBe("unsentMails.deleteAllTitle");
+    expect(taskName(t, task("purge-unsent-mails", { deletedCount: 2, failedCount: 0 }))).toBe("commonTasks.purgeUnsentMails");
   });
 
   it("names a rename after the user it was started from", () => {

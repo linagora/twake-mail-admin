@@ -2379,6 +2379,16 @@ UNSENT_MAILS = page(
                 )
             ],
         ),
+        action(
+            "purge",
+            "Purge old unsent mails",
+            "Purger les anciens mails non envoyés",
+            note=(
+                "Deletes, without sending them, the mails older than a "
+                "retention. Granted apart from the resend and delete tasks."
+            ),
+            endpoints=[may("POST", "/unsentMails?action=purge")],
+        ),
         section(
             "detail",
             "Mail details",
@@ -2620,6 +2630,13 @@ COMMON_TASKS = page(
             "Republier tous les contacts communs",
             applications=CALENDAR,
             endpoints=[may("POST", "/contacts?action=republish")],
+        ),
+        action(
+            "purge-unsent-mails",
+            "Purge old unsent mails",
+            "Purger les anciens mails non envoyés",
+            applications=CALENDAR,
+            endpoints=[may("POST", "/unsentMails?action=purge")],
         ),
         action(
             "add-missing-user-fields",

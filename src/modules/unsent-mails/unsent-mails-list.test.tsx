@@ -20,9 +20,11 @@ const ui = vi.hoisted(() => ({
   toast: vi.fn(),
   taskCreatedToast: vi.fn(),
   resendUnsentMail: vi.fn(),
+  purgeUnsentMails: vi.fn(),
+  confirm: vi.fn(),
 }));
 
-vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => vi.fn(async () => ui.confirmed) }));
+vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => ui.confirm }));
 vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: ui.toast }), toast: ui.toast }));
 vi.mock("@/hooks/use-task-created-toast", () => ({ useTaskCreatedToast: () => ui.taskCreatedToast }));
@@ -33,6 +35,7 @@ vi.mock("./api-client", () => ({
   deleteAllUnsentMails: vi.fn(),
   resendAllUnsentMails: vi.fn(),
   resendUnsentMail: ui.resendUnsentMail,
+  purgeUnsentMails: ui.purgeUnsentMails,
   downloadUnsentMail: vi.fn(),
   isUnsentMailGone: (error: { response?: { status?: number } }) => error?.response?.status === 404,
 }));
@@ -61,7 +64,11 @@ afterEach(() => {
   ui.toast.mockReset();
   ui.taskCreatedToast.mockReset();
   ui.resendUnsentMail.mockReset();
+  ui.purgeUnsentMails.mockReset();
+  ui.confirm.mockReset().mockImplementation(async () => ui.confirmed);
 });
+
+ui.confirm.mockImplementation(async () => ui.confirmed);
 
 describe("unsent mails: resend of a mail that is gone", () => {
   it("tells the mail no longer exists, starts no task and refreshes the list", async () => {
@@ -135,5 +142,52 @@ describe("unsent mails: bulk actions without unsent mail", () => {
     for (const label of ["unsentMails.resendAll", "unsentMails.deleteAll"]) {
       expect((screen.getByText(label).closest("button") as HTMLButtonElement).disabled).toBe(true);
     }
+  });
+});
+
+describe("unsent mails: purge of the old unsent mails", () => {
+  const purgeButton = () => screen.getByText("commonTasks.purgeUnsentMails").closest("button") as HTMLButtonElement;
+
+  it("previews the purge with its default retention, without any selection filter", async () => {
+    renderList();
+    await screen.findByText("alice@example.com");
+    filterByRecipient("bob@example.com");
+
+    expect(purgeButton().title).toBe("curl -XPOST /unsentMails?action=purge&olderThan=30d");
+  });
+
+  it("asks for an irreversible confirmation, then runs the purge and refreshes the list once it ended", async () => {
+    ui.purgeUnsentMails.mockResolvedValue({ taskId: "task-1" });
+    ui.confirm.mockImplementation(async ({ action }: { action: () => Promise<void> }) => {
+      await action();
+      return true;
+    });
+    renderList();
+    await screen.findByText("alice@example.com");
+
+    fireEvent.click(purgeButton());
+
+    await waitFor(() => expect(ui.taskCreatedToast).toHaveBeenCalled());
+    expect(ui.confirm).toHaveBeenCalledWith(expect.objectContaining({
+      header: "commonTasks.purgeUnsentMails",
+      destructive: true,
+      consequence: "confirm.consequence.purgeUnsentMails",
+      typeToConfirm: "confirm.deleteWord",
+    }));
+    // No field touched: the server applies its 30 days
+    expect(ui.purgeUnsentMails).toHaveBeenCalledWith(undefined);
+    const [taskId, , name, onEnded] = ui.taskCreatedToast.mock.calls[0];
+    expect([taskId, name]).toEqual(["task-1", "commonTasks.purgeUnsentMails"]);
+
+    getUnsentMailIds.mockImplementation(async () => []);
+    onEnded({ taskId: "task-1" });
+    expect(await screen.findByText("unsentMails.empty")).not.toBeNull();
+  });
+
+  it("is disabled when there is no unsent mail", async () => {
+    getUnsentMailIds.mockImplementation(async () => []);
+    renderList();
+    await screen.findByText("unsentMails.empty");
+    expect(purgeButton().disabled).toBe(true);
   });
 });

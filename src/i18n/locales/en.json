@@ -1659,6 +1659,7 @@
       "sentMailCount": "Sent mails",
       "failedMailCount": "Failed mails",
       "deletedMailCount": "Deleted mails",
+      "mailsCreatedBefore": "Mails created before",
       "unsentMail": "Unsent mail",
       "limit": "Limit"
     },
@@ -1704,6 +1705,7 @@
     "alarmRescheduling": "Alarm rescheduling",
     "addMissingFields": "Add missing fields to registered users",
     "clearDomainMembersContacts": "Delete domain members contacts of all domains",
+    "purgeUnsentMails": "Purge old unsent mails",
     "republishCommonContacts": "Republish all common contacts",
     "reloadCertificates": "Reload certificates",
     "portOptional": "port (optional)",
@@ -1734,6 +1736,7 @@
     "params": {
       "invalidPositiveInteger": "Enter a whole number greater than 0",
       "invalidDuration": "Enter a duration greater than 0, such as 5d, 12h or 2w",
+      "invalidRetention": "Enter a duration greater than 0 and of at most 36500 days, such as 30d, 12h or 2w",
       "required": "Enter a value",
       "defaultPlaceholder": "Default: {{value}}",
       "noLimit": "No limit",
@@ -1783,7 +1786,8 @@
       },
       "olderThan": {
         "label": "Older than",
-        "help": "Only what is older than this is deleted, e.g. 5d (days), 12h (hours), 2w (weeks)."
+        "help": "Only what is older than this is deleted, e.g. 5d (days), 12h (hours), 2w (weeks).",
+        "unsentMailsHelp": "Unsent mails created more than this long ago are deleted, e.g. 30d (days), 12h (hours), 2w (weeks); a bare number counts days. Empty: 30 days."
       },
       "tiering": {
         "label": "Messages older than",
@@ -1910,6 +1914,7 @@
       "alarmRescheduling": "Use when event reminders are not sent. Schedules the alarms of every event again.",
       "calendarEventArchival": "Moves the events of each user's main calendar matching the criteria into an \"Archival\" calendar of that user. Other calendars are left untouched.",
       "clearDomainMembersContacts": "Empties the \"Domain members\" address book of every domain. A domain without this address book is left as is: nothing is created. Run a synchronization to fill it again.",
+      "purgeUnsentMails": "Deletes, without sending them, the unsent mails created before the retention (30 days by default). The cutoff is computed when the task is submitted. Operators can also run this route periodically, e.g. from a Kubernetes CronJob.",
       "twakeSpacePurge": "Deletes the team mailboxes of the spaces deleted for longer than the retention set in space.properties, freeing their addresses. TMail no longer runs it on its own: schedule it with an external cron, or run it here.",
       "twakeSpaceReindex": "Use after binding team mailboxes outside of the extension (e.g. a migration from the Twake Mail side service), or if the index mailbox was lost. Scans every team mailbox.",
       "syncTwakeSpaces": "Asks ldap-rest for the current state of the Twake spaces, applied to their team mailboxes: all of them, one organization's, or a single space.",
@@ -2539,6 +2544,7 @@
       "deleteCalendarUserData": "Every calendar, event, address book, contact and booking link of this user will be deleted. This user's cards are also removed from the \"Domain members\" address book of their domain. This cannot be undone.",
       "deleteRegisteredUser": "{{user}} loses access to every user, team and resource calendar delegated to them. The delegations {{user}} granted on their own calendars are revoked, so their delegates lose those calendars.",
       "clearDomainMembersContacts": "The \"Domain members\" address book of every domain, except the skipped ones, is emptied; none is created where it is missing. This cannot be undone.",
+      "purgeUnsentMails": "The unsent mails older than the retention are deleted without being sent: their recipients never receive them. This cannot be undone.",
       "fixMailboxInconsistencies": "Stop every other Twake Mail service before running this task.",
       "blobGarbageCollection": "Stored blobs that no message references any more are permanently deleted from the object storage. This cannot be undone.",
       "purgeDeletedMessages": "The messages of the Deleted Messages Vault whose retention period is over are permanently deleted and can no longer be restored.",

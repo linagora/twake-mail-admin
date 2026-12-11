@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paramErrorKey } from "./param-validation";
+import { durationMillis, paramErrorKey } from "./param-validation";
 import { TaskParam } from "./types";
 
 const rate: TaskParam = { key: "messagesPerSecond", defaultValue: "50", type: "input" };
@@ -35,5 +35,27 @@ describe("task parameter validation", () => {
 
   it.each(["5d", "12h", "2w", "1y", "3 days", "7"])("accepts the duration %s", (value) => {
     expect(paramErrorKey(olderThan, value)).toBeNull();
+  });
+
+  describe("retention of the unsent mails purge", () => {
+    const retention: TaskParam = { key: "olderThan", defaultValue: "30d", type: "input", validation: "retention" };
+
+    it.each(["30d", "15", "12h", "90m", "3600s", "2w", "36500", "36500d", "99y", "1199 months"])("accepts %s", (value) => {
+      expect(paramErrorKey(retention, value)).toBeNull();
+    });
+
+    it.each(["0", "0d", "-1d", "36501d", "36501", "100y", "1200 months", "5x", "abc"])("refuses %s", (value) => {
+      expect(paramErrorKey(retention, value)).toBe("commonTasks.params.invalidRetention");
+    });
+
+    it("leaves an empty retention to the server default", () => {
+      expect(paramErrorKey(retention, "")).toBeNull();
+    });
+  });
+
+  it("reads a bare number as days", () => {
+    expect(durationMillis("2")).toBe(durationMillis("2d"));
+    expect(durationMillis("1h")).toBe(3_600_000);
+    expect(durationMillis("soon")).toBeNull();
   });
 });

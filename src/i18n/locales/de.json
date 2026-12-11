@@ -1659,6 +1659,7 @@
       "sentMailCount": "Gesendete Mails",
       "failedMailCount": "Fehlgeschlagene Mails",
       "deletedMailCount": "Gelöschte Mails",
+      "mailsCreatedBefore": "Mails erstellt vor",
       "unsentMail": "Nicht gesendete Mail",
       "limit": "Limit"
     },
@@ -1704,6 +1705,7 @@
     "alarmRescheduling": "Neuplanung der Erinnerungen",
     "addMissingFields": "Fehlende Felder bei registrierten Benutzern ergänzen",
     "clearDomainMembersContacts": "Kontakte der Domain-Mitglieder aller Domains löschen",
+    "purgeUnsentMails": "Alte nicht gesendete Mails bereinigen",
     "republishCommonContacts": "Alle gemeinsamen Kontakte erneut veröffentlichen",
     "reloadCertificates": "Zertifikate neu laden",
     "portOptional": "Port (optional)",
@@ -1734,6 +1736,7 @@
     "params": {
       "invalidPositiveInteger": "Geben Sie eine ganze Zahl größer als 0 ein",
       "invalidDuration": "Geben Sie eine Dauer größer als 0 ein, z. B. 5d, 12h oder 2w",
+      "invalidRetention": "Geben Sie eine Dauer größer als 0 und höchstens 36500 Tage ein, z. B. 30d, 12h oder 2w",
       "required": "Geben Sie einen Wert ein",
       "defaultPlaceholder": "Standard: {{value}}",
       "noLimit": "Keine Grenze",
@@ -1783,7 +1786,8 @@
       },
       "olderThan": {
         "label": "Älter als",
-        "help": "Nur Älteres wird gelöscht, z. B. 5d (Tage), 12h (Stunden), 2w (Wochen)."
+        "help": "Nur Älteres wird gelöscht, z. B. 5d (Tage), 12h (Stunden), 2w (Wochen).",
+        "unsentMailsHelp": "Nicht gesendete Mails, die vor mehr als dieser Dauer erstellt wurden, werden gelöscht, z. B. 30d (Tage), 12h (Stunden), 2w (Wochen); eine bloße Zahl zählt Tage. Leer: 30 Tage."
       },
       "tiering": {
         "label": "Nachrichten älter als",
@@ -1910,6 +1914,7 @@
       "alarmRescheduling": "Wenn Terminerinnerungen nicht gesendet werden. Plant die Alarme aller Termine neu.",
       "calendarEventArchival": "Verschiebt die Termine aus dem Hauptkalender jedes Benutzers, die den Kriterien entsprechen, in einen Kalender „Archival“ dieses Benutzers. Andere Kalender bleiben unverändert.",
       "clearDomainMembersContacts": "Leert das Adressbuch „Domänenmitglieder“ jeder Domäne. Eine Domäne ohne dieses Adressbuch bleibt unverändert: Es wird nichts angelegt. Eine Synchronisierung füllt es wieder.",
+      "purgeUnsentMails": "Löscht, ohne sie zu senden, die nicht gesendeten Mails, die vor der Aufbewahrungsdauer erstellt wurden (standardmäßig 30 Tage). Der Stichtag wird beim Absenden der Aufgabe berechnet. Betreiber können diese Route auch regelmäßig aufrufen, z. B. über einen Kubernetes-CronJob.",
       "twakeSpacePurge": "Löscht die Team-Postfächer der Spaces, die länger als die in space.properties festgelegte Aufbewahrungsdauer gelöscht sind, und gibt ihre Adressen frei. TMail führt dies nicht mehr selbst aus: per externem Cron planen oder hier starten.",
       "twakeSpaceReindex": "Nach dem Verknüpfen von Team-Postfächern außerhalb der Erweiterung (z. B. Migration vom Twake-Mail-Nebendienst) oder bei Verlust des Index-Postfachs ausführen. Durchsucht alle Team-Postfächer.",
       "syncTwakeSpaces": "Fragt ldap-rest nach dem aktuellen Stand der Twake-Bereiche und wendet ihn auf ihre Team-Postfächer an: alle, die einer Organisation oder einen einzelnen Bereich.",
@@ -2538,6 +2543,7 @@
       "deleteCalendarUserData": "Alle Kalender, Termine, Adressbücher, Kontakte und Buchungslinks dieses Benutzers werden gelöscht. Die Kontaktkarten dieses Benutzers werden außerdem aus dem Adressbuch „Domänenmitglieder“ seiner Domäne entfernt. Dies kann nicht rückgängig gemacht werden.",
       "deleteRegisteredUser": "{{user}} verliert den Zugriff auf alle an diesen Benutzer delegierten Benutzer-, Team- und Ressourcenkalender. Die von {{user}} für die eigenen Kalender erteilten Delegierungen werden widerrufen: Die Delegierten verlieren diese Kalender.",
       "clearDomainMembersContacts": "Das Adressbuch „Domänenmitglieder“ jeder Domäne, außer den übersprungenen, wird geleert; wo es fehlt, wird keines angelegt. Dies kann nicht rückgängig gemacht werden.",
+      "purgeUnsentMails": "Die nicht gesendeten Mails, die älter als die Aufbewahrungsdauer sind, werden gelöscht, ohne gesendet zu werden: Ihre Empfänger erhalten sie nie. Dies kann nicht rückgängig gemacht werden.",
       "fixMailboxInconsistencies": "Beenden Sie alle anderen Twake-Mail-Dienste, bevor Sie diese Aufgabe starten.",
       "blobGarbageCollection": "Gespeicherte Blobs, auf die keine Nachricht mehr verweist, werden endgültig aus dem Objektspeicher gelöscht. Dies kann nicht rückgängig gemacht werden.",
       "purgeDeletedMessages": "Die Nachrichten des Tresors gelöschter Nachrichten, deren Aufbewahrungsfrist abgelaufen ist, werden endgültig gelöscht und können nicht mehr wiederhergestellt werden.",

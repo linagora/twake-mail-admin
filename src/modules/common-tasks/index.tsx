@@ -21,6 +21,7 @@ import { CALENDAR_WEBADMIN_DOC_URL, calendarWebadminDoc } from "@/lib/calendar-d
 import { cleanupTaskLabel } from "@/modules/tasks/task-summary";
 import { useSyncSpaces } from "@/modules/twake-space/use-sync-spaces";
 import { EVERY_SPACE, syncSpacesCommand } from "@/modules/twake-space/space";
+import { PURGE_UNSENT_MAILS_TASK } from "@/modules/unsent-mails/purge-task";
 import SendEmailDialog from "./send-email/send-email-dialog";
 import { SEND_EMAIL_COMMAND } from "./send-email/api-client";
 
@@ -297,6 +298,7 @@ const CALENDAR_TASKS: TaskProps[] = [
     consequenceKey: 'confirm.consequence.clearDomainMembersContacts',
     typeToConfirmKey: 'confirm.deleteWord',
   },
+  PURGE_UNSENT_MAILS_TASK,
 ];
 
 export default function CommonTasks() {

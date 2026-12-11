@@ -931,9 +931,11 @@ If both are missing hide the page
 | "Download mail" button | GET | `/unsentMails/{id}` (Accept: message/rfc822) | MAY (do not show the button if missing) |
 | "Resend all" button | POST | `/unsentMails?action=resend` | MAY (do not show the button if missing) |
 | "Delete all" button | POST | `/unsentMails?action=delete` | MAY (do not show the button if missing) |
+| "Purge old unsent mails" button | POST | `/unsentMails?action=purge` | MAY (do not show the button if missing) |
 
 Both bulk buttons carry the sender and recipient filters typed in the page, so
-the task never covers more than what is being looked at.
+the task never covers more than what is being looked at. The purge carries only
+its `olderThan` retention, never the `sender`, `recipient` or `limit` filters.
 
 ### Unsent mail detail
 
@@ -990,5 +992,6 @@ Note: Hide tasks button that are not allowed
 | "Schedule alarms" button | POST | `/calendars?task=scheduleAlarms` | MAY |
 | "Add missing user fields" button | POST | `/registeredUsers?action=addMissingFields` | MAY |
 | "Republish all common contacts" button | POST | `/contacts?action=republish` | MAY |
+| "Purge old unsent mails" button | POST | `/unsentMails?action=purge` | MAY |
 
 Note: Hide tasks button that are not allowed

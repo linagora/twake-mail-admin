@@ -193,6 +193,8 @@ const TEAM_MAILBOX_QUOTA_LABEL_KEYS: Record<string, string> = {
 // Unsent mails of the Twake Calendar side service: their resend and deletion count mails
 const RESEND_UNSENT_MAILS: string = "resend-unsent-mails";
 const DELETE_UNSENT_MAILS: string = "delete-unsent-mails";
+// The purge of the unsent mails past their retention: deleted without being sent
+const PURGE_UNSENT_MAILS: string = "purge-unsent-mails";
 const UNSENT_MAILS_FILTER_LABEL_KEYS: Record<string, string> = {
   failedCount: "tasks.info.failedMailCount",
   sender: "unsentMails.sender",
@@ -211,6 +213,11 @@ const TYPE_DETAIL_LABEL_KEYS: Record<string, Record<string, string>> = {
   [DELETE_UNSENT_MAILS]: {
     ...UNSENT_MAILS_FILTER_LABEL_KEYS,
     deletedCount: "tasks.info.deletedMailCount",
+  },
+  [PURGE_UNSENT_MAILS]: {
+    createdBefore: "tasks.info.mailsCreatedBefore",
+    deletedCount: "tasks.info.deletedMailCount",
+    failedCount: "tasks.info.failedMailCount",
   },
 };
 
@@ -334,6 +341,7 @@ export const TASK_TYPE_LABEL_KEYS: Record<string, string> = {
   "booking-link-event-deletion": "taskTypes.bookingLinkEventDeletion",
   [RESEND_UNSENT_MAILS]: "unsentMails.resendAllTitle",
   [DELETE_UNSENT_MAILS]: "unsentMails.deleteAllTitle",
+  [PURGE_UNSENT_MAILS]: "commonTasks.purgeUnsentMails",
 };
 
 /** The task types of Twake Calendar's WebAdmin; the others are run by James or TMail. */
@@ -355,6 +363,7 @@ export const CALENDAR_TASK_TYPES: ReadonlySet<string> = new Set([
   "booking-link-event-deletion",
   "resend-unsent-mails",
   "delete-unsent-mails",
+  "purge-unsent-mails",
 ]);
 
 /** The task types both WebAdmins run: deleting the data of a user or of a whole domain. */
@@ -594,11 +603,15 @@ function teamMailboxesOf(task: TaskDetailResponse, key: string, value: unknown):
   return null;
 }
 
+// The details holding an instant, read as a date: the cutoff of the unsent mails purge
+const isDateDetail = (task: TaskDetailResponse, name: string) =>
+  name === "timestamp" || (task.type === PURGE_UNSENT_MAILS && name === "createdBefore");
+
 function DetailValue({ task, name, value }: { task: TaskDetailResponse; name: string; value: unknown }) {
   const { t } = useTranslation();
   const teamMailboxes = teamMailboxesOf(task, name, value);
   if (teamMailboxes) return <TeamMailboxLinks addresses={teamMailboxes} />;
-  if (name === "timestamp" && typeof value === "string") return <span className="min-w-0 break-words">{formatDate(value)}</span>;
+  if (isDateDetail(task, name) && typeof value === "string") return <span className="min-w-0 break-words">{formatDate(value)}</span>;
   if (name === "calendarType" && typeof value === "string" && CALENDAR_TYPE_KEYS[value]) {
     return <span className="min-w-0 break-words">{t(CALENDAR_TYPE_KEYS[value])}</span>;
   }

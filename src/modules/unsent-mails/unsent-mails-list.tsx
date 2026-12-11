@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Link } from "react-router";
-import { RefreshCw, Trash2, Download, Search, Send, Eraser } from "lucide-react";
+import { RefreshCw, Trash2, Download, Search, Send, Eraser, CalendarX } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useFetchData } from "@/hooks/use-fetch-data";
 import { useToast } from "@/hooks/use-toast";
@@ -24,9 +24,14 @@ import type { UnsentMailId, UnsentMail } from "./types";
 import { currentLocale } from "@/i18n/locale";
 import EmptyState from "@/components/custom/empty-state";
 import { resendUnsentMailLabel, taskTypeLabel } from "@/modules/tasks/task-summary";
+import { useTaskDialog } from "@/modules/common-tasks/use-task-dialog";
+import { defaultCommand } from "@/modules/common-tasks/components/command-preview";
+import { PURGE_UNSENT_MAILS_TASK } from "./purge-task";
 
 const PAGE_SIZE = 50;
 const BULK_HINT_ID = "unsent-mails-bulk-hint";
+// What the purge button runs with its default retention, as the Run buttons of Common Tasks tell
+const PURGE_COMMAND = defaultCommand(PURGE_UNSENT_MAILS_TASK.command, PURGE_UNSENT_MAILS_TASK.params);
 
 export default function UnsentMailsList() {
   const { t } = useTranslation();
@@ -36,6 +41,9 @@ export default function UnsentMailsList() {
 
   // Both bulk actions are the very same route, so they share a single gate.
   const canRunBulkTask = useIsAllowed("POST", "/unsentMails");
+  // Granted apart: it deletes the old mails whatever the filters typed in the page
+  const canPurge = useIsAllowed("POST", "/unsentMails?action=purge");
+  const openPurgeDialog = useTaskDialog(PURGE_UNSENT_MAILS_TASK);
   const canResendOne = useIsAllowed("POST", "/unsentMails/{id}");
   const canDelete = useIsAllowed("DELETE", "/unsentMails/{id}");
   // A profile may grant the mail as JSON only: the proxy would then answer the download with JSON
@@ -211,37 +219,58 @@ export default function UnsentMailsList() {
     }
   };
 
+  // The purged mails are gone: their details are fetched again with the list
+  const handlePurge = () => openPurgeDialog(() => {
+    setMails({});
+    refresh();
+  });
+
   const resetPage = () => setPage(1);
   // Nothing to resend or delete: the bulk buttons wait for an unsent mail
   const noUnsentMail = !ids || ids.length === 0;
 
   return (
     <div>
-      {canRunBulkTask && (
+      {(canRunBulkTask || canPurge) && (
         <div className="mb-4">
           <div className="flex flex-wrap gap-2">
-            <button
-              onClick={handleResendAll}
-              disabled={!selection || noUnsentMail}
-              title={noUnsentMail ? t("unsentMails.empty") : undefined}
-              aria-describedby={selection ? undefined : BULK_HINT_ID}
-              className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-500"
-            >
-              <Send className="w-4 h-4" />
-              {t("unsentMails.resendAll")}
-            </button>
-            <button
-              onClick={handleDeleteAll}
-              disabled={!selection || noUnsentMail}
-              title={noUnsentMail ? t("unsentMails.empty") : undefined}
-              aria-describedby={selection ? undefined : BULK_HINT_ID}
-              className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-red-600"
-            >
-              <Eraser className="w-4 h-4" />
-              {t("unsentMails.deleteAll")}
-            </button>
+            {canRunBulkTask && (
+              <>
+                <button
+                  onClick={handleResendAll}
+                  disabled={!selection || noUnsentMail}
+                  title={noUnsentMail ? t("unsentMails.empty") : undefined}
+                  aria-describedby={selection ? undefined : BULK_HINT_ID}
+                  className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-500"
+                >
+                  <Send className="w-4 h-4" />
+                  {t("unsentMails.resendAll")}
+                </button>
+                <button
+                  onClick={handleDeleteAll}
+                  disabled={!selection || noUnsentMail}
+                  title={noUnsentMail ? t("unsentMails.empty") : undefined}
+                  aria-describedby={selection ? undefined : BULK_HINT_ID}
+                  className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-red-600"
+                >
+                  <Eraser className="w-4 h-4" />
+                  {t("unsentMails.deleteAll")}
+                </button>
+              </>
+            )}
+            {canPurge && (
+              <button
+                onClick={handlePurge}
+                disabled={noUnsentMail}
+                title={noUnsentMail ? t("unsentMails.empty") : PURGE_COMMAND}
+                className="px-4 py-2 border border-red-600 text-red-700 bg-white rounded-md hover:bg-red-50 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+              >
+                <CalendarX className="w-4 h-4" />
+                {t(PURGE_UNSENT_MAILS_TASK.nameKey)}
+              </button>
+            )}
           </div>
-          {!selection && (
+          {canRunBulkTask && !selection && (
             <p id={BULK_HINT_ID} className="mt-2 text-sm text-gray-600">
               {t("unsentMails.bulkNeedsFullAddress")}
             </p>

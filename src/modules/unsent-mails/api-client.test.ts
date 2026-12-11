@@ -12,8 +12,26 @@ import {
   deleteUnsentMail,
   getUnsentMailIds,
   isUnsentMailGone,
+  purgeUnsentMails,
   resendAllUnsentMails,
 } from "./api-client";
+
+describe("unsent mails purge", () => {
+  beforeEach(() => {
+    http.post.mockReset().mockResolvedValue({ taskId: "task-1" });
+  });
+
+  it("lets the server apply its default retention when none is given", async () => {
+    await expect(purgeUnsentMails()).resolves.toEqual({ taskId: "task-1" });
+    await purgeUnsentMails("  ");
+    expect(http.post.mock.calls).toEqual([["/unsentMails?action=purge"], ["/unsentMails?action=purge"]]);
+  });
+
+  it("sends the typed retention, and never a selection filter", async () => {
+    await purgeUnsentMails(" 15d ");
+    expect(http.post).toHaveBeenCalledWith("/unsentMails?action=purge&olderThan=15d");
+  });
+});
 
 describe("unsent mails bulk routes", () => {
   beforeEach(() => {

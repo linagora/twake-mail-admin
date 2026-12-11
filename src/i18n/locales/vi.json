@@ -1642,6 +1642,7 @@
       "sentMailCount": "Thư đã gửi",
       "failedMailCount": "Thư gửi lỗi",
       "deletedMailCount": "Thư đã xóa",
+      "mailsCreatedBefore": "Thư được tạo trước",
       "unsentMail": "Thư chưa gửi",
       "limit": "Giới hạn"
     },
@@ -1687,6 +1688,7 @@
     "alarmRescheduling": "Lên lịch lại nhắc nhở",
     "addMissingFields": "Thêm các trường còn thiếu cho người dùng đã đăng ký",
     "clearDomainMembersContacts": "Xóa liên hệ thành viên của tất cả tên miền",
+    "purgeUnsentMails": "Xóa thư chưa gửi cũ",
     "republishCommonContacts": "Đăng lại tất cả liên hệ chung",
     "reloadCertificates": "Tải lại chứng chỉ",
     "portOptional": "cổng (tùy chọn)",
@@ -1716,6 +1718,7 @@
     "params": {
       "invalidPositiveInteger": "Nhập một số nguyên lớn hơn 0",
       "invalidDuration": "Nhập thời lượng lớn hơn 0, ví dụ 5d, 12h hoặc 2w",
+      "invalidRetention": "Nhập thời lượng lớn hơn 0 và tối đa 36500 ngày, ví dụ 30d, 12h hoặc 2w",
       "required": "Nhập một giá trị",
       "defaultPlaceholder": "Mặc định: {{value}}",
       "noLimit": "Không giới hạn",
@@ -1765,7 +1768,8 @@
       },
       "olderThan": {
         "label": "Cũ hơn",
-        "help": "Chỉ xóa những gì cũ hơn, ví dụ 5d (ngày), 12h (giờ), 2w (tuần)."
+        "help": "Chỉ xóa những gì cũ hơn, ví dụ 5d (ngày), 12h (giờ), 2w (tuần).",
+        "unsentMailsHelp": "Các thư chưa gửi được tạo cách đây lâu hơn khoảng thời gian này sẽ bị xóa, ví dụ 30d (ngày), 12h (giờ), 2w (tuần); một số không có đơn vị được tính là ngày. Để trống: 30 ngày."
       },
       "tiering": {
         "label": "Thư cũ hơn",
@@ -1892,6 +1896,7 @@
       "alarmRescheduling": "Khi lời nhắc sự kiện không được gửi. Lên lịch lại báo thức của mọi sự kiện.",
       "calendarEventArchival": "Chuyển các sự kiện khớp tiêu chí trong lịch chính của mỗi người dùng vào lịch \"Archival\" của người dùng đó. Các lịch khác không bị thay đổi.",
       "clearDomainMembersContacts": "Làm trống sổ địa chỉ \"Thành viên miền\" của mọi miền. Miền không có sổ này được giữ nguyên: không tạo gì cả. Chạy đồng bộ để điền lại.",
+      "purgeUnsentMails": "Xóa, mà không gửi, các thư chưa gửi được tạo trước thời gian lưu giữ (mặc định 30 ngày). Mốc thời gian được tính khi gửi tác vụ. Người vận hành cũng có thể gọi route này định kỳ, ví dụ từ một Kubernetes CronJob.",
       "twakeSpacePurge": "Xóa hộp thư nhóm của các không gian đã bị xóa lâu hơn thời gian lưu giữ trong space.properties, giải phóng địa chỉ của chúng. TMail không còn tự chạy tác vụ này: hãy lên lịch bằng cron bên ngoài hoặc chạy tại đây.",
       "twakeSpaceReindex": "Dùng sau khi liên kết hộp thư nhóm bên ngoài tiện ích mở rộng (ví dụ: di chuyển từ dịch vụ phụ của Twake Mail) hoặc khi hộp thư chỉ mục bị mất. Quét mọi hộp thư nhóm.",
       "syncTwakeSpaces": "Hỏi ldap-rest trạng thái hiện tại của các không gian Twake và áp dụng cho các hộp thư nhóm của chúng: tất cả, của một tổ chức, hoặc một không gian.",
@@ -2512,6 +2517,7 @@
       "deleteCalendarUserData": "Mọi lịch, sự kiện, sổ địa chỉ, liên hệ và liên kết đặt lịch của người dùng này sẽ bị xóa. Các thẻ của người dùng này cũng sẽ bị xóa khỏi sổ địa chỉ \"Thành viên miền\" của miền họ. Không thể hoàn tác.",
       "deleteRegisteredUser": "{{user}} mất quyền truy cập vào mọi lịch người dùng, lịch nhóm và lịch tài nguyên được ủy quyền cho người dùng này. Các ủy quyền mà {{user}} đã cấp trên lịch của chính mình bị thu hồi: những người được ủy quyền sẽ mất các lịch đó.",
       "clearDomainMembersContacts": "Sổ địa chỉ \"Thành viên miền\" của mọi miền, trừ các miền bỏ qua, sẽ bị làm trống; không tạo sổ ở nơi bị thiếu. Không thể hoàn tác.",
+      "purgeUnsentMails": "Các thư chưa gửi cũ hơn thời gian lưu giữ sẽ bị xóa mà không được gửi: người nhận sẽ không bao giờ nhận được chúng. Không thể hoàn tác thao tác này.",
       "fixMailboxInconsistencies": "Hãy dừng mọi dịch vụ Twake Mail khác trước khi chạy tác vụ này.",
       "blobGarbageCollection": "Các blob đã lưu không còn được thư nào tham chiếu sẽ bị xóa vĩnh viễn khỏi kho lưu trữ đối tượng. Không thể hoàn tác.",
       "purgeDeletedMessages": "Các thư trong kho thư đã xóa đã hết thời hạn lưu giữ sẽ bị xóa vĩnh viễn và không thể khôi phục nữa.",

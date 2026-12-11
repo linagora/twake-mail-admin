@@ -1660,6 +1660,7 @@
       "sentMailCount": "Correos enviados",
       "failedMailCount": "Correos fallidos",
       "deletedMailCount": "Correos eliminados",
+      "mailsCreatedBefore": "Correos creados antes de",
       "unsentMail": "Correo no enviado",
       "limit": "Límite"
     },
@@ -1705,6 +1706,7 @@
     "alarmRescheduling": "Reprogramación de las alarmas",
     "addMissingFields": "Añadir los campos que faltan a los usuarios registrados",
     "clearDomainMembersContacts": "Eliminar los contactos de los miembros de todos los dominios",
+    "purgeUnsentMails": "Purgar los correos no enviados antiguos",
     "republishCommonContacts": "Volver a publicar todos los contactos comunes",
     "reloadCertificates": "Recargar los certificados",
     "portOptional": "puerto (opcional)",
@@ -1735,6 +1737,7 @@
     "params": {
       "invalidPositiveInteger": "Introduzca un número entero mayor que 0",
       "invalidDuration": "Introduzca una duración mayor que 0, por ejemplo 5d, 12h o 2w",
+      "invalidRetention": "Introduzca una duración mayor que 0 y de como máximo 36500 días, por ejemplo 30d, 12h o 2w",
       "required": "Introduzca un valor",
       "defaultPlaceholder": "Predeterminado: {{value}}",
       "noLimit": "Sin límite",
@@ -1784,7 +1787,8 @@
       },
       "olderThan": {
         "label": "Más antiguo que",
-        "help": "Solo se elimina lo más antiguo, p. ej. 5d (días), 12h (horas), 2w (semanas)."
+        "help": "Solo se elimina lo más antiguo, p. ej. 5d (días), 12h (horas), 2w (semanas).",
+        "unsentMailsHelp": "Se eliminan los correos no enviados creados hace más de este tiempo, por ejemplo 30d (días), 12h (horas), 2w (semanas); un número solo cuenta días. Vacío: 30 días."
       },
       "tiering": {
         "label": "Mensajes más antiguos que",
@@ -1911,6 +1915,7 @@
       "alarmRescheduling": "Cuando no se envían los recordatorios de eventos. Vuelve a programar las alarmas de cada evento.",
       "calendarEventArchival": "Mueve los eventos del calendario principal de cada usuario que cumplen los criterios a un calendario «Archival» de ese usuario. Los demás calendarios no se modifican.",
       "clearDomainMembersContacts": "Vacía la libreta «Miembros del dominio» de cada dominio. Un dominio sin esta libreta se deja como está: no se crea nada. Ejecute una sincronización para volver a llenarla.",
+      "purgeUnsentMails": "Elimina, sin enviarlos, los correos no enviados creados antes del periodo de retención (30 días por defecto). La fecha límite se calcula al enviar la tarea. Los operadores también pueden llamar a esta ruta periódicamente, por ejemplo desde un CronJob de Kubernetes.",
       "twakeSpacePurge": "Elimina los buzones de equipo de los espacios eliminados hace más tiempo que la retención definida en space.properties, liberando sus direcciones. TMail ya no la ejecuta por sí mismo: prográmela con un cron externo o ejecútela aquí.",
       "twakeSpaceReindex": "Úselo tras vincular buzones de equipo fuera de la extensión (p. ej. migración desde el servicio auxiliar de Twake Mail) o si se perdió el buzón de índice. Recorre todos los buzones de equipo.",
       "syncTwakeSpaces": "Pide a ldap-rest el estado actual de los espacios Twake, aplicado a sus buzones de equipo: todos, los de una organización o un solo espacio.",
@@ -2540,6 +2545,7 @@
       "deleteCalendarUserData": "Se eliminarán todos los calendarios, eventos, libretas de direcciones, contactos y enlaces de reserva de este usuario. Las fichas de este usuario también se quitan de la libreta «Miembros del dominio» de su dominio. No se puede deshacer.",
       "deleteRegisteredUser": "{{user}} pierde el acceso a todos los calendarios de usuario, de equipo y de recurso que tiene delegados. Las delegaciones que {{user}} concedió sobre sus propios calendarios se revocan: sus delegados pierden esos calendarios.",
       "clearDomainMembersContacts": "Se vacía la libreta «Miembros del dominio» de cada dominio, salvo los omitidos; no se crea ninguna donde falta. No se puede deshacer.",
+      "purgeUnsentMails": "Los correos no enviados más antiguos que el periodo de retención se eliminan sin ser enviados: sus destinatarios nunca los recibirán. Esta acción no se puede deshacer.",
       "fixMailboxInconsistencies": "Detenga todos los demás servicios de Twake Mail antes de ejecutar esta tarea.",
       "blobGarbageCollection": "Los blobs almacenados a los que ya no hace referencia ningún mensaje se eliminan definitivamente del almacenamiento de objetos. No se puede deshacer.",
       "purgeDeletedMessages": "Los mensajes del depósito de mensajes eliminados cuyo periodo de retención ha vencido se eliminan definitivamente y ya no se podrán restaurar.",

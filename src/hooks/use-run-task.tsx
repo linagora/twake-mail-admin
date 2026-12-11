@@ -17,6 +17,7 @@ import {
   runRepublishCommonContactsTask,
   runTwakeSpaceTask,
 } from "@/modules/common-tasks/api-client";
+import { purgeUnsentMails } from "@/modules/unsent-mails/api-client";
 import { AdditionalParams, ReIndexMode, Task, TaskKey } from "@/modules/common-tasks/types";
 
 export function useRunTask() {
@@ -117,6 +118,9 @@ export function useRunTask() {
         break;
       case TaskKey.REPUBLISH_COMMON_CONTACTS:
         data = await runRepublishCommonContactsTask(taskParamValues);
+        break;
+      case TaskKey.PURGE_UNSENT_MAILS:
+        data = await purgeUnsentMails(taskParamValues?.olderThan);
         break;
       default:
         break;
