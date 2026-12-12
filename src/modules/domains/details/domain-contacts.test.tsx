@@ -201,6 +201,29 @@ describe("domain contacts of the team mailboxes", () => {
     expect(screen.queryByText("alice@example.com")).not.toBeNull();
     expect(counter()).toBe("(2)");
   });
+
+  it("fetches the team mailboxes again on that refusal, to mark the contact", async () => {
+    await renderContacts([...CONTACT_ENDPOINTS, ...TEAM_MAILBOX_ENDPOINTS]);
+    api.getTeamMailboxes.mockClear();
+    api.getTeamMailboxes.mockResolvedValue([{ name: "sales", emailAddress: "alice@example.com" }]);
+    api.deleteDomainContact.mockRejectedValue(conflict("Contact alice@example.com belongs to a team mailbox"));
+    fireEvent.click(removeButtonOf("alice@example.com"));
+
+    await screen.findByRole("link", { name: `domains.contacts.teamMailbox.badgeNamed ${JSON.stringify({ name: "sales" })}` });
+    expect(api.getTeamMailboxes).toHaveBeenCalledTimes(1);
+    expect(removeButtonOf("alice@example.com").disabled).toBe(true);
+  });
+
+  it("keeps the contacts listed when fetching the team mailboxes again fails", async () => {
+    await renderContacts([...CONTACT_ENDPOINTS, ...TEAM_MAILBOX_ENDPOINTS]);
+    api.getTeamMailboxes.mockRejectedValue(new Error("unavailable"));
+    api.deleteDomainContact.mockRejectedValue(conflict("Contact alice@example.com belongs to a team mailbox"));
+    fireEvent.click(removeButtonOf("alice@example.com"));
+
+    await waitFor(() => expect(api.getTeamMailboxes).toHaveBeenCalledTimes(2));
+    expect(screen.queryByText("alice@example.com")).not.toBeNull();
+    expect(counter()).toBe("(2)");
+  });
 });
 
 describe("domain contacts following the team mailboxes of the page", () => {

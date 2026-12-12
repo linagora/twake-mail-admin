@@ -86,8 +86,13 @@ export default function DomainContacts({ domain, teamMailboxChange }: Props) {
   const [localChanges, setLocalChanges] = useState<LocalChanges>(NO_LOCAL_CHANGES);
   useEffect(() => setLocalChanges(NO_LOCAL_CHANGES), [domain]);
   const fetchTeamMailboxes = useCallback(() => getTeamMailboxes(domain), [domain]);
-  const { data: teamMailboxes, refresh: refreshTeamMailboxes } = useFetchData<GetTeamMailboxesResponseType>(
-    canView && canListTeamMailboxes ? fetchTeamMailboxes : null
+  // Bumped whenever the team mailbox list is known stale: the hook fetches it again, and reports a
+  // failure like the first fetch would, instead of an unhandled promise left to the caller
+  const [teamMailboxesVersion, setTeamMailboxesVersion] = useState(0);
+  const refetchTeamMailboxes = () => setTeamMailboxesVersion((version) => version + 1);
+  const { data: teamMailboxes } = useFetchData<GetTeamMailboxesResponseType>(
+    canView && canListTeamMailboxes ? fetchTeamMailboxes : null,
+    teamMailboxesVersion
   );
   // The server creates and removes the contact of a team mailbox with it; like a local write, the
   // change is overlaid since the index may not show it yet, and the badges are fetched again
@@ -98,9 +103,7 @@ export default function DomainContacts({ domain, teamMailboxChange }: Props) {
       const withAddition = added ? withAdded(changes, added) : changes;
       return removed ? withRemoved(withAddition, removed) : withAddition;
     });
-    if (canListTeamMailboxes) refreshTeamMailboxes();
-    // refreshTeamMailboxes changes on every render: only a new change triggers this
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setTeamMailboxesVersion((version) => version + 1);
   }, [teamMailboxChange]);
   const teamMailboxOf = useMemo(() => {
     const index = byEmailAddress(teamMailboxes ?? NO_TEAM_MAILBOXES);
@@ -192,7 +195,7 @@ export default function DomainContacts({ domain, teamMailboxChange }: Props) {
         description: <ErrorDisplayer error={err} />,
       });
       // The team mailbox list was stale: mark the contact now
-      if (conflict && canListTeamMailboxes) refreshTeamMailboxes();
+      if (conflict) refetchTeamMailboxes();
     }
   };
 
