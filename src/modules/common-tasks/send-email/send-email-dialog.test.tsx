@@ -73,6 +73,14 @@ describe("send email dialog: checks before sending", () => {
     expect(sendButton().disabled).toBe(true);
   });
 
+  it("says a message has more than one sender", () => {
+    type("sendEmail.field.from", "alice@domain.tld, carol@domain.tld");
+    type("sendEmail.field.to", "bob@domain.tld");
+
+    expect(sendButton().disabled).toBe(true);
+    expect(screen.getByText("sendEmail.problem.severalFrom")).not.toBeNull();
+  });
+
   it("loads an .eml file into the raw message", async () => {
     switchToRaw();
     const file = new File([SENT_MESSAGE], "message.eml", { type: "message/rfc822" });
