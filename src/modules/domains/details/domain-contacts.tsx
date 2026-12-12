@@ -86,11 +86,13 @@ export default function DomainContacts({ domain, teamMailboxChange }: Props) {
   const [localChanges, setLocalChanges] = useState<LocalChanges>(NO_LOCAL_CHANGES);
   useEffect(() => setLocalChanges(NO_LOCAL_CHANGES), [domain]);
   const fetchTeamMailboxes = useCallback(() => getTeamMailboxes(domain), [domain]);
+  // The server creates and removes the contact of a team mailbox with it: the badges are fetched
+  // again on each team mailbox change of the page
   const { data: teamMailboxes, refresh: refreshTeamMailboxes } = useFetchData<GetTeamMailboxesResponseType>(
-    canView && canListTeamMailboxes ? fetchTeamMailboxes : null
+    canView && canListTeamMailboxes ? fetchTeamMailboxes : null,
+    teamMailboxChange
   );
-  // The server creates and removes the contact of a team mailbox with it; like a local write, the
-  // change is overlaid since the index may not show it yet, and the badges are fetched again
+  // Like a local write, the change is overlaid since the index may not show it yet
   useEffect(() => {
     if (!teamMailboxChange) return;
     const { added, removed } = teamMailboxChange;
@@ -98,9 +100,6 @@ export default function DomainContacts({ domain, teamMailboxChange }: Props) {
       const withAddition = added ? withAdded(changes, added) : changes;
       return removed ? withRemoved(withAddition, removed) : withAddition;
     });
-    if (canListTeamMailboxes) refreshTeamMailboxes();
-    // refreshTeamMailboxes changes on every render: only a new change triggers this
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [teamMailboxChange]);
   const teamMailboxOf = useMemo(() => {
     const index = byEmailAddress(teamMailboxes ?? NO_TEAM_MAILBOXES);
@@ -191,8 +190,9 @@ export default function DomainContacts({ domain, teamMailboxChange }: Props) {
         title: t(conflict ? "domains.contacts.teamMailbox.deleteRefused" : "domains.contacts.errorDeleting"),
         description: <ErrorDisplayer error={err} />,
       });
-      // The team mailbox list was stale: mark the contact now
-      if (conflict && canListTeamMailboxes) refreshTeamMailboxes();
+      // The team mailbox list was stale: mark the contact now. The refresh never rejects, a failure
+      // being kept by useFetchData; without the permission to list the team mailboxes it does nothing
+      if (conflict) void refreshTeamMailboxes();
     }
   };
 
