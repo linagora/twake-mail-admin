@@ -73,8 +73,9 @@ function useDkimConfiguration(domain: string, wanted: boolean) {
 
   const forget = () => setState({ loading: false, error: null, configuration: null });
 
+  // refresh reports its own failure in the state
   useEffect(() => {
-    if (wanted) refresh();
+    if (wanted) void refresh();
   }, [wanted, refresh]);
 
   return { state, refresh, forget };
@@ -205,8 +206,9 @@ function DkimActions({ domain, onRotate, onDeleted }: ActionsProps) {
 
   if (!canStore && !canDelete) return null;
 
-  const handleDelete = () =>
-    confirm({
+  // The confirm dialog shows a failed delete and never rejects
+  const handleDelete = () => {
+    void confirm({
       header: t("domains.dkim.deleteTitle", { domain }),
       destructive: true,
       confirmLabel: t("common.delete"),
@@ -222,6 +224,7 @@ function DkimActions({ domain, onRotate, onDeleted }: ActionsProps) {
         toast({ title: t("domains.dkim.deleted", { domain }) });
       },
     });
+  };
 
   return (
     <div className="flex flex-wrap gap-2">

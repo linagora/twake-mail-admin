@@ -262,4 +262,22 @@ describe("domain DKIM: delete", () => {
     expect(confirm.mock.calls[0][0].destructive).toBe(true);
     expect(await screen.findByText("domains.dkim.empty")).not.toBeNull();
   });
+
+  it("keeps showing the record when the delete fails, the dialog reporting the failure", async () => {
+    api.getDomainDkim.mockResolvedValue(CONFIGURATION);
+    api.deleteDomainDkim.mockRejectedValue(badRequest("boom"));
+    const actionFailure = vi.fn();
+    // As the confirm provider: a failed action is shown in the dialog, the promise does not reject
+    confirm.mockImplementation(async (options: { action: () => Promise<unknown> }) => {
+      await options.action().catch(actionFailure);
+      return false;
+    });
+    renderSection();
+
+    fireEvent.click(await screen.findByRole("button", { name: "domains.dkim.delete" }));
+
+    await vi.waitFor(() => expect(actionFailure).toHaveBeenCalled());
+    expect(screen.getByText(CONFIGURATION.dnsRecord.name)).not.toBeNull();
+    expect(screen.queryByText("domains.dkim.empty")).toBeNull();
+  });
 });
