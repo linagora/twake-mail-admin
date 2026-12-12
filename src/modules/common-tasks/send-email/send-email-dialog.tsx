@@ -21,7 +21,10 @@ const problemText = (t: TFunction, problem: MessageProblem): string => {
       return t("sendEmail.problem.invalidFrom", { address: problem.address });
     case "invalidRecipient":
       return t("sendEmail.problem.invalidRecipient", { header: problem.header, address: problem.address });
-    default:
+    case "empty":
+    case "noFrom":
+    case "severalFrom":
+    case "noRecipient":
       return t(`sendEmail.problem.${problem.kind}`);
   }
 };
