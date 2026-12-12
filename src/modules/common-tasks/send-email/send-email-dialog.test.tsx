@@ -81,6 +81,14 @@ describe("send email dialog: checks before sending", () => {
     expect(screen.getByText("sendEmail.problem.severalFrom")).not.toBeNull();
   });
 
+  it("says a pasted message has several senders", () => {
+    switchToRaw();
+    type("sendEmail.field.raw", "From: alice@domain.tld\r\nFrom: carol@domain.tld\r\nTo: bob@domain.tld\r\n\r\nbody");
+
+    expect(screen.getByText("sendEmail.problem.severalFrom")).not.toBeNull();
+    expect(sendButton().disabled).toBe(true);
+  });
+
   it("loads an .eml file into the raw message", async () => {
     switchToRaw();
     const file = new File([SENT_MESSAGE], "message.eml", { type: "message/rfc822" });
