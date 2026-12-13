@@ -1664,7 +1664,9 @@
       "deletedMailCount": "Gelöschte Mails",
       "unsentMail": "Nicht gesendete Mail",
       "limit": "Limit",
-      "mailsCreatedBefore": "Mails erstellt vor"
+      "mailsCreatedBefore": "Mails erstellt vor",
+      "calendarChangesDeleted": "Gelöschte Kalenderänderungen",
+      "addressBookChangesDeleted": "Gelöschte Adressbuchänderungen"
     },
     "cancelTarget": " für {{target}}",
     "targetCalendar": {
@@ -1678,7 +1680,10 @@
       "took": "Dauer {{duration}}",
       "details": "Details"
     },
-    "domainListTitle": "Aufgaben der Domain"
+    "domainListTitle": "Aufgaben der Domain",
+    "failureNote": {
+      "pruneSyncChanges": "Fehlgeschlagen: Sabre konnte die Synchronisations-Änderungsprotokolle nicht bereinigen. Siehe die Protokolle des Side-Service und von Sabre."
+    }
   },
   "commonTasks": {
     "title": "Allgemeine Aufgaben",
@@ -1918,7 +1923,8 @@
       "twakeSpacePurge": "Löscht die Team-Postfächer der Spaces, die länger als die in space.properties festgelegte Aufbewahrungsdauer gelöscht sind, und gibt ihre Adressen frei. TMail führt dies nicht mehr selbst aus: per externem Cron planen oder hier starten.",
       "twakeSpaceReindex": "Nach dem Verknüpfen von Team-Postfächern außerhalb der Erweiterung (z. B. Migration vom Twake-Mail-Nebendienst) oder bei Verlust des Index-Postfachs ausführen. Durchsucht alle Team-Postfächer.",
       "syncTwakeSpaces": "Fragt ldap-rest nach dem aktuellen Stand der Twake-Bereiche und wendet ihn auf ihre Team-Postfächer an: alle, die einer Organisation oder einen einzelnen Bereich.",
-      "sendEmail": "Sendet eine E-Mail über die Mailverarbeitung des Servers an die in ihren Kopfzeilen genannten Empfänger: hier verfasst, eingefügt oder aus einer .eml-Datei geladen."
+      "sendEmail": "Sendet eine E-Mail über die Mailverarbeitung des Servers an die in ihren Kopfzeilen genannten Empfänger: hier verfasst, eingefügt oder aus einer .eml-Datei geladen.",
+      "pruneSyncChanges": "Löscht für jeden Kalender und jedes Adressbuch die Synchronisationsänderungen, die älter als die in Sabre konfigurierte Aufbewahrungsdauer sind. Clients mit einem älteren Sync-Token synchronisieren vollständig neu. Wird normalerweise regelmäßig ausgeführt, z. B. durch einen Kubernetes-CronJob."
     },
     "archiveAllEvents": "Alle Termine archivieren",
     "archiveAllWarning": "Kein Kriterium gesetzt: Alle Termine aus dem Hauptkalender jedes registrierten Benutzers werden in einen Kalender „Archival“ verschoben. Andere Kalender bleiben unverändert.",
@@ -1926,7 +1932,8 @@
     "twakeSpaceReindex": "Space-Index neu aufbauen",
     "twakeSpaceUnavailable": "Twake Space ist auf diesem Server nicht verfügbar: Er stellt die /spaces-Routen nicht bereit, die die Twake-Space-Erweiterung von tmail-backend erfordern.",
     "syncTwakeSpaces": "Twake-Bereiche synchronisieren",
-    "sendEmail": "E-Mail senden"
+    "sendEmail": "E-Mail senden",
+    "pruneSyncChanges": "Synchronisations-Änderungsprotokolle von Kalendern und Adressbüchern bereinigen"
   },
   "healthCheck": {
     "checking": "Komponenten werden geprüft, dies kann eine Weile dauern…",
@@ -2551,7 +2558,8 @@
       "fixMailboxInconsistencies": "Beenden Sie alle anderen Twake-Mail-Dienste, bevor Sie diese Aufgabe starten.",
       "blobGarbageCollection": "Gespeicherte Blobs, auf die keine Nachricht mehr verweist, werden endgültig aus dem Objektspeicher gelöscht. Dies kann nicht rückgängig gemacht werden.",
       "purgeDeletedMessages": "Die Nachrichten des Tresors gelöschter Nachrichten, deren Aufbewahrungsfrist abgelaufen ist, werden endgültig gelöscht und können nicht mehr wiederhergestellt werden.",
-      "twakeSpacePurge": "Die Team-Postfächer der Spaces, die länger als die Aufbewahrungsdauer aus space.properties gelöscht sind, werden mit allen Nachrichten endgültig gelöscht. Dies kann nicht rückgängig gemacht werden."
+      "twakeSpacePurge": "Die Team-Postfächer der Spaces, die länger als die Aufbewahrungsdauer aus space.properties gelöscht sind, werden mit allen Nachrichten endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
+      "pruneSyncChanges": "Die Synchronisationsänderungen, die älter als die Aufbewahrungsdauer von Sabre sind, werden aus allen Kalendern und Adressbüchern endgültig gelöscht. Clients mit einem älteren Sync-Token synchronisieren vollständig neu."
     },
     "deleteData": "Daten löschen",
     "deleteWord": "LÖSCHEN"
@@ -2596,7 +2604,8 @@
     "twakeSpaceReindex": "Twake-Space-Neuindizierung",
     "recomputeTeamMailboxQuotas": "Kontingente der Team-Postfächer neu berechnen",
     "teamMailboxRestoreDeleted": "Gelöschte Nachrichten eines Team-Postfachs wiederherstellen",
-    "resendUnsentMail": "Nicht gesendete Mail erneut senden"
+    "resendUnsentMail": "Nicht gesendete Mail erneut senden",
+    "pruneSyncChanges": "Synchronisations-Änderungsprotokolle bereinigen"
   },
   "twakeSpace": {
     "organizationIdOptional": "Organisations-ID (optional)",

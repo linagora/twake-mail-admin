@@ -13,6 +13,7 @@ import {
   runBlobGarbageCollectionTask,
   runCleanupJmapUploadsTask,
   runFixMappingTask,
+  runPruneSyncChangesTask,
   summarizeAllUsersReindex,
 } from "./api-client";
 
@@ -70,5 +71,17 @@ describe("common tasks URLs", () => {
     expect(http.delete).toHaveBeenCalledWith(
       "/blobs?scope=unreferenced&associatedProbability=0.01&expectedBlobCount=1000000"
     );
+  });
+});
+
+describe("prune of the sync change logs", () => {
+  beforeEach(() => {
+    http.post.mockReset();
+  });
+
+  it("asks the side service to prune, without parameter", async () => {
+    http.post.mockResolvedValue({ taskId: "464269f0" });
+    expect(await runPruneSyncChangesTask()).toEqual({ taskId: "464269f0" });
+    expect(http.post).toHaveBeenCalledWith("/syncChanges?action=prune");
   });
 });

@@ -179,6 +179,9 @@ const DETAIL_LABEL_KEYS: Record<string, string> = {
   failedRedeliveriesCount: "tasks.info.failedRedeliveriesCount",
   group: "tasks.info.group",
   insertionId: "tasks.info.insertionId",
+  // Prune of the sync change logs of Sabre
+  calendarChangesDeleted: "tasks.info.calendarChangesDeleted",
+  addressBookChangesDeleted: "tasks.info.addressBookChangesDeleted",
 };
 
 // A list of names or ids, e.g. the failed users. An empty list tells nothing of its items:
@@ -194,6 +197,8 @@ const TEAM_MAILBOX_QUOTA_LABEL_KEYS: Record<string, string> = {
 const RESEND_UNSENT_MAILS: string = "resend-unsent-mails";
 const DELETE_UNSENT_MAILS: string = "delete-unsent-mails";
 const PURGE_UNSENT_MAILS: string = "purge-unsent-mails";
+// Prune of the sync change logs: the side service only relays it to Sabre
+const PRUNE_SYNC_CHANGES: string = "prune-sync-changes";
 const UNSENT_MAILS_FILTER_LABEL_KEYS: Record<string, string> = {
   failedCount: "tasks.info.failedMailCount",
   sender: "unsentMails.sender",
@@ -345,6 +350,7 @@ export const TASK_TYPE_LABEL_KEYS: Record<string, string> = {
   [RESEND_UNSENT_MAILS]: "unsentMails.resendAllTitle",
   [DELETE_UNSENT_MAILS]: "unsentMails.deleteAllTitle",
   [PURGE_UNSENT_MAILS]: "unsentMails.purgeTitle",
+  [PRUNE_SYNC_CHANGES]: "taskTypes.pruneSyncChanges",
 };
 
 /** The task types of Twake Calendar's WebAdmin; the others are run by James or TMail. */
@@ -367,6 +373,7 @@ export const CALENDAR_TASK_TYPES: ReadonlySet<string> = new Set([
   "resend-unsent-mails",
   "delete-unsent-mails",
   "purge-unsent-mails",
+  PRUNE_SYNC_CHANGES,
 ]);
 
 /** The task types both WebAdmins run: deleting the data of a user or of a whole domain. */
@@ -621,6 +628,17 @@ function DetailValue({ task, name, value }: { task: TaskDetailResponse; name: st
   return <span className="min-w-0 break-words">{detailText(t, value)}</span>;
 }
 
+// What a failure of a task type means, when its details cannot tell
+const FAILURE_NOTE_KEYS: Record<string, string> = {
+  [PRUNE_SYNC_CHANGES]: "tasks.failureNote.pruneSyncChanges",
+};
+
+function FailureNote({ task }: { task: TaskDetailResponse }) {
+  const { t } = useTranslation();
+  const noteKey = task.status === TaskStatus.FAILED ? FAILURE_NOTE_KEYS[task.type] : undefined;
+  return noteKey ? <span className="block text-xs text-muted-foreground">{t(noteKey)}</span> : null;
+}
+
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <>
     <span className="text-gray-500 font-medium">{label}</span>
@@ -643,7 +661,7 @@ export function TaskSummary({ task }: { task: TaskDetailResponse }) {
       {hasCalendarTarget(task) && <Row label={t("tasks.target")}><TaskTarget task={task} withName /></Row>}
       <Row label={t("tasks.submitted")}>{formatDate(task.submitDate)}</Row>
       <Row label={t("tasks.started")}>{formatDate(task.startedDate)}</Row>
-      {task.failedDate ? <Row label={t("tasks.failedAt")}>{formatDate(task.failedDate)}</Row>
+      {task.failedDate ? <Row label={t("tasks.failedAt")}>{formatDate(task.failedDate)}<FailureNote task={task} /></Row>
         : task.canceledDate ? <Row label={t("tasks.cancelledAt")}>{formatDate(task.canceledDate)}</Row>
         : <Row label={t("tasks.completed")}>{formatDate(task.completedDate)}</Row>}
       {took !== null && <Row label={t("tasks.duration")}>{formatDuration(t, took)}</Row>}

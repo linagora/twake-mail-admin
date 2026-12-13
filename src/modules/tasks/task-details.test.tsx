@@ -269,6 +269,42 @@ describe("task summary: what a calendar task worked on", () => {
   });
 });
 
+describe("task summary: the prune of the sync change logs", () => {
+  const pruneTask = (status: string) => ({
+    taskId: "t1", type: "prune-sync-changes", status,
+    ...(status === "failed" ? { failedDate: "2026-08-27T10:05:01Z" } : { completedDate: "2026-08-27T10:05:01Z" }),
+    additionalInformation: {
+      type: "prune-sync-changes",
+      timestamp: "2026-08-27T10:05:00Z",
+      calendarChangesDeleted: 5321,
+      addressBookChangesDeleted: 87,
+    },
+  }) as unknown as TaskDetailResponse;
+
+  it("labels the deleted change counters and formats the timestamp", () => {
+    const grid = renderTaskOfType("prune-sync-changes", pruneTask("completed").additionalInformation);
+    expect(grid.textContent).toContain("tasks.info.calendarChangesDeleted5321");
+    expect(grid.textContent).toContain("tasks.info.addressBookChangesDeleted87");
+    expect(grid.textContent).toContain(`tasks.info.timestamp${formatDate("2026-08-27T10:05:00Z")}`);
+    expect(grid.textContent).not.toMatch(/(^|[^.])(calendarChangesDeleted|addressBookChangesDeleted)|2026-08-27T/);
+  });
+
+  it("names the task type", () => {
+    render(<MemoryRouter><TaskSummary task={pruneTask("completed")} /></MemoryRouter>);
+    expect(screen.getByText("tasks.type").nextElementSibling!.textContent).toBe("taskTypes.pruneSyncChangesprune-sync-changes");
+  });
+
+  it("says that a failed prune means Sabre failed", () => {
+    render(<MemoryRouter><TaskSummary task={pruneTask("failed")} /></MemoryRouter>);
+    expect(screen.queryByText("tasks.failureNote.pruneSyncChanges")).not.toBeNull();
+  });
+
+  it("says nothing of Sabre when the prune completed", () => {
+    render(<MemoryRouter><TaskSummary task={pruneTask("completed")} /></MemoryRouter>);
+    expect(screen.queryByText("tasks.failureNote.pruneSyncChanges")).toBeNull();
+  });
+});
+
 describe("task summary: the type of a Trash or Spam cleanup", () => {
   const typeRow = (runningOptions: Record<string, unknown>) => {
     const task = {

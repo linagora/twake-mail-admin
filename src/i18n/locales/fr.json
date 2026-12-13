@@ -1665,7 +1665,9 @@
       "deletedMailCount": "Mails supprimés",
       "unsentMail": "Mail non envoyé",
       "limit": "Limite",
-      "mailsCreatedBefore": "Mails créés avant le"
+      "mailsCreatedBefore": "Mails créés avant le",
+      "calendarChangesDeleted": "Changements d'agenda supprimés",
+      "addressBookChangesDeleted": "Changements de carnet d'adresses supprimés"
     },
     "cancelTarget": " pour {{target}}",
     "targetCalendar": {
@@ -1679,7 +1681,10 @@
       "took": "en {{duration}}",
       "details": "Détails"
     },
-    "domainListTitle": "Tâches du domaine"
+    "domainListTitle": "Tâches du domaine",
+    "failureNote": {
+      "pruneSyncChanges": "Échec : Sabre n'a pas pu purger les journaux de synchronisation. Consultez les journaux du service annexe et de Sabre."
+    }
   },
   "commonTasks": {
     "title": "Tâches communes",
@@ -1919,7 +1924,8 @@
       "twakeSpacePurge": "Supprime les boîtes partagées des espaces supprimés depuis plus longtemps que la rétention définie dans space.properties, ce qui libère leurs adresses. TMail ne la lance plus de lui-même : planifiez-la avec un cron externe, ou lancez-la ici.",
       "twakeSpaceReindex": "À lancer après avoir lié des boîtes partagées en dehors de l'extension (p. ex. migration depuis le service annexe Twake Mail), ou si la boîte d'index a été perdue. Parcourt toutes les boîtes partagées.",
       "syncTwakeSpaces": "Demande à ldap-rest l'état actuel des espaces Twake, appliqué à leurs boîtes partagées : tous, ceux d'une organisation, ou un seul espace.",
-      "sendEmail": "Envoie un e-mail via le traitement du courrier du serveur, aux destinataires nommés par ses en-têtes : rédigé ici, collé ou chargé depuis un fichier .eml."
+      "sendEmail": "Envoie un e-mail via le traitement du courrier du serveur, aux destinataires nommés par ses en-têtes : rédigé ici, collé ou chargé depuis un fichier .eml.",
+      "pruneSyncChanges": "Supprime, pour chaque agenda et carnet d'adresses, les changements de synchronisation plus anciens que la rétention configurée sur Sabre. Les clients dont le jeton de synchronisation est plus ancien se resynchronisent entièrement. Normalement lancée périodiquement, par exemple par un CronJob Kubernetes."
     },
     "archiveAllEvents": "Archiver tous les événements",
     "archiveAllWarning": "Aucun critère : tous les événements du calendrier principal de chaque utilisateur enregistré seront déplacés dans un calendrier « Archival ». Les autres calendriers ne sont pas modifiés.",
@@ -1927,7 +1933,8 @@
     "twakeSpaceReindex": "Reconstruire l'index des espaces",
     "twakeSpaceUnavailable": "Twake Space n'est pas disponible sur ce serveur : il n'expose pas les routes /spaces, qui nécessitent l'extension Twake Space de tmail-backend.",
     "syncTwakeSpaces": "Synchroniser les espaces Twake",
-    "sendEmail": "Envoyer un e-mail"
+    "sendEmail": "Envoyer un e-mail",
+    "pruneSyncChanges": "Purger les journaux de synchronisation des agendas et carnets d'adresses"
   },
   "healthCheck": {
     "checking": "Vérification des composants, cela peut prendre un moment…",
@@ -2553,7 +2560,8 @@
       "fixMailboxInconsistencies": "Arrêtez tous les autres services Twake Mail avant de lancer cette tâche.",
       "blobGarbageCollection": "Les blobs stockés qu'aucun message ne référence plus sont définitivement supprimés du stockage objet. Cette action est irréversible.",
       "purgeDeletedMessages": "Les messages du coffre des messages supprimés dont la durée de rétention est dépassée sont définitivement supprimés et ne pourront plus être restaurés.",
-      "twakeSpacePurge": "Les boîtes partagées des espaces supprimés depuis plus longtemps que la rétention de space.properties, et tout leur courrier, sont définitivement supprimés. Cette action est irréversible."
+      "twakeSpacePurge": "Les boîtes partagées des espaces supprimés depuis plus longtemps que la rétention de space.properties, et tout leur courrier, sont définitivement supprimés. Cette action est irréversible.",
+      "pruneSyncChanges": "Les changements de synchronisation plus anciens que la rétention de Sabre sont supprimés définitivement de chaque agenda et carnet d'adresses. Les clients dont le jeton de synchronisation est plus ancien se resynchronisent entièrement."
     },
     "deleteData": "Supprimer les données",
     "deleteWord": "SUPPRIMER"
@@ -2598,7 +2606,8 @@
     "twakeSpaceReindex": "Réindexation Twake Space",
     "recomputeTeamMailboxQuotas": "Recalculer les quotas des boîtes partagées",
     "teamMailboxRestoreDeleted": "Restaurer les messages supprimés d'une boîte partagée",
-    "resendUnsentMail": "Renvoyer un mail non envoyé"
+    "resendUnsentMail": "Renvoyer un mail non envoyé",
+    "pruneSyncChanges": "Purge des journaux de synchronisation"
   },
   "twakeSpace": {
     "organizationIdOptional": "ID d'organisation (facultatif)",
