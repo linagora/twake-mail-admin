@@ -16,6 +16,7 @@ import {
   runClearDomainMembersContactsTask,
   runRepublishCommonContactsTask,
   runTwakeSpaceTask,
+  runMailUsageReportTask,
 } from "@/modules/common-tasks/api-client";
 import { AdditionalParams, ReIndexMode, Task, TaskKey } from "@/modules/common-tasks/types";
 
@@ -93,6 +94,9 @@ export function useRunTask() {
         break;
       case TaskKey.TWAKE_SPACE_REINDEX:
         data = await runTwakeSpaceTask('reindex');
+        break;
+      case TaskKey.MAIL_USAGE_REPORT:
+        data = await runMailUsageReportTask();
         break;
       case TaskKey.IMPORT_LDAP_USERS:
         data = await runImportLdapUsersTask(taskParamValues);

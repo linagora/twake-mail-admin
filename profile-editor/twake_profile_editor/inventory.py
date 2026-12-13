@@ -2463,6 +2463,14 @@ COMMON_TASKS = page(
             endpoints=[may("POST", "/quota/users?{params}", gates=("/quota/users",))],
         ),
         action(
+            "report-mail-usage",
+            "Report mailbox usage to Twake Workplace",
+            "Signaler l'occupation des boîtes à Twake Workplace",
+            applications=MAIL,
+            # Reports the mailboxes of every domain: never granted to a domain administrator
+            endpoints=[may("POST", "/quota/usage?action=report", modes=GLOBAL)],
+        ),
+        action(
             "fix-cassandra-mappings",
             "Fix Cassandra mapping inconsistencies",
             "Corriger les incohérences de réécriture Cassandra",

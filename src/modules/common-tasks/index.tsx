@@ -105,6 +105,20 @@ const TASKS: TaskProps[] = [
     allowanceCheck: { verb: 'POST', pattern: '/quota/users' },
   },
   {
+    nameKey: 'commonTasks.reportMailUsage',
+    group: 'consistency',
+    taskKey: TaskKey.MAIL_USAGE_REPORT,
+    command: 'curl -XPOST /quota/usage?action=report',
+    doc: tmailWebadminDoc('reporting-the-usage-of-every-mailbox'),
+    // Acts on every domain: granted on its own, never to a domain administrator
+    allowanceCheck: { verb: 'POST', pattern: '/quota/usage?action=report' },
+    // Only sends usage reports: no mail data changes
+    risk: 'safe',
+    unavailableKey: 'commonTasks.mailUsageUnavailable',
+    // A server without the mail usage module has no such route (404), or reads the action as unknown (400)
+    unavailableStatuses: [400, 404],
+  },
+  {
     nameKey: 'commonTasks.fixMappingDenormalization',
     group: 'consistency',
     taskKey: TaskKey.FIX_MAPPING_DENORMALIZATION,

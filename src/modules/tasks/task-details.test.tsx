@@ -130,6 +130,35 @@ describe("task details", () => {
     expect(grid.textContent).toContain("tasks.info.indexedSpaces12");
   });
 
+  describe("mail usage report", () => {
+    const renderReport = (status: string, failedMailboxes: number) => {
+      const task = {
+        taskId: "t1",
+        type: "mail-usage-report",
+        status,
+        additionalInformation: { type: "mail-usage-report", timestamp: "2026-12-10T08:00:00Z", reportedMailboxes: 1250, failedMailboxes },
+      } as unknown as TaskDetailResponse;
+      const { container } = render(<MemoryRouter><TaskDetails task={task} raw={task} /></MemoryRouter>);
+      return container.querySelector(".grid")!;
+    };
+
+    it("labels its counters and formats its timestamp", () => {
+      const grid = renderReport("completed", 0);
+      expect(grid.textContent).toContain("tasks.info.reportedMailboxes1250");
+      expect(grid.textContent).toContain("tasks.info.failedMailboxes0");
+      expect(grid.textContent).toContain(`tasks.info.timestamp${formatDate("2026-12-10T08:00:00Z")}`);
+      expect(grid.textContent).not.toContain("tasks.info.mailUsageReportFailedHint");
+    });
+
+    it("hints that RabbitMQ was unreachable when it failed without failed mailbox", () => {
+      expect(renderReport("failed", 0).textContent).toContain("tasks.info.mailUsageReportFailedHint");
+    });
+
+    it("gives no RabbitMQ hint when mailboxes failed", () => {
+      expect(renderReport("failed", 3).textContent).not.toContain("tasks.info.mailUsageReportFailedHint");
+    });
+  });
+
   it.each(["PopulateEmailQueryViewTaskV2", "PopulateEmailQueryViewTask-v2", "PopulateEmailQueryViewTask"])("labels the mailbox counters of a populate email query view reporting %s", (type) => {
     const grid = renderDetails({
       type,

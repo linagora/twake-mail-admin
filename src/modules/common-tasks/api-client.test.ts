@@ -13,6 +13,7 @@ import {
   runBlobGarbageCollectionTask,
   runCleanupJmapUploadsTask,
   runFixMappingTask,
+  runMailUsageReportTask,
   summarizeAllUsersReindex,
 } from "./api-client";
 
@@ -63,6 +64,12 @@ describe("common tasks URLs", () => {
   it("cleans up expired JMAP uploads without a trailing separator", async () => {
     await runCleanupJmapUploadsTask();
     expect(http.delete).toHaveBeenCalledWith("/jmap/uploads?scope=expired");
+  });
+
+  it("reports the usage of every mailbox to Twake Workplace", async () => {
+    http.post.mockResolvedValue({ taskId: "task-1" });
+    expect(await runMailUsageReportTask()).toEqual({ taskId: "task-1" });
+    expect(http.post).toHaveBeenCalledWith("/quota/usage?action=report");
   });
 
   it("joins the blob garbage collection parameters with '&'", async () => {

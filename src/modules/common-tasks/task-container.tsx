@@ -9,9 +9,12 @@ import ConfirmTaskContent from "./components/confirm-task-content";
 import { defaultCommand } from "./components/command-preview";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
 
-const isNotFound = (error: unknown) => (error as { response?: { status?: number } })?.response?.status === 404;
+const NOT_FOUND = [404] as const;
 
-export default function TaskContainer({ nameKey, taskKey, mode, command, doc, params, allowanceCheck, risk = "safe", consequenceKey, typeToConfirmKey, unavailableKey }: TaskProps) {
+const hasStatus = (error: unknown, statuses: readonly number[]) =>
+  statuses.includes((error as { response?: { status?: number } })?.response?.status ?? 0);
+
+export default function TaskContainer({ nameKey, taskKey, mode, command, doc, params, allowanceCheck, risk = "safe", consequenceKey, typeToConfirmKey, unavailableKey, unavailableStatuses = NOT_FOUND }: TaskProps) {
   const { t } = useTranslation();
   const name = t(nameKey);
   const toastTaskCreated = useTaskCreatedToast();
@@ -31,7 +34,7 @@ export default function TaskContainer({ nameKey, taskKey, mode, command, doc, pa
         confirmLabel: t("confirm.deleteData"),
         typeToConfirm: typeToConfirmKey && t(typeToConfirmKey),
       }),
-      describeError: (error) => (unavailableKey && isNotFound(error) ? t(unavailableKey) : null),
+      describeError: (error) => (unavailableKey && hasStatus(error, unavailableStatuses) ? t(unavailableKey) : null),
       message: (
         <ConfirmTaskContent
           message={<p>{t(taskDescriptionKey(nameKey))}</p>}
