@@ -163,6 +163,26 @@ describe("common tasks: groups and filter", () => {
     expect(screen.queryByText(hidden)).toBeNull();
   });
 
+  it("lists the mail usage report under consistency repair, right after the quota recomputation, as safe", () => {
+    renderWith(ALL);
+    const consistencyGroup = screen.getByRole("region", { name: "commonTasks.group.consistency" });
+    const names = within(consistencyGroup).queryAllByText(/^commonTasks\.(recomputeMailboxQuota|reportMailUsage)$/).map((node) => node.textContent);
+    expect(names).toEqual(["commonTasks.recomputeMailboxQuota", "commonTasks.reportMailUsage"]);
+  });
+
+  it("grants the mail usage report on its own action, apart from the quota recomputation", () => {
+    renderWith([{ verb: ["POST"], endpoint: "/quota/usage?action=report" }]);
+    expect(screen.queryByText("commonTasks.reportMailUsage")).not.toBeNull();
+    expect(screen.queryByText("commonTasks.recomputeMailboxQuota")).toBeNull();
+    expect(screen.queryByText("tasks.risk.caution")).toBeNull();
+    expect(screen.queryByText("tasks.risk.destructive")).toBeNull();
+  });
+
+  it("hides the mail usage report from a profile granting the quota recomputation only", () => {
+    renderWith([{ verb: ["POST"], endpoint: "/quota/users" }]);
+    expect(screen.queryByText("commonTasks.reportMailUsage")).toBeNull();
+  });
+
   it("describes every task", () => {
     renderWith(ALL);
     expect(screen.queryByText("commonTasks.desc.recomputeMailboxQuota")).not.toBeNull();

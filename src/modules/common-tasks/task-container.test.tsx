@@ -142,6 +142,61 @@ describe("task container: optional backend extension", () => {
   });
 });
 
+describe("task container: mail usage report", () => {
+  const renderMailUsageReport = () => {
+    render(
+      <MemoryRouter>
+        <TaskContainer
+          nameKey="commonTasks.reportMailUsage"
+          taskKey={TaskKey.MAIL_USAGE_REPORT}
+          command="curl -XPOST /quota/usage?action=report"
+          doc=""
+          unavailableKey="commonTasks.mailUsageUnavailable"
+          unavailableStatuses={[400, 404]}
+        />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^common\.run / }));
+  };
+
+  const confirmOptions = async () => {
+    await waitFor(() => expect(mocks.confirm).toHaveBeenCalledTimes(1));
+    return mocks.confirm.mock.calls[0][0];
+  };
+
+  it("asks a plain confirmation: it changes no mail data", async () => {
+    renderMailUsageReport();
+
+    const options = await confirmOptions();
+    expect(options.destructive).toBeUndefined();
+    expect(options.typeToConfirm).toBeUndefined();
+  });
+
+  it.each([400, 404])("explains a %s as the mail usage module missing from the server", async (status) => {
+    renderMailUsageReport();
+
+    const { describeError } = await confirmOptions();
+    expect(describeError({ response: { status } })).toBe("commonTasks.mailUsageUnavailable");
+  });
+
+  it("leaves any other failure to the server message", async () => {
+    renderMailUsageReport();
+
+    const { describeError } = await confirmOptions();
+    expect(describeError({ response: { status: 500 } })).toBeNull();
+  });
+
+  it("starts the report task, then announces it", async () => {
+    mocks.runTask.mockResolvedValue("task-id");
+    mocks.confirm.mockImplementation(async ({ action }) => action());
+
+    renderMailUsageReport();
+
+    await waitFor(() => expect(mocks.runTask).toHaveBeenCalledWith(TaskKey.MAIL_USAGE_REPORT, undefined, {}));
+    await waitFor(() => expect(mocks.toast).toHaveBeenCalled());
+  });
+});
+
 describe("task container: doc link", () => {
   it("links to the task documentation", () => {
     renderTaskWithDoc("https://example.com/doc");

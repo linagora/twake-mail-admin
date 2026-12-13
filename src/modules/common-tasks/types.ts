@@ -26,6 +26,8 @@ export enum TaskKey {
   // Twake Space extension of TMail
   TWAKE_SPACE_PURGE = 'twake-space-purge',
   TWAKE_SPACE_REINDEX = 'twake-space-reindex',
+  // Mail usage module of TMail: reports every mailbox usage to the Twake Workplace quota service
+  MAIL_USAGE_REPORT = 'mail-usage-report',
   // Calendar-specific tasks
   IMPORT_LDAP_USERS = 'importFromLDAP',
   DOMAIN_MEMBER_SYNC = 'domainMemberSync',
@@ -80,6 +82,8 @@ export type TaskProps = {
   typeToConfirmKey?: string;
   // Optional backend extension: a 404 tells the operator it is not installed, not a raw error
   unavailableKey?: string;
+  // The statuses meaning the extension is missing, 404 unless told otherwise
+  unavailableStatuses?: readonly number[];
 }
 
 export type TaskGroup = "search" | "consistency" | "cleanup" | "server" | "directory";

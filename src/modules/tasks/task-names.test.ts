@@ -45,7 +45,7 @@ describe("task names", () => {
     "UsernameChangeTask", "DeleteUserDataTask", "UserDataTieringTask", "UserTemplatesProvisionTask", "ClearMailboxContentTask",
     "DomainTemplatesProvisionTask", "DeleteUsersDataOfDomainTask",
     "reprocessing-all", "clear-mail-repository", "event-dead-letters-redeliver-group",
-    "twake-space-purge", "twake-space-reindex",
+    "twake-space-purge", "twake-space-reindex", "mail-usage-report",
     "team-mailbox-deleted-messages-restore", "recompute-quota-team-mailboxes",
     // Calendar
     "reindex-calendar-events", "schedule-alarms", "add-missing-fields", "calendar-archival", "calendar-import",

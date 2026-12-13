@@ -969,6 +969,7 @@ periodic job, without granting the selective resend and deletion.
 | "Run mailbox task" button | POST | `/mailboxes?{params}` | MAY |
 | "Run message task" button | POST | `/messages?{params}` | MAY |
 | "Run quota task" button | POST | `/quota/users?{params}` | MAY |
+| "Report mailbox usage to Twake Workplace" button (GLOBAL mode only, mail usage module) | POST | `/quota/usage?action=report` | MAY |
 | "Fix cassandra mappings" button | POST | `/cassandra/mappings?action=SolveInconsistencies&{params}` | MAY |
 | "Cleanup JMAP uploads" button | DELETE | `/jmap/uploads?scope=expired&{params}` | MAY |
 | "Blob garbage collection" button | DELETE | `/blobs?scope=unreferenced&{params}` | MAY |

@@ -174,6 +174,8 @@ const DETAIL_LABEL_KEYS: Record<string, string> = {
   deletedTeamMailboxes: "tasks.info.deletedTeamMailboxes",
   failedTeamMailboxes: "tasks.info.failedTeamMailboxes",
   indexedSpaces: "tasks.info.indexedSpaces",
+  // Mail usage report to Twake Workplace
+  reportedMailboxes: "tasks.info.reportedMailboxes",
   // Event dead letter redeliveries (of a group, of all groups, of one event)
   successfulRedeliveriesCount: "tasks.info.successfulRedeliveriesCount",
   failedRedeliveriesCount: "tasks.info.failedRedeliveriesCount",
@@ -200,6 +202,9 @@ const UNSENT_MAILS_FILTER_LABEL_KEYS: Record<string, string> = {
   recipient: "unsentMails.recipient",
   limit: "tasks.info.limit",
 };
+
+// Reports the usage of every mailbox to Twake Workplace (mail usage module of TMail)
+const MAIL_USAGE_REPORT: string = "mail-usage-report";
 
 // Labels of the keys a task type gives its own meaning, before the common ones
 const TYPE_DETAIL_LABEL_KEYS: Record<string, Record<string, string>> = {
@@ -302,6 +307,7 @@ export const TASK_TYPE_LABEL_KEYS: Record<string, string> = {
   "tasks-cleanup": "commonTasks.cleaningUpOldTasks",
   "twake-space-purge": "taskTypes.twakeSpacePurge",
   "twake-space-reindex": "taskTypes.twakeSpaceReindex",
+  [MAIL_USAGE_REPORT]: "commonTasks.reportMailUsage",
   "cassandra-migration": "cassandra.upgradeTitle",
   // User tasks
   "user-reindexing": "users.tasks.reindexAll",
@@ -586,6 +592,10 @@ function TeamMailboxLinks({ addresses, children }: { addresses: string[]; childr
   );
 }
 
+/** A failed mail usage report without failed mailbox: it most likely never reached RabbitMQ. */
+const isMailUsageReportUnstarted = (task: TaskDetailResponse, key: string, value: unknown) =>
+  task.type === MAIL_USAGE_REPORT && task.status === TaskStatus.FAILED && key === "failedMailboxes" && value === 0;
+
 /** The team mailboxes a purge could not delete; the next run retries them. */
 function FailedTeamMailboxes({ addresses }: { addresses: unknown[] }) {
   const { t } = useTranslation();
@@ -616,6 +626,14 @@ function DetailValue({ task, name, value }: { task: TaskDetailResponse; name: st
   }
   if (USER_KEYS.has(name) && typeof value === "string") return <span className="min-w-0"><UserLink address={value} /></span>;
   if (name === "failedTeamMailboxes" && Array.isArray(value)) return <FailedTeamMailboxes addresses={value} />;
+  if (isMailUsageReportUnstarted(task, name, value)) {
+    return (
+      <span className="min-w-0 break-words">
+        {detailText(t, value)}
+        <span className="block text-xs text-muted-foreground">{t("tasks.info.mailUsageReportFailedHint")}</span>
+      </span>
+    );
+  }
   if (name === "unsentMailId" && typeof value === "string") return <span className="min-w-0 break-words"><UnsentMailLink id={value} /></span>;
   if (name === "group" && typeof value === "string" && value) return <span className="min-w-0 break-words"><DeadLetterGroupLink group={value} /></span>;
   return <span className="min-w-0 break-words">{detailText(t, value)}</span>;
