@@ -1665,7 +1665,10 @@
       "deletedMailCount": "Mail eliminate",
       "unsentMail": "Mail non inviata",
       "limit": "Limite",
-      "mailsCreatedBefore": "Mail create prima del"
+      "mailsCreatedBefore": "Mail create prima del",
+      "calendarChangesDeleted": "Modifiche di calendario eliminate",
+      "addressBookChangesDeleted": "Modifiche di rubrica eliminate",
+      "pruneSyncChangesFailed": "Una pulizia non riuscita significa che Sabre non è riuscito a eliminare le modifiche di sincronizzazione."
     },
     "cancelTarget": " per {{target}}",
     "targetCalendar": {
@@ -1919,7 +1922,8 @@
       "twakeSpacePurge": "Elimina le caselle di team degli spazi eliminati da più tempo della conservazione impostata in space.properties, liberandone gli indirizzi. TMail non la esegue più da solo: pianificala con un cron esterno o eseguila qui.",
       "twakeSpaceReindex": "Da eseguire dopo aver collegato caselle di team al di fuori dell'estensione (ad es. migrazione dal servizio ausiliario di Twake Mail) o se la casella dell'indice è andata persa. Analizza tutte le caselle di team.",
       "syncTwakeSpaces": "Chiede a ldap-rest lo stato attuale degli spazi Twake, applicato alle loro caselle condivise: tutti, quelli di un'organizzazione o un singolo spazio.",
-      "sendEmail": "Invia un'email tramite l'elaborazione della posta del server, ai destinatari indicati nelle sue intestazioni: composta qui, incollata o caricata da un file .eml."
+      "sendEmail": "Invia un'email tramite l'elaborazione della posta del server, ai destinatari indicati nelle sue intestazioni: composta qui, incollata o caricata da un file .eml.",
+      "pruneSyncChanges": "Elimina, per ogni calendario e rubrica, le modifiche di sincronizzazione più vecchie della conservazione configurata su Sabre. I client il cui token di sincronizzazione è più vecchio si risincronizzano completamente. Di norma viene eseguita periodicamente, ad es. da un CronJob Kubernetes."
     },
     "archiveAllEvents": "Archivia tutti gli eventi",
     "archiveAllWarning": "Nessun criterio: tutti gli eventi del calendario principale di ogni utente registrato verranno spostati in un calendario «Archival». Gli altri calendari non vengono modificati.",
@@ -1927,7 +1931,8 @@
     "twakeSpaceReindex": "Ricostruisci l'indice degli spazi",
     "twakeSpaceUnavailable": "Twake Space non è disponibile su questo server: non espone le rotte /spaces, che richiedono l'estensione Twake Space di tmail-backend.",
     "syncTwakeSpaces": "Sincronizza gli spazi Twake",
-    "sendEmail": "Invia un'email"
+    "sendEmail": "Invia un'email",
+    "pruneSyncChanges": "Ripulisci i registri delle modifiche di sincronizzazione di calendari e rubriche"
   },
   "healthCheck": {
     "checking": "Verifica dei componenti in corso, potrebbe richiedere un po' di tempo…",
@@ -2553,7 +2558,8 @@
       "fixMailboxInconsistencies": "Arresta tutti gli altri servizi Twake Mail prima di eseguire questa attività.",
       "blobGarbageCollection": "I blob memorizzati a cui nessun messaggio fa più riferimento vengono eliminati definitivamente dall'object storage. L'operazione è irreversibile.",
       "purgeDeletedMessages": "I messaggi dell'archivio dei messaggi eliminati il cui periodo di conservazione è scaduto vengono eliminati definitivamente e non potranno più essere ripristinati.",
-      "twakeSpacePurge": "Le caselle di team degli spazi eliminati da più tempo della conservazione di space.properties, e tutta la loro posta, vengono eliminate definitivamente. L'operazione è irreversibile."
+      "twakeSpacePurge": "Le caselle di team degli spazi eliminati da più tempo della conservazione di space.properties, e tutta la loro posta, vengono eliminate definitivamente. L'operazione è irreversibile.",
+      "pruneSyncChanges": "Le modifiche di sincronizzazione più vecchie della conservazione configurata su Sabre vengono eliminate definitivamente da ogni calendario e rubrica. I client il cui token di sincronizzazione è più vecchio delle modifiche eliminate si risincronizzano completamente."
     },
     "deleteData": "Elimina dati",
     "deleteWord": "ELIMINA"
@@ -2598,7 +2604,8 @@
     "twakeSpaceReindex": "Reindicizzazione Twake Space",
     "recomputeTeamMailboxQuotas": "Ricalcola le quote delle caselle di team",
     "teamMailboxRestoreDeleted": "Ripristina i messaggi eliminati di una casella di team",
-    "resendUnsentMail": "Reinvia mail non inviata"
+    "resendUnsentMail": "Reinvia mail non inviata",
+    "pruneSyncChanges": "Pulizia dei registri delle modifiche di sincronizzazione"
   },
   "twakeSpace": {
     "organizationIdOptional": "ID organizzazione (facoltativo)",

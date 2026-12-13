@@ -12,6 +12,7 @@ import {
   runCalendarEventArchivalTask,
   runAlarmReschedulingTask,
   runAddMissingFieldsTask,
+  runPruneSyncChangesTask,
   runPopulateEmailQueryViewTask,
   runClearDomainMembersContactsTask,
   runRepublishCommonContactsTask,
@@ -114,6 +115,9 @@ export function useRunTask() {
         break;
       case TaskKey.CLEAR_DOMAIN_MEMBERS_CONTACTS:
         data = await runClearDomainMembersContactsTask(taskParamValues);
+        break;
+      case TaskKey.PRUNE_SYNC_CHANGES:
+        data = await runPruneSyncChangesTask();
         break;
       case TaskKey.REPUBLISH_COMMON_CONTACTS:
         data = await runRepublishCommonContactsTask(taskParamValues);

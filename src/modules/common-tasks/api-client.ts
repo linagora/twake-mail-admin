@@ -159,6 +159,11 @@ export const runAddMissingFieldsTask = async (): Promise<any> => {
   return apiClient.post<any, any>(`/registeredUsers?action=addMissingFields`);
 };
 
+// Asks Sabre to delete the calendar and address book changes older than its retention
+export const runPruneSyncChangesTask = async (): Promise<any> => {
+  return apiClient.post<any, any>(`/syncChanges?action=prune`);
+};
+
 export const runRepublishCommonContactsTask = async (payload?: AdditionalParams): Promise<any> => {
   const params = parsePayloadToSearchParams({ action: 'republish', ...payload });
   return apiClient.post<any, any>(`/contacts?${params}`);

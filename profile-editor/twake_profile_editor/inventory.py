@@ -2644,6 +2644,17 @@ COMMON_TASKS = page(
                 )
             ],
         ),
+        action(
+            "prune-sync-changes",
+            "Prune the calendar and address book sync change logs",
+            "Purger les journaux de synchronisation des agendas et carnets d'adresses",
+            applications=CALENDAR,
+            note=(
+                "Asks Sabre to delete the sync changes older than its retention, "
+                "of every calendar and address book."
+            ),
+            endpoints=[may("POST", "/syncChanges?action=prune", modes=GLOBAL)],
+        ),
     ],
 )
 

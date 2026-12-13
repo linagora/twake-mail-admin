@@ -190,3 +190,53 @@ describe("task container: command tooltip", () => {
     expect(tooltip.textContent).toBe("curl -XPOST /calendars?task=archive&eventsPerSecond=100");
   });
 });
+
+describe("task container: pruning the sync change logs", () => {
+  const renderPrune = () => {
+    render(
+      <MemoryRouter>
+        <TaskContainer
+          nameKey="commonTasks.pruneSyncChanges"
+          taskKey={TaskKey.PRUNE_SYNC_CHANGES}
+          command="curl -XPOST /syncChanges?action=prune"
+          doc=""
+          params={[]}
+          risk="caution"
+          consequenceKey="confirm.consequence.pruneSyncChanges"
+        />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^common\.run / }));
+  };
+
+  it("states what is deleted, without asking to type a word", async () => {
+    renderPrune();
+
+    await waitFor(() => expect(mocks.confirm).toHaveBeenCalledTimes(1));
+    const options = mocks.confirm.mock.calls[0][0];
+    expect(options.consequence).toBe("confirm.consequence.pruneSyncChanges");
+    expect(options.destructive).toBeUndefined();
+    expect(options.typeToConfirm).toBeUndefined();
+  });
+
+  it("starts the prune and announces it", async () => {
+    mocks.runTask.mockResolvedValue("task-id");
+
+    renderPrune();
+
+    await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1));
+    expect(mocks.runTask).toHaveBeenCalledWith(TaskKey.PRUNE_SYNC_CHANGES, undefined, {});
+  });
+
+  it("leaves a refusal of the server to the dialog", async () => {
+    const refusal = Object.assign(new Error("Invalid action"), { response: { status: 400 } });
+    mocks.runTask.mockRejectedValue(refusal);
+
+    renderPrune();
+
+    await waitFor(() => expect(mocks.actionError).toBe(refusal));
+    expect(mocks.confirm.mock.calls[0][0].describeError(refusal)).toBeNull();
+    expect(mocks.toast).not.toHaveBeenCalled();
+  });
+});
+

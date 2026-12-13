@@ -194,6 +194,8 @@ const TEAM_MAILBOX_QUOTA_LABEL_KEYS: Record<string, string> = {
 const RESEND_UNSENT_MAILS: string = "resend-unsent-mails";
 const DELETE_UNSENT_MAILS: string = "delete-unsent-mails";
 const PURGE_UNSENT_MAILS: string = "purge-unsent-mails";
+// Sabre's sync change logs, pruned past their retention by the Twake Calendar side service
+const PRUNE_SYNC_CHANGES: string = "prune-sync-changes";
 const UNSENT_MAILS_FILTER_LABEL_KEYS: Record<string, string> = {
   failedCount: "tasks.info.failedMailCount",
   sender: "unsentMails.sender",
@@ -218,7 +220,19 @@ const TYPE_DETAIL_LABEL_KEYS: Record<string, Record<string, string>> = {
     deletedCount: "tasks.info.deletedMailCount",
     failedCount: "tasks.info.failedMailCount",
   },
+  [PRUNE_SYNC_CHANGES]: {
+    calendarChangesDeleted: "tasks.info.calendarChangesDeleted",
+    addressBookChangesDeleted: "tasks.info.addressBookChangesDeleted",
+  },
 };
+
+// What a failure of a task type means, told under its details
+const FAILURE_NOTE_KEYS: Record<string, string> = {
+  [PRUNE_SYNC_CHANGES]: "tasks.info.pruneSyncChangesFailed",
+};
+
+const failureNoteKey = (task: TaskDetailResponse): string | undefined =>
+  task.status === TaskStatus.FAILED ? FAILURE_NOTE_KEYS[task.type] : undefined;
 
 // Instants of the details, formatted as the dates of the task: the cutoff of the unsent mails purge
 const isDateDetail = (task: TaskDetailResponse, key: string) =>
@@ -345,6 +359,7 @@ export const TASK_TYPE_LABEL_KEYS: Record<string, string> = {
   [RESEND_UNSENT_MAILS]: "unsentMails.resendAllTitle",
   [DELETE_UNSENT_MAILS]: "unsentMails.deleteAllTitle",
   [PURGE_UNSENT_MAILS]: "unsentMails.purgeTitle",
+  [PRUNE_SYNC_CHANGES]: "taskTypes.pruneSyncChanges",
 };
 
 /** The task types of Twake Calendar's WebAdmin; the others are run by James or TMail. */
@@ -367,6 +382,7 @@ export const CALENDAR_TASK_TYPES: ReadonlySet<string> = new Set([
   "resend-unsent-mails",
   "delete-unsent-mails",
   "purge-unsent-mails",
+  PRUNE_SYNC_CHANGES,
 ]);
 
 /** The task types both WebAdmins run: deleting the data of a user or of a whole domain. */
@@ -657,8 +673,10 @@ export function TaskSummary({ task }: { task: TaskDetailResponse }) {
 export function TaskDetails({ task, raw }: { task: TaskDetailResponse; raw: unknown }) {
   const { t } = useTranslation();
   const entries = detailEntries(task);
+  const failureNote = failureNoteKey(task);
   return (
     <div className="space-y-3">
+      {failureNote && <p className="text-sm text-red-700">{t(failureNote)}</p>}
       {entries.length > 0 && (
         <div>
           <h2 className="text-sm font-semibold mb-2">{t("tasks.details")}</h2>

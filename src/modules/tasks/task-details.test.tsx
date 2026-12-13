@@ -323,3 +323,37 @@ describe("task details: event dead letter redeliveries", () => {
     expect(taskTarget(((key: string) => key) as never, task)).toBe("not.a.Group");
   });
 });
+
+describe("task details: pruning the sync change logs", () => {
+  const renderPrune = (status: string) => {
+    const task = {
+      taskId: "t1",
+      type: "prune-sync-changes",
+      status,
+      additionalInformation: {
+        type: "prune-sync-changes",
+        timestamp: "2026-08-27T10:05:00Z",
+        calendarChangesDeleted: 5321,
+        addressBookChangesDeleted: 87,
+      },
+    } as unknown as TaskDetailResponse;
+    return render(<MemoryRouter><TaskDetails task={task} raw={task} /></MemoryRouter>).container;
+  };
+
+  it("labels the counters of deleted changes and formats the timestamp", () => {
+    const grid = renderPrune("completed").querySelector(".grid")!;
+    expect(grid.textContent).toContain("tasks.info.calendarChangesDeleted5321");
+    expect(grid.textContent).toContain("tasks.info.addressBookChangesDeleted87");
+    expect(grid.textContent).toContain(`tasks.info.timestamp${formatDate("2026-08-27T10:05:00Z")}`);
+    expect(grid.textContent).not.toContain("2026-08-27T");
+  });
+
+  it("tells that Sabre failed when the prune failed", () => {
+    expect(renderPrune("failed").textContent).toContain("tasks.info.pruneSyncChangesFailed");
+  });
+
+  it("says nothing of Sabre when the prune completed", () => {
+    expect(renderPrune("completed").textContent).not.toContain("tasks.info.pruneSyncChangesFailed");
+  });
+});
+

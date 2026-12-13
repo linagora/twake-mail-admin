@@ -238,6 +238,11 @@ class GeneratorTest(unittest.TestCase):
         generated = generate(INVENTORY, MAIL_DOMAIN, grant_all(MAIL_DOMAIN))
         assert not Resolver(generated.rules).is_allowed("POST", "/spaces?action=sync")
 
+    def test_a_domain_admin_cannot_prune_the_sync_change_logs_of_every_calendar(self):
+        scope = Scope(Application.CALENDAR, Mode.DOMAIN)
+        generated = generate(INVENTORY, scope, grant_all(scope))
+        assert not Resolver(generated.rules).is_allowed("POST", "/syncChanges?action=prune")
+
     def test_a_domain_admin_cannot_copy_the_directory_of_another_domain(self):
         for application in Application:
             scope = Scope(application, Mode.DOMAIN)

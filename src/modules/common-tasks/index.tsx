@@ -297,6 +297,18 @@ const CALENDAR_TASKS: TaskProps[] = [
     consequenceKey: 'confirm.consequence.clearDomainMembersContacts',
     typeToConfirmKey: 'confirm.deleteWord',
   },
+  {
+    nameKey: 'commonTasks.pruneSyncChanges',
+    group: 'cleanup',
+    taskKey: TaskKey.PRUNE_SYNC_CHANGES,
+    command: 'curl -XPOST /syncChanges?action=prune',
+    params: [],
+    doc: calendarWebadminDoc('pruning-the-sync-change-logs'),
+    allowanceCheck: { verb: 'POST', pattern: '/syncChanges?action=prune' },
+    // Deletes only the changes older than the retention set on Sabre
+    risk: 'caution',
+    consequenceKey: 'confirm.consequence.pruneSyncChanges',
+  },
 ];
 
 export default function CommonTasks() {

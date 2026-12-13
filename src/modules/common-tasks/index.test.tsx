@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { ProxyResolver, type HttpVerb, type ProxyRule } from "@/lib/proxy-resolver";
@@ -15,6 +15,7 @@ vi.mock("./api-client", () => ({}));
 
 import CommonTasks from "./index";
 import { parseCleanupDays } from "./cleanup-days";
+import { appConfig } from "@/lib/config";
 
 function renderWith(rules: ProxyRule[]) {
   proxy.resolver = new ProxyResolver(rules);
@@ -183,3 +184,37 @@ describe("common tasks: groups and filter", () => {
     expect(groupHeadings()).toEqual([]);
   });
 });
+
+describe("common tasks: pruning the calendar sync change logs", () => {
+  const PRUNE = "commonTasks.pruneSyncChanges";
+
+  beforeEach(() => {
+    appConfig.application = "CALENDAR";
+  });
+
+  afterEach(() => {
+    appConfig.application = "MAIL";
+  });
+
+  const pruneRow = () => screen.getByText(PRUNE).closest("[data-task-row]") as HTMLElement;
+
+  it("lists it under cleanup, as modifying data past a retention", () => {
+    renderWith([{ verb: ["POST"], endpoint: "/syncChanges?action=prune" }]);
+    const cleanupGroup = screen.getByRole("region", { name: "commonTasks.group.cleanup" });
+    expect(within(cleanupGroup).queryByText(PRUNE)).not.toBeNull();
+    expect(within(pruneRow()).queryByText("tasks.risk.caution")).not.toBeNull();
+  });
+
+  it("shows in its Run tooltip the command its dialog previews", async () => {
+    renderWith([{ verb: ["POST"], endpoint: "/syncChanges?action=prune" }]);
+    fireEvent.focus(within(pruneRow()).getByRole("button", { name: /^common\.run / }));
+
+    expect((await screen.findByRole("tooltip")).textContent).toBe("curl -XPOST /syncChanges?action=prune");
+  });
+
+  it("is hidden unless its own action is granted", () => {
+    renderWith([{ verb: ["POST"], endpoint: "/contacts?action=republish" }]);
+    expect(screen.queryByText(PRUNE)).toBeNull();
+  });
+});
+

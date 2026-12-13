@@ -1647,7 +1647,10 @@
       "deletedMailCount": "Thư đã xóa",
       "unsentMail": "Thư chưa gửi",
       "limit": "Giới hạn",
-      "mailsCreatedBefore": "Thư được tạo trước"
+      "mailsCreatedBefore": "Thư được tạo trước",
+      "calendarChangesDeleted": "Số thay đổi lịch đã xóa",
+      "addressBookChangesDeleted": "Số thay đổi sổ địa chỉ đã xóa",
+      "pruneSyncChangesFailed": "Tác vụ dọn dẹp thất bại nghĩa là Sabre không xóa được các thay đổi đồng bộ."
     },
     "cancelTarget": " cho {{target}}",
     "targetCalendar": {
@@ -1900,7 +1903,8 @@
       "twakeSpacePurge": "Xóa hộp thư nhóm của các không gian đã bị xóa lâu hơn thời gian lưu giữ trong space.properties, giải phóng địa chỉ của chúng. TMail không còn tự chạy tác vụ này: hãy lên lịch bằng cron bên ngoài hoặc chạy tại đây.",
       "twakeSpaceReindex": "Dùng sau khi liên kết hộp thư nhóm bên ngoài tiện ích mở rộng (ví dụ: di chuyển từ dịch vụ phụ của Twake Mail) hoặc khi hộp thư chỉ mục bị mất. Quét mọi hộp thư nhóm.",
       "syncTwakeSpaces": "Hỏi ldap-rest trạng thái hiện tại của các không gian Twake và áp dụng cho các hộp thư nhóm của chúng: tất cả, của một tổ chức, hoặc một không gian.",
-      "sendEmail": "Gửi email qua quy trình xử lý thư của máy chủ, đến những người nhận có trong tiêu đề: soạn tại đây, dán hoặc tải từ tệp .eml."
+      "sendEmail": "Gửi email qua quy trình xử lý thư của máy chủ, đến những người nhận có trong tiêu đề: soạn tại đây, dán hoặc tải từ tệp .eml.",
+      "pruneSyncChanges": "Xóa, cho mọi lịch và sổ địa chỉ, các thay đổi đồng bộ cũ hơn thời gian lưu giữ được cấu hình trên Sabre. Các client có mã đồng bộ cũ hơn sẽ đồng bộ lại toàn bộ. Thường được chạy định kỳ, ví dụ bằng một CronJob Kubernetes."
     },
     "archiveAllEvents": "Lưu trữ mọi sự kiện",
     "archiveAllWarning": "Chưa đặt tiêu chí: mọi sự kiện trong lịch chính của mọi người dùng đã đăng ký sẽ được chuyển sang lịch \"Archival\". Các lịch khác không bị thay đổi.",
@@ -1908,7 +1912,8 @@
     "twakeSpaceReindex": "Xây dựng lại chỉ mục không gian",
     "twakeSpaceUnavailable": "Twake Space không khả dụng trên máy chủ này: máy chủ không cung cấp các route /spaces, vốn cần tiện ích mở rộng Twake Space của tmail-backend.",
     "syncTwakeSpaces": "Đồng bộ các không gian Twake",
-    "sendEmail": "Gửi email"
+    "sendEmail": "Gửi email",
+    "pruneSyncChanges": "Dọn dẹp nhật ký thay đổi đồng bộ của lịch và sổ địa chỉ"
   },
   "healthCheck": {
     "checking": "Đang kiểm tra các thành phần, việc này có thể mất một lúc…",
@@ -2525,7 +2530,8 @@
       "fixMailboxInconsistencies": "Hãy dừng mọi dịch vụ Twake Mail khác trước khi chạy tác vụ này.",
       "blobGarbageCollection": "Các blob đã lưu không còn được thư nào tham chiếu sẽ bị xóa vĩnh viễn khỏi kho lưu trữ đối tượng. Không thể hoàn tác.",
       "purgeDeletedMessages": "Các thư trong kho thư đã xóa đã hết thời hạn lưu giữ sẽ bị xóa vĩnh viễn và không thể khôi phục nữa.",
-      "twakeSpacePurge": "Hộp thư nhóm của các không gian đã bị xóa lâu hơn thời gian lưu giữ trong space.properties, cùng toàn bộ thư, sẽ bị xóa vĩnh viễn. Không thể hoàn tác."
+      "twakeSpacePurge": "Hộp thư nhóm của các không gian đã bị xóa lâu hơn thời gian lưu giữ trong space.properties, cùng toàn bộ thư, sẽ bị xóa vĩnh viễn. Không thể hoàn tác.",
+      "pruneSyncChanges": "Các thay đổi đồng bộ cũ hơn thời gian lưu giữ được cấu hình trên Sabre bị xóa vĩnh viễn khỏi mọi lịch và sổ địa chỉ. Các client có mã đồng bộ cũ hơn các thay đổi đã xóa sẽ đồng bộ lại toàn bộ."
     },
     "deleteData": "Xóa dữ liệu",
     "deleteWord": "XÓA"
@@ -2570,7 +2576,8 @@
     "twakeSpaceReindex": "Lập chỉ mục lại Twake Space",
     "recomputeTeamMailboxQuotas": "Tính lại hạn mức hộp thư nhóm",
     "teamMailboxRestoreDeleted": "Khôi phục thư đã xóa của hộp thư nhóm",
-    "resendUnsentMail": "Gửi lại thư chưa gửi"
+    "resendUnsentMail": "Gửi lại thư chưa gửi",
+    "pruneSyncChanges": "Dọn dẹp nhật ký thay đổi đồng bộ"
   },
   "twakeSpace": {
     "organizationIdOptional": "ID tổ chức (tùy chọn)",

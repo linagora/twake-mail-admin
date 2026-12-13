@@ -1664,7 +1664,10 @@
       "deletedMailCount": "Deleted mails",
       "unsentMail": "Unsent mail",
       "limit": "Limit",
-      "mailsCreatedBefore": "Mails created before"
+      "mailsCreatedBefore": "Mails created before",
+      "calendarChangesDeleted": "Calendar changes deleted",
+      "addressBookChangesDeleted": "Address book changes deleted",
+      "pruneSyncChangesFailed": "A failed prune means that Sabre failed to delete the sync changes."
     },
     "cancelTarget": " for {{target}}",
     "targetCalendar": {
@@ -1918,7 +1921,8 @@
       "twakeSpacePurge": "Deletes the team mailboxes of the spaces deleted for longer than the retention set in space.properties, freeing their addresses. TMail no longer runs it on its own: schedule it with an external cron, or run it here.",
       "twakeSpaceReindex": "Use after binding team mailboxes outside of the extension (e.g. a migration from the Twake Mail side service), or if the index mailbox was lost. Scans every team mailbox.",
       "syncTwakeSpaces": "Asks ldap-rest for the current state of the Twake spaces, applied to their team mailboxes: all of them, one organization's, or a single space.",
-      "sendEmail": "Sends an email through the mail processing of the server, to the recipients its headers name: composed here, pasted or loaded from an .eml file."
+      "sendEmail": "Sends an email through the mail processing of the server, to the recipients its headers name: composed here, pasted or loaded from an .eml file.",
+      "pruneSyncChanges": "Deletes, for every calendar and address book, the sync changes older than the retention configured on Sabre. Clients whose sync token is older resynchronize in full. Normally run periodically, e.g. by a Kubernetes CronJob."
     },
     "archiveAllEvents": "Archive all events",
     "archiveAllWarning": "No criterion set: every event of the main calendar of every registered user will be moved to an \"Archival\" calendar. Other calendars are left untouched.",
@@ -1926,7 +1930,8 @@
     "twakeSpaceReindex": "Rebuild the space index",
     "twakeSpaceUnavailable": "Twake Space is not available on this server: it does not expose the /spaces routes, which require the Twake Space extension of tmail-backend.",
     "syncTwakeSpaces": "Sync Twake spaces",
-    "sendEmail": "Send an email"
+    "sendEmail": "Send an email",
+    "pruneSyncChanges": "Prune calendar and address book sync change logs"
   },
   "healthCheck": {
     "checking": "Checking the components, this can take a while…",
@@ -2552,7 +2557,8 @@
       "fixMailboxInconsistencies": "Stop every other Twake Mail service before running this task.",
       "blobGarbageCollection": "Stored blobs that no message references any more are permanently deleted from the object storage. This cannot be undone.",
       "purgeDeletedMessages": "The messages of the Deleted Messages Vault whose retention period is over are permanently deleted and can no longer be restored.",
-      "twakeSpacePurge": "The team mailboxes of the spaces deleted for longer than the retention of space.properties, and all their mail, are permanently deleted. This cannot be undone."
+      "twakeSpacePurge": "The team mailboxes of the spaces deleted for longer than the retention of space.properties, and all their mail, are permanently deleted. This cannot be undone.",
+      "pruneSyncChanges": "The sync changes older than the retention configured on Sabre are permanently deleted from every calendar and address book. Clients whose sync token is older than the deleted changes resynchronize in full."
     },
     "deleteData": "Delete data",
     "deleteWord": "DELETE"
@@ -2597,7 +2603,8 @@
     "twakeSpaceReindex": "Twake Space reindex",
     "recomputeTeamMailboxQuotas": "Recompute team mailbox quotas",
     "teamMailboxRestoreDeleted": "Restore team mailbox deleted messages",
-    "resendUnsentMail": "Resend unsent mail"
+    "resendUnsentMail": "Resend unsent mail",
+    "pruneSyncChanges": "Prune sync change logs"
   },
   "twakeSpace": {
     "organizationIdOptional": "Organization ID (optional)",
