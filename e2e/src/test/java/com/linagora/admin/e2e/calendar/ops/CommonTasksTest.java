@@ -46,9 +46,10 @@ class CommonTasksTest extends CalendarAdminE2ETest {
         "curl -XPOST /calendars?task=reindex&eventsPerSecond=100",
         "curl -XPOST /calendars?task=scheduleAlarms&eventsPerSecond=100",
         "curl -XPOST /calendars?task=archive&eventsPerSecond=100",
+        "curl -XPOST /syncChanges?action=prune",
         "curl -XDELETE /addressbook/domain-members"};
     private static final int ARCHIVAL = 6;
-    private static final int DELETE_MEMBERS_CONTACTS = 7;
+    private static final int DELETE_MEMBERS_CONTACTS = 8;
 
     /** Reads the task id from the "Task created" toast. */
     /** The task a "Task created" toast names "<task name> — Task <short id>": earlier toasts may still be shown. */
@@ -262,11 +263,11 @@ class CommonTasksTest extends CalendarAdminE2ETest {
     void deleteDomainMembersContactsOfAllDomains(AdminApp app, Page page) {
         TaskDialog dialog = CommonTasksPage.open(app).run("Delete domain members contacts of all domains");
         assertThat(dialog.root()).containsText("The \"Domain members\" address book of every domain, except the skipped ones, is emptied; none is created where it is missing.");
-        dialog.expectCommand(COMMANDS[7]);
+        dialog.expectCommand(COMMANDS[DELETE_MEMBERS_CONTACTS]);
         dialog.fill("ignoredDomains", "example.com");
-        dialog.expectCommand(COMMANDS[7] + "?ignoredDomains=example.com");
+        dialog.expectCommand(COMMANDS[DELETE_MEMBERS_CONTACTS] + "?ignoredDomains=example.com");
         dialog.clear("ignoredDomains");
-        dialog.expectCommand(COMMANDS[7]);
+        dialog.expectCommand(COMMANDS[DELETE_MEMBERS_CONTACTS]);
 
         // Irreversible: DELETE has to be typed before the red "Delete data" can be clicked
         Locator delete = dialog.confirmButton("Delete data");
