@@ -166,7 +166,8 @@ class NavigationTest extends CalendarAdminE2ETest {
         Locator taskDocs = app.main().getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("(doc)").setExact(true));
         assertThat(taskDocs).hasCount(9);
         List<String> hrefs = taskDocs.all().stream().map(link -> link.getAttribute("href")).toList();
-        // In the order of the task groups: users and contacts, search index, consistency repair, cleanup
+        // In the order of the task groups: users and contacts, search index, consistency repair, cleanup;
+        // within a group, the riskier tasks last
         assertThat(hrefs).containsExactly(
             DOC + "#import-ldap-users",
             DOC + "#domain-member-synchronisation",
@@ -175,8 +176,8 @@ class NavigationTest extends CalendarAdminE2ETest {
             DOC + "#calendar-event-reindexing",
             DOC + "#alarm-rescheduling",
             DOC + "#calendar-event-archival",
-            DOC + "#delete-domain-members-contacts",
-            DOC + "#pruning-the-sync-change-logs");
+            DOC + "#pruning-the-sync-change-logs",
+            DOC + "#delete-domain-members-contacts");
         List<String> allHrefs = app.main().getByRole(AriaRole.LINK).all().stream()
             .map(link -> link.getAttribute("href")).toList();
         assertThat(allHrefs).allSatisfy(href -> {
