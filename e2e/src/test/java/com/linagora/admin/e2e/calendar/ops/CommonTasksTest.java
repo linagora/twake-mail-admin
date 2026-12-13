@@ -46,7 +46,8 @@ class CommonTasksTest extends CalendarAdminE2ETest {
         "curl -XPOST /calendars?task=reindex&eventsPerSecond=100",
         "curl -XPOST /calendars?task=scheduleAlarms&eventsPerSecond=100",
         "curl -XPOST /calendars?task=archive&eventsPerSecond=100",
-        "curl -XDELETE /addressbook/domain-members"};
+        "curl -XDELETE /addressbook/domain-members",
+        "curl -XPOST /syncChanges?action=prune"};
     private static final int ARCHIVAL = 6;
     private static final int DELETE_MEMBERS_CONTACTS = 7;
 
