@@ -181,6 +181,9 @@ const DETAIL_LABEL_KEYS: Record<string, string> = {
   failedRedeliveriesCount: "tasks.info.failedRedeliveriesCount",
   group: "tasks.info.group",
   insertionId: "tasks.info.insertionId",
+  // Prune of the sync change logs of Sabre
+  calendarChangesDeleted: "tasks.info.calendarChangesDeleted",
+  addressBookChangesDeleted: "tasks.info.addressBookChangesDeleted",
 };
 
 // A list of names or ids, e.g. the failed users. An empty list tells nothing of its items:
@@ -206,6 +209,9 @@ const UNSENT_MAILS_FILTER_LABEL_KEYS: Record<string, string> = {
 // Reports the usage of every mailbox to Twake Workplace (mail usage module of TMail)
 const MAIL_USAGE_REPORT: string = "mail-usage-report";
 
+// The prune of the sync change logs: the side service only relays it to Sabre
+const PRUNE_SYNC_CHANGES: string = "prune-sync-changes";
+
 // Labels of the keys a task type gives its own meaning, before the common ones
 const TYPE_DETAIL_LABEL_KEYS: Record<string, Record<string, string>> = {
   [RECOMPUTE_TEAM_MAILBOX_QUOTAS]: TEAM_MAILBOX_QUOTA_LABEL_KEYS,
@@ -224,6 +230,14 @@ const TYPE_DETAIL_LABEL_KEYS: Record<string, Record<string, string>> = {
     failedCount: "tasks.info.failedMailCount",
   },
 };
+
+// What a failure of a task type means, when the error itself is not reported
+const FAILURE_NOTE_KEYS: Record<string, string> = {
+  [PRUNE_SYNC_CHANGES]: "tasks.failureNote.pruneSyncChanges",
+};
+
+const failureNoteKey = (task: TaskDetailResponse): string | undefined =>
+  task.status === TaskStatus.FAILED ? FAILURE_NOTE_KEYS[task.type] : undefined;
 
 // Instants of the details, formatted as the dates of the task: the cutoff of the unsent mails purge
 const isDateDetail = (task: TaskDetailResponse, key: string) =>
@@ -351,6 +365,7 @@ export const TASK_TYPE_LABEL_KEYS: Record<string, string> = {
   [RESEND_UNSENT_MAILS]: "unsentMails.resendAllTitle",
   [DELETE_UNSENT_MAILS]: "unsentMails.deleteAllTitle",
   [PURGE_UNSENT_MAILS]: "unsentMails.purgeTitle",
+  [PRUNE_SYNC_CHANGES]: "taskTypes.pruneSyncChanges",
 };
 
 /** The task types of Twake Calendar's WebAdmin; the others are run by James or TMail. */
@@ -373,6 +388,7 @@ export const CALENDAR_TASK_TYPES: ReadonlySet<string> = new Set([
   "resend-unsent-mails",
   "delete-unsent-mails",
   "purge-unsent-mails",
+  PRUNE_SYNC_CHANGES,
 ]);
 
 /** The task types both WebAdmins run: deleting the data of a user or of a whole domain. */
@@ -650,6 +666,7 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
 export function TaskSummary({ task }: { task: TaskDetailResponse }) {
   const { t } = useTranslation();
   const took = duration(task);
+  const failureNote = failureNoteKey(task);
   return (
     <div className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-2 text-sm">
       <Row label={t("tasks.status")}><StatusPill status={task.status} /></Row>
@@ -661,7 +678,12 @@ export function TaskSummary({ task }: { task: TaskDetailResponse }) {
       {hasCalendarTarget(task) && <Row label={t("tasks.target")}><TaskTarget task={task} withName /></Row>}
       <Row label={t("tasks.submitted")}>{formatDate(task.submitDate)}</Row>
       <Row label={t("tasks.started")}>{formatDate(task.startedDate)}</Row>
-      {task.failedDate ? <Row label={t("tasks.failedAt")}>{formatDate(task.failedDate)}</Row>
+      {task.failedDate ? (
+        <Row label={t("tasks.failedAt")}>
+          {formatDate(task.failedDate)}
+          {failureNote && <span className="block text-xs text-muted-foreground">{t(failureNote)}</span>}
+        </Row>
+      )
         : task.canceledDate ? <Row label={t("tasks.cancelledAt")}>{formatDate(task.canceledDate)}</Row>
         : <Row label={t("tasks.completed")}>{formatDate(task.completedDate)}</Row>}
       {took !== null && <Row label={t("tasks.duration")}>{formatDuration(t, took)}</Row>}

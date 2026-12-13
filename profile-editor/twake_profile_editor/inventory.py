@@ -2640,6 +2640,17 @@ COMMON_TASKS = page(
             endpoints=[may("POST", "/contacts?action=republish")],
         ),
         action(
+            "prune-sync-changes",
+            "Prune calendar and address book sync change logs",
+            "Purger les journaux de synchronisation des agendas et carnets d'adresses",
+            applications=CALENDAR,
+            note=(
+                "Global operation: Sabre deletes, for every calendar and "
+                "address book, the sync changes older than its retention."
+            ),
+            endpoints=[may("POST", "/syncChanges?action=prune")],
+        ),
+        action(
             "add-missing-user-fields",
             "Add missing user fields",
             "Compléter les champs manquants des utilisateurs",

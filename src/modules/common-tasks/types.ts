@@ -37,6 +37,7 @@ export enum TaskKey {
   CALENDAR_EVENT_ARCHIVAL = 'calendarEventArchival',
   CLEAR_DOMAIN_MEMBERS_CONTACTS = 'clear-domain-members-contacts-dav',
   REPUBLISH_COMMON_CONTACTS = 'republish-common-contacts',
+  PRUNE_SYNC_CHANGES = 'prune-sync-changes',
 };
 
 export type TaskRequest = {

@@ -296,6 +296,43 @@ describe("task summary: what a calendar task worked on", () => {
     expect(grid.textContent).toContain("tasks.info.failedMailCount0");
     expect(grid.textContent).not.toMatch(/createdBefore|deletedCount|failedCount|2026-08-27T/);
   });
+
+  it("labels the counters and the date of the prune of the sync change logs", () => {
+    const grid = renderTaskOfType("prune-sync-changes", {
+      type: "prune-sync-changes",
+      timestamp: "2026-08-27T10:05:00Z",
+      calendarChangesDeleted: 5321,
+      addressBookChangesDeleted: 87,
+    });
+    expect(grid.textContent).toContain(`tasks.info.timestamp${formatDate("2026-08-27T10:05:00Z")}`);
+    expect(grid.textContent).toContain("tasks.info.calendarChangesDeleted5321");
+    expect(grid.textContent).toContain("tasks.info.addressBookChangesDeleted87");
+  });
+});
+
+describe("task summary: what a failure means", () => {
+  const renderSummary = (type: string, status: string) => {
+    const task = {
+      taskId: "t1", type, status, failedDate: status === "failed" ? "2026-08-27T10:05:00Z" : undefined,
+      completedDate: status === "completed" ? "2026-08-27T10:05:00Z" : undefined, additionalInformation: {},
+    } as unknown as TaskDetailResponse;
+    render(<MemoryRouter><TaskSummary task={task} /></MemoryRouter>);
+  };
+
+  it("tells that a failed prune of the sync change logs means Sabre failed", () => {
+    renderSummary("prune-sync-changes", "failed");
+    expect(screen.getByText("tasks.failedAt").nextElementSibling!.textContent).toContain("tasks.failureNote.pruneSyncChanges");
+  });
+
+  it("adds nothing to a completed prune", () => {
+    renderSummary("prune-sync-changes", "completed");
+    expect(screen.queryByText("tasks.failureNote.pruneSyncChanges")).toBeNull();
+  });
+
+  it("adds nothing to the failure of another task", () => {
+    renderSummary("schedule-alarms", "failed");
+    expect(screen.queryByText(/tasks\.failureNote/)).toBeNull();
+  });
 });
 
 describe("task summary: the type of a Trash or Spam cleanup", () => {

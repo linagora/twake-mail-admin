@@ -997,5 +997,6 @@ Note: Hide tasks button that are not allowed
 | "Schedule alarms" button | POST | `/calendars?task=scheduleAlarms` | MAY |
 | "Add missing user fields" button | POST | `/registeredUsers?action=addMissingFields` | MAY |
 | "Republish all common contacts" button | POST | `/contacts?action=republish` | MAY |
+| "Prune calendar and address book sync change logs" button | POST | `/syncChanges?action=prune` | MAY |
 
 Note: Hide tasks button that are not allowed
