@@ -85,6 +85,14 @@ export type TwakeSpaceAction = 'purge' | 'reindex';
 export const runTwakeSpaceTask = async (action: TwakeSpaceAction): Promise<any> =>
   apiClient.post<any, any>(`/spaces?action=${action}`);
 
+export type RspamdReportAction = 'reportSpam' | 'reportHam';
+
+// Rspamd extension of James: learns the Spam folders as spam, or every other folder but Trash as ham
+export const runRspamdReportTask = async (action: RspamdReportAction, payload?: AdditionalParams): Promise<any> => {
+  const params = parsePayloadToSearchParams({ action, ...payload });
+  return apiClient.post<any, any>(`/rspamd?${params}`);
+};
+
 export const runMailUsageReportTask = async (): Promise<any> =>
   apiClient.post<any, any>('/quota/usage?action=report');
 

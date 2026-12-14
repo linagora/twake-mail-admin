@@ -28,6 +28,9 @@ export enum TaskKey {
   TWAKE_SPACE_REINDEX = 'twake-space-reindex',
   // Mail usage module of TMail: reports every mailbox usage to the Twake Workplace quota service
   MAIL_USAGE_REPORT = 'mail-usage-report',
+  // Rspamd extension of James (third-party/rspamd): trains the spam classifier from the mailboxes
+  RSPAMD_REPORT_SPAM = 'FeedSpamToRspamdTask',
+  RSPAMD_REPORT_HAM = 'FeedHamToRspamdTask',
   // Calendar-specific tasks
   IMPORT_LDAP_USERS = 'importFromLDAP',
   DOMAIN_MEMBER_SYNC = 'domainMemberSync',
@@ -65,6 +68,11 @@ export type AdditionalParams = {
   isNotRecurring?: string;
   contactsPerSecond?: string;
   scope?: string;
+  // Rspamd spam and ham reports
+  period?: string;
+  samplingProbability?: string;
+  classifiedAsSpam?: string;
+  rspamdTimeout?: string;
 }
 
 export type TaskProps = {

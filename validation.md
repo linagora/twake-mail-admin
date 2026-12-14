@@ -983,6 +983,8 @@ periodic job, without granting the selective resend and deletion.
 | "Rebuild the space index" button (Twake Space extension) | POST | `/spaces?action=reindex` | MAY |
 | "Purge team mailboxes of deleted spaces" button (Twake Space extension) | POST | `/spaces?action=purge` | MAY |
 | "Send an email" button (dialog: compose, paste or load an `.eml`, sent as `message/rfc822`) | POST | `/mail-transfer-service` | MAY |
+| "Report spam to Rspamd" button (GLOBAL mode only, Rspamd extension of James) | POST | `/rspamd?action=reportSpam` | MAY |
+| "Report ham to Rspamd" button (GLOBAL mode only, Rspamd extension of James) | POST | `/rspamd?action=reportHam` | MAY |
 
 Note: Hide tasks button that are not allowed
 

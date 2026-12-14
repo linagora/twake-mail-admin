@@ -1669,7 +1669,11 @@
       "limit": "Limite",
       "mailsCreatedBefore": "Mails créés avant le",
       "calendarChangesDeleted": "Changements d'agenda supprimés",
-      "addressBookChangesDeleted": "Changements de carnet d'adresses supprimés"
+      "addressBookChangesDeleted": "Changements de carnet d'adresses supprimés",
+      "spamMessageCount": "Spams trouvés",
+      "reportedSpamMessageCount": "Spams signalés",
+      "hamMessageCount": "Messages légitimes trouvés",
+      "reportedHamMessageCount": "Messages légitimes signalés"
     },
     "cancelTarget": " pour {{target}}",
     "targetCalendar": {
@@ -1879,7 +1883,26 @@
           "user": "Contacts utilisateur"
         }
       },
-      "invalidRetention": "Saisissez une durée supérieure à 0 et d'au plus 36500 jours, par ex. 30d, 12h ou 15"
+      "invalidRetention": "Saisissez une durée supérieure à 0 et d'au plus 36500 jours, par ex. 30d, 12h ou 15",
+      "period": {
+        "label": "Messages récents uniquement",
+        "help": "Seuls les messages reçus dans cette durée sont signalés, p. ex. 1d, 12h, 3600 (secondes).",
+        "placeholder": "Vide : tous les messages"
+      },
+      "samplingProbability": {
+        "label": "Probabilité d'échantillonnage",
+        "help": "Chance, de 0 à 1, que chaque message soit signalé, p. ex. 0.1 pour un sur dix.",
+        "placeholder": "Vide : tous les messages (1)"
+      },
+      "rspamdTimeout": {
+        "label": "Délai Rspamd",
+        "help": "Temps d'attente maximal pour que Rspamd apprenne un message, p. ex. 15s.",
+        "placeholder": "Vide : 15 secondes"
+      },
+      "classifiedAsSpam": {
+        "label": "Verdict Rspamd",
+        "help": "Oui : seulement les messages que Rspamd a marqués comme spam à la réception ; Non : seulement ceux marqués comme légitimes."
+      }
     },
     "units": {
       "h": "Heures",
@@ -1929,7 +1952,9 @@
       "twakeSpaceReindex": "À lancer après avoir lié des boîtes partagées en dehors de l'extension (p. ex. migration depuis le service annexe Twake Mail), ou si la boîte d'index a été perdue. Parcourt toutes les boîtes partagées.",
       "syncTwakeSpaces": "Demande à ldap-rest l'état actuel des espaces Twake, appliqué à leurs boîtes partagées : tous, ceux d'une organisation, ou un seul espace.",
       "sendEmail": "Envoie un e-mail via le traitement du courrier du serveur, aux destinataires nommés par ses en-têtes : rédigé ici, collé ou chargé depuis un fichier .eml.",
-      "pruneSyncChanges": "Supprime, pour chaque agenda et carnet d'adresses, les changements de synchronisation plus anciens que la rétention configurée sur Sabre. Les clients dont le jeton de synchronisation est plus ancien se resynchronisent entièrement. Normalement lancée périodiquement (par exemple par un CronJob)."
+      "pruneSyncChanges": "Supprime, pour chaque agenda et carnet d'adresses, les changements de synchronisation plus anciens que la rétention configurée sur Sabre. Les clients dont le jeton de synchronisation est plus ancien se resynchronisent entièrement. Normalement lancée périodiquement (par exemple par un CronJob).",
+      "rspamdReportSpam": "Entraîne le filtre anti-spam Rspamd avec les messages du dossier Spam de chaque utilisateur. À lancer après l'activation de Rspamd, ou périodiquement si l'écouteur de signalement en direct est désactivé. Ne modifie aucun courrier.",
+      "rspamdReportHam": "Entraîne le filtre anti-spam Rspamd avec les messages de tous les dossiers de chaque utilisateur, sauf Spam et Corbeille, comme courrier légitime. À lancer après l'activation de Rspamd, ou périodiquement si l'écouteur de signalement en direct est désactivé. Ne modifie aucun courrier."
     },
     "archiveAllEvents": "Archiver tous les événements",
     "archiveAllWarning": "Aucun critère : tous les événements du calendrier principal de chaque utilisateur enregistré seront déplacés dans un calendrier « Archival ». Les autres calendriers ne sont pas modifiés.",
@@ -1939,7 +1964,10 @@
     "mailUsageUnavailable": "Le signalement de l'occupation mail n'est pas disponible sur ce serveur : il nécessite le module d'occupation mail de tmail-backend, qui n'est pas activé.",
     "syncTwakeSpaces": "Synchroniser les espaces Twake",
     "sendEmail": "Envoyer un e-mail",
-    "pruneSyncChanges": "Purger les journaux de synchronisation des agendas et carnets d'adresses"
+    "pruneSyncChanges": "Purger les journaux de synchronisation des agendas et carnets d'adresses",
+    "rspamdReportSpam": "Signaler les spams à Rspamd",
+    "rspamdReportHam": "Signaler les messages légitimes à Rspamd",
+    "rspamdUnavailable": "Le signalement à Rspamd n'est pas disponible sur ce serveur : il nécessite l'extension Rspamd de James (FeedMessageRoute déclarée dans webadmin.properties)."
   },
   "healthCheck": {
     "checking": "Vérification des composants, cela peut prendre un moment…",
@@ -2566,7 +2594,8 @@
       "blobGarbageCollection": "Les blobs stockés qu'aucun message ne référence plus sont définitivement supprimés du stockage objet. Cette action est irréversible.",
       "purgeDeletedMessages": "Les messages du coffre des messages supprimés dont la durée de rétention est dépassée sont définitivement supprimés et ne pourront plus être restaurés.",
       "twakeSpacePurge": "Les boîtes partagées des espaces supprimés depuis plus longtemps que la rétention de space.properties, et tout leur courrier, sont définitivement supprimés. Cette action est irréversible.",
-      "pruneSyncChanges": "Les changements de synchronisation plus anciens que la rétention configurée sur Sabre sont supprimés pour chaque agenda et carnet d'adresses. Les clients dont le jeton de synchronisation est plus ancien se resynchroniseront entièrement."
+      "pruneSyncChanges": "Les changements de synchronisation plus anciens que la rétention configurée sur Sabre sont supprimés pour chaque agenda et carnet d'adresses. Les clients dont le jeton de synchronisation est plus ancien se resynchroniseront entièrement.",
+      "rspamdReport": "Rspamd apprend définitivement les messages signalés : la console ne peut pas l'annuler. Des messages rangés dans le mauvais dossier par les utilisateurs faussent le filtre, pour tous les utilisateurs sauf si le Bayes par utilisateur est activé."
     },
     "deleteData": "Supprimer les données",
     "deleteWord": "SUPPRIMER"

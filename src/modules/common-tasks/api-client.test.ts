@@ -15,6 +15,7 @@ import {
   runFixMappingTask,
   runMailUsageReportTask,
   runPruneSyncChangesTask,
+  runRspamdReportTask,
   summarizeAllUsersReindex,
 } from "./api-client";
 
@@ -27,6 +28,24 @@ describe("prune of the sync change logs", () => {
     http.post.mockResolvedValue({ taskId: "task-1" });
     await expect(runPruneSyncChangesTask()).resolves.toEqual({ taskId: "task-1" });
     expect(http.post).toHaveBeenCalledWith("/syncChanges?action=prune");
+  });
+});
+
+describe("Rspamd reports", () => {
+  beforeEach(() => {
+    http.post.mockReset();
+  });
+
+  it("reports the spam with the options set, leaving the empty ones to the server", async () => {
+    http.post.mockResolvedValue({ taskId: "task-1" });
+    await expect(runRspamdReportTask("reportSpam", { messagesPerSecond: "10", period: "1d", samplingProbability: "", classifiedAsSpam: "true" }))
+      .resolves.toEqual({ taskId: "task-1" });
+    expect(http.post).toHaveBeenCalledWith("/rspamd?action=reportSpam&messagesPerSecond=10&period=1d&classifiedAsSpam=true");
+  });
+
+  it("reports the ham", async () => {
+    await runRspamdReportTask("reportHam");
+    expect(http.post).toHaveBeenCalledWith("/rspamd?action=reportHam");
   });
 });
 

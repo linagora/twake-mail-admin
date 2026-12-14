@@ -1668,7 +1668,11 @@
       "limit": "Limit",
       "mailsCreatedBefore": "Mails created before",
       "calendarChangesDeleted": "Calendar changes deleted",
-      "addressBookChangesDeleted": "Address book changes deleted"
+      "addressBookChangesDeleted": "Address book changes deleted",
+      "spamMessageCount": "Spam messages found",
+      "reportedSpamMessageCount": "Spam messages reported",
+      "hamMessageCount": "Ham messages found",
+      "reportedHamMessageCount": "Ham messages reported"
     },
     "cancelTarget": " for {{target}}",
     "targetCalendar": {
@@ -1878,7 +1882,26 @@
           "user": "User contacts"
         }
       },
-      "invalidRetention": "Enter a duration greater than 0 and of at most 36500 days, such as 30d, 12h or 15"
+      "invalidRetention": "Enter a duration greater than 0 and of at most 36500 days, such as 30d, 12h or 15",
+      "period": {
+        "label": "Recent messages only",
+        "help": "Only the messages received within this duration are reported, e.g. 1d, 12h, 3600 (seconds).",
+        "placeholder": "Empty: every message"
+      },
+      "samplingProbability": {
+        "label": "Sampling probability",
+        "help": "Chance, from 0 to 1, that each message is reported, e.g. 0.1 for one in ten.",
+        "placeholder": "Empty: every message (1)"
+      },
+      "rspamdTimeout": {
+        "label": "Rspamd timeout",
+        "help": "How long to wait for Rspamd to learn one message, e.g. 15s.",
+        "placeholder": "Empty: 15 seconds"
+      },
+      "classifiedAsSpam": {
+        "label": "Rspamd verdict",
+        "help": "Yes: only the messages Rspamd tagged as spam on delivery; No: only those it tagged as ham."
+      }
     },
     "units": {
       "h": "Hours",
@@ -1928,7 +1951,9 @@
       "twakeSpaceReindex": "Use after binding team mailboxes outside of the extension (e.g. a migration from the Twake Mail side service), or if the index mailbox was lost. Scans every team mailbox.",
       "syncTwakeSpaces": "Asks ldap-rest for the current state of the Twake spaces, applied to their team mailboxes: all of them, one organization's, or a single space.",
       "sendEmail": "Sends an email through the mail processing of the server, to the recipients its headers name: composed here, pasted or loaded from an .eml file.",
-      "pruneSyncChanges": "Deletes, for every calendar and address book, the sync changes older than the retention configured on Sabre. Clients whose sync token is older resynchronize in full. Normally run periodically (e.g. by a CronJob)."
+      "pruneSyncChanges": "Deletes, for every calendar and address book, the sync changes older than the retention configured on Sabre. Clients whose sync token is older resynchronize in full. Normally run periodically (e.g. by a CronJob).",
+      "rspamdReportSpam": "Trains the Rspamd spam filter with the messages of every user's Spam folder. Use after enabling Rspamd, or periodically when the live reporting listener is off. Changes no mail.",
+      "rspamdReportHam": "Trains the Rspamd spam filter with the messages of every user's folders, Spam and Trash excepted, as legitimate mail. Use after enabling Rspamd, or periodically when the live reporting listener is off. Changes no mail."
     },
     "archiveAllEvents": "Archive all events",
     "archiveAllWarning": "No criterion set: every event of the main calendar of every registered user will be moved to an \"Archival\" calendar. Other calendars are left untouched.",
@@ -1938,7 +1963,10 @@
     "mailUsageUnavailable": "Mail usage reporting is not available on this server: it requires the mail usage module of tmail-backend, which is not enabled.",
     "syncTwakeSpaces": "Sync Twake spaces",
     "sendEmail": "Send an email",
-    "pruneSyncChanges": "Prune calendar and address book sync change logs"
+    "pruneSyncChanges": "Prune calendar and address book sync change logs",
+    "rspamdReportSpam": "Report spam to Rspamd",
+    "rspamdReportHam": "Report ham to Rspamd",
+    "rspamdUnavailable": "Rspamd reporting is not available on this server: it requires the Rspamd extension of James (FeedMessageRoute declared in webadmin.properties)."
   },
   "healthCheck": {
     "checking": "Checking the components, this can take a while…",
@@ -2565,7 +2593,8 @@
       "blobGarbageCollection": "Stored blobs that no message references any more are permanently deleted from the object storage. This cannot be undone.",
       "purgeDeletedMessages": "The messages of the Deleted Messages Vault whose retention period is over are permanently deleted and can no longer be restored.",
       "twakeSpacePurge": "The team mailboxes of the spaces deleted for longer than the retention of space.properties, and all their mail, are permanently deleted. This cannot be undone.",
-      "pruneSyncChanges": "The sync changes older than the retention configured on Sabre are deleted for every calendar and address book. Clients whose sync token is older will resynchronize in full."
+      "pruneSyncChanges": "The sync changes older than the retention configured on Sabre are deleted for every calendar and address book. Clients whose sync token is older will resynchronize in full.",
+      "rspamdReport": "Rspamd learns the reported messages for good: the console cannot undo it. Messages filed in the wrong folder by users teach the filter wrong, for every user unless per-user Bayes is enabled."
     },
     "deleteData": "Delete data",
     "deleteWord": "DELETE"

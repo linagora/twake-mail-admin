@@ -2537,6 +2537,24 @@ COMMON_TASKS = page(
             endpoints=[may("POST", "/mail-transfer-service")],
         ),
         action(
+            "rspamd-report-spam",
+            "Report spam to Rspamd",
+            "Signaler les spams à Rspamd",
+            applications=MAIL,
+            note="Rspamd extension of James: learns the Spam folder of every user.",
+            # Trains on the mailboxes of every domain: never granted to a domain administrator
+            endpoints=[may("POST", "/rspamd?action=reportSpam", modes=GLOBAL)],
+        ),
+        action(
+            "rspamd-report-ham",
+            "Report ham to Rspamd",
+            "Signaler les messages légitimes à Rspamd",
+            applications=MAIL,
+            note="Rspamd extension of James: learns every folder of every user but Spam and Trash.",
+            # Trains on the mailboxes of every domain: never granted to a domain administrator
+            endpoints=[may("POST", "/rspamd?action=reportHam", modes=GLOBAL)],
+        ),
+        action(
             "reload-certificates",
             "Reload TLS certificates",
             "Recharger les certificats TLS",

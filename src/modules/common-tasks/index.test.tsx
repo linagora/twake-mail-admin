@@ -183,6 +183,23 @@ describe("common tasks: groups and filter", () => {
     expect(screen.queryByText("commonTasks.reportMailUsage")).toBeNull();
   });
 
+  it("lists the Rspamd reports under Server, as caution", () => {
+    renderWith(ALL);
+    const serverGroup = screen.getByRole("region", { name: "commonTasks.group.server" });
+    const names = within(serverGroup).queryAllByText(/^commonTasks\.rspamdReport(Spam|Ham)$/).map((node) => node.textContent);
+    expect(names).toEqual(["commonTasks.rspamdReportSpam", "commonTasks.rspamdReportHam"]);
+  });
+
+  it.each([
+    ["reportSpam", "commonTasks.rspamdReportSpam", "commonTasks.rspamdReportHam"],
+    ["reportHam", "commonTasks.rspamdReportHam", "commonTasks.rspamdReportSpam"],
+  ])("grants the Rspamd %s on its own", (action, shown, hidden) => {
+    renderWith([{ verb: ["POST"], endpoint: `/rspamd?action=${action}` }]);
+    expect(screen.queryByText(shown)).not.toBeNull();
+    expect(screen.queryByText(hidden)).toBeNull();
+    expect(screen.queryByText("tasks.risk.caution")).not.toBeNull();
+  });
+
   it("describes every task", () => {
     renderWith(ALL);
     expect(screen.queryByText("commonTasks.desc.recomputeMailboxQuota")).not.toBeNull();

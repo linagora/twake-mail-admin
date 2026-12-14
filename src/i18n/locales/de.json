@@ -1668,7 +1668,11 @@
       "limit": "Limit",
       "mailsCreatedBefore": "Mails erstellt vor",
       "calendarChangesDeleted": "Gelöschte Kalenderänderungen",
-      "addressBookChangesDeleted": "Gelöschte Adressbuchänderungen"
+      "addressBookChangesDeleted": "Gelöschte Adressbuchänderungen",
+      "spamMessageCount": "Gefundene Spam-Nachrichten",
+      "reportedSpamMessageCount": "Gemeldete Spam-Nachrichten",
+      "hamMessageCount": "Gefundene Ham-Nachrichten",
+      "reportedHamMessageCount": "Gemeldete Ham-Nachrichten"
     },
     "cancelTarget": " für {{target}}",
     "targetCalendar": {
@@ -1878,7 +1882,26 @@
           "user": "Benutzerkontakte"
         }
       },
-      "invalidRetention": "Geben Sie eine Dauer größer als 0 und von höchstens 36500 Tagen ein, z. B. 30d, 12h oder 15"
+      "invalidRetention": "Geben Sie eine Dauer größer als 0 und von höchstens 36500 Tagen ein, z. B. 30d, 12h oder 15",
+      "period": {
+        "label": "Nur neuere Nachrichten",
+        "help": "Nur Nachrichten, die innerhalb dieser Dauer empfangen wurden, werden gemeldet, z. B. 1d, 12h, 3600 (Sekunden).",
+        "placeholder": "Leer: alle Nachrichten"
+      },
+      "samplingProbability": {
+        "label": "Stichprobenwahrscheinlichkeit",
+        "help": "Wahrscheinlichkeit von 0 bis 1, dass jede Nachricht gemeldet wird, z. B. 0.1 für eine von zehn.",
+        "placeholder": "Leer: alle Nachrichten (1)"
+      },
+      "rspamdTimeout": {
+        "label": "Rspamd-Zeitlimit",
+        "help": "Wie lange auf Rspamd gewartet wird, um eine Nachricht zu lernen, z. B. 15s.",
+        "placeholder": "Leer: 15 Sekunden"
+      },
+      "classifiedAsSpam": {
+        "label": "Rspamd-Einstufung",
+        "help": "Ja: nur Nachrichten, die Rspamd bei der Zustellung als Spam markiert hat; Nein: nur die als Ham markierten."
+      }
     },
     "units": {
       "h": "Stunden",
@@ -1928,7 +1951,9 @@
       "twakeSpaceReindex": "Nach dem Verknüpfen von Team-Postfächern außerhalb der Erweiterung (z. B. Migration vom Twake-Mail-Nebendienst) oder bei Verlust des Index-Postfachs ausführen. Durchsucht alle Team-Postfächer.",
       "syncTwakeSpaces": "Fragt ldap-rest nach dem aktuellen Stand der Twake-Bereiche und wendet ihn auf ihre Team-Postfächer an: alle, die einer Organisation oder einen einzelnen Bereich.",
       "sendEmail": "Sendet eine E-Mail über die Mailverarbeitung des Servers an die in ihren Kopfzeilen genannten Empfänger: hier verfasst, eingefügt oder aus einer .eml-Datei geladen.",
-      "pruneSyncChanges": "Löscht für jeden Kalender und jedes Adressbuch die Synchronisierungsänderungen, die älter als die auf Sabre konfigurierte Aufbewahrungsdauer sind. Clients mit einem älteren Synchronisierungstoken synchronisieren vollständig neu. Wird normalerweise regelmäßig ausgeführt (z. B. durch einen CronJob)."
+      "pruneSyncChanges": "Löscht für jeden Kalender und jedes Adressbuch die Synchronisierungsänderungen, die älter als die auf Sabre konfigurierte Aufbewahrungsdauer sind. Clients mit einem älteren Synchronisierungstoken synchronisieren vollständig neu. Wird normalerweise regelmäßig ausgeführt (z. B. durch einen CronJob).",
+      "rspamdReportSpam": "Trainiert den Rspamd-Spamfilter mit den Nachrichten im Spam-Ordner jedes Benutzers. Nach dem Aktivieren von Rspamd ausführen, oder regelmäßig, wenn der Live-Melde-Listener aus ist. Ändert keine E-Mail.",
+      "rspamdReportHam": "Trainiert den Rspamd-Spamfilter mit den Nachrichten aller Ordner jedes Benutzers, außer Spam und Papierkorb, als legitime E-Mail. Nach dem Aktivieren von Rspamd ausführen, oder regelmäßig, wenn der Live-Melde-Listener aus ist. Ändert keine E-Mail."
     },
     "archiveAllEvents": "Alle Termine archivieren",
     "archiveAllWarning": "Kein Kriterium gesetzt: Alle Termine aus dem Hauptkalender jedes registrierten Benutzers werden in einen Kalender „Archival“ verschoben. Andere Kalender bleiben unverändert.",
@@ -1938,7 +1963,10 @@
     "mailUsageUnavailable": "Die Meldung der Mail-Belegung ist auf diesem Server nicht verfügbar: Sie erfordert das Mail-Usage-Modul von tmail-backend, das nicht aktiviert ist.",
     "syncTwakeSpaces": "Twake-Bereiche synchronisieren",
     "sendEmail": "E-Mail senden",
-    "pruneSyncChanges": "Synchronisierungsprotokolle der Kalender und Adressbücher bereinigen"
+    "pruneSyncChanges": "Synchronisierungsprotokolle der Kalender und Adressbücher bereinigen",
+    "rspamdReportSpam": "Spam an Rspamd melden",
+    "rspamdReportHam": "Ham an Rspamd melden",
+    "rspamdUnavailable": "Die Meldung an Rspamd ist auf diesem Server nicht verfügbar: Sie erfordert die Rspamd-Erweiterung von James (FeedMessageRoute in webadmin.properties deklariert)."
   },
   "healthCheck": {
     "checking": "Komponenten werden geprüft, dies kann eine Weile dauern…",
@@ -2564,7 +2592,8 @@
       "blobGarbageCollection": "Gespeicherte Blobs, auf die keine Nachricht mehr verweist, werden endgültig aus dem Objektspeicher gelöscht. Dies kann nicht rückgängig gemacht werden.",
       "purgeDeletedMessages": "Die Nachrichten des Tresors gelöschter Nachrichten, deren Aufbewahrungsfrist abgelaufen ist, werden endgültig gelöscht und können nicht mehr wiederhergestellt werden.",
       "twakeSpacePurge": "Die Team-Postfächer der Spaces, die länger als die Aufbewahrungsdauer aus space.properties gelöscht sind, werden mit allen Nachrichten endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
-      "pruneSyncChanges": "Die Synchronisierungsänderungen, die älter als die auf Sabre konfigurierte Aufbewahrungsdauer sind, werden für jeden Kalender und jedes Adressbuch gelöscht. Clients mit einem älteren Synchronisierungstoken synchronisieren vollständig neu."
+      "pruneSyncChanges": "Die Synchronisierungsänderungen, die älter als die auf Sabre konfigurierte Aufbewahrungsdauer sind, werden für jeden Kalender und jedes Adressbuch gelöscht. Clients mit einem älteren Synchronisierungstoken synchronisieren vollständig neu.",
+      "rspamdReport": "Rspamd lernt die gemeldeten Nachrichten dauerhaft: Die Konsole kann das nicht rückgängig machen. Von Benutzern falsch abgelegte Nachrichten trainieren den Filter falsch, für alle Benutzer, sofern Bayes pro Benutzer nicht aktiviert ist."
     },
     "deleteData": "Daten löschen",
     "deleteWord": "LÖSCHEN"
