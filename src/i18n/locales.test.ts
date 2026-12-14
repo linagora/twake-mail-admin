@@ -108,6 +108,21 @@ describe("calendar user data deletion", () => {
     ["userSettings", "secretLinks", "unsentMails"].forEach((step) =>
       expect(t(`deleteUserDataForm.calendarSteps.${step}`)).not.toBe(`deleteUserDataForm.calendarSteps.${step}`));
   });
+
+  it.each([
+    ["en", "sync change logs"],
+    ["fr", "journaux de synchronisation"],
+    ["de", "Synchronisationsprotokolle"],
+    ["es", "registros de sincronización"],
+    ["it", "registri di sincronizzazione"],
+    ["ru", "журналы синхронизации"],
+    ["mn", "синхрончлолын бүртгэл"],
+    ["vi", "nhật ký đồng bộ"],
+  ])("%s says the sync change logs are deleted and describes their step", (lng, syncChangeLogs) => {
+    const t = i18n.getFixedT(lng);
+    expect(t("confirm.consequence.deleteCalendarUserData").toLowerCase()).toContain(syncChangeLogs.toLowerCase());
+    expect(t("deleteUserDataForm.calendarSteps.syncChangeLogs").toLowerCase()).toContain(syncChangeLogs.toLowerCase());
+  });
 });
 
 describe("populate email query view description", () => {

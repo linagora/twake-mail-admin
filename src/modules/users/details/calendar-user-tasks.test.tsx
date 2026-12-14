@@ -162,7 +162,7 @@ describe("calendar user tasks: the steps of a data deletion", () => {
     return [...list.querySelectorAll("option")].map((o) => [o.value, o.label]);
   };
 
-  it("offers the side service steps in their order, the settings, secret links and unsent mails before the user record", async () => {
+  it("offers the side service steps in their order, the sync change logs after the DAV steps and the settings, secret links and unsent mails before the user record", async () => {
     renderTasks();
     runTask("users.tasks.deleteData");
     await screen.findByLabelText("confirm.typeToConfirm");
@@ -171,6 +171,7 @@ describe("calendar user tasks: the steps of a data deletion", () => {
       ["DavCalendarDeletionTaskStep", "deleteUserDataForm.calendarSteps.calendars"],
       ["DavContactDeletionTaskStep", "deleteUserDataForm.calendarSteps.contacts"],
       ["DavDomainMemberDeletionTaskStep", "deleteUserDataForm.calendarSteps.domainMembers"],
+      ["DavSyncChangeLogDeletionTaskStep", "deleteUserDataForm.calendarSteps.syncChangeLogs"],
       ["CalendarSearchDeletionTaskStep", "deleteUserDataForm.calendarSteps.search"],
       ["BookingLinkDeletionTaskStep", "deleteUserDataForm.calendarSteps.bookingLinks"],
       ["UserConfigurationDeletionTaskStep", "deleteUserDataForm.calendarSteps.userSettings"],
@@ -206,6 +207,20 @@ describe("calendar user tasks: the steps of a data deletion", () => {
     fireEvent.click(screen.getByRole("button", { name: "confirm.deleteUserData" }));
 
     await waitFor(() => expect(api.deleteUserData).toHaveBeenCalledWith(USERNAME, "UnsentMailDeletionTaskStep"));
+  });
+
+  it("resumes from the sync change logs step, the request matching the preview", async () => {
+    api.deleteUserData.mockResolvedValueOnce({ taskId: "task-4c" });
+    renderTasks();
+    runTask("users.tasks.deleteData");
+    await screen.findByLabelText("confirm.typeToConfirm");
+
+    fireEvent.change(screen.getByLabelText("deleteUserDataForm.fromStep"), { target: { value: "DavSyncChangeLogDeletionTaskStep" } });
+    expect(await screen.findByText(/action=deleteData&fromStep=DavSyncChangeLogDeletionTaskStep/)).not.toBeNull();
+    fireEvent.change(screen.getByLabelText("confirm.typeToConfirm"), { target: { value: USERNAME } });
+    fireEvent.click(screen.getByRole("button", { name: "confirm.deleteUserData" }));
+
+    await waitFor(() => expect(api.deleteUserData).toHaveBeenCalledWith(USERNAME, "DavSyncChangeLogDeletionTaskStep"));
   });
 });
 
