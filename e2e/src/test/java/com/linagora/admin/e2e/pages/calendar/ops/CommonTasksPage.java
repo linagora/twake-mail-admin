@@ -22,7 +22,8 @@ public class CommonTasksPage {
         "Republish all common contacts",
         "Calendar event reindexing",
         "Alarm rescheduling",
-        "Calendar event archival", "Delete domain members contacts of all domains"};
+        "Calendar event archival", "Delete domain members contacts of all domains",
+        "Prune calendar and address book sync change logs"};
 
     private final AdminApp app;
 

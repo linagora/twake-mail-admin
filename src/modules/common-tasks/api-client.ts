@@ -172,6 +172,10 @@ export const runClearDomainMembersContactsTask = async (payload?: AdditionalPara
   return apiClient.delete<any, any>(`/addressbook/domain-members${params ? `?${params}` : ''}`);
 };
 
+// Sabre deletes the sync changes of every calendar and address book older than its retention
+export const runPruneSyncChangesTask = async (): Promise<any> =>
+  apiClient.post<any, any>(`/syncChanges?action=prune`);
+
 // In DOMAIN mode, try domain-scoped task route first; fall back to global on 404.
 // No session cache — 404 here means "task not owned by this domain", not a backend capability gap.
 async function callTaskRoute<T>(

@@ -17,6 +17,7 @@ import {
   runRepublishCommonContactsTask,
   runTwakeSpaceTask,
   runMailUsageReportTask,
+  runPruneSyncChangesTask,
 } from "@/modules/common-tasks/api-client";
 import { AdditionalParams, ReIndexMode, Task, TaskKey } from "@/modules/common-tasks/types";
 
@@ -121,6 +122,9 @@ export function useRunTask() {
         break;
       case TaskKey.REPUBLISH_COMMON_CONTACTS:
         data = await runRepublishCommonContactsTask(taskParamValues);
+        break;
+      case TaskKey.PRUNE_SYNC_CHANGES:
+        data = await runPruneSyncChangesTask();
         break;
       default:
         break;

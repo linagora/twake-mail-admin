@@ -14,8 +14,21 @@ import {
   runCleanupJmapUploadsTask,
   runFixMappingTask,
   runMailUsageReportTask,
+  runPruneSyncChangesTask,
   summarizeAllUsersReindex,
 } from "./api-client";
+
+describe("prune of the sync change logs", () => {
+  beforeEach(() => {
+    http.post.mockReset();
+  });
+
+  it("asks the side service to prune the sync changes of every calendar and address book", async () => {
+    http.post.mockResolvedValue({ taskId: "task-1" });
+    await expect(runPruneSyncChangesTask()).resolves.toEqual({ taskId: "task-1" });
+    expect(http.post).toHaveBeenCalledWith("/syncChanges?action=prune");
+  });
+});
 
 describe("per user reindexing", () => {
   beforeEach(() => {
