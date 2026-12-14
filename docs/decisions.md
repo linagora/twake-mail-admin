@@ -387,3 +387,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Benoit Tellier, request in session; placement under Server (Common Tasks has no anti-spam group, and a new heading was declined for Twake Space), the caution risk and the wording chosen by agent, to be confirmed by Benoit Tellier.
 - Why: the routes were in James but not in the console: an operator enabling Rspamd had to train it with curl.
 - Scope: desktop and mobile, APPLICATION MAIL, Common Tasks, Tasks list, task dialog and page, profile editor, in every locale.
+
+## 2026-12-14, [UX] Calendar Delete user data suggests the sync change logs step and says the sync change logs are deleted
+
+- Decision: the calendar Delete user data dialog suggests `DavSyncChangeLogDeletionTaskStep` between `DavDomainMemberDeletionTaskStep` and `CalendarSearchDeletionTaskStep`, with what it deletes in the UI language; "Resume from step" stays free text, so an older side service without this step keeps working. The confirmation adds that the sync change logs of the user's calendars and address books are deleted too. The task page still shows the per-step statuses only in the raw JSON, so the step needs no other label. Extends the step list of the 2026-12-11 decision "Calendar Delete user data suggests the settings, secret links and unsent mails steps and says what they delete".
+- Decided by: chibenwa, [issue #941](https://github.com/linagora/twake-mail-admin/issues/941), following twake-calendar-side-service [acc06ba](https://github.com/linagora/twake-calendar-side-service/commit/acc06ba3cc8094871bf47b90c948500a4fc40fd7); wording chosen by agent (PR for #941), to be confirmed by chibenwa.
+- Why: the side service now deletes, in a new step usable as `fromStep`, the sync change logs Sabre keeps for the user's calendars and address books, which the console neither offered nor announced.
+- Scope: desktop and mobile, APPLICATION CALENDAR, user page, User Tasks Delete user data dialog, in every locale.

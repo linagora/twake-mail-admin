@@ -14,6 +14,7 @@ export const CALENDAR_DELETION_STEPS: readonly DeletionStep[] = [
   step("DavCalendarDeletionTaskStep", "calendars"),
   step("DavContactDeletionTaskStep", "contacts"),
   step("DavDomainMemberDeletionTaskStep", "domainMembers"),
+  step("DavSyncChangeLogDeletionTaskStep", "syncChangeLogs"),
   step("CalendarSearchDeletionTaskStep", "search"),
   step("BookingLinkDeletionTaskStep", "bookingLinks"),
   step("UserConfigurationDeletionTaskStep", "userSettings"),
