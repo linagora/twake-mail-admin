@@ -30,6 +30,16 @@ import { SEND_EMAIL_COMMAND } from "./send-email/api-client";
 const tmailWebadminDoc = (anchor: string) =>
   `https://github.com/linagora/tmail-backend/blob/master/docs/modules/ROOT/pages/tmail-backend/webadmin.adoc#${anchor}`;
 
+// The options of the Rspamd spam and ham reports, both read by FeedMessageRoute of James
+const RSPAMD_REPORT_PARAMS: TaskParam[] = [
+  { key: 'messagesPerSecond', defaultValue: '10', type: 'input' },
+  // DurationParser in seconds by default: 1d, 12h, 3600
+  { key: 'period', defaultValue: '', type: 'input', validation: 'duration' },
+  { key: 'samplingProbability', defaultValue: '', type: 'input' },
+  { key: 'classifiedAsSpam', defaultValue: '', type: 'select', values: ['', 'true', 'false'] },
+  { key: 'rspamdTimeout', defaultValue: '', type: 'input', validation: 'duration', advanced: true },
+];
+
 const TASKS: TaskProps[] = [
   {
     nameKey: 'commonTasks.reindexFixOutdated',
@@ -205,6 +215,20 @@ const TASKS: TaskProps[] = [
     consequenceKey: 'confirm.consequence.twakeSpacePurge',
     unavailableKey: 'commonTasks.twakeSpaceUnavailable',
   },
+  ...(['Spam', 'Ham'] as const).map((kind): TaskProps => ({
+    nameKey: `commonTasks.rspamdReport${kind}`,
+    group: 'server',
+    taskKey: kind === 'Spam' ? TaskKey.RSPAMD_REPORT_SPAM : TaskKey.RSPAMD_REPORT_HAM,
+    command: `curl -XPOST /rspamd?action=report${kind}`,
+    params: RSPAMD_REPORT_PARAMS,
+    doc: `https://github.com/apache/james-project/tree/master/third-party/rspamd#report-${kind.toLowerCase()}-messages-to-rspamd`,
+    // Granted apart from each other: a profile may train on spam only
+    allowanceCheck: { verb: 'POST', pattern: `/rspamd?action=report${kind}` },
+    // Changes what Rspamd learnt, which the console cannot undo; no mail changes
+    risk: 'caution',
+    consequenceKey: 'confirm.consequence.rspamdReport',
+    unavailableKey: 'commonTasks.rspamdUnavailable',
+  })),
 ];
 
 const CLEANUP_PARAMS: TaskParam[] = [

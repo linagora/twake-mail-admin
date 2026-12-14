@@ -54,6 +54,11 @@ export const PARAM_DESCRIPTIONS: Record<string, ParamDescription> = {
   ignoredDomains: { help: true },
   ldapFilter: { help: true },
   scope: { values: true, empty: "all" },
+  // Rspamd spam and ham reports
+  period: { help: true, placeholder: true },
+  samplingProbability: { help: true, placeholder: true },
+  classifiedAsSpam: { help: true, empty: "any" },
+  rspamdTimeout: { help: true, placeholder: true },
 };
 
 export const paramLabelKey = (key: string) => `commonTasks.params.${key}.label`;

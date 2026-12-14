@@ -17,6 +17,7 @@ import {
   runRepublishCommonContactsTask,
   runTwakeSpaceTask,
   runMailUsageReportTask,
+  runRspamdReportTask,
   runPruneSyncChangesTask,
 } from "@/modules/common-tasks/api-client";
 import { AdditionalParams, ReIndexMode, Task, TaskKey } from "@/modules/common-tasks/types";
@@ -98,6 +99,12 @@ export function useRunTask() {
         break;
       case TaskKey.MAIL_USAGE_REPORT:
         data = await runMailUsageReportTask();
+        break;
+      case TaskKey.RSPAMD_REPORT_SPAM:
+        data = await runRspamdReportTask('reportSpam', taskParamValues);
+        break;
+      case TaskKey.RSPAMD_REPORT_HAM:
+        data = await runRspamdReportTask('reportHam', taskParamValues);
         break;
       case TaskKey.IMPORT_LDAP_USERS:
         data = await runImportLdapUsersTask(taskParamValues);

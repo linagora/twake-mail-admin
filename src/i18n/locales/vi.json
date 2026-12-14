@@ -1651,7 +1651,11 @@
       "limit": "Giới hạn",
       "mailsCreatedBefore": "Thư được tạo trước",
       "calendarChangesDeleted": "Số thay đổi lịch đã xóa",
-      "addressBookChangesDeleted": "Số thay đổi sổ địa chỉ đã xóa"
+      "addressBookChangesDeleted": "Số thay đổi sổ địa chỉ đã xóa",
+      "spamMessageCount": "Thư rác tìm thấy",
+      "reportedSpamMessageCount": "Thư rác đã báo cáo",
+      "hamMessageCount": "Thư hợp lệ tìm thấy",
+      "reportedHamMessageCount": "Thư hợp lệ đã báo cáo"
     },
     "cancelTarget": " cho {{target}}",
     "targetCalendar": {
@@ -1860,7 +1864,26 @@
           "user": "Liên hệ của người dùng"
         }
       },
-      "invalidRetention": "Nhập khoảng thời gian lớn hơn 0 và tối đa 36500 ngày, ví dụ 30d, 12h hoặc 15"
+      "invalidRetention": "Nhập khoảng thời gian lớn hơn 0 và tối đa 36500 ngày, ví dụ 30d, 12h hoặc 15",
+      "period": {
+        "label": "Chỉ thư gần đây",
+        "help": "Chỉ báo cáo các thư nhận được trong khoảng thời gian này, ví dụ 1d, 12h, 3600 (giây).",
+        "placeholder": "Để trống: mọi thư"
+      },
+      "samplingProbability": {
+        "label": "Xác suất lấy mẫu",
+        "help": "Xác suất từ 0 đến 1 để mỗi thư được báo cáo, ví dụ 0.1 cho một trên mười.",
+        "placeholder": "Để trống: mọi thư (1)"
+      },
+      "rspamdTimeout": {
+        "label": "Thời gian chờ Rspamd",
+        "help": "Thời gian chờ Rspamd học một thư, ví dụ 15s.",
+        "placeholder": "Để trống: 15 giây"
+      },
+      "classifiedAsSpam": {
+        "label": "Phán định của Rspamd",
+        "help": "Có: chỉ các thư Rspamd đã gắn là thư rác khi nhận; Không: chỉ các thư được gắn là hợp lệ."
+      }
     },
     "units": {
       "h": "Giờ",
@@ -1910,7 +1933,9 @@
       "twakeSpaceReindex": "Dùng sau khi liên kết hộp thư nhóm bên ngoài tiện ích mở rộng (ví dụ: di chuyển từ dịch vụ phụ của Twake Mail) hoặc khi hộp thư chỉ mục bị mất. Quét mọi hộp thư nhóm.",
       "syncTwakeSpaces": "Hỏi ldap-rest trạng thái hiện tại của các không gian Twake và áp dụng cho các hộp thư nhóm của chúng: tất cả, của một tổ chức, hoặc một không gian.",
       "sendEmail": "Gửi email qua quy trình xử lý thư của máy chủ, đến những người nhận có trong tiêu đề: soạn tại đây, dán hoặc tải từ tệp .eml.",
-      "pruneSyncChanges": "Xóa, cho mỗi lịch và sổ địa chỉ, các thay đổi đồng bộ cũ hơn thời gian lưu giữ được cấu hình trên Sabre. Các ứng dụng có mã đồng bộ cũ hơn sẽ đồng bộ lại toàn bộ. Thường được chạy định kỳ (ví dụ bằng một CronJob)."
+      "pruneSyncChanges": "Xóa, cho mỗi lịch và sổ địa chỉ, các thay đổi đồng bộ cũ hơn thời gian lưu giữ được cấu hình trên Sabre. Các ứng dụng có mã đồng bộ cũ hơn sẽ đồng bộ lại toàn bộ. Thường được chạy định kỳ (ví dụ bằng một CronJob).",
+      "rspamdReportSpam": "Huấn luyện bộ lọc thư rác Rspamd bằng các thư trong thư mục Spam của mọi người dùng. Dùng sau khi bật Rspamd, hoặc định kỳ khi trình lắng nghe báo cáo trực tiếp bị tắt. Không thay đổi thư nào.",
+      "rspamdReportHam": "Huấn luyện bộ lọc thư rác Rspamd bằng các thư trong mọi thư mục của mỗi người dùng, trừ Spam và Thùng rác, như thư hợp lệ. Dùng sau khi bật Rspamd, hoặc định kỳ khi trình lắng nghe báo cáo trực tiếp bị tắt. Không thay đổi thư nào."
     },
     "archiveAllEvents": "Lưu trữ mọi sự kiện",
     "archiveAllWarning": "Chưa đặt tiêu chí: mọi sự kiện trong lịch chính của mọi người dùng đã đăng ký sẽ được chuyển sang lịch \"Archival\". Các lịch khác không bị thay đổi.",
@@ -1920,7 +1945,10 @@
     "mailUsageUnavailable": "Báo cáo mức dùng thư không khả dụng trên máy chủ này: cần mô-đun mức dùng thư của tmail-backend, mô-đun này chưa được bật.",
     "syncTwakeSpaces": "Đồng bộ các không gian Twake",
     "sendEmail": "Gửi email",
-    "pruneSyncChanges": "Dọn nhật ký đồng bộ của lịch và sổ địa chỉ"
+    "pruneSyncChanges": "Dọn nhật ký đồng bộ của lịch và sổ địa chỉ",
+    "rspamdReportSpam": "Báo cáo thư rác cho Rspamd",
+    "rspamdReportHam": "Báo cáo thư hợp lệ cho Rspamd",
+    "rspamdUnavailable": "Báo cáo cho Rspamd không khả dụng trên máy chủ này: cần phần mở rộng Rspamd của James (FeedMessageRoute khai báo trong webadmin.properties)."
   },
   "healthCheck": {
     "checking": "Đang kiểm tra các thành phần, việc này có thể mất một lúc…",
@@ -2538,7 +2566,8 @@
       "blobGarbageCollection": "Các blob đã lưu không còn được thư nào tham chiếu sẽ bị xóa vĩnh viễn khỏi kho lưu trữ đối tượng. Không thể hoàn tác.",
       "purgeDeletedMessages": "Các thư trong kho thư đã xóa đã hết thời hạn lưu giữ sẽ bị xóa vĩnh viễn và không thể khôi phục nữa.",
       "twakeSpacePurge": "Hộp thư nhóm của các không gian đã bị xóa lâu hơn thời gian lưu giữ trong space.properties, cùng toàn bộ thư, sẽ bị xóa vĩnh viễn. Không thể hoàn tác.",
-      "pruneSyncChanges": "Các thay đổi đồng bộ cũ hơn thời gian lưu giữ được cấu hình trên Sabre bị xóa cho mỗi lịch và sổ địa chỉ. Các ứng dụng có mã đồng bộ cũ hơn sẽ đồng bộ lại toàn bộ."
+      "pruneSyncChanges": "Các thay đổi đồng bộ cũ hơn thời gian lưu giữ được cấu hình trên Sabre bị xóa cho mỗi lịch và sổ địa chỉ. Các ứng dụng có mã đồng bộ cũ hơn sẽ đồng bộ lại toàn bộ.",
+      "rspamdReport": "Rspamd ghi nhớ vĩnh viễn các thư được báo cáo: bảng điều khiển không thể hoàn tác. Thư bị người dùng xếp sai thư mục sẽ huấn luyện sai bộ lọc, cho mọi người dùng trừ khi bật Bayes theo người dùng."
     },
     "deleteData": "Xóa dữ liệu",
     "deleteWord": "XÓA"

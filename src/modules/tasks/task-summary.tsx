@@ -174,6 +174,11 @@ const DETAIL_LABEL_KEYS: Record<string, string> = {
   deletedTeamMailboxes: "tasks.info.deletedTeamMailboxes",
   failedTeamMailboxes: "tasks.info.failedTeamMailboxes",
   indexedSpaces: "tasks.info.indexedSpaces",
+  // Rspamd spam and ham reports (runningOptions is left to the raw JSON)
+  spamMessageCount: "tasks.info.spamMessageCount",
+  reportedSpamMessageCount: "tasks.info.reportedSpamMessageCount",
+  hamMessageCount: "tasks.info.hamMessageCount",
+  reportedHamMessageCount: "tasks.info.reportedHamMessageCount",
   // Mail usage report to Twake Workplace
   reportedMailboxes: "tasks.info.reportedMailboxes",
   // Event dead letter redeliveries (of a group, of all groups, of one event)
@@ -322,6 +327,8 @@ export const TASK_TYPE_LABEL_KEYS: Record<string, string> = {
   "twake-space-purge": "taskTypes.twakeSpacePurge",
   "twake-space-reindex": "taskTypes.twakeSpaceReindex",
   [MAIL_USAGE_REPORT]: "commonTasks.reportMailUsage",
+  FeedSpamToRspamdTask: "commonTasks.rspamdReportSpam",
+  FeedHamToRspamdTask: "commonTasks.rspamdReportHam",
   "cassandra-migration": "cassandra.upgradeTitle",
   // User tasks
   "user-reindexing": "users.tasks.reindexAll",
