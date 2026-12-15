@@ -126,14 +126,14 @@ public class UserDetailPage {
         return scope.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(name).setExact(true));
     }
 
-    /** The {@code "<n>/<text>"} heading of a list item of a section. */
+    /** The {@code "<n>/ <text>"} heading of a list item of a section. */
     public Locator item(Locator section, String text) {
         return itemHeading(section, text);
     }
 
     private static Locator itemHeading(Locator scope, String text) {
         return scope.getByRole(AriaRole.HEADING, new Locator.GetByRoleOptions()
-            .setLevel(4).setName(Pattern.compile("^\\d+\\/" + escape(text) + "( ?\\(self\\))?$")));
+            .setLevel(4).setName(Pattern.compile("^\\d+\\/ " + escape(text) + "( ?\\(self\\))?$")));
     }
 
     public Locator items(Locator section) {
@@ -145,7 +145,7 @@ public class UserDetailPage {
     public Locator itemRow(Locator section, String text, String buttonName) {
         return section.locator("div")
             .filter(new Locator.FilterOptions().setHas(app.page().getByRole(AriaRole.HEADING, new com.microsoft.playwright.Page.GetByRoleOptions()
-                .setLevel(4).setName(Pattern.compile("^\\d+\\/" + escape(text) + "( ?\\(self\\))?$")))))
+                .setLevel(4).setName(Pattern.compile("^\\d+\\/ " + escape(text) + "( ?\\(self\\))?$")))))
             .filter(new Locator.FilterOptions().setHas(app.page().getByRole(AriaRole.BUTTON, new com.microsoft.playwright.Page.GetByRoleOptions()
                 .setName(buttonName).setExact(true))))
             .last();

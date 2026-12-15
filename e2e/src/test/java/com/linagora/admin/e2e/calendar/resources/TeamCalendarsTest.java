@@ -52,7 +52,7 @@ class TeamCalendarsTest extends CalendarAdminE2ETest {
         section.search(suffix);
         assertThat(section.rowTitles()).containsText(new String[] {first, second});
         assertThat(section.rowTitles().first()).containsText(firstDisplayName);
-        assertThat(section.rowTitles().nth(1)).hasText("2/" + second);
+        assertThat(section.rowTitles().nth(1)).hasText("2/ " + second);
         for (String name : new String[] {first, second}) {
             DomainCalendarRow row = section.row(name);
             assertThat(row.eventCount()).isVisible();

@@ -133,9 +133,9 @@ public class ResourceDetailPage {
             .last();
     }
 
-    /** The list entries ("1/email") of an administrator: one at most, unless the list holds duplicates. */
+    /** The list entries ("1/ email") of an administrator: one at most, unless the list holds duplicates. */
     public Locator administratorEntries(String email) {
         return app.main().getByRole(AriaRole.HEADING, new Locator.GetByRoleOptions()
-            .setLevel(4).setName(java.util.regex.Pattern.compile("^\\d+\\/" + regex(email) + "$")));
+            .setLevel(4).setName(java.util.regex.Pattern.compile("^\\d+\\/ " + regex(email) + "$")));
     }
 }

@@ -182,12 +182,13 @@ export default function CalendarDomainResources({ domain, defaultOpen = false, r
                 <div key={resource.id} className="p-4 bg-gray-50 rounded-2 my-2 flex flex-wrap justify-between items-center gap-2 transition-colors hover:bg-gray-100">
                   {/* Wide enough to stay readable: on a phone the actions wrap under the name instead of squeezing it */}
                   <h4 className="flex-1 min-w-48 text-sm font-medium leading-snug break-words">
-                    <span className="text-gray-500 mr-2">{offset + index + 1}/</span>
+                    <span className="text-gray-500 mr-2">{offset + index + 1}/</span>{" "}
                     <a href={resourcePage(resource.id)} className="text-blue-600 hover:underline">{resourceDisplayName(resource)}</a>
                     {resource.description && (
-                      <span className="text-xs text-muted-foreground ml-2">{resource.description}</span>
+                      <>{" "}<span className="text-xs text-muted-foreground ml-2">{resource.description}</span></>
                     )}
                     {/* Who manages it, without opening its page; the chip opens it */}
+                    {" "}
                     <span className="ml-2 align-middle">
                       <SharedWithChip
                         sharees={(resource.administrators ?? []).map((admin) => ({ label: admin.email, right: "" }))}

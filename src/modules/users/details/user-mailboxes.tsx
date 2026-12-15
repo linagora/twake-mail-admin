@@ -275,7 +275,7 @@ export default function UserMailboxes({ username }: Props) {
                       <h4 className="text-sm font-medium leading-none">
                         <span className="text-gray-500 mr-2">
                           {(page - 1) * PAGE_LIMIT + index + 1}/
-                        </span>
+                        </span>{" "}
                         {mailbox.mailboxName}
                       </h4>
                       <p className="text-xs text-gray-400 mt-1 ml-6">

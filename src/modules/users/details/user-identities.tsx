@@ -244,7 +244,7 @@ export default function UserIdentities({ username }: Props) {
                   {/* min-w-0 lets an unbroken name or address wrap instead of widening the page */}
                   <div className="min-w-0 flex-1">
                     <h4 className="text-sm font-medium leading-none">
-                      <span className="text-gray-500 mr-2">{index + 1}/</span>
+                      <span className="text-gray-500 mr-2">{index + 1}/</span>{" "}
                       {/* A real button (the row itself holds the edit and delete buttons) so the detail opens from the keyboard */}
                       <button
                         type="button"

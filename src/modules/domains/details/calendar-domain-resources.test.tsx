@@ -67,6 +67,16 @@ describe("CalendarDomainResources", () => {
     expect(screen.getAllByRole("link", { name: /domains.calendarResources.administeredBy/ })).toHaveLength(1);
   });
 
+  it("separates the number, name, description and administrators chip of a row by spaces, so its heading reads as words", async () => {
+    api.getResources.mockResolvedValue([
+      { ...resource("room-2", "QA Room 2"), description: "Room two", administrators: [{ email: "bob@open-paas.org" }] },
+    ]);
+    render(<CalendarDomainResources domain="open-paas.org" defaultOpen />);
+
+    const heading = (await screen.findByRole("link", { name: "QA Room 2" })).closest("h4")!;
+    expect(heading.textContent).toBe("1/ QA Room 2 Room two domains.calendarResources.administeredBy");
+  });
+
   it("ties every field of the creation form to its caption", async () => {
     api.getResources.mockResolvedValue([]);
     render(<CalendarDomainResources domain="open-paas.org" defaultOpen />);

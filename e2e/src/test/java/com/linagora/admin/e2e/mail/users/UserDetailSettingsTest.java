@@ -125,7 +125,7 @@ class UserDetailSettingsTest extends MailAdminE2ETest {
 
         UserDetailPage detail = UserDetailPage.open(app, alice);
         Locator allowedFrom = detail.expand("Allowed From Headers");
-        assertThat(detail.items(allowedFrom)).hasText(new String[] {"1/" + alice});
+        assertThat(detail.items(allowedFrom)).hasText(new String[] {"1/ " + alice});
         assertThat(allowedFrom.getByRole(AriaRole.BUTTON)).hasCount(1);
 
         String alias = Ids.unique("alice.qa") + "@" + fixtures.domain();

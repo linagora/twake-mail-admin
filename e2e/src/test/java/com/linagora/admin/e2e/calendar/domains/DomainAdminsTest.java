@@ -51,7 +51,7 @@ class DomainAdminsTest extends CalendarAdminE2ETest {
 
         app.expectToast("Admin added");
         assertThat(detail.addAdminDialog()).isHidden();
-        assertThat(detail.adminRows()).hasText(new String[] {"1/" + alice});
+        assertThat(detail.adminRows()).hasText(new String[] {"1/ " + alice});
         assertThat(detail.sectionToggle(CalendarDomainPage.ADMINS)).hasText(java.util.regex.Pattern.compile("^Domain Admins\\s*\\(1\\)$"));
         assertThat(admins(webAdmin, domain)).containsExactly(alice);
     }
@@ -65,10 +65,10 @@ class DomainAdminsTest extends CalendarAdminE2ETest {
         webAdmin.put("/domains/" + domain + "/admins/" + alice).expect(204);
         webAdmin.put("/domains/" + domain + "/admins/" + bob).expect(204);
         CalendarDomainPage detail = new CalendarDomainPage(app).open(domain).expand(CalendarDomainPage.ADMINS);
-        assertThat(detail.adminRows()).hasText(new String[] {"1/" + alice, "2/" + bob});
+        assertThat(detail.adminRows()).hasText(new String[] {"1/ " + alice, "2/ " + bob});
 
         detail.adminSearch().fill("bob");
-        assertThat(detail.adminRows()).hasText(new String[] {"1/" + bob});
+        assertThat(detail.adminRows()).hasText(new String[] {"1/ " + bob});
         detail.adminSearch().fill("");
         assertThat(detail.adminRows()).hasCount(2);
 
@@ -78,7 +78,7 @@ class DomainAdminsTest extends CalendarAdminE2ETest {
         detail.confirmWith("Remove");
 
         app.expectToast("Admin removed");
-        assertThat(detail.adminRows()).hasText(new String[] {"1/" + alice});
+        assertThat(detail.adminRows()).hasText(new String[] {"1/ " + alice});
         assertThat(admins(webAdmin, domain)).containsExactly(alice);
     }
 
@@ -115,7 +115,7 @@ class DomainAdminsTest extends CalendarAdminE2ETest {
         assertThat(detail.addAdminDialog()).isVisible();
         assertThat(detail.adminInput()).hasValue(shouted);
         app.cancel();
-        assertThat(detail.adminRows()).hasText(new String[] {"1/" + alice});
+        assertThat(detail.adminRows()).hasText(new String[] {"1/ " + alice});
         assertThat(puts).isEmpty();
         assertThat(admins(webAdmin, domain)).containsExactly(alice);
     }
