@@ -34,9 +34,22 @@ const exportContacts = (domain: string, addressBookId: string): Promise<Blob> =>
 const importContacts = (domain: string, addressBookId: string, vcards: string): Promise<RunTaskResponse> =>
   importDomainAddressBook(domain, addressBookId as DomainAddressBookId, vcards);
 
-// The server creates a missing "dab" on import: a 404 can only mean the domain is unknown.
+// A 404 means an unknown domain, or a missing "dab" on a server that does not create it on
+// import ("Address book does not exist"): only the server message tells them apart.
+const UNKNOWN_DOMAIN_MESSAGE = /^Domain\b.*\bdoes not exist/i;
+
+const serverMessage = (err: unknown): string => {
+  const data: unknown = axios.isAxiosError(err) ? err.response?.data : undefined;
+  return typeof data === "object" && data !== null && "message" in data && typeof data.message === "string"
+    ? data.message
+    : "";
+};
+
+const isUnknownDomain = (err: unknown): boolean =>
+  axios.isAxiosError(err) && err.response?.status === 404 && UNKNOWN_DOMAIN_MESSAGE.test(serverMessage(err));
+
 const importErrorTitleKey = (err: unknown): string | undefined =>
-  axios.isAxiosError(err) && err.response?.status === 404 ? "domains.addressBookCounts.errorImportUnknownDomain" : undefined;
+  isUnknownDomain(err) ? "domains.addressBookCounts.errorImportUnknownDomain" : undefined;
 
 // A vCard file holding no contact: the server would refuse it and create nothing.
 const holdsNoContact = (vcards: string): boolean => !/^BEGIN:VCARD/im.test(vcards);
@@ -112,7 +125,7 @@ function AddressBookRow({
             }}
             isEmpty={holdsNoContact}
             emptyTitle={t("domains.addressBookCounts.errorImportEmpty")}
-            // Once over, the counter is read again: it shows a "dab" the import just created.
+            // Once over, the counter is read again: it shows a "dab" the import may just have created.
             onImported={refreshCount}
             label={t("domains.addressBookCounts.actions.import")}
           />
