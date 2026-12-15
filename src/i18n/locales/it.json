@@ -610,6 +610,11 @@
       "searchPlaceholder": "Cerca risorse...",
       "detailKind": "Calendario della risorsa",
       "deletedNotice": "Questa risorsa del calendario è stata eliminata.",
+      "noResource": {
+        "kind": "Risorsa del calendario sconosciuta",
+        "missing": "Nessuna risorsa del calendario con questo identificativo esiste in {{domain}}.",
+        "back": "Torna a {{target}}"
+      },
       "noAdmins": "Nessun amministratore.",
       "administeredBy_one": "{{count}} amministratore",
       "administeredBy_other": "{{count}} amministratori"

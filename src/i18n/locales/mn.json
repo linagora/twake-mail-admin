@@ -607,6 +607,11 @@
       "searchPlaceholder": "Нөөц хайх...",
       "detailKind": "Нөөцийн хуанли",
       "deletedNotice": "Энэ хуанлийн нөөц устгагдсан.",
+      "noResource": {
+        "kind": "Тодорхойгүй хуанлийн нөөц",
+        "missing": "{{domain}} дотор энэ таних тэмдэгтэй хуанлийн нөөц байхгүй.",
+        "back": "{{target}} руу буцах"
+      },
       "noAdmins": "Администратор алга.",
       "administeredBy_one": "{{count}} админ",
       "administeredBy_other": "{{count}} админ"

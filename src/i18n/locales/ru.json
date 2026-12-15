@@ -615,6 +615,11 @@
       "searchPlaceholder": "Поиск ресурсов...",
       "detailKind": "Календарь ресурса",
       "deletedNotice": "Этот ресурс календаря был удалён.",
+      "noResource": {
+        "kind": "Неизвестный ресурс календаря",
+        "missing": "В {{domain}} нет ресурса календаря с этим идентификатором.",
+        "back": "Назад к {{target}}"
+      },
       "noAdmins": "Нет администраторов.",
       "administeredBy_one": "{{count}} администратор",
       "administeredBy_few": "{{count}} администратора",

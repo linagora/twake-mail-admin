@@ -1,6 +1,6 @@
 import { useCallback, useId, useMemo, useState } from "react";
-import { useParams } from "react-router";
-import { Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { Link, useParams } from "react-router";
+import { Pencil, Plus, Save, Trash2, TriangleAlert } from "lucide-react";
 import { useFetchData } from "@/hooks/use-fetch-data";
 import { getResource, updateResource } from "../api-client";
 import { Resource } from "../types";
@@ -20,11 +20,30 @@ import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
 import { PaginationControls } from "@/components/custom/pagination-controls";
 import UserSuggestInput from "@/components/custom/user-suggest-input";
 import UserLink from "@/components/custom/user-link";
+import type { BreadcrumbItem } from "@/components/custom/header";
 
 const PAGE_LIMIT = Number(import.meta.env.VITE_PAGE_LIMIT) || 50;
 
 // The icon the edit form starts from: the resource's own, even one the console does not list
 const initialIcon = (resource: Resource) => resource.icon || "home";
+
+/** The notice of a resource id the side service does not know: say so, and offer the way back. */
+function NoResourceNotice({ domain, back }: { domain: string; back: BreadcrumbItem }) {
+  const { t } = useTranslation();
+  return (
+    <div role="alert" className="mt-4 flex gap-2 items-start border-l-4 border-amber-500 bg-amber-50 text-amber-900 p-3 text-sm">
+      <TriangleAlert className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+      <div className="min-w-0 space-y-1">
+        <p className="[overflow-wrap:anywhere]">{t("domains.calendarResources.noResource.missing", { domain })}</p>
+        {back.to && (
+          <p>
+            <Link to={back.to} className="text-blue-600 hover:underline">{t("domains.calendarResources.noResource.back", { target: back.label })}</Link>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function CalendarResourceDetail() {
   const { t } = useTranslation();
@@ -38,7 +57,10 @@ export default function CalendarResourceDetail() {
   const confirm = useConfirm();
 
   const fetchResource = useCallback(() => getResource(domain, resourceId!), [domain, resourceId]);
-  const { data: resource, isLoading, error, refresh } = useFetchData<Resource>(fetchResource);
+  const { data: resource, isLoading, error, status, refresh } = useFetchData<Resource>(fetchResource);
+  // The side service answers 404 for an id it does not know
+  const missing = status === 404;
+  const parents = breadcrumbs.resources(domain);
 
   const canPatch = useIsAllowed("PATCH", "/domains/{domain}/resources/{resourceId}");
   // A deleted resource is still returned, flagged, but the side service refuses any update of it (404)
@@ -143,8 +165,8 @@ export default function CalendarResourceDetail() {
     <>
     <Header
       headerTitle={resource ? resourceDisplayName(resource) : resourceId}
-      headerSubTitle={t("domains.calendarResources.detailKind")}
-      breadcrumb={breadcrumbs.resources(domain)}
+      headerSubTitle={t(missing ? "domains.calendarResources.noResource.kind" : "domains.calendarResources.detailKind")}
+      breadcrumb={parents}
       actions={resource && !editing && canEdit && (
         <Button variant="outline" size="sm" onClick={startEdit}>
           <Pencil className="w-4 h-4" aria-hidden="true" />
@@ -160,7 +182,8 @@ export default function CalendarResourceDetail() {
           <div className="h-[58px] rounded-2 animate-pulse bg-gray-200" />
         </div>
       )}
-      {error && <p className="text-red-500 mt-2">{t("common.errorPrefix", { message: error })}</p>}
+      {missing && <NoResourceNotice domain={domain} back={parents[parents.length - 1]} />}
+      {error && !missing && <p className="text-red-500 mt-2">{t("common.errorPrefix", { message: error })}</p>}
 
       {resource && (
         <>

@@ -606,6 +606,11 @@
       "searchPlaceholder": "Tìm tài nguyên...",
       "detailKind": "Lịch tài nguyên",
       "deletedNotice": "Tài nguyên lịch này đã bị xóa.",
+      "noResource": {
+        "kind": "Tài nguyên lịch không xác định",
+        "missing": "Không có tài nguyên lịch nào với mã này trong {{domain}}.",
+        "back": "Quay lại {{target}}"
+      },
       "noAdmins": "Không có quản trị viên.",
       "administeredBy": "{{count}} quản trị viên"
     },

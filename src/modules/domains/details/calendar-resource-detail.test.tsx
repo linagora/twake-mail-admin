@@ -180,4 +180,28 @@ describe("CalendarResourceDetail", () => {
     await waitFor(() => expect((screen.getByRole("button", { name: "common.save" }) as HTMLButtonElement).disabled).toBe(false));
     expect(screen.getByRole("textbox", { name: "domains.calendarResources.fieldName *" })).toHaveProperty("value", "QA Room renamed");
   });
+
+  it("says an unknown resource does not exist and leads back to its domain, without the raw error", async () => {
+    const message = "Resource does not exist";
+    api.getResource.mockRejectedValue(Object.assign(new Error(message), {
+      isAxiosError: true,
+      response: { status: 404, data: { statusCode: 404, type: "notFound", message } },
+    }));
+    render(<CalendarResourceDetail />);
+
+    const notice = await screen.findByRole("alert");
+    expect(notice.textContent).toContain("domains.calendarResources.noResource.missing");
+    expect(within(notice).getByRole("link").getAttribute("href")).toBe("/domains/domain/open-paas.org");
+    expect(screen.getByText("domains.calendarResources.noResource.kind")).toBeTruthy();
+    expect(screen.queryByText(/common\.errorPrefix/)).toBeNull();
+    expect(screen.queryByText("domains.calendarResources.administratorsLabel")).toBeNull();
+  });
+
+  it("shows any other failure as an error", async () => {
+    api.getResource.mockRejectedValue(Object.assign(new Error("boom"), { isAxiosError: true, response: { status: 500, data: { message: "boom" } } }));
+    render(<CalendarResourceDetail />);
+
+    expect(await screen.findByText(/common\.errorPrefix/)).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
 });
