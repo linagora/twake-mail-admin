@@ -148,7 +148,7 @@ public class CalendarDomainPage {
         return page.getByPlaceholder("Search administrators...");
     }
 
-    /** The heading of an admin row ("1/alice@open-paas.org"). */
+    /** The heading of an admin row ("1/ alice@open-paas.org"). */
     public Locator adminRows() {
         return app.main().getByRole(AriaRole.HEADING, new Locator.GetByRoleOptions().setLevel(4));
     }

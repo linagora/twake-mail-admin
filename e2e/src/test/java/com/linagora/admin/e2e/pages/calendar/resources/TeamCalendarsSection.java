@@ -83,7 +83,7 @@ public class TeamCalendarsSection {
         return this;
     }
 
-    /** Titles of the listed rows ("1/name display name"), in display order. */
+    /** Titles of the listed rows ("1/ name display name"), in display order. */
     public Locator rowTitles() {
         return root().getByRole(AriaRole.HEADING, new Locator.GetByRoleOptions().setLevel(4));
     }
