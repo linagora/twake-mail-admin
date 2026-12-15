@@ -506,11 +506,13 @@ export const provisionDomainTemplates = async (
 // ---------------------------------------------------------------------------
 // Resource API — domain-scoped routes with fallback to legacy routes
 //
-// Probe result is cached for the lifetime of the page session so that we
-// only pay the fallback cost once.
+// The version is learnt from the first call that tells it, then kept for the page session so
+// that we only pay the fallback cost once. Only a route-missing 404 means the domain-scoped API
+// does not exist: any other failure (an unknown resource or domain, a refused payload) comes from
+// that API and is thrown, without learning anything.
 // ---------------------------------------------------------------------------
 
-// null = not yet probed | 'new' = use domain-scoped API | 'old' = use legacy API
+// null = not yet learnt | 'new' = use domain-scoped API | 'old' = use legacy API
 let resourceApiVersion: 'new' | 'old' | null = null;
 
 async function withResourceApiFallback<T>(
@@ -521,18 +523,15 @@ async function withResourceApiFallback<T>(
   if (resourceApiVersion === 'new') return newApiFn();
   if (resourceApiVersion === 'old') return oldApiFn();
 
-  // First call: probe the new domain-scoped API.
+  // Not learnt yet: try the domain-scoped API.
   try {
     const result = await newApiFn();
     resourceApiVersion = 'new';
     return result;
-  } catch (err: any) {
-    const status: number | undefined = err?.response?.status;
-    if (status !== undefined && status >= 400 && status < 500) {
-      resourceApiVersion = 'old';
-      return oldApiFn();
-    }
-    throw err;
+  } catch (err: unknown) {
+    if (!isMissingRoute(err)) throw err;
+    resourceApiVersion = 'old';
+    return oldApiFn();
   }
 }
 

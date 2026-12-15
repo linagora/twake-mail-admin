@@ -610,6 +610,11 @@
       "searchPlaceholder": "Search resources...",
       "detailKind": "Resource calendar",
       "deletedNotice": "This calendar resource was deleted.",
+      "noResource": {
+        "kind": "Unknown calendar resource",
+        "missing": "No calendar resource with this id exists in {{domain}}.",
+        "back": "Back to {{target}}"
+      },
       "noAdmins": "No administrators.",
       "administeredBy_one": "{{count}} administrator",
       "administeredBy_other": "{{count}} administrators"
