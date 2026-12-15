@@ -150,7 +150,7 @@ export default function TeamMailboxFolders({ domain, mailbox }: Props) {
                   >
                     <div className="min-w-0 break-all">
                       <h4 className="text-sm font-medium leading-none">
-                        <span className="text-gray-500 mr-2">{(page - 1) * PAGE_LIMIT + index + 1}/</span>
+                        <span className="text-gray-500 mr-2">{(page - 1) * PAGE_LIMIT + index + 1}/</span>{" "}
                         <Link
                           to={`/domains/domain/${encodeURIComponent(domain)}/team-mailbox/${encodeURIComponent(mailbox)}/folder/${encodeURIComponent(folder.mailboxName)}`}
                           className="hover:underline text-blue-600"

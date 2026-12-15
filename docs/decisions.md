@@ -401,3 +401,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #944](https://github.com/linagora/twake-mail-admin/issues/944); detection by the route-missing message (the `isMissingRoute` rule already used for other optional routes) and the wording chosen by agent (PR for #944), to be confirmed by chibenwa.
 - Why: any 4xx of the first resource call of the session pinned the legacy API, which the twake-calendar side service does not serve, so opening an unknown resource id broke the domain's Calendar Resources until a reload.
 - Scope: desktop and mobile, APPLICATION CALENDAR, domain page Calendar Resources section, resource page, domain admin Calendar Resources page, in every locale.
+
+## 2026-12-15, [UI] The parts of a numbered list row heading are separated by spaces
+
+- Decision: in the numbered list rows (`1/` prefix: team calendars, calendar resources, calendar administrators, domain contacts and aliases, team mailbox members, folders, folder rights and extra senders, resource administrators, user aliases, forwards, identities, mailboxes, team mailboxes, delegation, allowed From, users with a specific quota, mail repository mails), the number, the name and each following part (display name, description, role, badge, members or administrators chip) are separated by a space text node, kept next to the existing Tailwind margins. A row's heading thus reads "1/ qa-team QA Team 2 members", not "1/qa-teamQA Team2 members".
+- Decided by: chibenwa, [issue #946](https://github.com/linagora/twake-mail-admin/issues/946); extension to every numbered list row and the plain space (rather than a comma or a visually hidden separator) chosen by agent (PR for #946), to be confirmed by chibenwa.
+- Why: margins only space the parts visually: the accessible name, the copied text and `textContent` glued the words together, so screen readers read them as one word.
+- Scope: desktop and mobile, both APPLICATION flavours, every list page above.

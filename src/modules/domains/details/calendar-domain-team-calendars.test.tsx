@@ -104,6 +104,13 @@ describe("team calendars: members dialog", () => {
     expect(await screen.findByRole("dialog")).not.toBeNull();
   });
 
+  it("separates the number, name, display name and members chip of a row by spaces, so its heading reads as words", async () => {
+    await openSection();
+    await screen.findByRole("button", { name: /domains.teamCalendars.membersCount/ });
+
+    expect(screen.getByRole("heading", { level: 4 }).textContent).toBe("1/ sales Sales domains.teamCalendars.membersCount");
+  });
+
   it("describes the role picked for a new member, as the description of its select", async () => {
     await openSection();
     fireEvent.click(screen.getByTitle("domains.teamCalendars.members.tooltip"));

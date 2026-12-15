@@ -52,7 +52,7 @@ export default function UsersWithSpecificQuotas({ formatCount, formatSize }: Use
               // On a narrow screen the limits wrap under the address instead of squeezing it
               <div key={u.user} className="flex flex-wrap justify-between items-center gap-x-4 py-1 text-sm">
                 <span className="min-w-0">
-                  <span className="text-gray-500 mr-2">{offset + i + 1}/</span>
+                  <span className="text-gray-500 mr-2">{offset + i + 1}/</span>{" "}
                   <UserLink address={u.user} known />
                 </span>
                 <span className="ml-auto flex flex-wrap justify-end gap-x-4">

@@ -327,7 +327,7 @@ export default function DomainContacts({ domain, teamMailboxChange }: Props) {
                   onClick={() => openView(email)}
                 >
                   <h4 className="min-w-0 text-sm font-medium leading-none break-all">
-                    <span className="text-gray-500 mr-2">{(page - 1) * PAGE_LIMIT + index + 1}/</span>
+                    <span className="text-gray-500 mr-2">{(page - 1) * PAGE_LIMIT + index + 1}/</span>{" "}
                     {/* A real button (the row itself holds the edit and remove buttons) so the detail opens from the keyboard */}
                     <button
                       type="button"
@@ -336,7 +336,7 @@ export default function DomainContacts({ domain, teamMailboxChange }: Props) {
                     >
                       {email}
                     </button>
-                    {teamMailbox && <TeamMailboxBadge domain={domain} mailbox={teamMailbox} />}
+                    {teamMailbox && <>{" "}<TeamMailboxBadge domain={domain} mailbox={teamMailbox} /></>}
                   </h4>
                   <div className="flex shrink-0 gap-1">
                     {canEdit && (

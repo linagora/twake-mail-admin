@@ -312,7 +312,7 @@ export default function MailRepositoryDetail() {
                 <span className="font-medium text-gray-800">
                   <span className="text-md text-gray-500 mr-2">
                     {index + offset + 1} /
-                  </span>
+                  </span>{" "}
                   <span
                     className="text-lg font-semibold cursor-pointer"
                     onDoubleClick={() => {

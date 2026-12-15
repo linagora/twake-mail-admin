@@ -194,15 +194,15 @@ export default function CalendarDomainTeamCalendars({ domain, defaultOpen = fals
                       </div>
                     ) : (
                       <h4 className="text-sm font-medium leading-snug break-words">
-                        <span className="text-gray-500 mr-2">{offset + index + 1}/</span>
+                        <span className="text-gray-500 mr-2">{offset + index + 1}/</span>{" "}
                         {teamCalendar.name}
                         {teamCalendar.displayName && teamCalendar.displayName !== teamCalendar.name && (
-                          <span className="text-xs text-muted-foreground ml-2">{teamCalendar.displayName}</span>
+                          <>{" "}<span className="text-xs text-muted-foreground ml-2">{teamCalendar.displayName}</span></>
                         )}
                         {canViewMembers && (
-                          <span className="ml-2 align-middle">
+                          <>{" "}<span className="ml-2 align-middle">
                             <MembersChip domain={domain} teamCalendar={teamCalendar} revision={membersRevision} onOpen={() => setMembersCalendar(teamCalendar)} />
-                          </span>
+                          </span></>
                         )}
                       </h4>
                     )}

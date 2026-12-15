@@ -218,7 +218,7 @@ export default function TeamMailboxFolderExtraAcl({ domain, mailbox, folder }: P
                   >
                     <div className="min-w-0">
                       <h4 className="text-sm font-medium leading-none mb-2">
-                        <span className="text-gray-500 mr-2">{(page - 1) * PAGE_LIMIT + index + 1}/</span>
+                        <span className="text-gray-500 mr-2">{(page - 1) * PAGE_LIMIT + index + 1}/</span>{" "}
                         {username}
                       </h4>
                       <div className="flex flex-wrap gap-1 ml-6">
