@@ -12,6 +12,7 @@ import {
   removeTeamMailboxFolderExtraAclEntry,
   clearTeamMailboxFolderExtraAcl,
 } from "../api-client";
+import { useUnknownUserRefusal } from "./unknown-user-refusal";
 import ErrorDisplayer from "@/components/custom/error-displayer";
 import { SectionToggle, useSectionOpen } from "@/components/custom/collapsible-section";
 import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
@@ -69,9 +70,11 @@ export default function TeamMailboxFolderExtraAcl({ domain, mailbox, folder }: P
 
   const [showAddForm, setShowAddForm] = useState(false);
   const fieldId = useId();
+  const hintId = useId();
   const [newUser, setNewUser] = useState("");
   const [selectedRights, setSelectedRights] = useState<Set<string>>(new Set(["l", "r"]));
   const userStatus = useCheckUserExists(newUser);
+  const { refused: userRefused, refuse: refuseUnknownUser } = useUnknownUserRefusal(newUser, userStatus);
 
   const entries = useMemo(() => {
     if (!acl) return [];
@@ -98,7 +101,7 @@ export default function TeamMailboxFolderExtraAcl({ domain, mailbox, folder }: P
   };
 
   const rightsString = RIGHTS_ORDER.filter((k) => selectedRights.has(k)).join("");
-  const canSubmit = !!newUser.trim() && !!rightsString && isSubmittableUserStatus(userStatus);
+  const canSubmit = !!newUser.trim() && !!rightsString && isSubmittableUserStatus(userStatus) && !userRefused;
 
   const confirmUnknownUser = (username: string) =>
     confirm({
@@ -113,7 +116,11 @@ export default function TeamMailboxFolderExtraAcl({ domain, mailbox, folder }: P
       // Declined: the modal stays open with the typed values
       return false;
     }
-    await setTeamMailboxFolderExtraAclEntry(domain, mailbox, folder, username, rightsString);
+    try {
+      await setTeamMailboxFolderExtraAclEntry(domain, mailbox, folder, username, rightsString);
+    } catch (err) {
+      return refuseUnknownUser(err, username);
+    }
     toast({ title: t("domains.extraAcl.entrySet") });
     setNewUser("");
     setSelectedRights(new Set(["l", "r"]));
@@ -272,13 +279,21 @@ export default function TeamMailboxFolderExtraAcl({ domain, mailbox, folder }: P
             onValueChange={setNewUser}
             placeholder="user@domain.tld"
             className={FIELD_CLASS}
+            aria-describedby={hintId}
           />
+          <p id={hintId} className="mt-1 text-xs text-gray-500">{t("domains.extraAcl.existingUserHint")}</p>
           {/* Reserved height: the status appearing does not resize the modal */}
-          <p className="h-4 mt-1 text-xs">
-            {userStatus === "checking" && <span className="text-gray-400">{t("common.checking")}</span>}
-            {userStatus === "exists" && <span className="text-green-700">{t("common.userExists")}</span>}
-            {userStatus === "not_found" && <span className="text-orange-600">{t("common.userNotFound")}</span>}
-            {userStatus === "invalid" && <span className="text-red-600">{t("common.invalidUsername")}</span>}
+          <p className="min-h-4 mt-1 text-xs">
+            {userRefused ? (
+              <span role="alert" className="text-red-600">{t("domains.extraAcl.unknownUser", { username: newUser.trim() })}</span>
+            ) : (
+              <>
+                {userStatus === "checking" && <span className="text-gray-400">{t("common.checking")}</span>}
+                {userStatus === "exists" && <span className="text-green-700">{t("common.userExists")}</span>}
+                {userStatus === "not_found" && <span className="text-orange-600">{t("common.userNotFound")}</span>}
+                {userStatus === "invalid" && <span className="text-red-600">{t("common.invalidUsername")}</span>}
+              </>
+            )}
           </p>
         </div>
 

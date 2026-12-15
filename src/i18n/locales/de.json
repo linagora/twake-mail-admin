@@ -325,7 +325,9 @@
       "removeTooltip": "Zusätzlichen Absender entfernen",
       "removeNamed": "Zusätzlichen Absender „{{item}}“ entfernen",
       "invalidAddress": "Ungültige E-Mail-Adresse",
-      "otherDomainWarning": "Diese Adresse gehört nicht zu {{domain}}; der Server lehnt sie ab, sofern die domänenübergreifende Freigabe nicht aktiviert ist."
+      "otherDomainWarning": "Diese Adresse gehört nicht zu {{domain}}; der Server lehnt sie ab, sofern die domänenübergreifende Freigabe nicht aktiviert ist.",
+      "existingUserHint": "Muss ein vorhandener Benutzer sein, der kein Mitglied des Team-Postfachs ist.",
+      "unknownUser": "{{username}} ist kein vorhandener Benutzer: zusätzliche Absender müssen vorhandene Benutzer sein."
     },
     "mailReception": {
       "title": "Mailempfang",
@@ -397,6 +399,8 @@
       "deleteMailbox": "Postfach löschen",
       "administer": "Verwalten",
       "rightsString": "Rechte-Zeichenfolge:",
+      "existingUserHint": "Muss ein vorhandener Benutzer sein, der kein Mitglied des Team-Postfachs ist.",
+      "unknownUser": "{{username}} ist kein vorhandener Benutzer: zusätzliche ACL-Einträge müssen vorhandene Benutzer sein.",
       "entrySet": "ACL-Eintrag festgelegt",
       "errorSetting": "Fehler beim Festlegen des ACL-Eintrags",
       "removeTitle": "ACL-Eintrag entfernen",

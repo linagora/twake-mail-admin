@@ -321,7 +321,9 @@
       "removeTooltip": "Xóa người gửi bổ sung",
       "removeNamed": "Xóa người gửi bổ sung \"{{item}}\"",
       "invalidAddress": "Địa chỉ email không hợp lệ",
-      "otherDomainWarning": "Địa chỉ này không thuộc {{domain}}; máy chủ sẽ từ chối trừ khi bật chia sẻ giữa các tên miền."
+      "otherDomainWarning": "Địa chỉ này không thuộc {{domain}}; máy chủ sẽ từ chối trừ khi bật chia sẻ giữa các tên miền.",
+      "existingUserHint": "Phải là người dùng đã tồn tại, không phải thành viên của hộp thư nhóm.",
+      "unknownUser": "{{username}} không phải là người dùng đã tồn tại: người gửi bổ sung phải là người dùng đã tồn tại."
     },
     "mailReception": {
       "title": "Nhận thư",
@@ -393,6 +395,8 @@
       "deleteMailbox": "Xóa hộp thư",
       "administer": "Quản trị",
       "rightsString": "Chuỗi quyền:",
+      "existingUserHint": "Phải là người dùng đã tồn tại, không phải thành viên của hộp thư nhóm.",
+      "unknownUser": "{{username}} không phải là người dùng đã tồn tại: các mục ACL bổ sung phải là người dùng đã tồn tại.",
       "entrySet": "Đã đặt mục ACL",
       "errorSetting": "Lỗi khi đặt mục ACL",
       "removeTitle": "Xóa mục ACL",

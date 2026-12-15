@@ -325,7 +325,9 @@
       "removeTooltip": "Quitar remitente adicional",
       "removeNamed": "Quitar el remitente adicional «{{item}}»",
       "invalidAddress": "Dirección de correo no válida",
-      "otherDomainWarning": "Esta dirección no pertenece a {{domain}}; el servidor la rechaza salvo que el uso compartido entre dominios esté activado."
+      "otherDomainWarning": "Esta dirección no pertenece a {{domain}}; el servidor la rechaza salvo que el uso compartido entre dominios esté activado.",
+      "existingUserHint": "Debe ser un usuario existente que no sea miembro del buzón de equipo.",
+      "unknownUser": "{{username}} no es un usuario existente: los remitentes adicionales deben ser usuarios existentes."
     },
     "mailReception": {
       "title": "Recepción de correo",
@@ -397,6 +399,8 @@
       "deleteMailbox": "Eliminar buzón",
       "administer": "Administrar",
       "rightsString": "Cadena de derechos:",
+      "existingUserHint": "Debe ser un usuario existente que no sea miembro del buzón de equipo.",
+      "unknownUser": "{{username}} no es un usuario existente: las entradas ACL adicionales deben ser usuarios existentes.",
       "entrySet": "Entrada ACL definida",
       "errorSetting": "Error al definir la entrada ACL",
       "removeTitle": "Quitar entrada ACL",

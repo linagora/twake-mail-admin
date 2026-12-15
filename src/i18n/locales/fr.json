@@ -325,7 +325,9 @@
       "removeTooltip": "Retirer l'expéditeur",
       "removeNamed": "Retirer l'expéditeur « {{item}} »",
       "invalidAddress": "Adresse mail invalide",
-      "otherDomainWarning": "Cette adresse n'appartient pas à {{domain}} ; le serveur la refuse sauf si le partage inter-domaines est activé."
+      "otherDomainWarning": "Cette adresse n'appartient pas à {{domain}} ; le serveur la refuse sauf si le partage inter-domaines est activé.",
+      "existingUserHint": "Doit être un utilisateur existant, non membre de la boîte d'équipe.",
+      "unknownUser": "{{username}} n'est pas un utilisateur existant : les expéditeurs supplémentaires doivent être des utilisateurs existants."
     },
     "mailReception": {
       "title": "Réception du courrier",
@@ -397,6 +399,8 @@
       "deleteMailbox": "Supprimer la boîte",
       "administer": "Administrer",
       "rightsString": "Chaîne de droits :",
+      "existingUserHint": "Doit être un utilisateur existant, non membre de la boîte d'équipe.",
+      "unknownUser": "{{username}} n'est pas un utilisateur existant : les entrées d'ACL supplémentaires doivent être des utilisateurs existants.",
       "entrySet": "Entrée ACL définie",
       "errorSetting": "Erreur lors de la définition de l'ACL",
       "removeTitle": "Supprimer l'entrée ACL",

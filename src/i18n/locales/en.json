@@ -325,7 +325,9 @@
       "removeTooltip": "Remove extra sender",
       "removeNamed": "Remove extra sender \"{{item}}\"",
       "invalidAddress": "Invalid mail address",
-      "otherDomainWarning": "This address does not belong to {{domain}}; the server refuses it unless cross-domain sharing is enabled."
+      "otherDomainWarning": "This address does not belong to {{domain}}; the server refuses it unless cross-domain sharing is enabled.",
+      "existingUserHint": "Must be an existing user, not a member of the team mailbox.",
+      "unknownUser": "{{username}} is not an existing user: extra senders must be existing users."
     },
     "mailReception": {
       "title": "Mail reception",
@@ -397,6 +399,8 @@
       "deleteMailbox": "Delete Mailbox",
       "administer": "Administer",
       "rightsString": "Rights string:",
+      "existingUserHint": "Must be an existing user, not a member of the team mailbox.",
+      "unknownUser": "{{username}} is not an existing user: extra ACL entries must be existing users.",
       "entrySet": "ACL entry set",
       "errorSetting": "Error setting ACL entry",
       "removeTitle": "Remove ACL Entry",
