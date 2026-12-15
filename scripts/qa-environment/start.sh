@@ -62,11 +62,15 @@ webadmin_expect() {
   fi
 }
 
+# Sent as the sender itself, authenticated on the submission port (587, STARTTLS): since tmail-backend
+# 1.0.24, port 25 refuses a local sender that is not authenticated (530 5.7.1 Authentication Required).
+# The sender must be a seeded user, whose password is its uid.
 send_mail() {
   local from="$1" to="$2" subject="$3" body="$4"
   printf 'From: %s\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nMessage-ID: <%s@qa.example.com>\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n%s\r\n' \
     "$from" "$to" "$subject" "$(date -R)" "$(cat /proc/sys/kernel/random/uuid)" "$body" |
-    compose exec -T tmail-backend curl -s --url smtp://localhost:25 --mail-from "$from" --mail-rcpt "$to" -T - >/dev/null
+    compose exec -T tmail-backend curl -s --url smtp://localhost:587 --ssl-reqd --insecure \
+      --user "$from:${from%@*}" --mail-from "$from" --mail-rcpt "$to" -T - >/dev/null
 }
 
 start_mail() {
