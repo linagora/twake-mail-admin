@@ -63,8 +63,9 @@ class DomainContactsTest extends CalendarAdminE2ETest {
         assertThat(request.method()).isEqualTo("POST");
         assertThat(request.postData()).contains("FN:QA Contact");
         // Environment limitation: the side service of the stack predates the creation of a missing dab on
-        // import, so it still answers 404, which the console reports as an unknown domain
-        Locator importError = app.toast("Domain does not exist");
+        // import, so it still answers 404 "Address book does not exist": not an unknown domain, the console
+        // keeps the generic title
+        Locator importError = app.toast("Error importing contacts");
         assertThat(importError).isVisible();
         assertThat(importError).containsText("Address book does not exist");
         assertThat(button(dab, "Import contacts (vCard)")).isEnabled();
