@@ -11,12 +11,15 @@ import java.util.regex.Pattern;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.linagora.admin.e2e.MailAdminE2ETest;
 import com.linagora.admin.e2e.backend.MailFixtures;
 import com.linagora.admin.e2e.backend.WebAdmin;
 import com.linagora.admin.e2e.docker.BrowserLog;
+import com.linagora.admin.e2e.docker.Locks;
 import com.linagora.admin.e2e.pages.AdminApp;
 import com.linagora.admin.e2e.pages.mail.domains.DomainDetailPage;
 import com.linagora.admin.e2e.pages.mail.domains.Regex;
@@ -28,6 +31,8 @@ class DomainQuotaTest extends MailAdminE2ETest {
 
     @Test
     @DisplayName("DOM-07 Domain quota: edit and remove the count and size limits")
+    // Asserts that no global limit applies: GlobalQuotaTest must not set one meanwhile
+    @ResourceLock(value = Locks.MAIL_GLOBAL_QUOTA, mode = ResourceAccessMode.READ)
     void editAndRemoveLimits(AdminApp app, MailFixtures fixtures, Page page) {
         String domain = fixtures.domain();
         WebAdmin webAdmin = fixtures.webAdmin();

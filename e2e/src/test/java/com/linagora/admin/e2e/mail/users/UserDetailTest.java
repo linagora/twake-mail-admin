@@ -9,12 +9,15 @@ import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceAccessMode;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.linagora.admin.e2e.MailAdminE2ETest;
 import com.linagora.admin.e2e.backend.Ids;
 import com.linagora.admin.e2e.backend.MailFixtures;
 import com.linagora.admin.e2e.backend.WebAdmin;
+import com.linagora.admin.e2e.docker.Locks;
 import com.linagora.admin.e2e.pages.AdminApp;
 import com.linagora.admin.e2e.pages.mail.users.UserDetailPage;
 import com.microsoft.playwright.Locator;
@@ -130,6 +133,8 @@ class UserDetailTest extends MailAdminE2ETest {
 
     @Test
     @DisplayName("UDT-03 Quota: view, edit the limits, remove them")
+    // Asserts that no global limit applies: GlobalQuotaTest must not set one meanwhile
+    @ResourceLock(value = Locks.MAIL_GLOBAL_QUOTA, mode = ResourceAccessMode.READ)
     void quotaViewUpdateReset(AdminApp app, MailFixtures fixtures, WebAdmin webAdmin) {
         String bob = fixtures.newUser("bob");
         webAdmin.put("/quota/users/" + bob + "/count", "1000").expect(204);
