@@ -235,10 +235,11 @@ describe("domain address book contact counts", () => {
       fireEvent.change(input, { target: { files: [new File([content], "contacts.vcf", { type: "text/vcard" })] } });
     };
 
-    const notFound = () => new AxiosError("Not Found", "ERR_BAD_REQUEST", undefined, undefined, {
-      status: 404, statusText: "Not Found", headers: {}, config: { headers: new AxiosHeaders() },
-      data: { message: "Domain unknown.com does not exist" },
-    });
+    const notFound = (message = "Domain unknown.com does not exist") =>
+      new AxiosError("Not Found", "ERR_BAD_REQUEST", undefined, undefined, {
+        status: 404, statusText: "Not Found", headers: {}, config: { headers: new AxiosHeaders() },
+        data: { statusCode: 404, type: "notFound", message },
+      });
 
     it("is offered while the domain has no dab, then shows the dab the import created", async () => {
       // No "dab" yet: its counter cannot be read until the import creates it
@@ -270,7 +271,23 @@ describe("domain address book contact counts", () => {
       expect(api.importDomainAddressBook).not.toHaveBeenCalled();
     });
 
-    it("reports a 404 as an unknown domain", async () => {
+    it("reports a 404 for a missing dab with the generic title", async () => {
+      // A server that does not create a missing "dab" on import
+      api.importDomainAddressBook.mockRejectedValue(notFound("Address book does not exist"));
+      renderWith(IMPORT_AND_COUNT);
+      unfold();
+
+      pick(VCARD);
+
+      await waitFor(() => expect(ui.toast).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "domains.addressBookCounts.errorImport" })
+      ));
+      expect(ui.toast).not.toHaveBeenCalledWith(
+        expect.objectContaining({ title: "domains.addressBookCounts.errorImportUnknownDomain" })
+      );
+    });
+
+    it("reports a 404 naming the domain as an unknown domain", async () => {
       api.importDomainAddressBook.mockRejectedValue(notFound());
       renderWith(IMPORT_AND_COUNT);
       unfold();
