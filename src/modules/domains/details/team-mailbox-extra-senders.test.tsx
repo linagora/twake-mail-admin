@@ -45,6 +45,15 @@ const badRequest = (message: string) =>
     data: { statusCode: 400, type: "InvalidArgument", message },
   });
 
+const notFound = (message?: string) =>
+  new AxiosError("Request failed with status code 404", "ERR_BAD_REQUEST", undefined, undefined, {
+    status: 404,
+    statusText: "Not Found",
+    headers: {},
+    config: { headers: new AxiosHeaders() },
+    data: message === undefined ? "" : { statusCode: 404, type: "notFound", message },
+  });
+
 const typeSender =(user: string, status: UserExistsStatus) => {
   mocks.userStatus.mockReturnValue(status);
   render(<TeamMailboxExtraSenders domain="example.com" mailbox="sales" />);
@@ -153,6 +162,63 @@ describe("team mailbox extra senders: add a sender", () => {
     // Still there, to correct the address
     await waitFor(() => expect(addButton().disabled).toBe(false));
     expect(input().value).toBe("ghost@example.com");
+  });
+});
+
+describe("team mailbox extra senders: a user with no account", () => {
+  const unknownUser = 'domains.extraSenders.unknownUser {"username":"nobody@example.com"}';
+
+  it("hints that the sender must be an existing user", () => {
+    typeSender("", "idle");
+
+    const hint = within(dialog()).getByText("domains.extraSenders.existingUserHint");
+    expect(input().getAttribute("aria-describedby")).toBe(hint.id);
+  });
+
+  it("names the address refused by the 404 of the server, keeps it typed and adds no row", async () => {
+    mocks.confirm.mockResolvedValue(true);
+    mocks.api.addTeamMailboxExtraSender.mockRejectedValue(notFound("User nobody@example.com does not exist"));
+    typeSender("nobody@example.com", "not_found");
+    fireEvent.click(addButton());
+
+    expect((await within(dialog()).findByRole("alert")).textContent).toBe(unknownUser);
+    expect(within(dialog()).queryByText("common.serverMessage")).toBeNull();
+    expect(input().value).toBe("nobody@example.com");
+    expect(addButton().disabled).toBe(true);
+    expect(mocks.toast).not.toHaveBeenCalled();
+    expect(mocks.api.getTeamMailboxExtraSenders).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes a 404 with no message as the user's when the user was found missing", async () => {
+    mocks.confirm.mockResolvedValue(true);
+    mocks.api.addTeamMailboxExtraSender.mockRejectedValue(notFound());
+    typeSender("nobody@example.com", "not_found");
+    fireEvent.click(addButton());
+
+    expect(await within(dialog()).findByText(unknownUser)).not.toBeNull();
+  });
+
+  it("enables Add again once the refused address is edited", async () => {
+    mocks.confirm.mockResolvedValue(true);
+    mocks.api.addTeamMailboxExtraSender.mockRejectedValue(notFound("User nobody@example.com does not exist"));
+    typeSender("nobody@example.com", "not_found");
+    fireEvent.click(addButton());
+    await within(dialog()).findByText(unknownUser);
+
+    mocks.userStatus.mockReturnValue("exists");
+    fireEvent.change(input(), { target: { value: "alice@example.com" } });
+
+    expect(within(dialog()).queryByText(unknownUser)).toBeNull();
+    expect(addButton().disabled).toBe(false);
+  });
+
+  it("shows the server message of a 404 for a missing team mailbox, not the user's", async () => {
+    mocks.api.addTeamMailboxExtraSender.mockRejectedValue(notFound("The requested team mailbox does not exists"));
+    typeSender("alice@example.com", "exists");
+    fireEvent.click(addButton());
+
+    expect(await within(dialog()).findByText("The requested team mailbox does not exists")).not.toBeNull();
+    expect(within(dialog()).queryByText(/extraSenders\.unknownUser/)).toBeNull();
   });
 });
 

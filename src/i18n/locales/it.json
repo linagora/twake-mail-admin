@@ -325,7 +325,9 @@
       "removeTooltip": "Rimuovi mittente aggiuntivo",
       "removeNamed": "Rimuovi il mittente aggiuntivo «{{item}}»",
       "invalidAddress": "Indirizzo email non valido",
-      "otherDomainWarning": "Questo indirizzo non appartiene a {{domain}}; il server lo rifiuta a meno che la condivisione tra domini non sia abilitata."
+      "otherDomainWarning": "Questo indirizzo non appartiene a {{domain}}; il server lo rifiuta a meno che la condivisione tra domini non sia abilitata.",
+      "existingUserHint": "Deve essere un utente esistente, non membro della casella di team.",
+      "unknownUser": "{{username}} non è un utente esistente: i mittenti aggiuntivi devono essere utenti esistenti."
     },
     "mailReception": {
       "title": "Ricezione della posta",
@@ -397,6 +399,8 @@
       "deleteMailbox": "Elimina casella",
       "administer": "Amministra",
       "rightsString": "Stringa dei diritti:",
+      "existingUserHint": "Deve essere un utente esistente, non membro della casella di team.",
+      "unknownUser": "{{username}} non è un utente esistente: le voci ACL aggiuntive devono essere utenti esistenti.",
       "entrySet": "Voce ACL impostata",
       "errorSetting": "Errore durante l'impostazione della voce ACL",
       "removeTitle": "Rimuovi voce ACL",

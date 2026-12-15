@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { AxiosError, AxiosHeaders } from "axios";
 import type { UserExistsStatus } from "@/hooks/use-check-user-exists";
 
 const api = vi.hoisted(() => ({
@@ -126,6 +127,72 @@ describe("team mailbox folder extra ACL: add an entry", () => {
     // Still there, to correct the address
     await waitFor(() => expect(addButton().disabled).toBe(false));
     expect(input().value).toBe("ghost@example.com");
+  });
+});
+
+const notFound = (message?: string) =>
+  new AxiosError("Request failed with status code 404", "ERR_BAD_REQUEST", undefined, undefined, {
+    status: 404,
+    statusText: "Not Found",
+    headers: {},
+    config: { headers: new AxiosHeaders() },
+    data: message === undefined ? "" : { statusCode: 404, type: "notFound", message },
+  });
+
+describe("team mailbox folder extra ACL: a user with no account", () => {
+  const unknownUser = 'domains.extraAcl.unknownUser {"username":"nobody@example.com"}';
+
+  it("hints that the entry must be an existing user", () => {
+    openAddForm();
+
+    const hint = within(dialog()).getByText("domains.extraAcl.existingUserHint");
+    expect(input().getAttribute("aria-describedby")).toBe(hint.id);
+  });
+
+  it("names the address refused by the 404 of the server, keeps it typed and adds no row", async () => {
+    mocks.confirm.mockResolvedValue(true);
+    api.setTeamMailboxFolderExtraAclEntry.mockRejectedValue(notFound("User nobody@example.com does not exist"));
+    typeUser("nobody@example.com", "not_found");
+    fireEvent.click(addButton());
+
+    expect((await within(dialog()).findByRole("alert")).textContent).toBe(unknownUser);
+    expect(within(dialog()).queryByText("common.serverMessage")).toBeNull();
+    expect(input().value).toBe("nobody@example.com");
+    expect(addButton().disabled).toBe(true);
+    expect(mocks.toast).not.toHaveBeenCalled();
+    expect(api.getTeamMailboxFolderExtraAcl).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes a 404 with no message as the user's when the user was found missing", async () => {
+    mocks.confirm.mockResolvedValue(true);
+    api.setTeamMailboxFolderExtraAclEntry.mockRejectedValue(notFound());
+    typeUser("nobody@example.com", "not_found");
+    fireEvent.click(addButton());
+
+    expect(await within(dialog()).findByText(unknownUser)).not.toBeNull();
+  });
+
+  it("enables Add again once the refused address is edited", async () => {
+    mocks.confirm.mockResolvedValue(true);
+    api.setTeamMailboxFolderExtraAclEntry.mockRejectedValue(notFound("User nobody@example.com does not exist"));
+    typeUser("nobody@example.com", "not_found");
+    fireEvent.click(addButton());
+    await within(dialog()).findByText(unknownUser);
+
+    mocks.userStatus.mockReturnValue("exists");
+    fireEvent.change(input(), { target: { value: "alice@example.com" } });
+
+    expect(within(dialog()).queryByText(unknownUser)).toBeNull();
+    expect(addButton().disabled).toBe(false);
+  });
+
+  it("shows the server message of a 404 for a missing folder, not the user's", async () => {
+    api.setTeamMailboxFolderExtraAclEntry.mockRejectedValue(notFound("The requested folder does not exist"));
+    typeUser("alice@example.com", "exists");
+    fireEvent.click(addButton());
+
+    expect(await within(dialog()).findByText("The requested folder does not exist")).not.toBeNull();
+    expect(within(dialog()).queryByText(/extraAcl\.unknownUser/)).toBeNull();
   });
 });
 

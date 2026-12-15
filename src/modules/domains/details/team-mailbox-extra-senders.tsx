@@ -7,6 +7,7 @@ import { isSubmittableUserStatus, useCheckUserExists } from "@/hooks/use-check-u
 import { useToast } from "@/hooks/use-toast";
 import { useConfirm } from "@/hooks/use-confirm";
 import { getTeamMailboxExtraSenders, addTeamMailboxExtraSender, removeTeamMailboxExtraSender } from "../api-client";
+import { useUnknownUserRefusal } from "./unknown-user-refusal";
 import ErrorDisplayer from "@/components/custom/error-displayer";
 import { PaginationControls } from "@/components/custom/pagination-controls";
 import { SectionToggle, useSectionOpen } from "@/components/custom/collapsible-section";
@@ -40,6 +41,7 @@ export default function TeamMailboxExtraSenders({ domain, mailbox }: Props) {
   const [page, setPage] = useState(1);
   const [showAdd, setShowAdd] = useState(false);
   const fieldId = useId();
+  const hintId = useId();
   const [newSender, setNewSender] = useState("");
   const senderStatus = useCheckUserExists(newSender);
   const trimmedSender = newSender.trim();
@@ -48,7 +50,8 @@ export default function TeamMailboxExtraSenders({ domain, mailbox }: Props) {
   const showInvalidAddress = !!trimmedSender && senderStatus !== "checking" && !isMailAddress;
   // Refused unless cross-domain sharing is enabled, a setting the console cannot read: a warning only
   const isOtherDomain = isMailAddress && domainOf(trimmedSender).toLowerCase() !== domain.toLowerCase();
-  const canSubmit = isMailAddress && isSubmittableUserStatus(senderStatus);
+  const { refused: senderRefused, refuse: refuseUnknownSender } = useUnknownUserRefusal(newSender, senderStatus);
+  const canSubmit = isMailAddress && isSubmittableUserStatus(senderStatus) && !senderRefused;
 
   const sorted = useMemo(() => {
     if (!senders) return [];
@@ -78,7 +81,11 @@ export default function TeamMailboxExtraSenders({ domain, mailbox }: Props) {
       // Declined: the modal stays open with the typed values
       return false;
     }
-    await addTeamMailboxExtraSender(domain, mailbox, username);
+    try {
+      await addTeamMailboxExtraSender(domain, mailbox, username);
+    } catch (err) {
+      return refuseUnknownSender(err, username);
+    }
     toast({ title: t("domains.extraSenders.added") });
     setNewSender("");
     await refresh();
@@ -190,12 +197,16 @@ export default function TeamMailboxExtraSenders({ domain, mailbox }: Props) {
             onValueChange={setNewSender}
             placeholder="user@domain.tld"
             className={FIELD_CLASS}
+            aria-describedby={hintId}
           />
+          <p id={hintId} className="mt-1 text-xs text-gray-500">{t("domains.extraSenders.existingUserHint")}</p>
           {/* Reserved height: the status appearing does not resize the modal */}
-          <p className="h-4 mt-1 text-xs">
-            {showInvalidAddress ? (
-              <span className="text-red-600">{t("domains.extraSenders.invalidAddress")}</span>
-            ) : (
+          <p className="min-h-4 mt-1 text-xs">
+            {showInvalidAddress && <span className="text-red-600">{t("domains.extraSenders.invalidAddress")}</span>}
+            {!showInvalidAddress && senderRefused && (
+              <span role="alert" className="text-red-600">{t("domains.extraSenders.unknownUser", { username: trimmedSender })}</span>
+            )}
+            {!showInvalidAddress && !senderRefused && (
               <>
                 {senderStatus === "checking" && <span className="text-gray-400">{t("common.checking")}</span>}
                 {senderStatus === "exists" && <span className="text-green-700">{t("common.userExists")}</span>}
