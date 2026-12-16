@@ -228,9 +228,15 @@
       "title": "Hộp thư nhóm",
       "nameLabel": "Tên",
       "namePlaceholder": "tên hộp thư",
+      "nameHint": "Chữ cái, chữ số, \"-\", \"_\" và \"#\" (không ở đầu), tối đa {{max}} ký tự: các thư mục mặc định, ví dụ <tên>.Templates, phải nằm trong giới hạn 200 ký tự của tên hộp thư.",
       "created": "Đã tạo hộp thư nhóm",
       "alreadyExists": "Hộp thư nhóm {{name}} đã tồn tại.",
-      "dotName": "Tên hộp thư nhóm không được là \".\" hoặc \"..\"",
+      "nameProblem": {
+        "dotName": "Tên hộp thư nhóm không được là \".\" hoặc \"..\"",
+        "invalidCharacters": "Chỉ cho phép chữ cái, chữ số, \"-\", \"_\" và \"#\".",
+        "leadingHash": "Tên hộp thư nhóm không được bắt đầu bằng \"#\".",
+        "tooLong": "Tên hộp thư nhóm dài tối đa {{max}} ký tự."
+      },
       "errorCreating": "Lỗi khi tạo hộp thư nhóm",
       "deleteTitle": "Xóa hộp thư nhóm",
       "deleteConfirm": "Xóa hộp thư nhóm \"{{name}}@{{domain}}\"?",

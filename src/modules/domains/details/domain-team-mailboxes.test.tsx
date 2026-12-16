@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
+import { AxiosError, AxiosHeaders } from "axios";
 
 const mocks = vi.hoisted(() => ({
   api: {
@@ -84,19 +85,82 @@ describe("domain team mailboxes: add", () => {
     expect(screen.getByRole("dialog")).not.toBeNull();
   });
 
-  it.each([".", ".."])("refuses %s, a URL dot segment, without sending it", async (name) => {
+  const openAddDialog = () => {
     render(
       <MemoryRouter>
         <DomainTeamMailboxes domain="example.com" />
       </MemoryRouter>
     );
-
     fireEvent.click(screen.getByTitle("domains.teamMailboxes.addTooltip"));
-    const dialog = screen.getByRole("dialog");
-    fireEvent.change(within(dialog).getByLabelText("domains.teamMailboxes.nameLabel"), { target: { value: name } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "common.add" }));
+    return screen.getByRole("dialog");
+  };
 
-    expect((await within(dialog).findByRole("alert")).textContent).toBe("domains.teamMailboxes.dotName");
+  const nameField = (dialog: HTMLElement) =>
+    within(dialog).getByLabelText("domains.teamMailboxes.nameLabel") as HTMLInputElement;
+
+  const typeName = (dialog: HTMLElement, value: string) => fireEvent.change(nameField(dialog), { target: { value } });
+
+  const addButton = (dialog: HTMLElement) =>
+    within(dialog).getByRole("button", { name: "common.add" }) as HTMLButtonElement;
+
+  const withMax = (key: string) => `${key} ${JSON.stringify({ max: 190 })}`;
+
+  it.each([
+    [".", "dotName"],
+    ["..", "dotName"],
+    ["#sales", "leadingHash"],
+    ["sales team", "invalidCharacters"],
+    ["sales.team", "invalidCharacters"],
+    ["a".repeat(191), "tooLong"],
+  ])("refuses %s inline and disables Add without sending it", (name, problem) => {
+    const dialog = openAddDialog();
+    typeName(dialog, name);
+
+    expect(within(dialog).getByRole("alert").textContent).toBe(withMax(`domains.teamMailboxes.nameProblem.${problem}`));
+    expect(nameField(dialog).getAttribute("aria-invalid")).toBe("true");
+    expect(addButton(dialog).disabled).toBe(true);
+    fireEvent.submit(addButton(dialog).closest("form")!);
     expect(mocks.api.createTeamMailbox).not.toHaveBeenCalled();
+  });
+
+  it("accepts a 190 characters name with # inside it, and counts its characters", async () => {
+    mocks.api.createTeamMailbox.mockResolvedValue(undefined);
+    const name = `a#${"b".repeat(188)}`;
+    const dialog = openAddDialog();
+    typeName(dialog, name);
+
+    expect(within(dialog).queryByRole("alert")).toBeNull();
+    expect(within(dialog).getByText("190 / 190")).not.toBeNull();
+    expect(addButton(dialog).disabled).toBe(false);
+    fireEvent.click(addButton(dialog));
+
+    await waitFor(() => expect(mocks.api.createTeamMailbox).toHaveBeenCalledWith("example.com", name));
+  });
+
+  it("describes the allowed names under the field", () => {
+    const dialog = openAddDialog();
+    const hint = document.getElementById(nameField(dialog).getAttribute("aria-describedby")!);
+
+    expect(hint?.textContent).toBe(withMax("domains.teamMailboxes.nameHint"));
+  });
+
+  it.each([400, 500])("shows the server message of a %i in the modal, which keeps the typed name", async (status) => {
+    const message = "Invalid team mailbox name";
+    mocks.api.createTeamMailbox.mockRejectedValue(
+      new AxiosError(`Request failed with status code ${status}`, "ERR_BAD_REQUEST", undefined, undefined, {
+        status,
+        statusText: "",
+        headers: {},
+        config: { headers: new AxiosHeaders() },
+        data: { statusCode: status, type: "InvalidArgument", message, details: null },
+      })
+    );
+    const dialog = openAddDialog();
+    typeName(dialog, "support");
+    fireEvent.click(addButton(dialog));
+
+    expect((await within(dialog).findByRole("alert")).textContent).toContain(message);
+    expect(screen.getByRole("dialog")).not.toBeNull();
+    expect(nameField(dialog).value).toBe("support");
   });
 });

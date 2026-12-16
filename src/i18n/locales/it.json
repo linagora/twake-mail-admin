@@ -232,9 +232,15 @@
       "title": "Caselle condivise",
       "nameLabel": "Nome",
       "namePlaceholder": "nome della casella",
+      "nameHint": "Lettere, cifre, \"-\", \"_\" e \"#\" (non all'inizio), al massimo {{max}} caratteri: le cartelle predefinite, ad es. <nome>.Templates, devono rientrare nel limite di 200 caratteri dei nomi delle caselle.",
       "created": "Casella condivisa creata",
       "alreadyExists": "Esiste già una casella condivisa chiamata {{name}}.",
-      "dotName": "Una casella di team non può chiamarsi \".\" o \"..\"",
+      "nameProblem": {
+        "dotName": "Una casella di team non può chiamarsi \".\" o \"..\"",
+        "invalidCharacters": "Sono ammessi solo lettere, cifre, \"-\", \"_\" e \"#\".",
+        "leadingHash": "Il nome di una casella di team non può iniziare con \"#\".",
+        "tooLong": "Il nome di una casella di team ha al massimo {{max}} caratteri."
+      },
       "errorCreating": "Errore durante la creazione della casella condivisa",
       "deleteTitle": "Elimina casella condivisa",
       "deleteConfirm": "Eliminare la casella condivisa «{{name}}@{{domain}}»?",
