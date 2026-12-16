@@ -78,7 +78,7 @@ class DomainsListTest extends MailAdminE2ETest {
         // The dialog is named after the domain, like its button
         assertThat(app.dialog()).containsText("Delete domain " + domain);
         assertThat(app.dialog()).containsText("Delete \"" + domain
-            + "\"? It holds no user and no domain alias; it can be re-created afterwards.");
+            + "\"? It holds no user, no team mailbox and no domain alias; it can be re-created afterwards.");
         app.dialog().getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Delete").setExact(true)).click();
         assertThat(app.dialog()).isHidden();
 
@@ -131,6 +131,31 @@ class DomainsListTest extends MailAdminE2ETest {
         app.expectToast("Domain \"" + domain + "\" deleted");
         assertThat(domains.domainLink(domain)).hasCount(0);
         assertThat(webAdmin.get("/domains/" + domain).status()).isEqualTo(404);
+    }
+
+    @Test
+    @DisplayName("DOM-02 Delete a domain that only holds a team mailbox: told what it holds, typed confirmation")
+    void deleteDomainStillHoldingTeamMailbox(AdminApp app, MailFixtures fixtures) {
+        WebAdmin webAdmin = fixtures.webAdmin();
+        String domain = fixtures.newDomain("qa-tm");
+        TeamMailboxesTest.createTeamMailbox(webAdmin, domain, "support");
+        try {
+            DomainsPage domains = DomainsPage.open(app).search(domain);
+            domains.deleteButton(domain).click();
+            Locator dialog = app.dialog();
+            assertThat(dialog).containsText(domain + " still has 1 team mailbox (support@" + domain + ").");
+            assertThat(dialog).containsText("The team mailbox stays on the server, but mail to it will no longer be delivered");
+            assertThat(dialog).not().containsText("It holds no user");
+            Locator delete = dialog.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Delete").setExact(true));
+            assertThat(delete).isDisabled();
+            dialog.getByLabel("Type " + domain + " to confirm", new Locator.GetByLabelOptions().setExact(true)).fill(domain);
+            assertThat(delete).isEnabled();
+
+            app.cancel();
+            assertThat(webAdmin.get("/domains/" + domain).status()).isNotEqualTo(404);
+        } finally {
+            webAdmin.delete("/domains/" + domain + "/team-mailboxes/support");
+        }
     }
 
     @Test
