@@ -13,7 +13,7 @@ import { useSearchPagination } from "@/hooks/use-search-pagination";
 import { ListSearchPagination } from "@/components/custom/list-search-pagination";
 import { SectionToggle, useSectionOpen } from "@/components/custom/collapsible-section";
 import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
-import { isDotSegment } from "@/lib/mailbox-path";
+import { TEAM_MAILBOX_NAME_MAX_LENGTH, teamMailboxNameProblem } from "./team-mailbox-name";
 
 const searchable = (mb: TeamMailbox) => [mb.name, mb.emailAddress];
 
@@ -50,6 +50,10 @@ export default function DomainTeamMailboxes({ domain, defaultOpen, onChanged }: 
   const [newName, setNewName] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const fieldId = useId();
+  const hintId = useId();
+  const problemId = useId();
+  const typedName = newName.trim();
+  const nameProblem = typedName ? teamMailboxNameProblem(typedName) : null;
 
   const sorted = useMemo(() => {
     if (!mailboxes) return [];
@@ -60,12 +64,8 @@ export default function DomainTeamMailboxes({ domain, defaultOpen, onChanged }: 
   if (!canView) return null;
 
   // WebAdmin answers 204 to an existing team mailbox too: the listed ones are told apart here
-  // "." and ".." would be resolved away from the request URL, which would then reach the domain route
-  const validateAdd = () => {
-    const name = newName.trim();
-    if (isDotSegment(name)) return t("domains.teamMailboxes.dotName");
-    return mailboxes?.some((mb) => mb.name === name) ? t("domains.teamMailboxes.alreadyExists", { name }) : null;
-  };
+  const validateAdd = () =>
+    mailboxes?.some((mb) => mb.name === typedName) ? t("domains.teamMailboxes.alreadyExists", { name: typedName }) : null;
 
   // A refusal is shown in the modal, which then stays open with the typed name
   const handleAdd = async () => {
@@ -185,7 +185,7 @@ export default function DomainTeamMailboxes({ domain, defaultOpen, onChanged }: 
         onClose={() => setShowCreate(false)}
         title={t("domains.teamMailboxes.addTooltip")}
         submitLabel={t("common.add")}
-        submitDisabled={!newName.trim()}
+        submitDisabled={!typedName || nameProblem !== null}
         validate={validateAdd}
         onSubmit={handleAdd}
       >
@@ -198,8 +198,21 @@ export default function DomainTeamMailboxes({ domain, defaultOpen, onChanged }: 
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder={t("domains.teamMailboxes.namePlaceholder")}
+            aria-invalid={nameProblem !== null}
+            aria-describedby={nameProblem ? `${hintId} ${problemId}` : hintId}
             className={FIELD_CLASS}
           />
+          <div className="mt-1 flex justify-between gap-2 text-xs text-gray-500">
+            <p id={hintId}>{t("domains.teamMailboxes.nameHint", { max: TEAM_MAILBOX_NAME_MAX_LENGTH })}</p>
+            <p className={`shrink-0 tabular-nums ${nameProblem === "tooLong" ? "text-red-600" : ""}`}>
+              {typedName.length} / {TEAM_MAILBOX_NAME_MAX_LENGTH}
+            </p>
+          </div>
+          {nameProblem && (
+            <p id={problemId} role="alert" className="mt-1 text-sm text-red-600">
+              {t(`domains.teamMailboxes.nameProblem.${nameProblem}`, { max: TEAM_MAILBOX_NAME_MAX_LENGTH })}
+            </p>
+          )}
         </div>
       </FormDialog>
     </div>

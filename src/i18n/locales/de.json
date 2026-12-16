@@ -232,9 +232,15 @@
       "title": "Team-Postfächer",
       "nameLabel": "Name",
       "namePlaceholder": "Postfachname",
+      "nameHint": "Buchstaben, Ziffern, \"-\", \"_\" und \"#\" (nicht am Anfang), höchstens {{max}} Zeichen: Die Standardordner, z. B. <Name>.Templates, müssen in die Grenze von 200 Zeichen für Postfachnamen passen.",
       "created": "Team-Postfach erstellt",
       "alreadyExists": "Ein Team-Postfach namens {{name}} existiert bereits.",
-      "dotName": "Ein Team-Postfach darf nicht \".\" oder \"..\" heißen",
+      "nameProblem": {
+        "dotName": "Ein Team-Postfach darf nicht \".\" oder \"..\" heißen",
+        "invalidCharacters": "Nur Buchstaben, Ziffern, \"-\", \"_\" und \"#\" sind erlaubt.",
+        "leadingHash": "Der Name eines Team-Postfachs darf nicht mit \"#\" beginnen.",
+        "tooLong": "Der Name eines Team-Postfachs ist höchstens {{max}} Zeichen lang."
+      },
       "errorCreating": "Fehler beim Erstellen des Team-Postfachs",
       "deleteTitle": "Team-Postfach löschen",
       "deleteConfirm": "Team-Postfach „{{name}}@{{domain}}“ löschen?",
