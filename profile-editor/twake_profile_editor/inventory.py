@@ -239,6 +239,7 @@ DOMAINS = page(
                 may("GET", "/domains/{domain}/aliases"),
                 may("DELETE", "/domains/{domain}/aliases/{source}"),
                 may("GET", "/domains/{domain}/dkim"),
+                may("GET", "/domains/{domain}/team-mailboxes"),
             ],
         ),
         action(

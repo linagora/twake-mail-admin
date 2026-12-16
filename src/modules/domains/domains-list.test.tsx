@@ -9,6 +9,7 @@ const getDomainAliases = vi.hoisted(() => vi.fn());
 const deleteDomain = vi.hoisted(() => vi.fn());
 const removeDomainAlias = vi.hoisted(() => vi.fn());
 const getDomainDkim = vi.hoisted(() => vi.fn(async () => null as unknown));
+const getTeamMailboxes = vi.hoisted(() => vi.fn(async () => [] as unknown));
 vi.mock("@/modules/users/api-client", () => ({ listUsernames: getUsers }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => confirm }));
 vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
@@ -19,6 +20,7 @@ vi.mock("./api-client", () => ({
   deleteDomain,
   getDomainAliases,
   getDomainDkim,
+  getTeamMailboxes,
   removeDomainAlias,
 }));
 
@@ -119,8 +121,40 @@ describe("domains list: delete tells what the domain still holds", () => {
     expect(getUsers).toHaveBeenCalledWith({ domain: "example.org", limit: 51 });
     cleanup();
     render(<MemoryRouter>{options.consequence as never}{options.message as never}</MemoryRouter>);
-    expect(screen.getByText(/domains.delete.stillBoth/)).not.toBeNull();
+    expect(screen.getByText(/domains.delete.still\b/)).not.toBeNull();
     expect(screen.getByRole("link", { name: "domains.delete.seeUsers" }).getAttribute("href")).toBe("/users?domain=example.org");
+  });
+
+  it("counts the team mailboxes of a domain holding nothing else, and asks to type the domain", async () => {
+    getUsers.mockResolvedValue([]);
+    getDomainAliases.mockResolvedValue([]);
+    getTeamMailboxes.mockResolvedValueOnce([{ name: "support", emailAddress: "support@example.com" }]);
+    const options = await openDelete("example.com");
+    expect(getTeamMailboxes).toHaveBeenCalledWith("example.com");
+    expect(options.typeToConfirm).toBe("example.com");
+    render(<>{options.consequence as never}</>);
+    expect(screen.getByText("domains.delete.still domains.delete.teamMailboxesConsequence")).not.toBeNull();
+  });
+
+  it("does not count team mailboxes on a server without the team mailbox routes", async () => {
+    getUsers.mockResolvedValue([]);
+    getDomainAliases.mockResolvedValue([]);
+    getTeamMailboxes.mockRejectedValueOnce({ response: { status: 404, data: { message: "GET /domains/example.com/team-mailboxes can not be found" } } });
+    const options = await openDelete("example.com");
+    expect(options.typeToConfirm).toBeUndefined();
+    render(<>{options.message as never}</>);
+    expect(screen.getByText("domains.deleteConfirm")).not.toBeNull();
+    expect(screen.queryByText("domains.delete.couldNotCheck")).toBeNull();
+  });
+
+  it("says it could not check when the team mailbox lookup fails", async () => {
+    getUsers.mockResolvedValue([]);
+    getDomainAliases.mockResolvedValue([]);
+    getTeamMailboxes.mockRejectedValueOnce({ response: { status: 500, data: { message: "boom" } } });
+    const options = await openDelete("example.com");
+    render(<>{options.message as never}</>);
+    expect(screen.getByText("domains.delete.confirmUnchecked")).not.toBeNull();
+    expect(screen.getByText("domains.delete.couldNotCheck")).not.toBeNull();
   });
 
   it("removes the domain aliases before the domain, and says so", async () => {
