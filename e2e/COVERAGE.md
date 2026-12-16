@@ -177,12 +177,12 @@ origin app cannot read them
 | DSET-02 | DomainSettingsTest.cancelAndBackToSystemDefault (fresh domain) |
 | DCON-01 | DomainContactsTest.domainAddressBooksAndTheirActions |
 | DCON-02 | DomainContactsTest.importVCardsIntoDomainAddressBook (env: 404 address book does not exist; request + error asserted) |
-| DCON-03 | DomainContactsTest.copyUsersFromAnotherDomain (env: 400, translated message asserted) |
-| DCON-04 | DomainContactsTest.clearDomainAddressBook (env: 404, translated message asserted) |
+| DCON-03 | DomainContactsTest.copyUsersFromAnotherDomain (env: 400 in the dialog with the server message, values kept) |
+| DCON-04 | DomainContactsTest.clearDomainAddressBook (env: 404 "Address book does not exist" in the dialog, values kept) |
 | DTASK-01 | DomainTasksTest.syncDomainMembers (env: route missing, 404 toast asserted) |
 | DTASK-02 | DomainTasksTest.republishDomainCommonContacts (env: 404 in the dialog, values kept) |
 | DTASK-03 | DomainTasksTest.deleteAllUsersDataOfDomain (fresh domain only) |
-| X-01 | DomainContactsTest.toastsStayReadableWhileDialogIsOpen |
+| X-01 | DomainContactsTest.toastsStayReadableWhileDialogIsOpen (env: import toast, then copy dialog opened) |
 | X-02 | DialogLayoutTest.longUnbreakableWordsStayInsideDialogs |
 
 ### Calendar — Calendar resources, team calendars

@@ -223,6 +223,61 @@ describe("domain address book contact counts", () => {
     expect((screen.getByRole("button", { name: "domains.addressBookCounts.copy.submit" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
+  describe("a refused clear or copy", () => {
+    const addressBookMissing = () =>
+      new AxiosError("Not Found", "ERR_BAD_REQUEST", undefined, undefined, {
+        status: 404, statusText: "Not Found", headers: {}, config: { headers: new AxiosHeaders() },
+        data: { statusCode: 404, type: "notFound", message: "Address book does not exist" },
+      });
+
+    it("is shown in the clear dialog with the server message, the typed values kept", async () => {
+      api.clearDomainAddressBook.mockRejectedValue(addressBookMissing());
+      renderWith([{ endpoint: "/domains/{domain}/addressbooks/dab/contacts" }]);
+      unfold();
+      fireEvent.click(screen.getByTitle("domains.addressBookCounts.clear.title"));
+      fireEvent.change(screen.getByLabelText("confirm.typeToConfirm"), { target: { value: "linagora.com" } });
+      fireEvent.click(screen.getByRole("button", { name: "domains.addressBookCounts.clear.submit" }));
+
+      const alert = await screen.findByRole("alert");
+      expect(alert.textContent).toContain("domains.addressBookCounts.clear.error");
+      expect(alert.textContent).toContain("Address book does not exist");
+      expect((screen.getByLabelText("confirm.typeToConfirm") as HTMLInputElement).value).toBe("linagora.com");
+      expect(ui.toast).not.toHaveBeenCalled();
+      expect(ui.taskCreatedToast).not.toHaveBeenCalled();
+    });
+
+    it("is cleared once the clear dialog is closed", async () => {
+      api.clearDomainAddressBook.mockRejectedValue(addressBookMissing());
+      renderWith([{ endpoint: "/domains/{domain}/addressbooks/dab/contacts" }]);
+      unfold();
+      fireEvent.click(screen.getByTitle("domains.addressBookCounts.clear.title"));
+      fireEvent.change(screen.getByLabelText("confirm.typeToConfirm"), { target: { value: "linagora.com" } });
+      fireEvent.click(screen.getByRole("button", { name: "domains.addressBookCounts.clear.submit" }));
+      await screen.findByRole("alert");
+
+      fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
+      fireEvent.click(screen.getByTitle("domains.addressBookCounts.clear.title"));
+
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+
+    it("is shown in the copy dialog with the server message, the typed values kept", async () => {
+      api.copyIntoDomainAddressBook.mockRejectedValue(addressBookMissing());
+      renderWith([{ endpoint: "/domains/{domain}/addressbooks/dab?action=copyFrom" }]);
+      unfold();
+      fireEvent.click(screen.getByTitle("domains.addressBookCounts.copy.title"));
+      fireEvent.change(screen.getByLabelText("domains.addressBookCounts.copy.sourceDomain"), { target: { value: "students.school.org" } });
+      fireEvent.click(screen.getByRole("button", { name: "domains.addressBookCounts.copy.submit" }));
+
+      const alert = await screen.findByRole("alert");
+      expect(alert.textContent).toContain("domains.addressBookCounts.copy.error");
+      expect(alert.textContent).toContain("Address book does not exist");
+      expect((screen.getByLabelText("domains.addressBookCounts.copy.sourceDomain") as HTMLInputElement).value).toBe("students.school.org");
+      expect(ui.toast).not.toHaveBeenCalled();
+      expect(ui.taskCreatedToast).not.toHaveBeenCalled();
+    });
+  });
+
   describe("import into the domain address book", () => {
     const VCARD = "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:1\r\nFN:Jane\r\nEND:VCARD\r\n";
     const IMPORT_AND_COUNT = [
