@@ -8,8 +8,10 @@ describe("plural forms", () => {
     await i18n.changeLanguage("en");
     expect(i18n.t("domains.delete.users", { count: 1, examples: "u1@qa.test" })).toBe("1 user (e.g. u1@qa.test)");
     expect(i18n.t("domains.delete.users", { count: 2, examples: "u1@qa.test" })).toBe("2 users (e.g. u1@qa.test)");
-    expect(i18n.t("domains.delete.stillAliases", { domain: "qa.test", aliases: i18n.t("domains.delete.aliases", { count: 1 }) }))
+    expect(i18n.t("domains.delete.still", { domain: "qa.test", contents: i18n.t("domains.delete.aliases", { count: 1 }) }))
       .toBe("qa.test still has 1 domain alias.");
+    expect(i18n.t("domains.delete.teamMailboxes", { count: 1, examples: "support@qa.test" })).toBe("1 team mailbox (support@qa.test)");
+    expect(i18n.t("domains.delete.teamMailboxes", { count: 2, examples: "a@qa.test, b@qa.test" })).toBe("2 team mailboxes (a@qa.test, b@qa.test)");
     expect(i18n.t("domains.delete.aliasesConsequence", { count: 1 })).toBe("Mail to this domain alias will no longer be delivered.");
     expect(i18n.t("domains.delete.aliasesConsequence", { count: 3 })).toBe("Mail to these domain aliases will no longer be delivered.");
   });

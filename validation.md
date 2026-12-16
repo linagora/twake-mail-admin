@@ -304,6 +304,7 @@ The usage figures come from the same call as the tab load; there is no second en
 | "Delete domain" button: domain aliases still pointing to it *(APPLICATION:"MAIL")* | GET | `/domains/{domain}/aliases` | MAY (aliases not counted) |
 | "Delete domain" button: removes the domain aliases pointing to it *(APPLICATION:"MAIL")* | DELETE | `/domains/{domain}/aliases/{source}` | MAY (the dialog says the aliases stay as mappings) |
 | "Delete domain" button: DKIM configuration the domain still has *(APPLICATION:"MAIL")* | GET | `/domains/{domain}/dkim` | MAY (DKIM configuration not mentioned) |
+| "Delete domain" button: team mailboxes the domain still holds *(APPLICATION:"MAIL")* | GET | `/domains/{domain}/team-mailboxes` | MAY (team mailboxes not counted) |
 | "Delete all data" button | POST | `/domains/{domain}?action=deleteData` | MAY (do not show the button if missing) |
 
 #### Team mailbox detail — Deleted messages sub-tab
