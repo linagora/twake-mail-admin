@@ -2704,5 +2704,10 @@
     "send": "Senden",
     "enqueued": "E-Mail zur Verarbeitung eingereiht",
     "refused": "Der Server hat die E-Mail abgelehnt"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "missing": "Unter {{path}} gibt es keine Seite dieser Konsole.",
+    "back": "Zurück zu Systemzustand"
   }
 }

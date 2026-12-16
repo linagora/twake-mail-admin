@@ -60,6 +60,7 @@ import { apiClient } from "./lib/apiClient";
 import DomainAdminApp from "./modules/domain-admin";
 import CalendarDomainApp from "./modules/domain-admin/calendar-domain-app";
 import { MAIN_CONTENT_ID, SkipLink } from "./components/custom/skip-link";
+import NotFoundPage from "./components/custom/not-found-page";
 
 // ---------------------------------------------------------------------------
 // GLOBAL mode — unchanged layout
@@ -157,6 +158,9 @@ function GlobalLayout() {
             <Route path="/common-tasks" element={<CommonTasks />} />
             <Route path="/live-metrics" element={<LiveMetrics />} />
             <Route path="/task/:id" element={<TaskDetail />} />
+
+            {/* Any other address, including the pages of the other application */}
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </SidebarInset>
       </SidebarProvider>

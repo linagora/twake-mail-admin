@@ -2706,5 +2706,10 @@
     "send": "Invia",
     "enqueued": "Email messa in coda per l'elaborazione",
     "refused": "Il server ha rifiutato l'email"
+  },
+  "notFound": {
+    "title": "Pagina non trovata",
+    "missing": "Nessuna pagina di questa console si trova in {{path}}.",
+    "back": "Torna a Stato del sistema"
   }
 }

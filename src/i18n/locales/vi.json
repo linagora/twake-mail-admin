@@ -2678,5 +2678,10 @@
     "send": "Gửi",
     "enqueued": "Email đã được đưa vào hàng đợi xử lý",
     "refused": "Máy chủ đã từ chối email"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "missing": "Không có trang nào của bảng điều khiển này tại {{path}}.",
+    "back": "Quay lại Kiểm tra tình trạng"
   }
 }

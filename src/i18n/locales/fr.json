@@ -2706,5 +2706,10 @@
     "send": "Envoyer",
     "enqueued": "E-mail mis en file d'attente de traitement",
     "refused": "Le serveur a refusé l'e-mail"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "missing": "Aucune page de cette console ne se trouve à l'adresse {{path}}.",
+    "back": "Retour au contrôle de santé"
   }
 }
