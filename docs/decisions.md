@@ -450,3 +450,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #962](https://github.com/linagora/twake-mail-admin/issues/962); accepting `maxRetries=0` rather than refusing it like the dead letter redelivery chosen by agent (PR for #962), to be confirmed by chibenwa.
 - Why: WebAdmin reads `limit=0` as no limit, so an operator asking for at most 0 mails reprocessed, and by default removed, the whole repository; the other values were only refused by WebAdmin after confirmation. `maxRetries=0` is meaningful on the server: it skips every mail already retried.
 - Scope: desktop and mobile, Mail Repositories list, "Reprocess all mails" dialog, in every locale.
+
+## 2026-12-16, [UX] Booking link durations above the server's int limit are refused on the field
+
+- Decision: in the Create and Edit booking link dialogs, the duration must be a whole number of minutes from 1 to 2147483647 (the largest Java int, as WebAdmin reads `durationMinutes`); any other value shows "Enter a whole number of minutes, from 1 to 2147483647." under the field and disables Create / Save, so nothing is sent. No smaller product maximum (a day, a week) is set.
+- Decided by: chibenwa, [issue #960](https://github.com/linagora/twake-mail-admin/issues/960); bounding at the int limit rather than a product maximum chosen by agent (PR for #960), to be confirmed by chibenwa.
+- Why: larger values were only refused by WebAdmin after Create, with a raw Jackson parser message; the side service sets no upper bound of its own, and choosing one is a product decision.
+- Scope: desktop and mobile, user page Booking Links section, create and edit dialogs, in every locale.
