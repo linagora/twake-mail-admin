@@ -464,3 +464,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #959](https://github.com/linagora/twake-mail-admin/issues/959).
 - Why: the page showed the full task id as plain, untranslated text, without link, and never reported the outcome, so a failed resend went unnoticed.
 - Scope: desktop and mobile, APPLICATION CALENDAR, unsent mail page, in every locale.
+
+## 2026-12-16, [UX] In GLOBAL mode an unknown address shows a "Page not found" page
+
+- Decision: in GLOBAL mode, an address no route of the console matches (`/does-not-exist`, `/domains/<domain>` without `domain/`, `/users/<user>` without `user/`, and in the calendar flavour the mail-only pages such as `/mail-repositories` or `/global-quota`) renders, next to the sidebar, a page headed "Page not found" (tab title "Page not found — <app>"), with an amber notice (`role="alert"`) "No page of this console is at <path>." and a "Back to Health Check" link to `/health-check`. No redirect: the operator sees the address they typed was wrong. DOMAIN mode keeps its redirect to its first page.
+- Decided by: chibenwa, [issue #958](https://github.com/linagora/twake-mail-admin/issues/958) (offered a not-found state or a redirect); the not-found page rather than the redirect, and the link to Health Check (the home page) rather than to the closest section, chosen by agent (PR for #958), to be confirmed by chibenwa.
+- Why: the empty content area, with no error and the bare app tab title, gave the operator no hint that the address was wrong.
+- Scope: desktop and mobile, GLOBAL mode of both flavours, in every locale. The calendar test case NAV-02 now expects this page instead of an empty area.

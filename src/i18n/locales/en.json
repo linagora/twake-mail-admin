@@ -2705,5 +2705,10 @@
     "send": "Send",
     "enqueued": "Email enqueued for processing",
     "refused": "The server refused the email"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "missing": "No page of this console is at {{path}}.",
+    "back": "Back to Health Check"
   }
 }

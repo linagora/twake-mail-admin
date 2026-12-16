@@ -3,6 +3,7 @@ package com.linagora.admin.e2e.mail.shell;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
@@ -73,11 +74,17 @@ class NavigationTest extends MailAdminE2ETest {
         assertThat(Shell.breadcrumb(app, "Domains")).hasAttribute("href", "/domains");
         assertThat(Shell.sidebarLink(app, "Domains")).hasAttribute("aria-current", "page");
 
-        app.open("/does-not-exist");
-        assertThat(Shell.sidebarLink(app, "Health Check")).isVisible();
-        assertThat(app.main()).isVisible();
-        assertThat(app.main().getByRole(AriaRole.HEADING)).hasCount(0);
-        assertThat(app.sidebar().locator("[aria-current=page]")).hasCount(0);
+        // Including a domain and a user addressed without their "domain/" and "user/" segment
+        for (String unknown : List.of("/does-not-exist", "/domains/" + fixtures.domain(), "/users/" + user)) {
+            app.open(unknown);
+            assertThat(Shell.sidebarLink(app, "Health Check")).isVisible();
+            assertThat(app.heading()).hasText("Page not found");
+            assertThat(page).hasTitle(Pattern.compile("^Page not found — "));
+            assertThat(app.main().getByRole(AriaRole.ALERT)).containsText("No page of this console is at " + unknown);
+            assertThat(app.sidebar().locator("[aria-current=page]")).hasCount(0);
+        }
+        app.main().getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Back to Health Check")).click();
+        assertThat(page).hasURL(Pattern.compile("/health-check$"));
         assertThat(log.pageErrors()).isEmpty();
     }
 

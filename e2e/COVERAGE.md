@@ -159,7 +159,7 @@ origin app cannot read them
 | Case | Test |
 |---|---|
 | NAV-01 | NavigationTest.sidebarListsOnlyCalendarSections |
-| NAV-02 | NavigationTest.mailOnlyRoutesRenderNothing |
+| NAV-02 | NavigationTest.mailOnlyRoutesAreNotFound |
 | NAV-03 | NavigationTest.languageSelector |
 | NAV-04 | NavigationTest.phoneLayout (no horizontal scroll checked; row-by-row layout of /tasks not checked) |
 | NAV-05 | NavigationTest.docLinksPointToSideServiceDoc |

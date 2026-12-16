@@ -54,8 +54,8 @@ class NavigationTest extends CalendarAdminE2ETest {
     }
 
     @Test
-    @DisplayName("NAV-02 Mail-only routes render nothing")
-    void mailOnlyRoutesRenderNothing(AdminApp app, Page page) {
+    @DisplayName("NAV-02 Mail-only routes are not found")
+    void mailOnlyRoutesAreNotFound(AdminApp app, Page page) {
         List<String> requests = new CopyOnWriteArrayList<>();
         page.onRequest(request -> {
             if (List.of("xhr", "fetch").contains(request.resourceType())) {
@@ -68,8 +68,10 @@ class NavigationTest extends CalendarAdminE2ETest {
             app.open(route);
             page.waitForLoadState(LoadState.NETWORKIDLE);
 
-            assertThat(app.main().getByRole(AriaRole.HEADING)).hasCount(0);
-            assertThat(app.main().innerText().trim()).as(route).isEmpty();
+            assertThat(app.main().getByRole(AriaRole.HEADING)).hasText(new String[] {"Page not found"});
+            assertThat(app.main().getByRole(AriaRole.ALERT)).containsText("No page of this console is at " + route);
+            assertThat(app.main().getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Back to Health Check")))
+                .hasAttribute("href", "/health-check");
             assertThat(app.sidebar().getByRole(AriaRole.LINK)).hasCount(7);
         }
         assertThat(requests).noneMatch(url -> url.contains("/mailRepositories") || url.contains("/quota")

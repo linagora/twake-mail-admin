@@ -2706,5 +2706,10 @@
     "send": "Enviar",
     "enqueued": "Correo puesto en cola para su procesamiento",
     "refused": "El servidor rechazó el correo"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "missing": "No hay ninguna página de esta consola en {{path}}.",
+    "back": "Volver a Estado del sistema"
   }
 }
