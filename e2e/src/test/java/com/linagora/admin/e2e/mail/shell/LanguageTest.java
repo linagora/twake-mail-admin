@@ -92,7 +92,10 @@ class LanguageTest extends MailAdminE2ETest {
         assertThat(app.main().getByText("No mappings found.")).hasCount(0);
         assertNoRawKey(app);
 
-        // Task status pills
+        // Task status pills: a completed task of its own, rather than one some test running
+        // concurrently may not have finished yet
+        assertThat(webAdmin.runTask("POST", "/users/" + WebAdmin.encode(user) + "/mailboxes?task=reIndex", null)
+            .path("status").asText()).isEqualTo("completed");
         app.navigate("Tâches");
         assertThat(app.main().getByText("Terminée", new Locator.GetByTextOptions().setExact(true))
             .filter(new Locator.FilterOptions().setVisible(true)).first()).isVisible();
