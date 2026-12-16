@@ -226,6 +226,9 @@ describe("team mailbox members: member of another domain", () => {
 
     expect(hint()).toBeNull();
     expect(input().getAttribute("aria-describedby")).toBeNull();
+    // The room of the warning stays: the Role field and the buttons do not move when it shows up
+    expect(dialog().querySelector("[data-reserved-text]")?.getAttribute("data-reserved-text"))
+      .toBe('domains.teamMailbox.otherDomainHint {"domain":"example.com"}');
   });
 
   it("does not warn for an input that is no user name, only invalid", () => {
