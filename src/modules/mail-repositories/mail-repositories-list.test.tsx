@@ -112,6 +112,40 @@ describe("mail repositories list tasks", () => {
     );
   });
 
+  describe("reprocess all mails: values WebAdmin would misread or refuse", () => {
+    const openReprocessAll = async () => {
+      api.reprocessMailRepository.mockResolvedValue({ taskId: "task-1" });
+      await clickAction("mailRepositories.reprocessAll");
+      await waitFor(() => expect(api.reprocessMailRepository).toHaveBeenCalled());
+      cleanup();
+      const { container } = render(<>{confirmed.message}</>);
+      return (key: string) => container.querySelector<HTMLInputElement>(`input[id$="-${key}"]`)!;
+    };
+
+    const typed = (field: HTMLInputElement, value: string) => {
+      fireEvent.change(field, { target: { value } });
+      return screen.queryByRole("alert")?.textContent ?? null;
+    };
+
+    it.each(["0", "1.5", "-3", "abc"])("refuses the limit %s on its field", async (value) => {
+      const field = await openReprocessAll();
+      expect(typed(field("limit"), value)).toBe("commonTasks.params.invalidPositiveInteger");
+      expect(field("limit").getAttribute("aria-invalid")).toBe("true");
+    });
+
+    it.each(["1.5", "-3", "abc"])("refuses the maxRetries %s on its field", async (value) => {
+      const field = await openReprocessAll();
+      expect(typed(field("maxRetries"), value)).toBe("commonTasks.params.invalidNonNegativeInteger");
+    });
+
+    it("accepts a limit of 1 and skipping every mail already retried", async () => {
+      const field = await openReprocessAll();
+      expect(typed(field("limit"), "1")).toBeNull();
+      expect(typed(field("maxRetries"), "0")).toBeNull();
+      expect(typed(field("limit"), "")).toBeNull();
+    });
+  });
+
   it("reports a refused clear with the WebAdmin reason", async () => {
     api.clearMailRepository.mockRejectedValue(webAdminRefusal("repository not found"));
     await clickAction("mailRepositories.clearAll");

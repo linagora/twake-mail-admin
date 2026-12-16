@@ -1762,6 +1762,7 @@
     "errorRunTask": "Errore durante l'esecuzione di {{name}}",
     "params": {
       "invalidPositiveInteger": "Inserisci un numero intero maggiore di 0",
+      "invalidNonNegativeInteger": "Inserisci un numero intero maggiore o uguale a 0",
       "invalidDuration": "Inserisci una durata maggiore di 0, ad esempio 5d, 12h o 2w",
       "required": "Inserisci un valore",
       "defaultPlaceholder": "Predefinito: {{value}}",

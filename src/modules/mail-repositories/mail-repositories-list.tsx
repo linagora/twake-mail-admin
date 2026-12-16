@@ -115,8 +115,10 @@ export default function MailRepositoriesList() {
       { key: "queue", defaultValue: "spool", type: "input" as const }, // Target mail queue
       { key: "processor", defaultValue: "root", type: "input" as const }, // Override state of reprocessing mails
       { key: "consume", defaultValue: true, type: "checkbox" as const }, // Non-destructive reprocessing option
-      { key: "limit", defaultValue: "", type: "input" as const }, // Limit count of elements
-      { key: "maxRetries", defaultValue: "", type: "input" as const }, // Limit retries
+      // At most this many mails: WebAdmin reads 0 as no limit, so it is refused like in the dead letter redelivery
+      { key: "limit", defaultValue: "", type: "input" as const, validation: "positiveInteger" as const },
+      // Skip mails retried more than this many times: 0 skips every mail already retried
+      { key: "maxRetries", defaultValue: "", type: "input" as const, validation: "nonNegativeInteger" as const },
     ];
     const paramValues: { [key: string]: string } = {};
     const command = `curl -XPATCH /mailRepositories/${path}/mails?action=reprocess`;

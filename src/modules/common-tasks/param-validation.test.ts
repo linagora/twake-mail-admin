@@ -24,6 +24,16 @@ describe("task parameter validation", () => {
     expect(paramErrorKey({ key: "eventsPerSecond", type: "input" }, "-5")).not.toBeNull();
   });
 
+  const maxRetries: TaskParam = { key: "maxRetries", defaultValue: "", type: "input", validation: "nonNegativeInteger" };
+
+  it.each(["-3", "1.5", "abc", "99999999999", "1e3"])("refuses the non-negative integer %s", (value) => {
+    expect(paramErrorKey(maxRetries, value)).toBe("commonTasks.params.invalidNonNegativeInteger");
+  });
+
+  it.each(["0", "1", " 5 ", "2147483647", ""])("accepts the non-negative integer %j", (value) => {
+    expect(paramErrorKey(maxRetries, value)).toBeNull();
+  });
+
   it("leaves other free-text parameters alone", () => {
     expect(paramErrorKey({ key: "ldapFilter", type: "input" }, "(uid=*)")).toBeNull();
     expect(paramErrorKey({ key: "associatedProbability", type: "input" }, "0.01")).toBeNull();

@@ -235,7 +235,7 @@ class MailRepositoriesTest extends MailAdminE2ETest {
     }
 
     @Test
-    @DisplayName("MR-03 Reprocess parameters: custom processor, empty fields, refusal kept in the dialog")
+    @DisplayName("MR-03 Reprocess parameters: custom processor, empty fields, refused values flagged on their field")
     void reprocessParameters(AdminApp app, Page page, MailFixtures fixtures, WebAdmin webAdmin) {
         String repository = OpsBackend.createRepository(webAdmin, "qa-reprocess");
         // An empty repository has nothing to reprocess: its Reprocess button is disabled
@@ -244,13 +244,18 @@ class MailRepositoriesTest extends MailAdminE2ETest {
         assertThat(repositories.link(repository, 1)).isVisible();
 
         repositories.action(repository, MailRepositoriesPage.REPROCESS_ALL).click();
+        // A value WebAdmin would refuse, or read as no limit, is flagged on its field and cannot be sent
         repositories.param("maxRetries").fill("abc");
-        Dialogs.clickWith(app, Dialogs.START_TASK);
-        assertThat(app.dialogError()).containsText("Can not parse maxRetries");
-        assertThat(app.dialog()).isVisible();
+        assertThat(app.dialog().getByRole(AriaRole.ALERT)).hasText("Enter a whole number, 0 or greater");
+        assertThat(Dialogs.button(app, Dialogs.START_TASK)).isDisabled();
         assertThat(repositories.param("maxRetries")).hasValue("abc");
-
         repositories.param("maxRetries").fill("");
+        repositories.param("limit").fill("0");
+        assertThat(app.dialog().getByRole(AriaRole.ALERT)).hasText("Enter a whole number greater than 0");
+        assertThat(Dialogs.button(app, Dialogs.START_TASK)).isDisabled();
+        repositories.param("limit").fill("");
+        assertThat(Dialogs.button(app, Dialogs.START_TASK)).isEnabled();
+
         repositories.param("processor").fill("transport");
         assertThat(repositories.commandPreview()).hasText("Command: curl -XPATCH /mailRepositories/" + WebAdmin.encode(repository)
             + "/mails?action=reprocess&queue=spool&processor=transport&consume=true");

@@ -25,7 +25,7 @@ const UNIT_MS: [RegExp, number][] = [
 // The longest retention the unsent mails purge accepts
 export const MAX_RETENTION_DAYS = 36500;
 
-export type ParamValidation = "positiveInteger" | "duration" | "retention";
+export type ParamValidation = "positiveInteger" | "nonNegativeInteger" | "duration" | "retention";
 
 // How a parameter is checked: given by the parameter, else every rate (`...PerSecond`) is a
 // whole number greater than 0 and an "older than" is a duration
@@ -37,7 +37,9 @@ export const paramValidation = (param: TaskParam): ParamValidation | undefined =
   return undefined;
 };
 
-const isPositiveInteger = (value: string) => /^\d+$/.test(value) && Number(value) > 0 && Number(value) <= MAX_INT;
+const isNonNegativeInteger = (value: string) => /^\d+$/.test(value) && Number(value) <= MAX_INT;
+
+const isPositiveInteger = (value: string) => isNonNegativeInteger(value) && Number(value) > 0;
 
 const isDuration = (value: string) => {
   const match = DURATION_PATTERN.exec(value);
@@ -60,6 +62,7 @@ const isRetention = (value: string) => {
 
 const CHECKS: Record<ParamValidation, { isValid: (value: string) => boolean; errorKey: string }> = {
   positiveInteger: { isValid: isPositiveInteger, errorKey: "commonTasks.params.invalidPositiveInteger" },
+  nonNegativeInteger: { isValid: isNonNegativeInteger, errorKey: "commonTasks.params.invalidNonNegativeInteger" },
   duration: { isValid: isDuration, errorKey: "commonTasks.params.invalidDuration" },
   retention: { isValid: isRetention, errorKey: "commonTasks.params.invalidRetention" },
 };
