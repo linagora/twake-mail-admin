@@ -1197,6 +1197,7 @@
       "tierDataDesc": "Descartar los datos en caché (fast view, encabezados, proyección de archivos adjuntos) de los mensajes de {{username}} con una antigüedad superior al periodo de retención.",
       "tieringRequired": "El periodo de retención es obligatorio",
       "tieringPositive": "El periodo de retención debe ser estrictamente positivo: 0 eliminaría los datos en caché de toda la cuenta.",
+      "tieringWholeNumber": "Introduzca un número entero de al menos 1 para el periodo de retención.",
       "tierDataUnknownUser": "El usuario {{username}} no existe.",
       "errorTierData": "Error al ejecutar la tarea de jerarquización",
       "provisionTemplates": "Distribuir plantillas",

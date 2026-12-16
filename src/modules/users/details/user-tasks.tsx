@@ -61,7 +61,9 @@ const TIERING_PATTERN = /^(\d+)[hdwmy]$/;
 const tieringErrorKey = (tiering: string | undefined): string | null => {
   if (!tiering) return "users.tasks.tieringRequired";
   const match = TIERING_PATTERN.exec(tiering);
-  return match && Number(match[1]) > 0 ? null : "users.tasks.tieringPositive";
+  // A decimal or negative amount is not a whole number: "0 would evict…" only explains a zero
+  if (!match) return "users.tasks.tieringWholeNumber";
+  return Number(match[1]) > 0 ? null : "users.tasks.tieringPositive";
 };
 
 const INITIAL_PROVISION_VALUES: ProvisionTemplatesValues = { sourceUser: "", folderName: "", overwriteExisting: false, prune: false, usersPerSecond: "1" };

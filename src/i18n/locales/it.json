@@ -1197,6 +1197,7 @@
       "tierDataDesc": "Elimina i dati in cache (fast view, intestazioni, proiezione degli allegati) dei messaggi di {{username}} più vecchi del periodo di conservazione.",
       "tieringRequired": "Il periodo di conservazione è obbligatorio",
       "tieringPositive": "Il periodo di conservazione deve essere strettamente positivo: 0 eliminerebbe i dati in cache dell'intero account.",
+      "tieringWholeNumber": "Inserisci un numero intero di almeno 1 per il periodo di conservazione.",
       "tierDataUnknownUser": "L'utente {{username}} non esiste.",
       "errorTierData": "Errore durante l'esecuzione dell'archiviazione su più livelli",
       "provisionTemplates": "Distribuisci i modelli",

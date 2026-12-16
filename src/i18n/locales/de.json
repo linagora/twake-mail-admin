@@ -1197,6 +1197,7 @@
       "tierDataDesc": "Zwischengespeicherte Daten (Fast View, Header, Anhangsprojektion) von Nachrichten, die älter als die Aufbewahrungsdauer sind, für {{username}} verwerfen.",
       "tieringRequired": "Aufbewahrungsdauer ist erforderlich",
       "tieringPositive": "Die Aufbewahrungsdauer muss strikt positiv sein: 0 würde die zwischengespeicherten Daten des gesamten Kontos entfernen.",
+      "tieringWholeNumber": "Geben Sie für die Aufbewahrungsdauer eine ganze Zahl von mindestens 1 ein.",
       "tierDataUnknownUser": "Der Benutzer {{username}} existiert nicht.",
       "errorTierData": "Fehler beim Ausführen der Auslagerung",
       "provisionTemplates": "Vorlagen bereitstellen",
