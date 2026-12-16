@@ -6,6 +6,11 @@ const USERNAME_PATTERN = /^[^\s@]+(@[^\s@]+)?$/;
 
 export const isWellFormedUsername = (username: string): boolean => USERNAME_PATTERN.test(username);
 
+// The domain part, after the last "@", differs from the given domain (case insensitive).
+// An ill-formed address (a@b@c) is invalid, not of another domain; a name without "@" has no domain.
+export const isOfOtherDomain = (username: string, domain: string): boolean =>
+  isWellFormedUsername(username) && username.includes("@") && username.slice(username.lastIndexOf("@") + 1).toLowerCase() !== domain.toLowerCase();
+
 export type UserExistsStatus = "idle" | "checking" | "exists" | "not_found" | "invalid";
 
 // "not_found" stays submittable: callers ask for an explicit confirmation instead.

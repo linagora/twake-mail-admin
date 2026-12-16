@@ -16,7 +16,10 @@ const api = vi.hoisted(() => ({
 vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => async () => true }));
 const userStatus = vi.hoisted(() => ({ byUser: {} as Record<string, string> }));
-vi.mock("@/hooks/use-check-user-exists", () => ({ useCheckUserExists: (user: string) => userStatus.byUser[user.trim()] ?? "idle" }));
+vi.mock("@/hooks/use-check-user-exists", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-check-user-exists")>()),
+  useCheckUserExists: (user: string) => userStatus.byUser[user.trim()] ?? "idle",
+}));
 vi.mock("../api-client", () => api);
 
 import CalendarDomainResources from "./calendar-domain-resources";
@@ -196,5 +199,53 @@ describe("CalendarDomainResources creation: a typed administrator is never dropp
 
     expect(createButton().disabled).toBe(true);
     expect(screen.getByText("common.addOrClearPending")).toBeTruthy();
+  });
+});
+
+describe("CalendarDomainResources creation: only users of the resource's domain", () => {
+  const otherDomainHint = /domains\.calendarResources\.otherDomain/;
+  const createButton = () => screen.getByText("common.create").closest("button") as HTMLButtonElement;
+  const open = async (creator: string) => {
+    api.getResources.mockResolvedValue([]);
+    api.createResource.mockResolvedValue(undefined);
+    userStatus.byUser = { "alice@open-paas.org": "exists", "bob@open-paas.org": "exists", "carol@qa-create.org": "exists", "carol@QA-Create.org": "exists" };
+    render(<CalendarDomainResources domain="qa-create.org" defaultOpen />);
+    fireEvent.click(await screen.findByTitle("domains.calendarResources.addTooltip"));
+    fireEvent.change(screen.getByRole("textbox", { name: "domains.calendarResources.fieldName *" }), { target: { value: "QA Cross Room" } });
+    fireEvent.change(screen.getByLabelText(/domains.calendarResources.creatorLabel/), { target: { value: creator } });
+  };
+
+  it("flags a creator of another domain in place of its existence and keeps Create disabled", async () => {
+    await open("alice@open-paas.org");
+
+    expect(screen.getByText(otherDomainHint)).toBeTruthy();
+    expect(screen.queryByText("common.userExists")).toBeNull();
+    fireEvent.click(createButton());
+    expect(createButton().disabled).toBe(true);
+    expect(api.createResource).not.toHaveBeenCalled();
+  });
+
+  it("accepts a creator of the domain whatever the case of its domain part", async () => {
+    await open("carol@QA-Create.org");
+
+    expect(screen.queryByText(otherDomainHint)).toBeNull();
+    expect(screen.getByText("common.userExists")).toBeTruthy();
+    fireEvent.click(createButton());
+    await vi.waitFor(() => expect(api.createResource).toHaveBeenCalledWith(expect.objectContaining({ creator: "carol@QA-Create.org" })));
+  });
+
+  it("refuses to add an administrator of another domain, and blocks Create while it is typed", async () => {
+    await open("carol@qa-create.org");
+    const adminField = screen.getByLabelText("domains.calendarResources.administratorsLabel");
+    fireEvent.change(adminField, { target: { value: "bob@open-paas.org" } });
+
+    expect(screen.getByText(otherDomainHint)).toBeTruthy();
+    expect((screen.getByRole("button", { name: "common.add" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.keyDown(adminField, { key: "Enter" });
+    expect(adminField).toHaveProperty("value", "bob@open-paas.org");
+    expect(createButton().disabled).toBe(true);
+    expect(screen.getByText("common.addOrClearPending")).toBeTruthy();
+    fireEvent.click(createButton());
+    expect(api.createResource).not.toHaveBeenCalled();
   });
 });
