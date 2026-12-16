@@ -149,7 +149,7 @@ def reportBuildFailure() {
 pipeline {
     agent {
         // The e2e stage boots two backend stacks in docker
-        label 'heavy'
+        label 'ci-debug'
     }
 
     tools {
