@@ -605,6 +605,7 @@
       "saving": "Wird gespeichert...",
       "adminAdded": "Administrator hinzugefügt",
       "adminAlreadyExists": "Administrator bereits in der Liste",
+      "otherDomain": "Nur Benutzer von {{domain}} können seine Ressourcen erstellen oder verwalten",
       "adminRemoved": "Administrator entfernt",
       "errorRemovingAdmin": "Fehler beim Entfernen des Administrators",
       "removeAdminTitle": "Administrator entfernen",
