@@ -1761,6 +1761,7 @@
     "errorRunTask": "Error running {{name}}",
     "params": {
       "invalidPositiveInteger": "Enter a whole number greater than 0",
+      "invalidNonNegativeInteger": "Enter a whole number, 0 or greater",
       "invalidDuration": "Enter a duration greater than 0, such as 5d, 12h or 2w",
       "required": "Enter a value",
       "defaultPlaceholder": "Default: {{value}}",
