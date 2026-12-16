@@ -1402,7 +1402,7 @@
       "calendarUnavailableOption": "Calendrier supprimé ou indisponible",
       "calendarUnavailable": "Ce calendrier n'existe plus ou ne peut pas être réservé : choisissez-en un autre.",
       "durationMinutes": "Durée (minutes)",
-      "durationInvalid": "Saisissez un nombre entier de minutes, au moins 1.",
+      "durationInvalid": "Saisissez un nombre entier de minutes, de 1 à 2147483647.",
       "active": "Actif",
       "inactive": "Inactif",
       "publicId": "ID public",

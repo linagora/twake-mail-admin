@@ -27,6 +27,12 @@ describe("parseDurationMinutes", () => {
   it("rejects numbers too large to be represented exactly", () => {
     expect(parseDurationMinutes("99999999999999999999")).toBeNull();
   });
+
+  it("accepts up to the largest Java int WebAdmin can read, and rejects above", () => {
+    expect(parseDurationMinutes("2147483647")).toBe(2147483647);
+    expect(parseDurationMinutes("2147483648")).toBeNull();
+    expect(parseDurationMinutes("99999999999")).toBeNull();
+  });
 });
 
 describe("isValidDurationMinutes", () => {

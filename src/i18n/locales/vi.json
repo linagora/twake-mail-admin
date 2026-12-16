@@ -1388,7 +1388,7 @@
       "calendarUnavailableOption": "Lịch đã bị xóa hoặc không khả dụng",
       "calendarUnavailable": "Lịch này không còn tồn tại hoặc không thể đặt: hãy chọn lịch khác.",
       "durationMinutes": "Thời lượng (phút)",
-      "durationInvalid": "Nhập số phút là số nguyên, tối thiểu 1.",
+      "durationInvalid": "Nhập số phút là số nguyên, từ 1 đến 2147483647.",
       "active": "Hoạt động",
       "inactive": "Không hoạt động",
       "publicId": "ID công khai",

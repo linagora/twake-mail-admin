@@ -1402,7 +1402,7 @@
       "calendarUnavailableOption": "Deleted or unavailable calendar",
       "calendarUnavailable": "This calendar no longer exists or cannot be booked: choose another one.",
       "durationMinutes": "Duration (minutes)",
-      "durationInvalid": "Enter a whole number of minutes, 1 or more.",
+      "durationInvalid": "Enter a whole number of minutes, from 1 to 2147483647.",
       "active": "Active",
       "inactive": "Inactive",
       "publicId": "Public ID",
