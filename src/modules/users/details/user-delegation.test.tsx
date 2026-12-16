@@ -292,6 +292,15 @@ describe("user delegation: sending mode", () => {
     expect(addButton().disabled).toBe(true);
   });
 
+  it("keeps the room of the warnings hidden for a user of the domain, so the buttons do not move", async () => {
+    await typeDelegatedUser("alice@example.com", "exists");
+
+    expect(screen.queryByText("users.delegation.otherDomain")).toBeNull();
+    const reserved = Array.from(document.querySelectorAll("[data-reserved-text]"))
+      .map((room) => room.getAttribute("data-reserved-text"));
+    expect(reserved).toEqual([expect.stringMatching(/^users\.delegation\.unknownUserOnBehalf/), "users.delegation.otherDomain"]);
+  });
+
   it("tells that removing a user sending on behalf lifts the restriction", async () => {
     mocks.api.getDelegatedUsers.mockResolvedValue([{ username: ALICE, sendMode: "onBehalf" }]);
     mocks.confirm.mockResolvedValue(false);

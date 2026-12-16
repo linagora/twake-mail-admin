@@ -12,6 +12,7 @@ import ErrorDisplayer from "@/components/custom/error-displayer";
 import { SectionToggle, useSectionOpen } from "@/components/custom/collapsible-section";
 import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
 import UserSuggestInput from "@/components/custom/user-suggest-input";
+import ReservedHint from "@/components/custom/reserved-hint";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   DelegatedUser, SendMode, findDelegatedUser, isOtherDomain, isRestrictedOnBehalf, sameAddress, supportsSendMode,
@@ -74,12 +75,14 @@ function AddRequestHints({ request, username }: { request: AddRequest; username:
         )}
         {request.showUserStatus && <UserStatusHint status={request.userStatus} />}
       </p>
-      {request.isUnknownOnBehalf && (
-        <p className="mt-1 text-xs text-red-600">{t("users.delegation.unknownUserOnBehalf", { username })}</p>
+      {request.canChooseMode && (
+        <ReservedHint
+          show={request.isUnknownOnBehalf}
+          text={t("users.delegation.unknownUserOnBehalf", { username })}
+          className="text-red-600"
+        />
       )}
-      {request.isOtherDomain && (
-        <p className="mt-1 text-xs text-orange-600">{t("users.delegation.otherDomain")}</p>
-      )}
+      <ReservedHint show={request.isOtherDomain} text={t("users.delegation.otherDomain")} className="text-orange-600" />
     </>
   );
 }

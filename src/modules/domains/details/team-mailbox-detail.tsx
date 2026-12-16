@@ -25,6 +25,7 @@ import { SectionToggle, useSectionOpen } from "@/components/custom/collapsible-s
 import { ExpandCollapseAll, SectionsProvider } from "@/components/custom/collapsible-section";
 import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
 import UserSuggestInput from "@/components/custom/user-suggest-input";
+import ReservedHint from "@/components/custom/reserved-hint";
 
 const PAGE_LIMIT = Number(import.meta.env.VITE_PAGE_LIMIT) || 50;
 
@@ -254,11 +255,12 @@ function TeamMailboxDetailContent() {
               {memberStatus === "not_found" && <span className="text-orange-600">{t("common.userNotFound")}</span>}
               {memberStatus === "invalid" && <span className="text-red-600">{t("common.invalidUsername")}</span>}
             </p>
-            {otherDomain && (
-              <p id={otherDomainHintId} className="mt-1 text-xs text-orange-600">
-                {t("domains.teamMailbox.otherDomainHint", { domain })}
-              </p>
-            )}
+            <ReservedHint
+              show={otherDomain}
+              id={otherDomainHintId}
+              text={t("domains.teamMailbox.otherDomainHint", { domain })}
+              className="text-orange-600"
+            />
           </div>
           <div>
             <label htmlFor={`${fieldId}-role`} className="text-sm font-medium">{t("domains.teamMailbox.role")}</label>

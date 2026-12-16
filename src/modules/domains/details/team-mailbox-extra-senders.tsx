@@ -13,6 +13,7 @@ import { PaginationControls } from "@/components/custom/pagination-controls";
 import { SectionToggle, useSectionOpen } from "@/components/custom/collapsible-section";
 import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
 import UserSuggestInput from "@/components/custom/user-suggest-input";
+import ReservedHint from "@/components/custom/reserved-hint";
 import { domainOf } from "@/components/custom/quota-levels";
 import { isValidEmail } from "@/modules/registered-users/validation";
 
@@ -215,9 +216,11 @@ export default function TeamMailboxExtraSenders({ domain, mailbox }: Props) {
               </>
             )}
           </p>
-          {isOtherDomain && (
-            <p className="mt-1 text-xs text-orange-600">{t("domains.extraSenders.otherDomainWarning", { domain })}</p>
-          )}
+          <ReservedHint
+            show={isOtherDomain}
+            text={t("domains.extraSenders.otherDomainWarning", { domain })}
+            className="text-orange-600"
+          />
         </div>
       </FormDialog>
     </div>
