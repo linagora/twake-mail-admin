@@ -81,8 +81,11 @@ class NavigationTest extends MailAdminE2ETest {
             assertThat(app.heading()).hasText("Page not found");
             assertThat(page).hasTitle(Pattern.compile("^Page not found — "));
             assertThat(app.main().getByRole(AriaRole.ALERT)).containsText("No page of this console is at " + unknown);
-            assertThat(app.sidebar().locator("[aria-current=page]")).hasCount(0);
         }
+        // The sidebar keeps marking the section an address lies under (/domains/<domain> marks Domains)
+        assertThat(Shell.sidebarLink(app, "Users")).hasAttribute("aria-current", "page");
+        app.open("/does-not-exist");
+        assertThat(app.sidebar().locator("[aria-current=page]")).hasCount(0);
         app.main().getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Back to Health Check")).click();
         assertThat(page).hasURL(Pattern.compile("/health-check$"));
         assertThat(log.pageErrors()).isEmpty();
