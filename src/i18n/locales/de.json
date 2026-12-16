@@ -729,11 +729,7 @@
         "sourceDomain": "Nur Kontakte mit einer E-Mail-Adresse in der Domain (optional)",
         "invalidSourceDomain": "Ungültige Domain",
         "submit": "Kontakte leeren",
-        "error": "Fehler beim Leeren der Kontakte",
-        "error400": "Die Domain, die Quelldomain oder das Adressbuch ist ungültig.",
-        "error404": "Die Domain oder das Adressbuch existiert nicht.",
-        "error500": "Der Kalenderserver konnte seinen Kontaktspeicher nicht erreichen.",
-        "errorUnknown": "Ein unerwarteter Fehler ist aufgetreten."
+        "error": "Fehler beim Leeren der Kontakte"
       },
       "copy": {
         "title": "Benutzer aus einer anderen Domain kopieren",
@@ -744,11 +740,7 @@
         "ldapFilterHelp": "RFC-4515-Filter, z. B. (employeeType=student). Erfordert das LDAP-Benutzer-Repository.",
         "note": "Ein erneutes Kopieren aktualisiert die vorhandenen Kontakte und löscht nie welche. Um Benutzer zu entfernen, die die Quelldomain verlassen haben, verwenden Sie die Aktion „Kontakte leeren“ mit dieser Quelldomain.",
         "submit": "Benutzer kopieren",
-        "error": "Fehler beim Kopieren der Benutzer",
-        "error400": "Die Domain, die Quelldomain oder der LDAP-Filter ist ungültig, oder der LDAP-Filter wird ohne das LDAP-Benutzer-Repository verwendet.",
-        "error404": "Die Domain oder das Adressbuch existiert nicht.",
-        "error500": "Der Kalenderserver konnte seinen Kontaktspeicher nicht erreichen.",
-        "errorUnknown": "Ein unerwarteter Fehler ist aufgetreten."
+        "error": "Fehler beim Kopieren der Benutzer"
       }
     },
     "subtitleMail": "Auf dem Mailserver registrierte Domains verwalten.",

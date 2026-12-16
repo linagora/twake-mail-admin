@@ -436,3 +436,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #961](https://github.com/linagora/twake-mail-admin/issues/961); a wording that does not name the unit (the unit select also offers hours, weeks, months, years) chosen by agent (PR for #961), to be confirmed by chibenwa.
 - Why: the "0 would evict…" explanation told the operator that 1.5 must be strictly positive although it is.
 - Scope: desktop and mobile, user page Tasks section, in every locale.
+
+## 2026-12-16, [UX] The domain contacts "Clear contacts" and "Copy users" dialogs show a server refusal in the dialog
+
+- Decision: in the calendar domain "Domain contacts" section (and the DOMAIN mode page), when the request of "Clear contacts" (`DELETE …/addressbooks/{id}/contacts`) or "Copy users from another domain" (`POST …?action=copyFrom`) fails, whatever its status, the dialog stays open with the typed values and shows "Error clearing contacts" / "Error copying users" with the server message in a red area above Cancel (`role="alert"`), as the address book Sharing dialog does; no toast. It is cleared on the next submit and when the dialog closes. The status-based texts (`error400`, `error404`, `error500`, `errorUnknown` of `clear` and `copy`) are dropped from every locale.
+- Decided by: chibenwa, [issue #955](https://github.com/linagora/twake-mail-admin/issues/955); the server message in place of the status-based text (rather than alongside it), and the shared `DialogErrorAlert` also used by the Sharing dialog, chosen by agent (PR for #955), to be confirmed by chibenwa.
+- Why: a 404 was reported by a toast reading "The domain or the address book does not exist.", which went away by itself and did not say which one was missing; only the server message ("Address book does not exist") tells them apart, and the dialog stayed open with no error.
+- Scope: desktop and mobile, domain page and domain admin "Domain contacts" section, both rows (`dab` and domain members), in every locale.

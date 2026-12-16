@@ -723,11 +723,7 @@
         "sourceDomain": "Chỉ các liên hệ có địa chỉ thư trong miền (tùy chọn)",
         "invalidSourceDomain": "Miền không hợp lệ",
         "submit": "Xóa danh bạ",
-        "error": "Lỗi khi xóa danh bạ",
-        "error400": "Miền, miền nguồn hoặc sổ địa chỉ không hợp lệ.",
-        "error404": "Miền hoặc sổ địa chỉ không tồn tại.",
-        "error500": "Máy chủ lịch không thể kết nối tới kho danh bạ.",
-        "errorUnknown": "Đã xảy ra lỗi không mong muốn."
+        "error": "Lỗi khi xóa danh bạ"
       },
       "copy": {
         "title": "Sao chép người dùng từ miền khác",
@@ -738,11 +734,7 @@
         "ldapFilterHelp": "Bộ lọc RFC 4515, ví dụ (employeeType=student). Yêu cầu kho người dùng LDAP.",
         "note": "Sao chép lại sẽ cập nhật các liên hệ hiện có và không bao giờ xóa liên hệ nào. Để loại bỏ người dùng đã rời miền nguồn, hãy dùng thao tác \"Xóa danh bạ\" với miền nguồn này.",
         "submit": "Sao chép người dùng",
-        "error": "Lỗi khi sao chép người dùng",
-        "error400": "Miền, miền nguồn hoặc bộ lọc LDAP không hợp lệ, hoặc bộ lọc LDAP được dùng khi không có kho người dùng LDAP.",
-        "error404": "Miền hoặc sổ địa chỉ không tồn tại.",
-        "error500": "Máy chủ lịch không thể kết nối tới kho danh bạ.",
-        "errorUnknown": "Đã xảy ra lỗi không mong muốn."
+        "error": "Lỗi khi sao chép người dùng"
       }
     },
     "subtitleMail": "Quản lý các tên miền đã đăng ký trên máy chủ thư.",
