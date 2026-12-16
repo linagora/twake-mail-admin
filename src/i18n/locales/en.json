@@ -1197,6 +1197,7 @@
       "tierDataDesc": "Evict cached data (fast view, headers, attachments projection) for messages older than the retention period for {{username}}.",
       "tieringRequired": "Retention period is required",
       "tieringPositive": "The retention period must be strictly positive: 0 would evict the cached data of the whole account.",
+      "tieringWholeNumber": "Enter a whole number of at least 1 for the retention period.",
       "tierDataUnknownUser": "The user {{username}} does not exist.",
       "errorTierData": "Error running tiering task",
       "provisionTemplates": "Provision templates",

@@ -1197,6 +1197,7 @@
       "tierDataDesc": "Évincer les données en cache (fast view, en-têtes, projections des pièces jointes) pour les messages plus anciens que la période de rétention pour {{username}}.",
       "tieringRequired": "La période de rétention est obligatoire",
       "tieringPositive": "La période de rétention doit être strictement positive : 0 évincerait les données en cache de tout le compte.",
+      "tieringWholeNumber": "Saisissez un nombre entier d'au moins 1 pour la période de rétention.",
       "tierDataUnknownUser": "L'utilisateur {{username}} n'existe pas.",
       "errorTierData": "Erreur lors de l'exécution de la tâche",
       "provisionTemplates": "Provisionner les modèles",

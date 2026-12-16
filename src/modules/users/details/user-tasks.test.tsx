@@ -214,10 +214,16 @@ describe("user tasks: confirmation dialogs preview their command", () => {
     expect(dialog.options!.validate!()).toBe("users.tasks.tieringRequired");
   });
 
-  it.each(["0", "00", "-1"])("refuses a tier retention period of %s: 0 would evict the whole account", async (amount) => {
+  it.each(["0", "00"])("refuses a tier retention period of %s: 0 would evict the whole account", async (amount) => {
     await openDialog("users.tasks.tierData");
     fireEvent.change(screen.getByLabelText("tiering *"), { target: { value: amount } });
     expect(dialog.options!.validate!()).toBe("users.tasks.tieringPositive");
+  });
+
+  it.each(["1.5", "-3", "-1"])("refuses a tier retention period of %s as not a whole number", async (amount) => {
+    await openDialog("users.tasks.tierData");
+    fireEvent.change(screen.getByLabelText("tiering *"), { target: { value: amount } });
+    expect(dialog.options!.validate!()).toBe("users.tasks.tieringWholeNumber");
   });
 
   it("accepts a strictly positive tier retention period", async () => {

@@ -1183,6 +1183,7 @@
       "tierDataDesc": "Xóa dữ liệu đã lưu đệm (xem nhanh, tiêu đề, phép chiếu tệp đính kèm) cho các thư cũ hơn thời gian lưu giữ của {{username}}.",
       "tieringRequired": "Cần có thời gian lưu giữ",
       "tieringPositive": "Thời gian lưu giữ phải lớn hơn 0: giá trị 0 sẽ xóa dữ liệu đệm của toàn bộ tài khoản.",
+      "tieringWholeNumber": "Nhập một số nguyên từ 1 trở lên cho thời gian lưu giữ.",
       "tierDataUnknownUser": "Người dùng {{username}} không tồn tại.",
       "errorTierData": "Lỗi khi chạy tác vụ phân tầng",
       "provisionTemplates": "Cung cấp mẫu",

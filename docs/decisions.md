@@ -429,3 +429,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #963](https://github.com/linagora/twake-mail-admin/issues/963); a room of its own for each warning rather than one shared line, and the extension to "Add extra sender", chosen by agent (PR for #963), to be confirmed by chibenwa.
 - Why: the warning wraps on two or three lines below the reserved one-line status, so the "Add" button moved 36 to 52 px down and back while the operator was about to click it.
 - Scope: desktop and mobile, user Delegated Users section, team mailbox Members and Extra Senders sections.
+
+## 2026-12-16, [UX] A tier retention period that is not a whole number is refused as such
+
+- Decision: in the user "Tier user data" dialog, a retention period whose amount is not a whole number (`1.5`, `-3`) is refused with "Enter a whole number of at least 1 for the retention period." (key `users.tasks.tieringWholeNumber`); "The retention period must be strictly positive: 0 would evict the cached data of the whole account." is kept for a zero amount only. Start task stays refused and nothing is sent, as before.
+- Decided by: chibenwa, [issue #961](https://github.com/linagora/twake-mail-admin/issues/961); a wording that does not name the unit (the unit select also offers hours, weeks, months, years) chosen by agent (PR for #961), to be confirmed by chibenwa.
+- Why: the "0 would evict…" explanation told the operator that 1.5 must be strictly positive although it is.
+- Scope: desktop and mobile, user page Tasks section, in every locale.
