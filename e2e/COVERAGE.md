@@ -176,13 +176,13 @@ origin app cannot read them
 | DSET-01 | DomainSettingsTest.viewAndChangeDomainSettings (fresh domain) |
 | DSET-02 | DomainSettingsTest.cancelAndBackToSystemDefault (fresh domain) |
 | DCON-01 | DomainContactsTest.domainAddressBooksAndTheirActions |
-| DCON-02 | DomainContactsTest.importVCardsIntoDomainAddressBook (env: 404 address book does not exist; request + error asserted) |
+| DCON-02 | DomainContactsTest.importVCardsIntoDomainAddressBook (the import creates a missing dab: task completed, the export holds the contact) |
 | DCON-03 | DomainContactsTest.copyUsersFromAnotherDomain (env: 400 in the dialog with the server message, values kept) |
-| DCON-04 | DomainContactsTest.clearDomainAddressBook (env: 404 "Address book does not exist" in the dialog, values kept) |
+| DCON-04 | DomainContactsTest.clearDomainAddressBook (dab seeded by a WebAdmin import: dialog closed, task completed) |
 | DTASK-01 | DomainTasksTest.syncDomainMembers (env: route missing, 404 toast asserted) |
 | DTASK-02 | DomainTasksTest.republishDomainCommonContacts (env: 404 in the dialog, values kept) |
 | DTASK-03 | DomainTasksTest.deleteAllUsersDataOfDomain (fresh domain only) |
-| X-01 | DomainContactsTest.toastsStayReadableWhileDialogIsOpen (env: import toast, then copy dialog opened) |
+| X-01 | DomainContactsTest.toastsStayReadableWhileDialogIsOpen (import "Task created" toast, then copy dialog opened) |
 | X-02 | DialogLayoutTest.longUnbreakableWordsStayInsideDialogs |
 
 ### Calendar — Calendar resources, team calendars
@@ -195,7 +195,7 @@ origin app cannot read them
 | RES-04 | CalendarResourcesTest.deleteCalendarResource |
 | RES-05 | ResourceContentTest.importCountAndExportResourceEvents |
 | RES-06 | ResourceContentTest.resourcePublicVisibility (no WebAdmin GET for the public right: toast + dialog asserted) |
-| RES-07 | CalendarResourcesTest.resourcesWithoutNameOrWithUnknownIcon (sort position not asserted: shared list) |
+| RES-07 | CalendarResourcesTest.resourcesWithoutNameOrWithUnknownIcon (WebAdmin refuses both: name removed and icon set in MongoDB; sort position not asserted: shared list) |
 | TCAL-01 | TeamCalendarsTest.createTeamCalendar |
 | TCAL-02 | TeamCalendarsTest.editTeamCalendarDisplayName |
 | TCAL-03 | TeamCalendarMembersTest.manageTeamCalendarMembers (colours of staged/changed members not asserted) |

@@ -33,7 +33,7 @@ class DomainCalendarsBackend {
 
     // --- resources
 
-    /** Creates a resource; {@code name} may be null (WebAdmin accepts it, the console does not). Returns its id. */
+    /** Creates a resource, its name and icon valid (WebAdmin refuses others, see {@link StoredResources}). Returns its id. */
     String createResource(String name, String description, String icon, String creator, String... administrators) {
         ObjectNode body = WebAdmin.JSON.createObjectNode();
         if (name != null) {
