@@ -606,6 +606,7 @@
       "saving": "Guardando...",
       "adminAdded": "Administrador añadido",
       "adminAlreadyExists": "El administrador ya está en la lista",
+      "otherDomain": "Solo los usuarios de {{domain}} pueden crear o administrar sus recursos",
       "adminRemoved": "Administrador quitado",
       "errorRemovingAdmin": "Error al quitar el administrador",
       "removeAdminTitle": "Quitar administrador",

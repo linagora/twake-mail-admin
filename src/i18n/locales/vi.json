@@ -602,6 +602,7 @@
       "saving": "Đang lưu...",
       "adminAdded": "Đã thêm quản trị viên",
       "adminAlreadyExists": "Quản trị viên đã có trong danh sách",
+      "otherDomain": "Chỉ người dùng của {{domain}} mới có thể tạo hoặc quản trị tài nguyên của miền này",
       "adminRemoved": "Đã xóa quản trị viên",
       "errorRemovingAdmin": "Lỗi khi xóa quản trị viên",
       "removeAdminTitle": "Xóa quản trị viên",

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useFetchData } from "@/hooks/use-fetch-data";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
 import { formatByteSize } from "@/i18n/format-size";
+import { currentLocale } from "@/i18n/locale";
 import { barWidth, formatRatio, occupationRatios, QuotaRatios } from "@/components/custom/quota-ratio";
 import { useSectionFacts } from "@/components/custom/collapsible-section";
 import { CountFact, Fact, Strip } from "@/components/custom/summary-facts";
@@ -15,6 +16,8 @@ const quotaBarClass = (ratio: number | null) => (ratio === null ? "bg-gray-400" 
 
 type QuotaFigures = { key: "users.summary.quota" | "users.summary.quotaCount"; used: string; limit: string };
 
+const formatCount = (count: number) => count.toLocaleString(currentLocale());
+
 const isLimited = (limit: number | null | undefined): limit is number => limit != null && limit >= 0;
 
 // The chip states the limit that binds: the count one when it is the fuller, else the size one
@@ -23,7 +26,7 @@ function bindingFigures(quota: UserQuota, ratios: QuotaRatios): QuotaFigures {
   const countLimit = quota.computed?.count;
   const countBinds = isLimited(countLimit) && (!isLimited(sizeLimit) || (ratios.count ?? 0) > (ratios.size ?? 0));
   return countBinds
-    ? { key: "users.summary.quotaCount", used: String(quota.occupation.count), limit: String(countLimit) }
+    ? { key: "users.summary.quotaCount", used: formatCount(quota.occupation.count), limit: formatCount(countLimit) }
     : { key: "users.summary.quota", used: formatByteSize(quota.occupation.size), limit: formatByteSize(sizeLimit ?? 0) };
 }
 

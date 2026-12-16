@@ -606,6 +606,7 @@
       "saving": "Enregistrement…",
       "adminAdded": "Administrateur ajouté",
       "adminAlreadyExists": "Administrateur déjà dans la liste",
+      "otherDomain": "Seuls les utilisateurs de {{domain}} peuvent créer ou administrer ses ressources",
       "adminRemoved": "Administrateur retiré",
       "errorRemovingAdmin": "Erreur lors du retrait de l'administrateur",
       "removeAdminTitle": "Retirer l'administrateur",

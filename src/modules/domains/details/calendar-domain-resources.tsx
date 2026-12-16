@@ -10,7 +10,8 @@ import { compareResourcesByDisplayName, resourceDisplayName } from "../resource-
 import DomainCalendarControls, { DomainCalendarApi } from "./domain-calendar-controls";
 import { useToast } from "@/hooks/use-toast";
 import { useConfirm } from "@/hooks/use-confirm";
-import { useCheckUserExists } from "@/hooks/use-check-user-exists";
+import { isOfOtherDomain, useCheckUserExists } from "@/hooks/use-check-user-exists";
+import ResourceUserStatus from "./resource-user-status";
 import ResourceIconPicker from "@/components/custom/resource-icon-picker";
 import ErrorDisplayer from "@/components/custom/error-displayer";
 import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
@@ -77,22 +78,27 @@ export default function CalendarDomainResources({ domain, defaultOpen = false, r
   const resourcePage = (resourceId: string) =>
     resourceLink ? resourceLink(resourceId) : `/domains/domain/${encodeURIComponent(domain)}/resource/${encodeURIComponent(resourceId)}`;
 
+  // The side service refuses a creator or an administrator of another domain (400)
+  const creator = newCreator.trim();
+  const creatorOfOtherDomain = isOfOtherDomain(creator, domain);
+  const creatorValid = creatorStatus === "exists" && !creatorOfOtherDomain;
+
+  // An administrator typed but not added is added on Create when it exists, and blocks Create otherwise
+  const pendingAdmin = newAdminInput.trim();
+  const pendingAdminOfOtherDomain = isOfOtherDomain(pendingAdmin, domain);
+  const pendingAdminAddable = adminInputStatus === "exists" && pendingAdmin !== "" && !pendingAdminOfOtherDomain;
+  const pendingAdminBlocks = blocksSave(newAdminInput, pendingAdminAddable);
+
   const handleAddAdmin = () => {
-    const email = newAdminInput.trim();
-    if (!email || adminInputStatus !== "exists") return;
-    if (newAdministrators.some((a) => a.email === email)) return;
-    setNewAdministrators((prev) => [...prev, { email }]);
+    if (!pendingAdminAddable) return;
+    if (newAdministrators.some((a) => a.email === pendingAdmin)) return;
+    setNewAdministrators((prev) => [...prev, { email: pendingAdmin }]);
     setNewAdminInput("");
   };
 
   const handleRemoveNewAdmin = (email: string) => {
     setNewAdministrators((prev) => prev.filter((a) => a.email !== email));
   };
-
-  // An administrator typed but not added is added on Create when it exists, and blocks Create otherwise
-  const pendingAdmin = newAdminInput.trim();
-  const pendingAdminAddable = adminInputStatus === "exists" && pendingAdmin !== "";
-  const pendingAdminBlocks = blocksSave(newAdminInput, pendingAdminAddable);
 
   const resetCreate = () => {
     setShowCreate(false);
@@ -107,7 +113,7 @@ export default function CalendarDomainResources({ domain, defaultOpen = false, r
   // Throws on a refusal: the modal shows it and keeps the typed values
   const handleAdd = async () => {
     const name = newName.trim();
-    if (!name || !newCreator.trim() || creatorStatus !== "exists" || pendingAdminBlocks) return;
+    if (!name || !creatorValid || pendingAdminBlocks) return;
     const administrators = pendingAdminAddable && !newAdministrators.some((a) => a.email === pendingAdmin)
       ? [...newAdministrators, { email: pendingAdmin }]
       : newAdministrators;
@@ -116,7 +122,7 @@ export default function CalendarDomainResources({ domain, defaultOpen = false, r
       description: newDescription.trim(),
       icon: newIcon.trim(),
       domain,
-      creator: newCreator.trim(),
+      creator,
       administrators,
     });
     toast({ title: t("domains.calendarResources.created") });
@@ -230,7 +236,7 @@ export default function CalendarDomainResources({ domain, defaultOpen = false, r
         onClose={resetCreate}
         title={t("domains.calendarResources.newTitle")}
         submitLabel={t("common.create")}
-        submitDisabled={!newName.trim() || creatorStatus !== "exists" || pendingAdminBlocks}
+        submitDisabled={!newName.trim() || !creatorValid || pendingAdminBlocks}
         onSubmit={handleAdd}
       >
         <div>
@@ -250,13 +256,10 @@ export default function CalendarDomainResources({ domain, defaultOpen = false, r
         <div>
           <label htmlFor={`${idPrefix}-creator`} className="text-sm font-medium">{t("domains.calendarResources.creatorLabel")} <span className="text-red-500">*</span></label>
           <UserSuggestInput id={`${idPrefix}-creator`} value={newCreator} required onValueChange={setNewCreator}
-            placeholder="user@domain.tld" className={FIELD_CLASS} />
+            domain={domain} placeholder="user@domain.tld" className={FIELD_CLASS} />
           {/* Reserved height: the status appearing does not move the fields below */}
           <p className="h-4 mt-1 text-xs">
-            {creatorStatus === "checking" && <span className="text-gray-400">{t("common.checking")}</span>}
-            {creatorStatus === "exists" && <span className="text-green-700">{t("common.userExists")}</span>}
-            {creatorStatus === "not_found" && <span className="text-orange-600">{t("common.userNotFound")}</span>}
-            {creatorStatus === "invalid" && <span className="text-red-600">{t("common.invalidUsername")}</span>}
+            <ResourceUserStatus status={creatorStatus} ofOtherDomain={creatorOfOtherDomain} domain={domain} />
           </p>
         </div>
         <div>
@@ -264,16 +267,13 @@ export default function CalendarDomainResources({ domain, defaultOpen = false, r
           <div className="flex items-center gap-2 mt-1">
             {/* Enter adds the typed administrator to the list rather than creating the resource */}
             <UserSuggestInput id={`${idPrefix}-administrators`} value={newAdminInput} onValueChange={setNewAdminInput}
-              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAddAdmin(); } }} placeholder="user@domain.tld"
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAddAdmin(); } }} placeholder="user@domain.tld" domain={domain}
               className="w-full px-3 py-2 border rounded-md text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500" wrapperClassName="flex-1 min-w-0" />
-            <button type="button" onClick={handleAddAdmin} disabled={adminInputStatus !== "exists"}
+            <button type="button" onClick={handleAddAdmin} disabled={!pendingAdminAddable}
               className="px-3 py-2 bg-blue-500 text-white rounded-md text-sm hover:bg-blue-600 transition disabled:opacity-50 disabled:cursor-not-allowed">{t("common.add")}</button>
           </div>
           <p className="h-4 mt-1 text-xs">
-            {adminInputStatus === "checking" && <span className="text-gray-400">{t("common.checking")}</span>}
-            {adminInputStatus === "exists" && <span className="text-green-700">{t("common.userExists")}</span>}
-            {adminInputStatus === "not_found" && <span className="text-orange-600">{t("common.userNotFound")}</span>}
-            {adminInputStatus === "invalid" && <span className="text-red-600">{t("common.invalidUsername")}</span>}
+            <ResourceUserStatus status={adminInputStatus} ofOtherDomain={pendingAdminOfOtherDomain} domain={domain} />
           </p>
           <StagedChangesNotice count={0} blocking={pendingAdminBlocks} />
           {newAdministrators.length > 0 && (

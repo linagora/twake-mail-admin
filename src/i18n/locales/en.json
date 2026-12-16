@@ -606,6 +606,7 @@
       "saving": "Saving...",
       "adminAdded": "Administrator added",
       "adminAlreadyExists": "Administrator already in the list",
+      "otherDomain": "Only users of {{domain}} can create or administer its resources",
       "adminRemoved": "Administrator removed",
       "errorRemovingAdmin": "Error removing administrator",
       "removeAdminTitle": "Remove Administrator",

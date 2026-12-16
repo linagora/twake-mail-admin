@@ -16,7 +16,10 @@ vi.mock("@/modules/domain-admin/domain-context", () => ({ useDomain: () => undef
 vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => async () => true }));
 const userCheck = vi.hoisted(() => ({ status: "idle" }));
-vi.mock("@/hooks/use-check-user-exists", () => ({ useCheckUserExists: () => userCheck.status }));
+vi.mock("@/hooks/use-check-user-exists", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-check-user-exists")>()),
+  useCheckUserExists: () => userCheck.status,
+}));
 vi.mock("../api-client", () => api);
 vi.mock("@/hooks/use-managed-domains", () => ({ useManagedDomains: () => new Set(["open-paas.org"]) }));
 
@@ -71,6 +74,22 @@ describe("CalendarResourceDetail", () => {
 
     expect((await within(dialog).findByRole("alert")).textContent).toContain("Forbidden");
     expect(input).toHaveProperty("value", "bob@open-paas.org");
+  });
+
+  it("flags an administrator of another domain than the resource's and keeps Add disabled", async () => {
+    userCheck.status = "exists";
+    render(<CalendarResourceDetail />);
+
+    fireEvent.click(await screen.findByTitle("domains.calendarResources.addAdminTooltip"));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByRole("combobox", { name: "domains.calendarResources.addAdminTooltip" }), { target: { value: "bob@qa-create.org" } });
+    const add = within(dialog).getByRole("button", { name: "common.add" }) as HTMLButtonElement;
+    fireEvent.click(add);
+
+    expect(within(dialog).getByText(/domains\.calendarResources\.otherDomain/)).toBeTruthy();
+    expect(within(dialog).queryByText("common.userExists")).toBeNull();
+    expect(add.disabled).toBe(true);
+    expect(api.updateResource).not.toHaveBeenCalled();
   });
 
   it("keeps an icon the console does not list when only the name is edited", async () => {
