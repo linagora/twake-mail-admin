@@ -86,7 +86,7 @@ public class BookingLinksSection {
         }
 
         public Locator durationError() {
-            return root().getByText("Enter a whole number of minutes, 1 or more.");
+            return root().getByText("Enter a whole number of minutes, from 1 to 2147483647.");
         }
 
         public Locator active() {
