@@ -6,7 +6,8 @@ import { getResource, updateResource } from "../api-client";
 import { Resource } from "../types";
 import { useToast } from "@/hooks/use-toast";
 import { useConfirm } from "@/hooks/use-confirm";
-import { useCheckUserExists } from "@/hooks/use-check-user-exists";
+import { isOfOtherDomain, useCheckUserExists } from "@/hooks/use-check-user-exists";
+import ResourceUserStatus from "./resource-user-status";
 import ResourceIconPicker from "@/components/custom/resource-icon-picker";
 import { Button } from "@/components/ui/button";
 import { isKnownResourceIcon, resourceDisplayName } from "../resource-display";
@@ -92,7 +93,9 @@ export default function CalendarResourceDetail() {
 
   const trimmedAdmin = newAdmin.trim();
   const isAlreadyAdmin = !!resource && resource.administrators.some((a) => a.email === trimmedAdmin);
-  const canAddAdmin = !!trimmedAdmin && !isAlreadyAdmin && adminStatus === "exists";
+  // The side service refuses an administrator of another domain than the resource's (400)
+  const isAdminOfOtherDomain = !isAlreadyAdmin && isOfOtherDomain(trimmedAdmin, domain);
+  const canAddAdmin = !!trimmedAdmin && !isAlreadyAdmin && !isAdminOfOtherDomain && adminStatus === "exists";
 
   const closeAddAdmin = () => {
     setShowAddAdmin(false);
@@ -298,14 +301,12 @@ export default function CalendarResourceDetail() {
       <div>
         {/* The only field: named by the action, the modal title */}
         <UserSuggestInput autoFocus value={newAdmin} aria-label={t("domains.calendarResources.addAdminTooltip")} onValueChange={setNewAdmin}
-          placeholder="admin@domain.tld" className={FIELD_CLASS} />
+          domain={domain} placeholder="admin@domain.tld" className={FIELD_CLASS} />
         {/* Reserved height: the status appearing does not resize the modal */}
         <p className="h-4 mt-1 text-xs">
-          {trimmedAdmin && adminStatus === "checking" && <span className="text-gray-400">{t("common.checking")}</span>}
-          {isAlreadyAdmin && <span className="text-orange-600">{t("domains.calendarResources.adminAlreadyExists")}</span>}
-          {!isAlreadyAdmin && adminStatus === "exists" && <span className="text-green-700">{t("common.userExists")}</span>}
-          {adminStatus === "not_found" && <span className="text-orange-600">{t("common.userNotFound")}</span>}
-          {adminStatus === "invalid" && <span className="text-red-600">{t("common.invalidUsername")}</span>}
+          {isAlreadyAdmin
+            ? <span className="text-orange-600">{t("domains.calendarResources.adminAlreadyExists")}</span>
+            : <ResourceUserStatus status={adminStatus} ofOtherDomain={isAdminOfOtherDomain} domain={domain} />}
         </p>
       </div>
     </FormDialog>
