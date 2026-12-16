@@ -4,6 +4,7 @@ import { RefreshCw, Trash2, Download, Clock, AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useFetchData } from "@/hooks/use-fetch-data";
 import { useToast } from "@/hooks/use-toast";
+import { useTaskCreatedToast } from "@/hooks/use-task-created-toast";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
 import ErrorDisplayer from "@/components/custom/error-displayer";
@@ -18,10 +19,12 @@ import type { UnsentMail } from "../types";
 import { currentLocale } from "@/i18n/locale";
 import Header from "@/components/custom/header";
 import { useBreadcrumbs } from "@/hooks/use-breadcrumbs";
+import { resendUnsentMailLabel } from "@/modules/tasks/task-summary";
 
 export default function UnsentMailDetail() {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const toastTaskCreated = useTaskCreatedToast();
   const confirm = useConfirm();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -44,10 +47,7 @@ export default function UnsentMailDetail() {
     if (!confirmed) return;
     try {
       const { taskId } = await resendUnsentMail(id!);
-      toast({
-        title: t("unsentMails.taskSubmitted"),
-        description: `Task ${taskId}`,
-      });
+      toastTaskCreated(taskId, t("unsentMails.taskSubmitted"), resendUnsentMailLabel(t));
     } catch (err) {
       if (isUnsentMailGone(err)) {
         toast({ title: t("unsentMails.mailGone") });

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import type { UnsentMail } from "../types";
 
@@ -19,6 +19,7 @@ const MAIL: UnsentMail = {
 const ui = vi.hoisted(() => ({
   confirmed: false,
   toast: vi.fn(),
+  toastTaskCreated: vi.fn(),
   resendUnsentMail: vi.fn(),
 }));
 
@@ -29,6 +30,7 @@ vi.mock("@/lib/proxy-resolver-context", () => ({
   useIsAllowed: (_verb: string, _pattern: string, accept?: string) => !(rawRefused.value && accept === "message/rfc822"),
 }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: ui.toast }), toast: ui.toast }));
+vi.mock("@/hooks/use-task-created-toast", () => ({ useTaskCreatedToast: () => ui.toastTaskCreated }));
 vi.mock("../api-client", () => ({
   getUnsentMail: vi.fn(async () => MAIL),
   deleteUnsentMail: vi.fn(),
@@ -55,7 +57,28 @@ afterEach(() => {
   rawRefused.value = false;
   ui.confirmed = false;
   ui.toast.mockReset();
+  ui.toastTaskCreated.mockReset();
   ui.resendUnsentMail.mockReset();
+});
+
+describe("unsent mail detail: resend", () => {
+  it("announces the task with the shared task toast, linked and followed to its end", async () => {
+    ui.confirmed = true;
+    ui.resendUnsentMail.mockResolvedValue({ taskId: "1726e6aa-7a8c-4722-bea6-9e49f8512970" });
+    renderDetail();
+    await screen.findByText(LONG_SENDER);
+
+    fireEvent.click(screen.getByTitle("unsentMails.resendTooltip"));
+
+    await waitFor(() =>
+      expect(ui.toastTaskCreated).toHaveBeenCalledWith(
+        "1726e6aa-7a8c-4722-bea6-9e49f8512970",
+        "unsentMails.taskSubmitted",
+        "taskTypes.resendUnsentMail"
+      )
+    );
+    expect(ui.toast).not.toHaveBeenCalled();
+  });
 });
 
 describe("unsent mail detail: resend of a mail that is gone", () => {

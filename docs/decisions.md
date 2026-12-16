@@ -457,3 +457,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #960](https://github.com/linagora/twake-mail-admin/issues/960); bounding at the int limit rather than a product maximum chosen by agent (PR for #960), to be confirmed by chibenwa.
 - Why: larger values were only refused by WebAdmin after Create, with a raw Jackson parser message; the side service sets no upper bound of its own, and choosing one is a product decision.
 - Scope: desktop and mobile, user page Booking Links section, create and edit dialogs, in every locale.
+
+## 2026-12-16, [UX] The unsent mail page announces its resend task like every other task
+
+- Decision: "Resend this mail" on the unsent mail page (`/unsent-mails/mail/<id>`) announces the task with the shared task toast: "Resend task submitted", a link "Resend unsent mail — Task <8-char id>" to `/task/<id>`, then the "Task completed" / "Task failed" toast once it ends, as the per-row Resend of the Unsent Mails page does. It extends the entry "The resend of one unsent mail is named apart from the resend of all" (2026-12-02) to this page.
+- Decided by: chibenwa, [issue #959](https://github.com/linagora/twake-mail-admin/issues/959).
+- Why: the page showed the full task id as plain, untranslated text, without link, and never reported the outcome, so a failed resend went unnoticed.
+- Scope: desktop and mobile, APPLICATION CALENDAR, unsent mail page, in every locale.
