@@ -18,6 +18,7 @@ import { useCheckUserExists } from "@/hooks/use-check-user-exists";
 import { useDomain } from "@/modules/domain-admin/domain-context";
 import { getRegisteredUsers } from "@/modules/registered-users/api-client";
 import { RegisteredUser } from "@/modules/registered-users/types";
+import DialogErrorAlert from "@/components/custom/dialog-error-alert";
 import ErrorDisplayer from "@/components/custom/error-displayer";
 import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
 import { Button } from "@/components/ui/button";
@@ -860,10 +861,7 @@ function InviteesModal({
           </div>
 
           {applyError != null && (
-            <div role="alert" className="border-l-4 border-red-500 bg-red-50 text-red-800 p-3 text-sm">
-              <p className="font-medium">{t("users.addressBooks.invitees.errorUpdate")}</p>
-              <ErrorDisplayer error={applyError} />
-            </div>
+            <DialogErrorAlert title={t("users.addressBooks.invitees.errorUpdate")} error={applyError} />
           )}
 
           <div className="flex justify-end gap-2 pt-2">

@@ -26,7 +26,7 @@ import com.microsoft.playwright.options.FilePayload;
  * The domain address books of open-paas.org. On the side service of the stack (2.4.7.1) they do
  * not exist: import, export and clear are refused with 404 "Address book does not exist", copy with
  * 400 (only export / import actions). These are environment limitations: the tests check that the
- * console sends the documented request and reports the refusal.
+ * console sends the documented request and reports the refusal (inside the dialog for copy and clear).
  */
 @ResourceLock(DomainLocks.OPEN_PAAS)
 class DomainContactsTest extends CalendarAdminE2ETest {
@@ -105,12 +105,13 @@ class DomainContactsTest extends CalendarAdminE2ETest {
         Request request = page.waitForRequest(r -> r.url().contains("action=copyFrom"), submit::click);
         assertThat(request.url()).contains("/domains/open-paas.org/addressbooks/dab?action=copyFrom&sourceDomain=" + source)
             .contains("ldapFilter=");
-        // Environment limitation: copyFrom is refused with 400, shown as the translated message
-        Locator error = app.toast("Error copying users");
+        // Environment limitation: copyFrom is refused with 400, shown in the dialog with the server message
+        Locator error = app.dialogError();
         assertThat(error).isVisible();
-        assertThat(error).containsText("The domain, the source domain or the LDAP filter is invalid");
-        assertThat(error).not().containsText("Invalid 'action'");
-        assertThat(dialog).isVisible();
+        assertThat(error).containsText("Error copying users");
+        assertThat(error).containsText("Server message:");
+        assertThat(sourceDomain).hasValue(source);
+        assertThat(app.toasts().getByText("Error copying users")).hasCount(0);
     }
 
     @Test
@@ -141,25 +142,31 @@ class DomainContactsTest extends CalendarAdminE2ETest {
         Request request = page.waitForRequest(r -> r.url().contains("/addressbooks/dab/contacts"), submit::click);
         assertThat(request.method()).isEqualTo("DELETE");
         assertThat(request.url()).endsWith("/domains/open-paas.org/addressbooks/dab/contacts");
-        // Environment limitation: the dab does not exist, the refusal is translated
-        Locator error = app.toast("Error clearing contacts");
+        // Environment limitation: the dab does not exist, the refusal is shown in the dialog with the
+        // server message, which tells a missing address book from a missing domain
+        Locator error = app.dialogError();
         assertThat(error).isVisible();
-        assertThat(error).containsText("The domain or the address book does not exist.");
+        assertThat(error).containsText("Error clearing contacts");
+        assertThat(error).containsText("Address book does not exist");
+        assertThat(confirmation).hasValue(CalendarFixtures.DOMAIN);
+        assertThat(app.toasts().getByText("Error clearing contacts")).hasCount(0);
     }
 
     @Test
     @DisplayName("X-01 Toasts stay readable while a dialog is open")
-    void toastsStayReadableWhileDialogIsOpen(AdminApp app, CalendarFixtures fixtures) {
-        String source = fixtures.newDomain("qa-source");
+    void toastsStayReadableWhileDialogIsOpen(AdminApp app, Page page) {
         CalendarDomainPage detail = new CalendarDomainPage(app).open(CalendarFixtures.DOMAIN).expand(CalendarDomainPage.CONTACTS);
+        // Environment limitation: the import into the missing dab is refused, which toasts
+        FileChooser chooser = page.waitForFileChooser(() -> button(detail.addressBookRow(DAB), "Import contacts (vCard)").click());
+        chooser.setFiles(new FilePayload("x.vcf", "text/vcard",
+            "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:x\r\nFN:X\r\nEND:VCARD\r\n".getBytes(StandardCharsets.UTF_8)));
+        assertThat(app.toast("Error importing contacts")).isVisible();
         Locator dialog = openCopyDialog(app, detail);
-        dialog.getByLabel("Source domain").fill(source);
-        dialog.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Copy users")).click();
 
         // Role based locators only see the accessibility tree: aria-hidden toasts would not be found
         assertThat(dialog).isVisible();
         assertThat(app.toasts()).hasAttribute("aria-label", Pattern.compile("^Notifications \\(F8\\)$"));
-        Locator toast = app.toast("Error copying users");
+        Locator toast = app.toast("Error importing contacts");
         assertThat(toast).isVisible();
         assertThat(app.toasts().getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Close").setExact(true)))
             .not().hasCount(0);

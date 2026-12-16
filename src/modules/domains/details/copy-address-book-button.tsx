@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import axios from "axios";
 import { Loader2, UserPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ActionLabel, waitForTask } from "@/components/custom/dav-collection-actions";
-import { useToast } from "@/hooks/use-toast";
+import DialogErrorAlert from "@/components/custom/dialog-error-alert";
 import { useTaskCreatedToast } from "@/hooks/use-task-created-toast";
 import { useDomain } from "@/modules/domain-admin/domain-context";
 import { copyIntoDomainAddressBook, DomainAddressBookId } from "../api-client";
@@ -13,17 +12,6 @@ import { isValidDomainName } from "./domain-name";
 import { taskTypeLabel } from "@/modules/tasks/task-summary";
 
 const INPUT_CLASS = "w-full mt-1 px-3 py-2 border rounded-md text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500";
-
-const ERROR_KEYS: Record<number, string> = {
-  400: "domains.addressBookCounts.copy.error400",
-  404: "domains.addressBookCounts.copy.error404",
-  500: "domains.addressBookCounts.copy.error500",
-};
-
-const errorKey = (err: unknown): string => {
-  const status = axios.isAxiosError(err) ? err.response?.status : undefined;
-  return (status && ERROR_KEYS[status]) || "domains.addressBookCounts.copy.errorUnknown";
-};
 
 // The translation key of the problem with the source domain, if any. Nothing is reported
 // while the field is still empty.
@@ -48,13 +36,13 @@ interface Props {
  */
 export default function CopyAddressBookButton({ domain, addressBookId, onCopied }: Props) {
   const { t } = useTranslation();
-  const { toast } = useToast();
   const toastTaskCreated = useTaskCreatedToast();
   const scopedDomain = useDomain() || undefined;
   const [open, setOpen] = useState(false);
   const [sourceDomain, setSourceDomain] = useState("");
   const [ldapFilter, setLdapFilter] = useState("");
   const [copying, setCopying] = useState(false);
+  const [refusal, setRefusal] = useState<unknown>(null);
   // The task outlives a collapsed section: nothing is polled or set afterwards.
   const mounted = useRef(true);
   useEffect(() => {
@@ -71,10 +59,12 @@ export default function CopyAddressBookButton({ domain, addressBookId, onCopied 
     setOpen(false);
     setSourceDomain("");
     setLdapFilter("");
+    setRefusal(null);
   };
 
   const handleCopy = async () => {
     setCopying(true);
+    setRefusal(null);
     try {
       const { taskId } = await copyIntoDomainAddressBook(
         domain, addressBookId, trimmedSourceDomain, trimmedLdapFilter || undefined
@@ -84,7 +74,8 @@ export default function CopyAddressBookButton({ domain, addressBookId, onCopied 
       await waitForTask(taskId, scopedDomain, () => mounted.current);
       if (mounted.current) onCopied();
     } catch (err) {
-      toast({ title: t("domains.addressBookCounts.copy.error"), description: t(errorKey(err)) });
+      // Only the request can fail (waiting for the task never does): the dialog is still open
+      if (mounted.current) setRefusal(err);
     } finally {
       if (mounted.current) setCopying(false);
     }
@@ -140,6 +131,9 @@ export default function CopyAddressBookButton({ domain, addressBookId, onCopied 
               <p className="text-xs text-gray-500 mt-1">{t("domains.addressBookCounts.copy.ldapFilterHelp")}</p>
             </div>
             <p className="text-sm text-gray-600">{t("domains.addressBookCounts.copy.note")}</p>
+            {refusal != null && (
+              <DialogErrorAlert title={t("domains.addressBookCounts.copy.error")} error={refusal} />
+            )}
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="outline" size="sm" onClick={close}>
                 {t("common.cancel")}
