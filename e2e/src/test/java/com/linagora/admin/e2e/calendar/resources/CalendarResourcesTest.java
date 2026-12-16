@@ -16,6 +16,7 @@ import com.linagora.admin.e2e.CalendarAdminE2ETest;
 import com.linagora.admin.e2e.backend.CalendarFixtures;
 import com.linagora.admin.e2e.backend.Ids;
 import com.linagora.admin.e2e.backend.WebAdmin;
+import com.linagora.admin.e2e.docker.CalendarStack;
 import com.linagora.admin.e2e.pages.AdminApp;
 import com.linagora.admin.e2e.pages.calendar.resources.CalendarDomainPage;
 import com.linagora.admin.e2e.pages.calendar.resources.ResourceDetailPage;
@@ -108,11 +109,15 @@ class CalendarResourcesTest extends CalendarAdminE2ETest {
 
     @Test
     @DisplayName("RES-07 Resources without a name or with an unknown icon")
-    void resourcesWithoutNameOrWithUnknownIcon(AdminApp app, CalendarFixtures fixtures) {
+    void resourcesWithoutNameOrWithUnknownIcon(AdminApp app, CalendarFixtures fixtures, CalendarStack stack) {
+        // WebAdmin refuses both now: they are stored resources created before it validated them
+        StoredResources stored = new StoredResources(stack);
         String creator = fixtures.newRegisteredUser("creator");
-        String nameless = backend.createResource(null, "no name " + Ids.suffix(8), "laptop", creator);
+        String nameless = backend.createResource("QA Nameless " + Ids.suffix(6), "no name " + Ids.suffix(8), "laptop", creator);
+        stored.removeName(nameless);
         String oddName = "QA Odd Icon " + Ids.suffix(6);
-        String odd = backend.createResource(oddName, "odd icon " + Ids.suffix(8), "not-an-icon", creator);
+        String odd = backend.createResource(oddName, "odd icon " + Ids.suffix(8), "laptop", creator);
+        stored.setIcon(odd, "not-an-icon");
 
         // The domain page renders, the nameless resource is listed and found under its ID
         CalendarDomainPage domainPage = CalendarDomainPage.open(app, DOMAIN);
