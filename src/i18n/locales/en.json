@@ -232,9 +232,15 @@
       "title": "Team Mailboxes",
       "nameLabel": "Name",
       "namePlaceholder": "mailbox name",
+      "nameHint": "Letters, digits, \"-\", \"_\" and \"#\" (not first), at most {{max}} characters: the default folders, e.g. <name>.Templates, must fit into the 200 characters limit of mailbox names.",
       "created": "Team mailbox created",
       "alreadyExists": "A team mailbox named {{name}} already exists.",
-      "dotName": "A team mailbox name cannot be \".\" or \"..\"",
+      "nameProblem": {
+        "dotName": "A team mailbox name cannot be \".\" or \"..\"",
+        "invalidCharacters": "Only letters, digits, \"-\", \"_\" and \"#\" are allowed.",
+        "leadingHash": "A team mailbox name cannot start with \"#\".",
+        "tooLong": "A team mailbox name is at most {{max}} characters long."
+      },
       "errorCreating": "Error creating team mailbox",
       "deleteTitle": "Delete Team Mailbox",
       "deleteConfirm": "Delete team mailbox \"{{name}}@{{domain}}\"?",

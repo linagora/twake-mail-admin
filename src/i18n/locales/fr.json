@@ -232,9 +232,15 @@
       "title": "Boîtes partagées",
       "nameLabel": "Nom",
       "namePlaceholder": "nom de la boîte",
+      "nameHint": "Lettres, chiffres, « - », « _ » et « # » (pas en premier), {{max}} caractères au plus : les dossiers par défaut, par ex. <nom>.Templates, doivent tenir dans la limite de 200 caractères des noms de dossiers.",
       "created": "Boîte partagée créée",
       "alreadyExists": "Une boîte partagée nommée {{name}} existe déjà.",
-      "dotName": "Une boîte partagée ne peut pas s'appeler « . » ni « .. »",
+      "nameProblem": {
+        "dotName": "Une boîte partagée ne peut pas s'appeler « . » ni « .. »",
+        "invalidCharacters": "Seuls les lettres, les chiffres, « - », « _ » et « # » sont autorisés.",
+        "leadingHash": "Le nom d'une boîte partagée ne peut pas commencer par « # ».",
+        "tooLong": "Le nom d'une boîte partagée fait au plus {{max}} caractères."
+      },
       "errorCreating": "Erreur lors de la création de la boîte partagée",
       "deleteTitle": "Supprimer la boîte partagée",
       "deleteConfirm": "Supprimer la boîte partagée « {{name}}@{{domain}} » ?",
