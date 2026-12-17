@@ -308,114 +308,156 @@ function TeamAddressBookFields({ idPrefix, form, onChange }: {
   );
 }
 
-function TeamAddressBookRow({ domain, position, addressBook, members, permissions, onEdit, onDelete, onVisibility, onMembers }: {
-  domain: string;
-  position: number;
-  addressBook: TeamAddressBook;
-  members: CurrentSharee[];
-  permissions: Permissions;
+interface RowActions {
   onEdit: (addressBook: TeamAddressBook) => void;
   onDelete: (addressBook: TeamAddressBook) => void;
   onVisibility: (addressBook: TeamAddressBook) => void;
   onMembers: (addressBook: TeamAddressBook) => void;
+}
+
+interface RowContext {
+  domain: string;
+  addressBook: TeamAddressBook;
+  permissions: Permissions;
+}
+
+function TeamAddressBookRow({ domain, position, addressBook, members, permissions, ...actions }: RowContext & RowActions & {
+  position: number;
+  members: CurrentSharee[];
 }) {
-  const { t } = useTranslation();
-  const id = teamAddressBookId(addressBook);
-  const name = teamAddressBookName(addressBook);
-  const isPublic = isPublicAddressBook(addressBook);
   // Bumped once an import task is over: a new key re-reads the contact counter.
   const [countKey, setCountKey] = useState(0);
-  const openMembers = permissions.members ? () => onMembers(addressBook) : undefined;
 
   return (
     <div className="p-4 bg-gray-50 rounded-2 my-2 flex flex-wrap justify-between items-center gap-2 transition-colors hover:bg-gray-100">
-      {/* Wide enough to stay readable: on a phone the actions wrap under the name instead of squeezing it */}
-      <div className="flex-1 min-w-48">
-        <h4 className="text-sm font-medium leading-snug break-words flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className="text-gray-500">{position}/</span>{" "}
-          <span>{name}</span>{" "}
-          <HintTooltip hint={t(`${LABELS}.badgeHint`)} className="px-1.5 py-0.5 rounded-sm bg-gray-100 text-xs font-normal text-gray-600">
-            {t(`${LABELS}.badge`)}
-          </HintTooltip>{" "}
-          <span className={`text-xs font-normal ${isPublic ? "text-green-700" : "text-gray-500"}`}>
-            {t(isPublic ? `${LABELS}.public` : `${LABELS}.private`)}
-          </span>
-          {permissions.count && (
-            <>{" "}<CollectionCountBadge
-              key={countKey}
-              owner={domain}
-              collectionId={id}
-              count={getTeamAddressBookContactCount}
-              icon={Contact}
-              title={t(`${LABELS}.contactCount`)}
-            /></>
-          )}
-          {members.length > 0 && (
-            <>{" "}<SharedWithChip
-              sharees={members.map((member) => ({
-                label: member.label,
-                right: member.right ? t(`${LABELS}.members.rights.${member.right}`) : "",
-              }))}
-              text={t(`${LABELS}.membersCount`, { count: members.length })}
-              onOpen={openMembers}
-            /></>
-          )}
-        </h4>
-        {addressBook["carddav:description"] && (
-          <p className="text-xs text-gray-500 [overflow-wrap:anywhere]">{addressBook["carddav:description"]}</p>
-        )}
-      </div>
-      <div className="flex items-center gap-1 shrink-0 ml-auto">
-        {permissions.export && (
-          <ExportCollectionButton
+      <TeamAddressBookSummary
+        domain={domain}
+        position={position}
+        addressBook={addressBook}
+        members={members}
+        permissions={permissions}
+        countKey={countKey}
+        onMembers={actions.onMembers}
+      />
+      <TeamAddressBookActions
+        domain={domain}
+        addressBook={addressBook}
+        permissions={permissions}
+        onImported={() => setCountKey((key) => key + 1)}
+        {...actions}
+      />
+    </div>
+  );
+}
+
+function TeamAddressBookSummary({ domain, position, addressBook, members, permissions, countKey, onMembers }: RowContext & {
+  position: number;
+  members: CurrentSharee[];
+  countKey: number;
+  onMembers: (addressBook: TeamAddressBook) => void;
+}) {
+  const { t } = useTranslation();
+  const isPublic = isPublicAddressBook(addressBook);
+  const openMembers = permissions.members ? () => onMembers(addressBook) : undefined;
+
+  return (
+    // Wide enough to stay readable: on a phone the actions wrap under the name instead of squeezing it
+    <div className="flex-1 min-w-48">
+      <h4 className="text-sm font-medium leading-snug break-words flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <span className="text-gray-500">{position}/</span>{" "}
+        <span>{teamAddressBookName(addressBook)}</span>{" "}
+        <HintTooltip hint={t(`${LABELS}.badgeHint`)} className="px-1.5 py-0.5 rounded-sm bg-gray-100 text-xs font-normal text-gray-600">
+          {t(`${LABELS}.badge`)}
+        </HintTooltip>{" "}
+        <span className={`text-xs font-normal ${isPublic ? "text-green-700" : "text-gray-500"}`}>
+          {t(isPublic ? `${LABELS}.public` : `${LABELS}.private`)}
+        </span>
+        {permissions.count && (
+          <>{" "}<CollectionCountBadge
+            key={countKey}
             owner={domain}
-            collectionId={id}
-            name={exportFileName(domain, addressBook)}
-            extension="vcf"
-            exportCollection={exportTeamAddressBook}
-            title={t(`${LABELS}.exportTitle`)}
-            errorTitle={t(`${LABELS}.errorExport`)}
-          />
+            collectionId={teamAddressBookId(addressBook)}
+            count={getTeamAddressBookContactCount}
+            icon={Contact}
+            title={t(`${LABELS}.contactCount`)}
+          /></>
         )}
-        {permissions.import && (
-          <ImportCollectionButton
-            owner={domain}
-            collectionId={id}
-            accept=".vcf,text/vcard"
-            importCollection={importTeamAddressBook}
-            title={t(`${LABELS}.importTitle`)}
-            taskType="domain-addressbook-import"
-            errorTitle={t(`${LABELS}.errorImport`)}
-            isEmpty={holdsNoContact}
-            emptyTitle={t(`${LABELS}.errorImportEmpty`)}
-            onImported={() => setCountKey((key) => key + 1)}
-          />
+        {members.length > 0 && (
+          <>{" "}<SharedWithChip
+            sharees={members.map((member) => ({
+              label: member.label,
+              right: member.right ? t(`${LABELS}.members.rights.${member.right}`) : "",
+            }))}
+            text={t(`${LABELS}.membersCount`, { count: members.length })}
+            onOpen={openMembers}
+          /></>
         )}
-        {permissions.members && (
-          <button onClick={() => onMembers(addressBook)} className="p-2 rounded-md hover:bg-gray-200" title={t(`${LABELS}.members.tooltip`)}>
-            <Users className="w-4 h-4 text-gray-600" />
-          </button>
-        )}
-        {permissions.publicRight && (
-          <button
-            onClick={() => onVisibility(addressBook)}
-            className="p-2 rounded-md hover:bg-gray-200"
-            title={t(isPublic ? `${LABELS}.publicRight.publicTitle` : `${LABELS}.publicRight.privateTitle`)}
-          >
-            {isPublic ? <Eye className="w-4 h-4 text-green-600" /> : <EyeOff className="w-4 h-4 text-gray-400" />}
-          </button>
-        )}
-        {permissions.edit && (
-          <button onClick={() => onEdit(addressBook)} className="p-2 rounded-md hover:bg-gray-200" title={t(`${LABELS}.editTooltip`)}>
-            <Pencil className="w-4 h-4 text-gray-600" />
-          </button>
-        )}
-        {permissions.remove && (
-          <button onClick={() => onDelete(addressBook)} className="p-2 rounded-md hover:bg-gray-200" title={t(`${LABELS}.deleteTooltip`)}>
-            <Trash2 className="w-4 h-4 text-red-600" />
-          </button>
-        )}
-      </div>
+      </h4>
+      {addressBook["carddav:description"] && (
+        <p className="text-xs text-gray-500 [overflow-wrap:anywhere]">{addressBook["carddav:description"]}</p>
+      )}
+    </div>
+  );
+}
+
+function TeamAddressBookActions({ domain, addressBook, permissions, onImported, onEdit, onDelete, onVisibility, onMembers }: RowContext & RowActions & {
+  onImported: () => void;
+}) {
+  const { t } = useTranslation();
+  const id = teamAddressBookId(addressBook);
+  const isPublic = isPublicAddressBook(addressBook);
+
+  return (
+    <div className="flex items-center gap-1 shrink-0 ml-auto">
+      {permissions.export && (
+        <ExportCollectionButton
+          owner={domain}
+          collectionId={id}
+          name={exportFileName(domain, addressBook)}
+          extension="vcf"
+          exportCollection={exportTeamAddressBook}
+          title={t(`${LABELS}.exportTitle`)}
+          errorTitle={t(`${LABELS}.errorExport`)}
+        />
+      )}
+      {permissions.import && (
+        <ImportCollectionButton
+          owner={domain}
+          collectionId={id}
+          accept=".vcf,text/vcard"
+          importCollection={importTeamAddressBook}
+          title={t(`${LABELS}.importTitle`)}
+          taskType="domain-addressbook-import"
+          errorTitle={t(`${LABELS}.errorImport`)}
+          isEmpty={holdsNoContact}
+          emptyTitle={t(`${LABELS}.errorImportEmpty`)}
+          onImported={onImported}
+        />
+      )}
+      {permissions.members && (
+        <button onClick={() => onMembers(addressBook)} className="p-2 rounded-md hover:bg-gray-200" title={t(`${LABELS}.members.tooltip`)}>
+          <Users className="w-4 h-4 text-gray-600" />
+        </button>
+      )}
+      {permissions.publicRight && (
+        <button
+          onClick={() => onVisibility(addressBook)}
+          className="p-2 rounded-md hover:bg-gray-200"
+          title={t(isPublic ? `${LABELS}.publicRight.publicTitle` : `${LABELS}.publicRight.privateTitle`)}
+        >
+          {isPublic ? <Eye className="w-4 h-4 text-green-600" /> : <EyeOff className="w-4 h-4 text-gray-400" />}
+        </button>
+      )}
+      {permissions.edit && (
+        <button onClick={() => onEdit(addressBook)} className="p-2 rounded-md hover:bg-gray-200" title={t(`${LABELS}.editTooltip`)}>
+          <Pencil className="w-4 h-4 text-gray-600" />
+        </button>
+      )}
+      {permissions.remove && (
+        <button onClick={() => onDelete(addressBook)} className="p-2 rounded-md hover:bg-gray-200" title={t(`${LABELS}.deleteTooltip`)}>
+          <Trash2 className="w-4 h-4 text-red-600" />
+        </button>
+      )}
     </div>
   );
 }
