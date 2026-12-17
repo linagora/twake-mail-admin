@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 
@@ -143,14 +144,39 @@ class CommonTasksTest extends MailAdminE2ETest {
     private record CommonTask(String name, String description, String preview, String method, String request, boolean rateLimited) {
     }
 
+    private static final CommonTask FIX_MAILBOX_INCONSISTENCIES = new CommonTask("Fix mailbox inconsistencies",
+        "Use when mailboxes are missing, duplicated or cannot be opened. Every other service must be stopped first.", "curl -XPOST /mailboxes?task=SolveInconsistencies&maxIterations=5",
+        "POST", "/mailboxes?task=SolveInconsistencies&maxIterations=5", false);
+
+    /** Starts {@code commonTask} from its dialog, checks the dialog and the request, returns the task id. */
+    private static String startCommonTask(AdminApp app, CommonTasksPage page, WebAdmin webAdmin, CommonTask commonTask) {
+        page.run(commonTask.name());
+        assertThat(app.dialog().getByRole(AriaRole.HEADING)).hasText(commonTask.name());
+        assertThat(app.dialog().getByText(commonTask.description(), new Locator.GetByTextOptions().setExact(true))).isVisible();
+        assertThat(page.commandPreview()).hasText("Command: " + commonTask.preview());
+        String path = commonTask.request().substring(0, commonTask.request().indexOf('?') + 1);
+        if (commonTask.name().equals("Purge Deleted Messages")) {
+            // The consequence is spelled out, no word to type
+            assertThat(app.dialog()).containsText("can no longer be restored");
+            assertThat(Dialogs.typeToConfirmField(app)).hasCount(0);
+        }
+        Response response = confirmTask(app, commonTask.method(), path);
+        assertThat(pathOf(response)).isEqualTo(commonTask.request());
+        String taskId = taskIdOf(response);
+        expectTaskToast(app, taskId);
+        if (commonTask.rateLimited()) {
+            assertThat(OpsBackend.cancelIfRunning(webAdmin, taskId).path("status").asText())
+                .as(commonTask.name()).isIn("completed", "canceled");
+        }
+        return taskId;
+    }
+
     @Test
     @DisplayName("CT-02 Other common tasks")
     void otherCommonTasks(AdminApp app, WebAdmin webAdmin) {
         List<CommonTask> commonTasks = List.of(
             new CommonTask("Recompute mailbox quota", "Use when a user's quota usage looks wrong. Recounts every user's usage.", "curl -XPOST /quota/users?task=RecomputeCurrentQuotas&usersPerSecond=1",
                 "POST", "/quota/users?task=RecomputeCurrentQuotas&usersPerSecond=1", true),
-            new CommonTask("Fix mailbox inconsistencies", "Use when mailboxes are missing, duplicated or cannot be opened. Every other service must be stopped first.", "curl -XPOST /mailboxes?task=SolveInconsistencies&maxIterations=5",
-                "POST", "/mailboxes?task=SolveInconsistencies&maxIterations=5", false),
             new CommonTask("Fix mapping denormalization", "Use when an alias or forward is ignored although it is listed. Rewrites the mapping lookup tables.", "curl -XPOST /cassandra/mappings?action=SolveInconsistencies",
                 "POST", "/cassandra/mappings?action=SolveInconsistencies", false),
             new CommonTask("Cleanup JMAP uploads", "Deletes expired JMAP uploads: attachments sent to the server but never used in a mail.", "curl -XDELETE /jmap/uploads?scope=expired",
@@ -168,25 +194,7 @@ class CommonTasksTest extends MailAdminE2ETest {
         List<String> started = new ArrayList<>();
         try {
             for (CommonTask commonTask : commonTasks) {
-                page.run(commonTask.name());
-                assertThat(app.dialog().getByRole(AriaRole.HEADING)).hasText(commonTask.name());
-                assertThat(app.dialog().getByText(commonTask.description(), new Locator.GetByTextOptions().setExact(true))).isVisible();
-                assertThat(page.commandPreview()).hasText("Command: " + commonTask.preview());
-                String path = commonTask.request().substring(0, commonTask.request().indexOf('?') + 1);
-                if (commonTask.name().equals("Purge Deleted Messages")) {
-                    // The consequence is spelled out, no word to type
-                    assertThat(app.dialog()).containsText("can no longer be restored");
-                    assertThat(Dialogs.typeToConfirmField(app)).hasCount(0);
-                }
-                Response response = confirmTask(app, commonTask.method(), path);
-                assertThat(pathOf(response)).isEqualTo(commonTask.request());
-                String taskId = taskIdOf(response);
-                started.add(taskId);
-                expectTaskToast(app, taskId);
-                if (commonTask.rateLimited()) {
-                    assertThat(OpsBackend.cancelIfRunning(webAdmin, taskId).path("status").asText())
-                        .as(commonTask.name()).isIn("completed", "canceled");
-                }
+                started.add(startCommonTask(app, page, webAdmin, commonTask));
             }
             for (int i = 0; i < commonTasks.size(); i++) {
                 if (!commonTasks.get(i).rateLimited()) {
@@ -196,6 +204,23 @@ class CommonTasksTest extends MailAdminE2ETest {
             }
         } finally {
             started.forEach(taskId -> OpsBackend.cancelIfRunning(webAdmin, taskId));
+        }
+    }
+
+    // tmail-backend 1.0.24.1 answers the CORS preflights with a fixed Access-Control-Allow-Headers list that
+    // omits I-KNOW-WHAT-I-M-DOING, required by this task: the browser does not send the request and the
+    // dialog stays open (linagora/james-project#5862, fixed in James, not released in tmail-backend yet)
+    @Test
+    @Tag("known-bug")
+    @DisplayName("CT-02 Other common tasks: fix mailbox inconsistencies")
+    void fixMailboxInconsistencies(AdminApp app, WebAdmin webAdmin) {
+        CommonTasksPage page = CommonTasksPage.open(app);
+        String taskId = startCommonTask(app, page, webAdmin, FIX_MAILBOX_INCONSISTENCIES);
+        try {
+            JsonNode task = webAdmin.awaitTask(taskId);
+            assertThat(task.path("status").asText()).as(FIX_MAILBOX_INCONSISTENCIES.name() + ": " + task).isEqualTo("completed");
+        } finally {
+            OpsBackend.cancelIfRunning(webAdmin, taskId);
         }
     }
 
