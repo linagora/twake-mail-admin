@@ -697,6 +697,78 @@
       "membersCount_one": "{{count}} Mitglied",
       "membersCount_other": "{{count}} Mitglieder"
     },
+    "teamAddressBooks": {
+      "title": "Team-Adressbücher",
+      "addTooltip": "Team-Adressbuch hinzufügen",
+      "newTitle": "Neues Team-Adressbuch",
+      "editTitle": "Team-Adressbuch bearbeiten",
+      "editTooltip": "Name und Beschreibung bearbeiten",
+      "nameLabel": "Name",
+      "namePlaceholder": "Name des Team-Adressbuchs",
+      "descriptionLabel": "Beschreibung",
+      "created": "Team-Adressbuch erstellt",
+      "updated": "Team-Adressbuch aktualisiert",
+      "deleted": "Team-Adressbuch gelöscht",
+      "errorDelete": "Fehler beim Löschen des Team-Adressbuchs",
+      "deleteTitle": "Team-Adressbuch löschen",
+      "deleteConfirm": "Team-Adressbuch „{{name}}“ löschen? Seine Kontakte und jede an einen Benutzer delegierte oder abonnierte Kopie werden ebenfalls gelöscht.",
+      "deleteTooltip": "Team-Adressbuch löschen",
+      "empty": "Keine Team-Adressbücher.",
+      "searchPlaceholder": "Team-Adressbücher suchen...",
+      "badge": "Team",
+      "badgeHint": "Gehört der Domain, nicht einem Benutzer: seine Mitglieder teilen es.",
+      "public": "Öffentlich",
+      "private": "Privat",
+      "contactCount": "Kontakte",
+      "exportTitle": "Adressbuch exportieren (vCard)",
+      "errorExport": "Fehler beim Exportieren des Adressbuchs",
+      "importTitle": "Kontakte importieren (vCard): ein Kontakt mit bereits vorhandener UID wird überschrieben",
+      "errorImport": "Fehler beim Importieren der Kontakte",
+      "errorImportEmpty": "Die Datei enthält keinen zu importierenden Kontakt",
+      "membersCount_one": "{{count}} Mitglied",
+      "membersCount_other": "{{count}} Mitglieder",
+      "publicRight": {
+        "title": "Öffentliche Sichtbarkeit",
+        "publicTitle": "Öffentliches Adressbuch: für die Benutzer der Domain lesbar",
+        "privateTitle": "Privates Adressbuch",
+        "public": "Öffentlich",
+        "publicDesc": "Jeder angemeldete Benutzer von {{domain}} kann dieses Adressbuch lesen. Benutzer anderer Domains nicht.",
+        "private": "Privat",
+        "privateDesc": "Nur seine Mitglieder können es lesen. Das Zurückziehen entfernt die Abonnements der Benutzer und behält die Mitglieder.",
+        "updated": "Sichtbarkeit aktualisiert",
+        "errorUpdate": "Fehler beim Aktualisieren der Sichtbarkeit"
+      },
+      "members": {
+        "title": "Mitglieder",
+        "tooltip": "Mitglieder verwalten",
+        "empty": "Kein Mitglied.",
+        "placeholder": "benutzer@{{domain}}",
+        "apply": "Anwenden",
+        "remove": "Entfernen",
+        "undoRemove": "Entfernen rückgängig machen",
+        "removeMember": "{{email}} entfernen",
+        "undoRemoveMember": "Entfernen von {{email}} rückgängig machen",
+        "alreadyMember": "Bereits Mitglied",
+        "otherDomain": "Nur Benutzer von {{domain}} können Mitglieder sein",
+        "unresolved": "Unbekannter Benutzer: sein Zugriff kann hier nicht geändert werden",
+        "updated": "Mitglieder aktualisiert",
+        "errorUpdate": "Fehler beim Aktualisieren der Mitglieder",
+        "email": "E-Mail des Mitglieds",
+        "right": "Recht",
+        "rightOf": "Recht von {{email}}",
+        "add": "Mitglied hinzufügen",
+        "rights": {
+          "read": "Lesen",
+          "read-write": "Lesen/Schreiben",
+          "administration": "Verwaltung"
+        },
+        "rightHints": {
+          "read": "Sieht die Kontakte.",
+          "read-write": "Sieht, erstellt, bearbeitet und löscht Kontakte.",
+          "administration": "Wie Lesen/Schreiben, und kann das Adressbuch auch mit anderen teilen."
+        }
+      }
+    },
     "calendarTasks": {
       "title": "Aufgaben",
       "syncTitle": "Domain-Mitglieder synchronisieren",
@@ -767,7 +839,8 @@
       "users": "Benutzer: {{count}}",
       "admins": "Admins: {{count}}",
       "resources": "Ressourcen: {{count}}",
-      "teamCalendars": "Teamkalender: {{count}}"
+      "teamCalendars": "Teamkalender: {{count}}",
+      "teamAddressBooks": "Team-Adressbücher: {{count}}"
     },
     "delete": {
       "confirmUnchecked": "„{{domain}}“ löschen? Die Domain kann danach neu angelegt werden.",
@@ -1692,7 +1765,8 @@
     "cancelTarget": " für {{target}}",
     "targetCalendar": {
       "team-calendar": "Teamkalender",
-      "resource": "Ressource"
+      "resource": "Ressource",
+      "team-addressbook": "Team-Adressbuch"
     },
     "outcome": {
       "completed": "Aufgabe abgeschlossen",

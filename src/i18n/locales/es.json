@@ -697,6 +697,78 @@
       "membersCount_one": "{{count}} miembro",
       "membersCount_other": "{{count}} miembros"
     },
+    "teamAddressBooks": {
+      "title": "Libretas de direcciones de equipo",
+      "addTooltip": "Añadir libreta de direcciones de equipo",
+      "newTitle": "Nueva libreta de direcciones de equipo",
+      "editTitle": "Editar libreta de direcciones de equipo",
+      "editTooltip": "Editar nombre y descripción",
+      "nameLabel": "Nombre",
+      "namePlaceholder": "Nombre de la libreta de direcciones de equipo",
+      "descriptionLabel": "Descripción",
+      "created": "Libreta de direcciones de equipo creada",
+      "updated": "Libreta de direcciones de equipo actualizada",
+      "deleted": "Libreta de direcciones de equipo eliminada",
+      "errorDelete": "Error al eliminar la libreta de direcciones de equipo",
+      "deleteTitle": "Eliminar libreta de direcciones de equipo",
+      "deleteConfirm": "¿Eliminar la libreta de direcciones de equipo \"{{name}}\"? Sus contactos, y cada copia delegada a un usuario o suscrita por él, también se eliminan.",
+      "deleteTooltip": "Eliminar libreta de direcciones de equipo",
+      "empty": "Ninguna libreta de direcciones de equipo.",
+      "searchPlaceholder": "Buscar libretas de direcciones de equipo...",
+      "badge": "Equipo",
+      "badgeHint": "Pertenece al dominio, no a un usuario: sus miembros la comparten.",
+      "public": "Pública",
+      "private": "Privada",
+      "contactCount": "Contactos",
+      "exportTitle": "Exportar la libreta de direcciones (vCard)",
+      "errorExport": "Error al exportar la libreta de direcciones",
+      "importTitle": "Importar contactos (vCard): un contacto cuyo UID ya existe se sobrescribe",
+      "errorImport": "Error al importar los contactos",
+      "errorImportEmpty": "El archivo no contiene ningún contacto que importar",
+      "membersCount_one": "{{count}} miembro",
+      "membersCount_other": "{{count}} miembros",
+      "publicRight": {
+        "title": "Visibilidad pública",
+        "publicTitle": "Libreta de direcciones pública: legible por los usuarios del dominio",
+        "privateTitle": "Libreta de direcciones privada",
+        "public": "Pública",
+        "publicDesc": "Cualquier usuario autenticado de {{domain}} puede leer esta libreta de direcciones. Los usuarios de otros dominios no.",
+        "private": "Privada",
+        "privateDesc": "Solo sus miembros pueden leerla. Despublicarla elimina las suscripciones de los usuarios y conserva los miembros.",
+        "updated": "Visibilidad actualizada",
+        "errorUpdate": "Error al actualizar la visibilidad"
+      },
+      "members": {
+        "title": "Miembros",
+        "tooltip": "Gestionar miembros",
+        "empty": "Ningún miembro.",
+        "placeholder": "usuario@{{domain}}",
+        "apply": "Aplicar",
+        "remove": "Quitar",
+        "undoRemove": "Deshacer la eliminación",
+        "removeMember": "Quitar {{email}}",
+        "undoRemoveMember": "Deshacer la eliminación de {{email}}",
+        "alreadyMember": "Ya es miembro",
+        "otherDomain": "Solo los usuarios de {{domain}} pueden ser miembros",
+        "unresolved": "Usuario desconocido: su acceso no se puede cambiar desde aquí",
+        "updated": "Miembros actualizados",
+        "errorUpdate": "Error al actualizar los miembros",
+        "email": "Correo del miembro",
+        "right": "Derecho",
+        "rightOf": "Derecho de {{email}}",
+        "add": "Añadir miembro",
+        "rights": {
+          "read": "Lectura",
+          "read-write": "Lectura/escritura",
+          "administration": "Administración"
+        },
+        "rightHints": {
+          "read": "Ve los contactos.",
+          "read-write": "Ve, añade, edita y elimina contactos.",
+          "administration": "Igual que lectura/escritura, y además puede compartir la libreta de direcciones con otros."
+        }
+      }
+    },
     "calendarTasks": {
       "title": "Tareas",
       "syncTitle": "Sincronizar los miembros del dominio",
@@ -767,7 +839,8 @@
       "users": "Usuarios: {{count}}",
       "admins": "Administradores: {{count}}",
       "resources": "Recursos: {{count}}",
-      "teamCalendars": "Calendarios de equipo: {{count}}"
+      "teamCalendars": "Calendarios de equipo: {{count}}",
+      "teamAddressBooks": "Libretas de direcciones de equipo: {{count}}"
     },
     "delete": {
       "confirmUnchecked": "¿Eliminar «{{domain}}»? Se podrá volver a crear después.",
@@ -1693,7 +1766,8 @@
     "cancelTarget": " para {{target}}",
     "targetCalendar": {
       "team-calendar": "calendario de equipo",
-      "resource": "recurso"
+      "resource": "recurso",
+      "team-addressbook": "libreta de direcciones de equipo"
     },
     "outcome": {
       "completed": "Tarea completada",

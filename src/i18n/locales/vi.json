@@ -691,6 +691,77 @@
       "searchPlaceholder": "Tìm lịch nhóm...",
       "membersCount": "{{count}} thành viên"
     },
+    "teamAddressBooks": {
+      "title": "Sổ địa chỉ nhóm",
+      "addTooltip": "Thêm sổ địa chỉ nhóm",
+      "newTitle": "Sổ địa chỉ nhóm mới",
+      "editTitle": "Sửa sổ địa chỉ nhóm",
+      "editTooltip": "Sửa tên và mô tả",
+      "nameLabel": "Tên",
+      "namePlaceholder": "Tên sổ địa chỉ nhóm",
+      "descriptionLabel": "Mô tả",
+      "created": "Đã tạo sổ địa chỉ nhóm",
+      "updated": "Đã cập nhật sổ địa chỉ nhóm",
+      "deleted": "Đã xóa sổ địa chỉ nhóm",
+      "errorDelete": "Lỗi khi xóa sổ địa chỉ nhóm",
+      "deleteTitle": "Xóa sổ địa chỉ nhóm",
+      "deleteConfirm": "Xóa sổ địa chỉ nhóm \"{{name}}\"? Các liên hệ của nó, và mọi bản sao được ủy quyền cho người dùng hoặc được người dùng đăng ký, cũng bị xóa.",
+      "deleteTooltip": "Xóa sổ địa chỉ nhóm",
+      "empty": "Không có sổ địa chỉ nhóm.",
+      "searchPlaceholder": "Tìm sổ địa chỉ nhóm...",
+      "badge": "Nhóm",
+      "badgeHint": "Thuộc về tên miền, không thuộc về người dùng: các thành viên cùng chia sẻ.",
+      "public": "Công khai",
+      "private": "Riêng tư",
+      "contactCount": "Liên hệ",
+      "exportTitle": "Xuất sổ địa chỉ (vCard)",
+      "errorExport": "Lỗi khi xuất sổ địa chỉ",
+      "importTitle": "Nhập liên hệ (vCard): liên hệ có UID đã tồn tại sẽ bị ghi đè",
+      "errorImport": "Lỗi khi nhập liên hệ",
+      "errorImportEmpty": "Tệp không chứa liên hệ nào để nhập",
+      "membersCount": "{{count}} thành viên",
+      "publicRight": {
+        "title": "Hiển thị công khai",
+        "publicTitle": "Sổ địa chỉ công khai: người dùng của tên miền có thể đọc",
+        "privateTitle": "Sổ địa chỉ riêng tư",
+        "public": "Công khai",
+        "publicDesc": "Mọi người dùng đã xác thực của {{domain}} đều có thể đọc sổ địa chỉ này. Người dùng của tên miền khác thì không.",
+        "private": "Riêng tư",
+        "privateDesc": "Chỉ các thành viên có thể đọc. Hủy công khai sẽ xóa các đăng ký của người dùng và giữ lại thành viên.",
+        "updated": "Đã cập nhật hiển thị",
+        "errorUpdate": "Lỗi khi cập nhật hiển thị"
+      },
+      "members": {
+        "title": "Thành viên",
+        "tooltip": "Quản lý thành viên",
+        "empty": "Không có thành viên.",
+        "placeholder": "user@{{domain}}",
+        "apply": "Áp dụng",
+        "remove": "Xóa",
+        "undoRemove": "Hoàn tác xóa",
+        "removeMember": "Xóa {{email}}",
+        "undoRemoveMember": "Hoàn tác xóa {{email}}",
+        "alreadyMember": "Đã là thành viên",
+        "otherDomain": "Chỉ người dùng của {{domain}} mới có thể là thành viên",
+        "unresolved": "Người dùng không xác định: không thể thay đổi quyền truy cập từ đây",
+        "updated": "Đã cập nhật thành viên",
+        "errorUpdate": "Lỗi khi cập nhật thành viên",
+        "email": "Email thành viên",
+        "right": "Quyền",
+        "rightOf": "Quyền của {{email}}",
+        "add": "Thêm thành viên",
+        "rights": {
+          "read": "Đọc",
+          "read-write": "Đọc/ghi",
+          "administration": "Quản trị"
+        },
+        "rightHints": {
+          "read": "Xem các liên hệ.",
+          "read-write": "Xem, thêm, sửa và xóa liên hệ.",
+          "administration": "Giống đọc/ghi, và có thể chia sẻ sổ địa chỉ với người khác."
+        }
+      }
+    },
     "calendarTasks": {
       "title": "Tác vụ",
       "syncTitle": "Đồng bộ thành viên tên miền",
@@ -761,7 +832,8 @@
       "users": "Người dùng: {{count}}",
       "admins": "Quản trị viên: {{count}}",
       "resources": "Tài nguyên: {{count}}",
-      "teamCalendars": "Lịch nhóm: {{count}}"
+      "teamCalendars": "Lịch nhóm: {{count}}",
+      "teamAddressBooks": "Sổ địa chỉ nhóm: {{count}}"
     },
     "delete": {
       "confirmUnchecked": "Xóa \"{{domain}}\"? Có thể tạo lại sau.",
@@ -1673,7 +1745,8 @@
     "cancelTarget": " cho {{target}}",
     "targetCalendar": {
       "team-calendar": "lịch nhóm",
-      "resource": "tài nguyên"
+      "resource": "tài nguyên",
+      "team-addressbook": "sổ địa chỉ nhóm"
     },
     "outcome": {
       "completed": "Tác vụ đã hoàn tất",

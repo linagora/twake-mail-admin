@@ -382,6 +382,22 @@ Note: a DOMAIN profile never grants the copy. `{domain}` only binds the target a
 
 Note: an address book row is shown when at least one of its actions is allowed; if none are present, hide the whole block. Imports, clears and copies are never offered for the domain members address book: the LDAP synchronization feeds it and the server rejects them.
 
+### Domain detail — Calendar: Team address books section *(APPLICATION:"CALENDAR" only)*
+
+| Trigger | Verb | Pattern | MUST/MAY |
+|---------|------|---------|----------|
+| Section load (name, description, visibility and members of each book come from the listing) | GET | `/domains/{domain}/team-addressbooks` | MUST (hide the whole section if forbidden) |
+| Contact counter of each team address book | GET | `/domains/{domain}/team-addressbooks/{addressBookId}/contactCount` | MAY (do not show the counters if missing) |
+| "Add team address book" button (never sends an `id`) | POST | `/domains/{domain}/team-addressbooks` | MAY (do not show the button if missing) |
+| "Edit team address book" button (sends only the changed fields) | PATCH | `/domains/{domain}/team-addressbooks/{addressBookId}` | MAY (do not show the button if missing) |
+| "Delete team address book" button | DELETE | `/domains/{domain}/team-addressbooks/{addressBookId}` | MAY (do not show the button if missing) |
+| "Export the address book" button (vCard download) | POST | `/domains/{domain}/team-addressbooks/{addressBookId}?action=export` | MAY (do not show the download icon if missing) |
+| "Import contacts" button (vCard upload, creates a `domain-addressbook-import` task) | POST | `/domains/{domain}/team-addressbooks/{addressBookId}?action=import` | MAY (do not show the upload icon if missing) |
+| Contact counter refresh after an import | GET | `/tasks/{id}` (`/domains/{domain}/tasks/{id}` in DOMAIN mode) | MAY (the counter is then only re-read when the section is reopened) |
+| "Public visibility" button | POST | `/domains/{domain}/team-addressbooks/{addressBookId}/publicRight` | MAY (do not show the eye icon if missing) |
+| "Manage members" button, and the opening of the members chip | POST | `/domains/{domain}/team-addressbooks/{addressBookId}/invitee` | MAY (the chip only lists the members if missing) |
+| E-mail of the members, which the ACL lists by user id | GET | `/registeredUsers` (`/domains/{domain}/registeredUsers` in DOMAIN mode) | MAY (members are then shown by user id, and cannot be changed) |
+
 ### Domain detail — Calendar: Republish common contacts *(APPLICATION:"CALENDAR" only)*
 
 | Trigger | Verb | Pattern | MUST/MAY |
@@ -807,6 +823,7 @@ A left bar entry in both modes; the detail pattern differs, see the two snackbar
 | "Cancel task" button | DELETE | `/tasks/{id}` | MAY (do not show the button if missing) | GLOBAL |
 | Task detail: name of the team calendar a calendar task worked on *(APPLICATION:"CALENDAR")* | GET | `/domains/{domain}/team-calendars` | MAY (the target is shown without its name) | GLOBAL |
 | Task detail: name of the resource a calendar task worked on *(APPLICATION:"CALENDAR")* | GET | `/domains/{domain}/resources/{resourceId}` | MAY (the target is shown without its name) | GLOBAL |
+| Task detail: name of the team address book a `domain-addressbook-import` task worked on *(APPLICATION:"CALENDAR")* | GET | `/domains/{domain}/team-addressbooks/{addressBookId}` | MAY (the target is shown without its name) | GLOBAL |
 
 ### Tasks page *(DOMAIN mode)*
 

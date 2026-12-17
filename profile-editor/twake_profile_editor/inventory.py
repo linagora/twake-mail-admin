@@ -894,6 +894,112 @@ DOMAINS = page(
             ],
         ),
         section(
+            "team-address-books",
+            "Calendar: Team address books section",
+            "Agenda : section Carnets d'adresses d'équipe",
+            applications=CALENDAR,
+            endpoints=[must("GET", "/domains/{domain}/team-addressbooks")],
+            children=[
+                action(
+                    "contact-count",
+                    "Count the contacts of a team address book",
+                    "Compter les contacts d'un carnet d'adresses d'équipe",
+                    endpoints=[
+                        may(
+                            "GET",
+                            "/domains/{domain}/team-addressbooks/{addressBookId}"
+                            "/contactCount",
+                        )
+                    ],
+                ),
+                action(
+                    "create",
+                    "Create a team address book",
+                    "Créer un carnet d'adresses d'équipe",
+                    endpoints=[may("POST", "/domains/{domain}/team-addressbooks")],
+                ),
+                action(
+                    "edit",
+                    "Edit a team address book",
+                    "Modifier un carnet d'adresses d'équipe",
+                    endpoints=[
+                        may(
+                            "PATCH",
+                            "/domains/{domain}/team-addressbooks/{addressBookId}",
+                        )
+                    ],
+                ),
+                action(
+                    "delete",
+                    "Delete a team address book",
+                    "Supprimer un carnet d'adresses d'équipe",
+                    endpoints=[
+                        may(
+                            "DELETE",
+                            "/domains/{domain}/team-addressbooks/{addressBookId}",
+                        )
+                    ],
+                ),
+                action(
+                    "export",
+                    "Export the contacts of a team address book",
+                    "Exporter les contacts d'un carnet d'adresses d'équipe",
+                    endpoints=[
+                        may(
+                            "POST",
+                            "/domains/{domain}/team-addressbooks/{addressBookId}"
+                            "?action=export",
+                        )
+                    ],
+                ),
+                action(
+                    "import",
+                    "Import contacts into a team address book",
+                    "Importer des contacts dans un carnet d'adresses d'équipe",
+                    endpoints=[
+                        may(
+                            "POST",
+                            "/domains/{domain}/team-addressbooks/{addressBookId}"
+                            "?action=import",
+                        )
+                    ],
+                ),
+                action(
+                    "public-right",
+                    "Change the public visibility of a team address book",
+                    "Modifier la visibilité publique d'un carnet d'adresses d'équipe",
+                    endpoints=[
+                        may(
+                            "POST",
+                            "/domains/{domain}/team-addressbooks/{addressBookId}"
+                            "/publicRight",
+                        )
+                    ],
+                ),
+                action(
+                    "manage-members",
+                    "Add, change or remove a member of a team address book",
+                    "Ajouter, modifier ou retirer un membre d'un carnet d'adresses d'équipe",
+                    endpoints=[
+                        may(
+                            "POST",
+                            "/domains/{domain}/team-addressbooks/{addressBookId}"
+                            "/invitee",
+                        )
+                    ],
+                ),
+                action(
+                    "member-resolution",
+                    "See the e-mail of the members of a team address book",
+                    "Voir l'e-mail des membres d'un carnet d'adresses d'équipe",
+                    endpoints=[
+                        may("GET", "/registeredUsers", modes=GLOBAL),
+                        may("GET", "/domains/{domain}/registeredUsers", modes=DOMAIN),
+                    ],
+                ),
+            ],
+        ),
+        section(
             "settings",
             "Calendar: Settings section",
             "Agenda : section Paramètres",
@@ -2071,6 +2177,11 @@ TASKS = page(
                     endpoints=[
                         may("GET", "/domains/{domain}/team-calendars", modes=GLOBAL),
                         may("GET", "/domains/{domain}/resources/{resourceId}", modes=GLOBAL),
+                        may(
+                            "GET",
+                            "/domains/{domain}/team-addressbooks/{addressBookId}",
+                            modes=GLOBAL,
+                        ),
                     ],
                 ),
             ],

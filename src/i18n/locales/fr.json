@@ -697,6 +697,78 @@
       "membersCount_one": "{{count}} membre",
       "membersCount_other": "{{count}} membres"
     },
+    "teamAddressBooks": {
+      "title": "Carnets d'adresses d'équipe",
+      "addTooltip": "Ajouter un carnet d'adresses d'équipe",
+      "newTitle": "Nouveau carnet d'adresses d'équipe",
+      "editTitle": "Modifier le carnet d'adresses d'équipe",
+      "editTooltip": "Modifier le nom et la description",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Nom du carnet d'adresses d'équipe",
+      "descriptionLabel": "Description",
+      "created": "Carnet d'adresses d'équipe créé",
+      "updated": "Carnet d'adresses d'équipe mis à jour",
+      "deleted": "Carnet d'adresses d'équipe supprimé",
+      "errorDelete": "Erreur lors de la suppression du carnet d'adresses d'équipe",
+      "deleteTitle": "Supprimer le carnet d'adresses d'équipe",
+      "deleteConfirm": "Supprimer le carnet d'adresses d'équipe « {{name}} » ? Ses contacts, et chaque copie déléguée à un utilisateur ou à laquelle il est abonné, sont aussi supprimés.",
+      "deleteTooltip": "Supprimer le carnet d'adresses d'équipe",
+      "empty": "Aucun carnet d'adresses d'équipe.",
+      "searchPlaceholder": "Rechercher des carnets d'adresses d'équipe...",
+      "badge": "Équipe",
+      "badgeHint": "Appartient au domaine, pas à un utilisateur : ses membres le partagent.",
+      "public": "Public",
+      "private": "Privé",
+      "contactCount": "Contacts",
+      "exportTitle": "Exporter le carnet d'adresses (vCard)",
+      "errorExport": "Erreur lors de l'export du carnet d'adresses",
+      "importTitle": "Importer des contacts (vCard) : un contact dont l'UID existe déjà est écrasé",
+      "errorImport": "Erreur lors de l'import des contacts",
+      "errorImportEmpty": "Le fichier ne contient aucun contact à importer",
+      "membersCount_one": "{{count}} membre",
+      "membersCount_other": "{{count}} membres",
+      "publicRight": {
+        "title": "Visibilité publique",
+        "publicTitle": "Carnet d'adresses public : lisible par les utilisateurs du domaine",
+        "privateTitle": "Carnet d'adresses privé",
+        "public": "Public",
+        "publicDesc": "Chaque utilisateur authentifié de {{domain}} peut lire ce carnet d'adresses. Les utilisateurs des autres domaines ne le peuvent pas.",
+        "private": "Privé",
+        "privateDesc": "Seuls ses membres peuvent le lire. Le rendre privé supprime les abonnements des utilisateurs et conserve les membres.",
+        "updated": "Visibilité mise à jour",
+        "errorUpdate": "Erreur lors de la mise à jour de la visibilité"
+      },
+      "members": {
+        "title": "Membres",
+        "tooltip": "Gérer les membres",
+        "empty": "Aucun membre.",
+        "placeholder": "utilisateur@{{domain}}",
+        "apply": "Appliquer",
+        "remove": "Retirer",
+        "undoRemove": "Annuler le retrait",
+        "removeMember": "Retirer {{email}}",
+        "undoRemoveMember": "Annuler le retrait de {{email}}",
+        "alreadyMember": "Déjà membre",
+        "otherDomain": "Seuls les utilisateurs de {{domain}} peuvent être membres",
+        "unresolved": "Utilisateur inconnu : son accès ne peut pas être modifié ici",
+        "updated": "Membres mis à jour",
+        "errorUpdate": "Erreur lors de la mise à jour des membres",
+        "email": "E-mail du membre",
+        "right": "Droit",
+        "rightOf": "Droit de {{email}}",
+        "add": "Ajouter un membre",
+        "rights": {
+          "read": "Lecture",
+          "read-write": "Lecture/écriture",
+          "administration": "Administration"
+        },
+        "rightHints": {
+          "read": "Voit les contacts.",
+          "read-write": "Voit, ajoute, modifie et supprime les contacts.",
+          "administration": "Comme lecture/écriture, et peut aussi partager le carnet d'adresses avec d'autres."
+        }
+      }
+    },
     "calendarTasks": {
       "title": "Tâches",
       "syncTitle": "Synchroniser les membres du domaine",
@@ -767,7 +839,8 @@
       "users": "Utilisateurs : {{count}}",
       "admins": "Administrateurs : {{count}}",
       "resources": "Ressources : {{count}}",
-      "teamCalendars": "Calendriers d'équipe : {{count}}"
+      "teamCalendars": "Calendriers d'équipe : {{count}}",
+      "teamAddressBooks": "Carnets d'adresses d'équipe : {{count}}"
     },
     "delete": {
       "confirmUnchecked": "Supprimer « {{domain}} » ? Il pourra être recréé ensuite.",
@@ -1693,7 +1766,8 @@
     "cancelTarget": " pour {{target}}",
     "targetCalendar": {
       "team-calendar": "calendrier d'équipe",
-      "resource": "ressource"
+      "resource": "ressource",
+      "team-addressbook": "carnet d'adresses d'équipe"
     },
     "outcome": {
       "completed": "Tâche terminée",
