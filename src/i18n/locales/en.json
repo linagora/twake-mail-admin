@@ -697,6 +697,78 @@
       "membersCount_one": "{{count}} member",
       "membersCount_other": "{{count}} members"
     },
+    "teamAddressBooks": {
+      "title": "Team Address Books",
+      "addTooltip": "Add team address book",
+      "newTitle": "New Team Address Book",
+      "editTitle": "Edit team address book",
+      "editTooltip": "Edit name and description",
+      "nameLabel": "Name",
+      "namePlaceholder": "Team address book name",
+      "descriptionLabel": "Description",
+      "created": "Team address book created",
+      "updated": "Team address book updated",
+      "deleted": "Team address book deleted",
+      "errorDelete": "Error deleting team address book",
+      "deleteTitle": "Delete Team Address Book",
+      "deleteConfirm": "Delete team address book \"{{name}}\"? Its contacts, and every copy delegated to or subscribed by a user, are deleted too.",
+      "deleteTooltip": "Delete team address book",
+      "empty": "No team address book.",
+      "searchPlaceholder": "Search team address books...",
+      "badge": "Team",
+      "badgeHint": "Owned by the domain, not by a user: its members share it.",
+      "public": "Public",
+      "private": "Private",
+      "contactCount": "Contacts",
+      "exportTitle": "Export the address book (vCard)",
+      "errorExport": "Error exporting address book",
+      "importTitle": "Import contacts (vCard): a contact whose UID already exists is overwritten",
+      "errorImport": "Error importing contacts",
+      "errorImportEmpty": "The file holds no contact to import",
+      "membersCount_one": "{{count}} member",
+      "membersCount_other": "{{count}} members",
+      "publicRight": {
+        "title": "Public visibility",
+        "publicTitle": "Public address book: readable by the users of the domain",
+        "privateTitle": "Private address book",
+        "public": "Public",
+        "publicDesc": "Every authenticated user of {{domain}} can read this address book. Users of other domains cannot.",
+        "private": "Private",
+        "privateDesc": "Only its members can read it. Unpublishing removes the subscriptions of the users, and keeps the members.",
+        "updated": "Visibility updated",
+        "errorUpdate": "Error updating visibility"
+      },
+      "members": {
+        "title": "Members",
+        "tooltip": "Manage members",
+        "empty": "No member.",
+        "placeholder": "user@{{domain}}",
+        "apply": "Apply",
+        "remove": "Remove",
+        "undoRemove": "Undo removal",
+        "removeMember": "Remove {{email}}",
+        "undoRemoveMember": "Undo removal of {{email}}",
+        "alreadyMember": "Already a member",
+        "otherDomain": "Only users of {{domain}} can be members",
+        "unresolved": "Unknown user: its access cannot be changed from here",
+        "updated": "Members updated",
+        "errorUpdate": "Error updating members",
+        "email": "Member email",
+        "right": "Right",
+        "rightOf": "Right of {{email}}",
+        "add": "Add member",
+        "rights": {
+          "read": "Read",
+          "read-write": "Read/write",
+          "administration": "Administration"
+        },
+        "rightHints": {
+          "read": "Sees the contacts.",
+          "read-write": "Sees, adds, edits and deletes contacts.",
+          "administration": "Same as read/write, and can also share the address book with others."
+        }
+      }
+    },
     "calendarTasks": {
       "title": "Tasks",
       "syncTitle": "Sync Domain Members",
@@ -767,7 +839,8 @@
       "users": "Users: {{count}}",
       "admins": "Admins: {{count}}",
       "resources": "Resources: {{count}}",
-      "teamCalendars": "Team calendars: {{count}}"
+      "teamCalendars": "Team calendars: {{count}}",
+      "teamAddressBooks": "Team address books: {{count}}"
     },
     "delete": {
       "confirmUnchecked": "Delete \"{{domain}}\"? It can be re-created afterwards.",
@@ -1692,7 +1765,8 @@
     "cancelTarget": " for {{target}}",
     "targetCalendar": {
       "team-calendar": "team calendar",
-      "resource": "resource"
+      "resource": "resource",
+      "team-addressbook": "team address book"
     },
     "outcome": {
       "completed": "Task completed",

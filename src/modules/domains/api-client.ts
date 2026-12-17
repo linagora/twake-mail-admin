@@ -1,10 +1,10 @@
 import { apiClient } from "@/lib/apiClient";
 import { isMissingRoute } from "@/lib/missing-route";
 import { RunTaskResponse } from "@/modules/common-tasks/types";
-import { GetDomainsResponseType, GetDomainAliasesResponseType, GetTeamMailboxesResponseType, GetTeamMailboxMembersResponseType, GetTeamMailboxFoldersResponseType, TeamMailboxQuota, TeamMailboxSpace, TeamMailboxSpaceBinding, DomainQuota, DomainQuotaValues, GetDomainContactsResponseType, DomainContact, Resource, DomainSettings, DomainSettingsValues, UserSearchMode, TeamCalendar, TeamCalendarMember, TeamCalendarShareUpdate, DkimConfiguration, DkimConfigurationRequest } from "./types";
+import { GetDomainsResponseType, GetDomainAliasesResponseType, GetTeamMailboxesResponseType, GetTeamMailboxMembersResponseType, GetTeamMailboxFoldersResponseType, TeamMailboxQuota, TeamMailboxSpace, TeamMailboxSpaceBinding, DomainQuota, DomainQuotaValues, GetDomainContactsResponseType, DomainContact, Resource, DomainSettings, DomainSettingsValues, UserSearchMode, TeamCalendar, TeamCalendarMember, TeamCalendarShareUpdate, DkimConfiguration, DkimConfigurationRequest, GetTeamAddressBooksResponseType, TeamAddressBook, TeamAddressBookProperties } from "./types";
 import { RateLimits } from "@/components/custom/rate-limits";
 import { CollectionCount } from "@/components/custom/dav-collection-actions";
-import { DeletedMessage, RestoreDeletedMessagesRequest } from "@/modules/users/types";
+import { AddressBookShareEntry, DeletedMessage, RestoreDeletedMessagesRequest } from "@/modules/users/types";
 
 export const getDomainUsers = async (domain: string): Promise<string[]> => {
   return apiClient.get(`/domains/${encodeURIComponent(domain)}/users`);
@@ -668,3 +668,73 @@ export const getResourceEventCount = countDomainCalendar("resources");
 export const exportResource = exportDomainCalendar("resources");
 export const importResource = importDomainCalendar("resources");
 export const setResourcePublicRight = setDomainCalendarPublicRight("resources");
+
+// ---------------------------------------------------------------------------
+// Team address books — domain-scoped routes (CALENDAR application only)
+//
+// A team address book belongs to a domain, not to a user. The listing and the
+// book itself carry the Sabre representation (name, description, ACL), as the
+// address books of a user do.
+// ---------------------------------------------------------------------------
+
+const teamAddressBooks = (domain: string): string =>
+  `/domains/${encodeURIComponent(domain)}/team-addressbooks`;
+
+const teamAddressBook = (domain: string, id: string): string =>
+  `${teamAddressBooks(domain)}/${encodeURIComponent(id)}`;
+
+export const getTeamAddressBooks = async (domain: string): Promise<GetTeamAddressBooksResponseType> =>
+  apiClient.get(teamAddressBooks(domain));
+
+export const getTeamAddressBook = async (domain: string, id: string): Promise<TeamAddressBook> =>
+  apiClient.get(teamAddressBook(domain, id));
+
+// Never sends an id: the server generates it, and refuses one. Each call creates a new book.
+export const createTeamAddressBook = async (
+  domain: string,
+  payload: TeamAddressBookProperties,
+): Promise<{ id: string }> =>
+  apiClient.post(teamAddressBooks(domain), payload);
+
+// An omitted property is left unchanged.
+export const updateTeamAddressBook = async (
+  domain: string,
+  id: string,
+  payload: Partial<TeamAddressBookProperties>,
+): Promise<void> =>
+  apiClient.patch(teamAddressBook(domain, id), payload);
+
+// Also deletes its contacts and every delegated or subscribed copy. Idempotent.
+export const deleteTeamAddressBook = async (domain: string, id: string): Promise<void> =>
+  apiClient.delete(teamAddressBook(domain, id));
+
+export const getTeamAddressBookContactCount = async (domain: string, id: string): Promise<CollectionCount> =>
+  apiClient.get<any, CollectionCount>(`${teamAddressBook(domain, id)}/contactCount`);
+
+// The whole address book as a single vCard document, empty when it holds no contact.
+export const exportTeamAddressBook = async (domain: string, id: string): Promise<Blob> =>
+  apiClient.post<any, Blob>(
+    `${teamAddressBook(domain, id)}?action=export`,
+    undefined,
+    { headers: { Accept: CONTENT_TYPE_VCARD }, responseType: "blob" },
+  );
+
+// Schedules a `domain-addressbook-import` task: a contact whose UID exists is overwritten.
+export const importTeamAddressBook = async (domain: string, id: string, vcards: string): Promise<RunTaskResponse> =>
+  apiClient.post(
+    `${teamAddressBook(domain, id)}?action=import`,
+    vcards,
+    { headers: { "Content-Type": CONTENT_TYPE_VCARD } },
+  );
+
+// "{DAV:}read" publishes the book to the authenticated users of its domain, "" unpublishes it.
+export const setTeamAddressBookPublicRight = async (domain: string, id: string, publicRight: string): Promise<void> =>
+  apiClient.post(`${teamAddressBook(domain, id)}/publicRight`, { public_right: publicRight });
+
+// Incremental: the members left out are unchanged. Delegations are accepted automatically.
+export const updateTeamAddressBookMembers = async (
+  domain: string,
+  id: string,
+  sharees: AddressBookShareEntry[],
+): Promise<void> =>
+  apiClient.post(`${teamAddressBook(domain, id)}/invitee`, { "dav:share-resource": { "dav:sharee": sharees } });

@@ -91,6 +91,15 @@ describe("task targets", () => {
       .toBe("users.calendars.importTitle — open-paas.org · tasks.targetCalendar.resource");
   });
 
+  it("reads the team address book of a domain address book import, not the address books every domain has", () => {
+    expect(taskTargetInfo(task("domain-addressbook-import", { domain: "open-paas.org", addressBookId: "507f1f77" })))
+      .toEqual({ kind: "domain", value: "open-paas.org", calendar: { type: "team-addressbook", id: "507f1f77" } });
+    expect(taskHeading(t, task("domain-addressbook-import", { domain: "open-paas.org", addressBookId: "507f1f77" })))
+      .toBe("users.addressBooks.importTitle — open-paas.org · tasks.targetCalendar.team-addressbook");
+    expect(taskTargetInfo(task("domain-addressbook-import", { domain: "open-paas.org", addressBookId: "dab" })))
+      .toEqual({ kind: "domain", value: "open-paas.org" });
+  });
+
   it("keeps the mail targets", () => {
     expect(taskTargetInfo(task("x", { repositoryPath: "var/mail/error", username: "bob@example.com" }))).toEqual({ kind: "repository", value: "var/mail/error" });
     expect(taskTargetInfo(task("x", { mailboxId: "42" }))).toEqual({ kind: "mailbox", value: "42" });
