@@ -22,6 +22,7 @@ import com.linagora.admin.e2e.MailAdminE2ETest;
 import com.linagora.admin.e2e.backend.MailFixtures;
 import com.linagora.admin.e2e.backend.WebAdmin;
 import com.linagora.admin.e2e.docker.Locks;
+import com.linagora.admin.e2e.docker.MailStack;
 import com.linagora.admin.e2e.pages.AdminApp;
 import com.linagora.admin.e2e.pages.mail.ops.Dialogs;
 import com.linagora.admin.e2e.pages.mail.ops.EventDeadLetterPage;
@@ -32,12 +33,13 @@ import com.microsoft.playwright.options.AriaRole;
 
 /**
  * Dead letters are server wide. The class produces its own, once, when its first test starts:
- * the users of a domain receive mails, the domain gets a size quota of 0, and their INBOX is
- * cleared. The quota usage updates carry a 0 limit, and the quota search listener fails on the
- * resulting NaN ratio. The events of the class are recognised by the domain they mention.
+ * OpenSearch refuses the quota ratio documents of the {@code edl-} domains (an ingest pipeline, see
+ * {@link OpsBackend#failQuotaIndexingOf}), and the users of such a domain receive mails: the quota
+ * search listener fails on their quota usage updates. The events of the class are recognised by the
+ * domain they mention.
  *
- * <p>Such an event carries its 0 limit: redelivered, it fails again and comes back into the dead
- * letters (under a new insertion id) after the retries of the listener, a while later. EDL-01 and
+ * <p>Redelivered, such an event fails again and comes back into the dead letters (under a new
+ * insertion id) after the retries of the listener, a while later. EDL-01 and
  * EDL-02 share the events of the class (EDL-02 clears the group last), EDL-03, which redelivers,
  * produces its own afterwards. (Clearing a mailbox, whose vault events sometimes fail, is not
  * deterministic enough; a mail to a user over quota is refused without any quota event.)
@@ -46,6 +48,8 @@ import com.microsoft.playwright.options.AriaRole;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class EventDeadLetterTest extends MailAdminE2ETest {
     private static final String GROUP = OpsBackend.QUOTA_GROUP;
+    /** The domains of the class, whose quota events fail: {@code edl-k3x9q2.e2e.test}. */
+    private static final String DOMAIN_PREFIX = "edl";
 
     private static String classMarker;
     /** Events seeded by EDL-02 for EDL-03, still retried by the listener when EDL-02 clears the group. */
@@ -56,7 +60,7 @@ class EventDeadLetterTest extends MailAdminE2ETest {
         if (classMarker == null) {
             // The events of the previous runs of this class come back each time someone redelivers
             // the group: drop them, so that they do not pile up
-            for (String id : OpsBackend.deadLetters(fixtures.webAdmin(), GROUP, "@edl-")) {
+            for (String id : OpsBackend.deadLetters(fixtures.webAdmin(), GROUP, "@" + DOMAIN_PREFIX + "-")) {
                 fixtures.webAdmin().delete("/events/deadLetter/groups/" + WebAdmin.encode(GROUP) + "/" + id);
             }
             classMarker = newSeed(fixtures);
@@ -66,24 +70,14 @@ class EventDeadLetterTest extends MailAdminE2ETest {
 
     /** Dead letters some events mentioning a new domain, returns {@code "@<domain>"}. */
     private static String newSeed(MailFixtures fixtures) {
-        WebAdmin webAdmin = fixtures.webAdmin();
-        String domain = fixtures.newDomain("edl");
+        OpsBackend.failQuotaIndexingOf(MailStack.singleton(), DOMAIN_PREFIX + "-");
+        String domain = fixtures.newDomain(DOMAIN_PREFIX);
         List<String> users = List.of(fixtures.newUser("quota", domain), fixtures.newUser("quota", domain));
         for (String user : users) {
             fixtures.sendMail(user, user, "seed 1", "Dead letter seed");
             fixtures.sendMail(user, user, "seed 2", "Dead letter seed");
         }
         users.forEach(user -> fixtures.awaitMessageCount(user, "INBOX", 2));
-        webAdmin.put("/quota/domains/" + domain + "/size", "0").expect(204);
-        try {
-            for (String user : users) {
-                String taskId = webAdmin.delete("/users/" + user + "/mailboxes/INBOX/messages").expect(201).json().path("taskId").asText();
-                webAdmin.awaitTask(taskId);
-            }
-        } finally {
-            // The events keep the limit they were emitted with: the domain needs no 0 quota any more
-            webAdmin.delete("/quota/domains/" + domain + "/size");
-        }
         return "@" + domain;
     }
 

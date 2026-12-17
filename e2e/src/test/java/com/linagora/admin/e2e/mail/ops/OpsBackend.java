@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.linagora.admin.e2e.backend.Ids;
 import com.linagora.admin.e2e.backend.MailFixtures;
 import com.linagora.admin.e2e.backend.WebAdmin;
+import com.linagora.admin.e2e.docker.MailStack;
 
 /**
  * WebAdmin side helpers of the server wide screens (mail repositories, dead letters, tasks):
@@ -19,12 +20,14 @@ import com.linagora.admin.e2e.backend.WebAdmin;
  */
 public final class OpsBackend {
     static final String RRT_ERROR = "var/mail/rrt-error";
-    /** The listener failing on a quota ratio of 0 / 0 (domain size quota 0, empty mailbox). */
+    /** The listener indexing the quota ratios in OpenSearch, made to fail by {@link #failQuotaIndexingOf}. */
     static final String QUOTA_GROUP = "org.apache.james.quota.search.opensearch.events.OpenSearchQuotaMailboxListener$OpenSearchQuotaMailboxListenerGroup";
     /** The listener failing on the content deletion of a cleared mailbox. */
     static final String VAULT_GROUP = "org.apache.james.vault.DeletedMessageVaultDeletionListener$DeletedMessageVaultListenerGroup";
 
     private static final Set<String> RUNNING = Set.of("waiting", "inProgress");
+    private static final String OPENSEARCH_URL = "http://opensearch:9200";
+    private static final String QUOTA_RATIO_WRITE_ALIAS = "quota_ratio_write_alias";
 
     private OpsBackend() {
     }
@@ -133,6 +136,26 @@ public final class OpsBackend {
             }
         }
         return result;
+    }
+
+    /**
+     * Makes {@link #QUOTA_GROUP} fail on every quota event of the users of the domains starting with
+     * {@code domainPrefix}: the quota ratio index of OpenSearch gets a default ingest pipeline refusing
+     * their documents. Idempotent; the other domains are indexed as usual. (A 0 size quota no longer
+     * makes the listener fail: James computes a ratio of 0 or 1 for it since tmail-backend 1.0.24.)
+     */
+    static void failQuotaIndexingOf(MailStack stack, String domainPrefix) {
+        String pipeline = "e2e-fail-quota-indexing-" + domainPrefix;
+        String condition = "ctx.domain != null && ctx.domain.startsWith('" + domainPrefix + "')";
+        openSearchPut(stack, "/_ingest/pipeline/" + pipeline, "{\"processors\":[{\"fail\":{\"if\":\"" + condition
+            + "\",\"message\":\"e2e: quota indexing refused for the " + domainPrefix + " domains\"}}]}");
+        openSearchPut(stack, "/" + QUOTA_RATIO_WRITE_ALIAS + "/_settings", "{\"index.default_pipeline\":\"" + pipeline + "\"}");
+    }
+
+    /** OpenSearch is not published on the host: curl runs it from the tmail-backend container. */
+    private static void openSearchPut(MailStack stack, String path, String json) {
+        stack.exec(MailStack.BACKEND, "curl", "-sS", "--fail-with-body", "-XPUT", OPENSEARCH_URL + path,
+            "-H", "Content-Type: application/json", "-d", json);
     }
 
     static int deadLetterCount(WebAdmin webAdmin, String group) {

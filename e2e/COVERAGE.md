@@ -146,7 +146,7 @@ origin app cannot read them
 | TSK-04 | `TasksTest.endDateOfCancelledTasks` (failed tasks: only the ones that happen to exist) |
 | TSK-05 | `TasksTest.unknownOrMalformedTaskId` |
 | CT-01 | `CommonTasksTest.runCommonTaskWithParameters` |
-| CT-02 | `CommonTasksTest.otherCommonTasks` |
+| CT-02 | `CommonTasksTest.otherCommonTasks`; known-bug `fixMailboxInconsistencies` (tmail-backend 1.0.24.1 CORS preflight omits `I-KNOW-WHAT-I-M-DOING`, linagora/james-project#5862) |
 | CT-03 | `CommonTasksTest.perUserReindexing` |
 | CT-04 | `CommonTasksTest.reloadCertificatesRepositionRightsCleanupOldTasks` |
 | CT-05 | `CommonTasksTest.blobGarbageCollectionAndCleanups` (backend answers 404 on `DELETE /blobs`: asserts the error stays in the dialog) |
