@@ -10,6 +10,7 @@ vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
 vi.mock("@/modules/domains/api-client", () => ({
   getTeamCalendars: async () => [{ id: "6adc", name: "ux-audit-2", displayName: "UX Audit Support Team" }],
   getResource: async () => ({ id: "r1", name: "ux-audit-1 Room" }),
+  getTeamAddressBook: async () => ({ "dav:name": "Partners" }),
 }));
 
 import { formatDate, TaskDetails, TaskSummary, TaskTarget, taskTarget } from "./task-summary";
@@ -254,6 +255,15 @@ describe("task summary: what a calendar task worked on", () => {
     summary({ domain: "open-paas.org", calendarType: "resource", calendarId: "r1" });
     expect(screen.getByRole("link", { name: "tasks.targetCalendar.resource" }).getAttribute("href")).toBe("/domains/domain/open-paas.org/resource/r1");
     expect(await screen.findByText(/ux-audit-1 Room/)).not.toBeNull();
+  });
+
+  it("names the team address book a domain address book import worked on", async () => {
+    const task = {
+      taskId: "t1", type: "domain-addressbook-import", status: "completed",
+      additionalInformation: { domain: "open-paas.org", addressBookId: "507f1f77" },
+    } as unknown as TaskDetailResponse;
+    render(<MemoryRouter><TaskSummary task={task} /></MemoryRouter>);
+    expect(await screen.findByText(/tasks.targetCalendar.team-addressbook Partners/)).not.toBeNull();
   });
 
   it("links the user of an archival in the details", () => {

@@ -2,6 +2,7 @@ import { useParams } from "react-router";
 import CalendarDomainAdmins from "./calendar-domain-admins";
 import CalendarDomainResources from "./calendar-domain-resources";
 import CalendarDomainTeamCalendars from "./calendar-domain-team-calendars";
+import CalendarDomainTeamAddressBooks from "./calendar-domain-team-address-books";
 import CalendarDomainSettings from "./calendar-domain-settings";
 import CalendarDomainTasks from "./calendar-domain-tasks";
 import DomainAddressBookCounts from "./domain-address-book-counts";
@@ -25,6 +26,7 @@ function CalendarDomainSummary({ domain }: { domain: string }) {
           <CountFact section="admins" count={facts["admins"]} labelKey="domains.summary.admins" />
           <CountFact section="resources" count={facts["resources"]} labelKey="domains.summary.resources" />
           <CountFact section="team-calendars" count={facts["team-calendars"]} labelKey="domains.summary.teamCalendars" />
+          <CountFact section="team-address-books" count={facts["team-address-books"]} labelKey="domains.summary.teamAddressBooks" />
         </>
       }
     />
@@ -53,6 +55,7 @@ export default function CalendarDomainDetail() {
       <CalendarDomainTeamCalendars domain={domain!} />
       <CalendarDomainSettings domain={domain!} />
       <DomainAddressBookCounts domain={domain!} />
+      <CalendarDomainTeamAddressBooks domain={domain!} />
       <CalendarDomainTasks domain={domain!} />
     </div>
     </SectionsProvider>

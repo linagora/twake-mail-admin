@@ -8,7 +8,7 @@ import { currentLocale } from "@/i18n/locale";
 import UserLink from "@/components/custom/user-link";
 import { useFetchData } from "@/hooks/use-fetch-data";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
-import { getResource, getTeamCalendars } from "@/modules/domains/api-client";
+import { getResource, getTeamAddressBook, getTeamCalendars } from "@/modules/domains/api-client";
 import { useDomain } from "@/modules/domain-admin/domain-context";
 
 // The additionalInformation keys holding a user, shown as a link to their page
@@ -450,12 +450,32 @@ export function taskName(t: TFunction, task: TaskDetailResponse): string {
 /** The first characters of a task ID, enough to tell tasks apart on screen. */
 export const shortTaskId = (taskId: string) => taskId.slice(0, 8);
 
-/** What a task worked on: a repository, a user, a team mailbox, a domain (or one of its calendars), a mailbox, an unsent mail, an event listener group. */
+/** A collection a domain owns, which a task worked on: a team calendar, a resource, a team address book. */
+export type DomainCollectionType = "team-calendar" | "resource" | "team-addressbook";
+
+/** What a task worked on: a repository, a user, a team mailbox, a domain (or one of its collections), a mailbox, an unsent mail, an event listener group. */
 export type TaskTargetInfo =
   | { kind: "repository" | "user" | "teamMailbox" | "mailbox" | "unsentMail" | "group"; value: string }
-  | { kind: "domain"; value: string; calendar?: { type: "team-calendar" | "resource"; id: string } };
+  | { kind: "domain"; value: string; calendar?: { type: DomainCollectionType; id: string } };
 
 const stringOf = (value: unknown) => (typeof value === "string" && value ? value : undefined);
+
+const DOMAIN_ADDRESS_BOOK_IMPORT: string = "domain-addressbook-import";
+
+// The address books every domain has: an import into any other one is into a team address book
+const DOMAIN_ADDRESS_BOOK_IDS = ["dab", "domain-members"];
+
+// The team calendar, resource or team address book of the domain a task worked on
+function domainCollection(task: TaskDetailResponse): { type: DomainCollectionType; id: string } | undefined {
+  const info = task.additionalInformation ?? {};
+  const calendarId = stringOf(info.calendarId);
+  const type = info.calendarType;
+  if (calendarId && (type === "team-calendar" || type === "resource")) return { type, id: calendarId };
+  const addressBookId = stringOf(info.addressBookId);
+  return task.type === DOMAIN_ADDRESS_BOOK_IMPORT && addressBookId && !DOMAIN_ADDRESS_BOOK_IDS.includes(addressBookId)
+    ? { type: "team-addressbook", id: addressBookId }
+    : undefined;
+}
 
 export function taskTargetInfo(task: TaskDetailResponse): TaskTargetInfo | null {
   const info = task.additionalInformation ?? {};
@@ -469,11 +489,8 @@ export function taskTargetInfo(task: TaskDetailResponse): TaskTargetInfo | null 
   if (teamMailbox) return { kind: "teamMailbox", value: teamMailbox };
   const domain = stringOf(info.domain);
   if (domain) {
-    const calendarId = stringOf(info.calendarId);
-    const type = info.calendarType;
-    return calendarId && (type === "team-calendar" || type === "resource")
-      ? { kind: "domain", value: domain, calendar: { type, id: calendarId } }
-      : { kind: "domain", value: domain };
+    const calendar = domainCollection(task);
+    return calendar ? { kind: "domain", value: domain, calendar } : { kind: "domain", value: domain };
   }
   const mailbox = stringOf(info.mailboxId);
   if (mailbox) return { kind: "mailbox", value: mailbox };
@@ -517,19 +534,27 @@ export function cancelConfirmMessage(t: TFunction, task: TaskDetailResponse): st
   });
 }
 
-// The name of the team calendar or resource a task worked on, when it can be read
-function useCalendarName(domain: string, type: string | undefined, id: string | undefined, enabled: boolean): string | undefined {
-  const canListTeamCalendars = useIsAllowed("GET", "/domains/{domain}/team-calendars");
-  const canReadResource = useIsAllowed("GET", "/domains/{domain}/resources/{resourceId}");
-  const fetchName = useCallback(async (): Promise<string | undefined> => {
-    if (!id) return undefined;
-    if (type === "team-calendar") {
-      const found = (await getTeamCalendars(domain)).find((teamCalendar) => teamCalendar.id === id);
-      return found ? found.displayName || found.name : undefined;
-    }
-    return (await getResource(domain, id)).name ?? undefined;
-  }, [domain, type, id]);
-  const allowed = type === "team-calendar" ? canListTeamCalendars : canReadResource;
+const COLLECTION_NAMES: Record<DomainCollectionType, (domain: string, id: string) => Promise<string | undefined>> = {
+  "team-calendar": async (domain, id) => {
+    const found = (await getTeamCalendars(domain)).find((teamCalendar) => teamCalendar.id === id);
+    return found ? found.displayName || found.name : undefined;
+  },
+  resource: async (domain, id) => (await getResource(domain, id)).name ?? undefined,
+  "team-addressbook": async (domain, id) => (await getTeamAddressBook(domain, id))["dav:name"] || undefined,
+};
+
+// The name of the team calendar, resource or team address book a task worked on, when it can be read
+function useCalendarName(domain: string, type: DomainCollectionType | undefined, id: string | undefined, enabled: boolean): string | undefined {
+  const allowedTypes: Record<DomainCollectionType, boolean> = {
+    "team-calendar": useIsAllowed("GET", "/domains/{domain}/team-calendars"),
+    resource: useIsAllowed("GET", "/domains/{domain}/resources/{resourceId}"),
+    "team-addressbook": useIsAllowed("GET", "/domains/{domain}/team-addressbooks/{addressBookId}"),
+  };
+  const fetchName = useCallback(
+    async (): Promise<string | undefined> => (id && type ? COLLECTION_NAMES[type](domain, id) : undefined),
+    [domain, type, id],
+  );
+  const allowed = type !== undefined && allowedTypes[type];
   // A failed read, or a calendar removed since, leaves the target without a name
   const { data } = useFetchData(enabled && id && allowed ? fetchName : null);
   return data ?? undefined;
@@ -542,7 +567,7 @@ const DeadLetterGroupLink = ({ group }: { group: string }) => (
 
 /**
  * The target of a task, linked to its page: a user, a domain, a resource. `withName` also reads
- * the name of the team calendar or resource, on the task page and in its dialog, not in the list.
+ * the name of the team calendar, resource or team address book, on the task page and in its dialog, not in the list.
  */
 export function TaskTarget({ task, withName = false }: { task: TaskDetailResponse; withName?: boolean }) {
   const { t } = useTranslation();
@@ -566,7 +591,7 @@ export function TaskTarget({ task, withName = false }: { task: TaskDetailRespons
           {" · "}
           {calendar.type === "resource"
             ? <Link to={`${domainPage}/resource/${encodeURIComponent(calendar.id)}`} className="text-blue-600 hover:underline">{t("tasks.targetCalendar.resource")}</Link>
-            : t("tasks.targetCalendar.team-calendar")}
+            : t(`tasks.targetCalendar.${calendar.type}`)}
           {name && ` ${name}`}
         </>
       )}

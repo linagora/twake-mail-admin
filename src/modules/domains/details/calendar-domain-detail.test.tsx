@@ -31,6 +31,7 @@ const section = vi.hoisted(() => (id: string, count: number) => async () => {
 vi.mock("./calendar-domain-admins", section("admins", 0));
 vi.mock("./calendar-domain-resources", section("resources", 1));
 vi.mock("./calendar-domain-team-calendars", section("team-calendars", 2));
+vi.mock("./calendar-domain-team-address-books", section("team-address-books", 3));
 vi.mock("./calendar-domain-settings", () => ({ default: () => null }));
 vi.mock("./calendar-domain-tasks", () => ({ default: () => null }));
 vi.mock("./domain-address-book-counts", () => ({ default: () => null }));
@@ -62,6 +63,7 @@ describe("calendar domain page: summary", () => {
     expect((await screen.findByRole("link", { name: "domains.summary.users 2" })).getAttribute("href")).toBe("/users?domain=open-paas.org");
     expect(screen.getByRole("button", { name: "domains.summary.admins 0" })).not.toBeNull();
     expect(screen.getByRole("button", { name: "domains.summary.teamCalendars 2" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "domains.summary.teamAddressBooks 3" })).not.toBeNull();
 
     expect(screen.getByText("resources closed")).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "domains.summary.resources 1" }));

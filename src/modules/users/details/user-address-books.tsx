@@ -8,6 +8,7 @@ import { useFetchData } from "@/hooks/use-fetch-data";
 import { createUserAddressBook, deleteUserAddressBook, exportUserAddressBook, getUserAddressBookContactCount, getUserAddressBooks, importUserAddressBook, setUserAddressBookPublicRight, updateUserAddressBook, updateUserAddressBookInvitees } from "../api-client";
 import { AddressBookShareUpdate, CreateUserAddressBookPayload, GetUserAddressBooksResponseType, UpdateUserAddressBookPayload, UserAddressBook } from "../types";
 import { addressBookKeys } from "./address-book-keys";
+import { PUBLIC_READ, isPublicAddressBook } from "./address-book-visibility";
 import { ADDRESS_BOOK_RIGHTS, AddressBookRight, SHARE_ACCESS_NO_ACCESS, rightToShareAccess } from "./address-book-share-access";
 import { CurrentSharee, currentSharees, userEmailsById } from "./address-book-sharees";
 import { SharedAddressBookSource, ownerEmail, parseAddressBookSource, sharedAddressBookSource } from "./address-book-source";
@@ -40,8 +41,6 @@ const EMPTY_CREATE: CreateUserAddressBookPayload = {
   "dav:name": "",
   "carddav:description": "",
 };
-
-const PUBLIC_READ = "{DAV:}read";
 
 const RIGHT_OPTIONS = ADDRESS_BOOK_RIGHTS;
 
@@ -107,14 +106,6 @@ function canManageSharing(addressBook: UserAddressBook): boolean {
   );
 }
 
-function isPublic(addressBook: UserAddressBook): boolean {
-  return (addressBook.acl ?? []).some(
-    (a) =>
-      a.principal === "{DAV:}authenticated" &&
-      (a.privilege === "{DAV:}read" || a.privilege === "{DAV:}write" || a.privilege === "{DAV:}all")
-  );
-}
-
 interface AddressBookPermissions {
   edit: boolean;
   remove: boolean;
@@ -153,7 +144,7 @@ function AddressBookRow({
   const owned = isOwned(addressBook);
   const system = systemAddressBookId(addressBook) !== null;
   const sharingManageable = canManageSharing(addressBook);
-  const isPublicAb = isPublic(addressBook);
+  const isPublicAb = isPublicAddressBook(addressBook);
   // Bumped once an import task is over: a new key re-reads the contact counter.
   const [countKey, setCountKey] = useState(0);
 
@@ -361,7 +352,7 @@ export default function UserAddressBooks({ username, defaultOpen = false }: Prop
 
   const openPublicRight = (addressBook: UserAddressBook) => {
     setPublicRightAddressBook(addressBook);
-    setPublicRightValue(isPublic(addressBook) ? PUBLIC_READ : "");
+    setPublicRightValue(isPublicAddressBook(addressBook) ? PUBLIC_READ : "");
   };
 
   const handleSavePublicRight = async () => {

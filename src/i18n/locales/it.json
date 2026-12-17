@@ -697,6 +697,78 @@
       "membersCount_one": "{{count}} membro",
       "membersCount_other": "{{count}} membri"
     },
+    "teamAddressBooks": {
+      "title": "Rubriche del team",
+      "addTooltip": "Aggiungi rubrica del team",
+      "newTitle": "Nuova rubrica del team",
+      "editTitle": "Modifica rubrica del team",
+      "editTooltip": "Modifica nome e descrizione",
+      "nameLabel": "Nome",
+      "namePlaceholder": "Nome della rubrica del team",
+      "descriptionLabel": "Descrizione",
+      "created": "Rubrica del team creata",
+      "updated": "Rubrica del team aggiornata",
+      "deleted": "Rubrica del team eliminata",
+      "errorDelete": "Errore durante l'eliminazione della rubrica del team",
+      "deleteTitle": "Elimina rubrica del team",
+      "deleteConfirm": "Eliminare la rubrica del team \"{{name}}\"? Anche i suoi contatti, e ogni copia delegata a un utente o a cui è iscritto, vengono eliminati.",
+      "deleteTooltip": "Elimina rubrica del team",
+      "empty": "Nessuna rubrica del team.",
+      "searchPlaceholder": "Cerca rubriche del team...",
+      "badge": "Team",
+      "badgeHint": "Appartiene al dominio, non a un utente: i suoi membri la condividono.",
+      "public": "Pubblica",
+      "private": "Privata",
+      "contactCount": "Contatti",
+      "exportTitle": "Esporta la rubrica (vCard)",
+      "errorExport": "Errore durante l'esportazione della rubrica",
+      "importTitle": "Importa contatti (vCard): un contatto il cui UID esiste già viene sovrascritto",
+      "errorImport": "Errore durante l'importazione dei contatti",
+      "errorImportEmpty": "Il file non contiene alcun contatto da importare",
+      "membersCount_one": "{{count}} membro",
+      "membersCount_other": "{{count}} membri",
+      "publicRight": {
+        "title": "Visibilità pubblica",
+        "publicTitle": "Rubrica pubblica: leggibile dagli utenti del dominio",
+        "privateTitle": "Rubrica privata",
+        "public": "Pubblica",
+        "publicDesc": "Ogni utente autenticato di {{domain}} può leggere questa rubrica. Gli utenti di altri domini no.",
+        "private": "Privata",
+        "privateDesc": "Solo i suoi membri possono leggerla. Renderla privata rimuove le iscrizioni degli utenti e mantiene i membri.",
+        "updated": "Visibilità aggiornata",
+        "errorUpdate": "Errore durante l'aggiornamento della visibilità"
+      },
+      "members": {
+        "title": "Membri",
+        "tooltip": "Gestisci membri",
+        "empty": "Nessun membro.",
+        "placeholder": "utente@{{domain}}",
+        "apply": "Applica",
+        "remove": "Rimuovi",
+        "undoRemove": "Annulla rimozione",
+        "removeMember": "Rimuovi {{email}}",
+        "undoRemoveMember": "Annulla la rimozione di {{email}}",
+        "alreadyMember": "Già membro",
+        "otherDomain": "Solo gli utenti di {{domain}} possono essere membri",
+        "unresolved": "Utente sconosciuto: il suo accesso non può essere modificato da qui",
+        "updated": "Membri aggiornati",
+        "errorUpdate": "Errore durante l'aggiornamento dei membri",
+        "email": "Email del membro",
+        "right": "Diritto",
+        "rightOf": "Diritto di {{email}}",
+        "add": "Aggiungi membro",
+        "rights": {
+          "read": "Lettura",
+          "read-write": "Lettura/scrittura",
+          "administration": "Amministrazione"
+        },
+        "rightHints": {
+          "read": "Vede i contatti.",
+          "read-write": "Vede, aggiunge, modifica ed elimina i contatti.",
+          "administration": "Come lettura/scrittura, e può anche condividere la rubrica con altri."
+        }
+      }
+    },
     "calendarTasks": {
       "title": "Attività",
       "syncTitle": "Sincronizza i membri del dominio",
@@ -767,7 +839,8 @@
       "users": "Utenti: {{count}}",
       "admins": "Amministratori: {{count}}",
       "resources": "Risorse: {{count}}",
-      "teamCalendars": "Calendari del team: {{count}}"
+      "teamCalendars": "Calendari del team: {{count}}",
+      "teamAddressBooks": "Rubriche del team: {{count}}"
     },
     "delete": {
       "confirmUnchecked": "Eliminare «{{domain}}»? Potrà essere ricreato in seguito.",
@@ -1693,7 +1766,8 @@
     "cancelTarget": " per {{target}}",
     "targetCalendar": {
       "team-calendar": "calendario del team",
-      "resource": "risorsa"
+      "resource": "risorsa",
+      "team-addressbook": "rubrica del team"
     },
     "outcome": {
       "completed": "Attività completata",

@@ -1,3 +1,5 @@
+import type { UserAddressBook } from "@/modules/users/types";
+
 export type GetDomainsResponseType = string[];
 
 export interface DomainAliasSource {
@@ -158,6 +160,21 @@ export interface TeamCalendarShareSetEntry {
 export interface TeamCalendarShareUpdate {
   set?: TeamCalendarShareSetEntry[];
   remove?: { "dav:href": string }[];
+}
+
+// A team address book as Sabre represents it: the same shape as an address book of a user,
+// its id being the last segment of `_links.self.href`.
+export type TeamAddressBook = UserAddressBook;
+
+export interface GetTeamAddressBooksResponseType {
+  _embedded?: {
+    "dav:addressbook"?: TeamAddressBook[];
+  };
+}
+
+export interface TeamAddressBookProperties {
+  "dav:name": string;
+  "carddav:description"?: string;
 }
 
 export interface DkimDnsRecord {
