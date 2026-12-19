@@ -117,7 +117,7 @@ export default function TeamAddressBookMembers({ domain, addressBook, members, c
   ));
 
   return (
-    <Dialog open onOpenChange={(v) => { if (!v) requestClose(); }}>
+    <Dialog open onOpenChange={(v) => { if (!v) void requestClose(); }}>
       <DialogContent className="max-w-lg" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t(`${LABELS}.title`)} — {teamAddressBookName(addressBook)}</DialogTitle>
@@ -211,9 +211,9 @@ export default function TeamAddressBookMembers({ domain, addressBook, members, c
           {applyError != null && <DialogErrorAlert title={t(`${LABELS}.errorUpdate`)} error={applyError} />}
 
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" size="sm" onClick={requestClose}>{t("common.cancel")}</Button>
+            <Button variant="outline" size="sm" onClick={() => void requestClose()}>{t("common.cancel")}</Button>
             {canManage && (
-              <Button size="sm" onClick={handleApply} disabled={saving || blocking || (stagedCount === 0 && pending.length === 0)}>
+              <Button size="sm" onClick={() => void handleApply()} disabled={saving || blocking || (stagedCount === 0 && pending.length === 0)}>
                 {saving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Save className="w-4 h-4 mr-1" />}
                 {t(`${LABELS}.apply`)}
               </Button>
