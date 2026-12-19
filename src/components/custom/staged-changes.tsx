@@ -6,15 +6,15 @@ import { useConfirm } from "@/hooks/use-confirm";
  * team calendar members): nothing typed or staged is lost silently.
  */
 
-/** Closes the dialog, after asking first when changes would be lost. */
-export function useDiscardGuard(changeCount: number, onClose: () => void): () => Promise<void> {
+/**
+ * Closes the dialog, after asking first when changes would be lost. Synchronous, so it can
+ * be given as is to onClick and onOpenChange: the confirmation it may await only resolves
+ * (true or false) and never rejects, hence its promise is marked handled.
+ */
+export function useDiscardGuard(changeCount: number, onClose: () => void): () => void {
   const { t } = useTranslation();
   const confirm = useConfirm();
-  return async () => {
-    if (changeCount === 0) {
-      onClose();
-      return;
-    }
+  const askThenClose = async () => {
     const discard = await confirm({
       header: t("common.discardTitle"),
       message: t("common.discardMessage", { count: changeCount }),
@@ -23,6 +23,13 @@ export function useDiscardGuard(changeCount: number, onClose: () => void): () =>
       cancelLabel: t("common.keepEditing"),
     });
     if (discard) onClose();
+  };
+  return () => {
+    if (changeCount === 0) {
+      onClose();
+      return;
+    }
+    void askThenClose();
   };
 }
 
