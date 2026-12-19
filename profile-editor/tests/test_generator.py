@@ -362,6 +362,68 @@ class GeneratorTest(unittest.TestCase):
         assert resolver.is_allowed("GET", "/quota/domains/a.org")
         assert resolver.is_allowed("GET", "/domains/a.org/team-mailboxes/sales/quota")
 
+    #: Writes the mail baseline grants but DOMAIN mode has no page for (webadmin-proxy#85).
+    DOMAIN_SHARED_DATA_WRITES = (
+        ("PUT", "/domains/a.org/signature-templates"),
+        ("DELETE", "/domains/a.org/signature-templates"),
+        ("POST", "/domains/a.org/contacts"),
+        ("PUT", "/domains/a.org/contacts/bob@a.org"),
+        ("DELETE", "/domains/a.org/contacts/bob@a.org"),
+    )
+    APPLY_SIGNATURES = (
+        "/domains/a.org/signature-templates?action=apply&overwriteExistingSignatures=true"
+    )
+
+    def test_a_tenant_profile_never_writes_the_signature_templates_nor_the_domain_contacts(self):
+        baseline = find_profile("classpath://functional-admin-mail-baseline.json")
+        for answers, applies in ((self.read_only(MAIL_DOMAIN), False), (grant_all(MAIL_DOMAIN), True)):
+            generated = generate(INVENTORY, MAIL_DOMAIN, answers, baseline)
+            resolver = Resolver(expand(generated.rules, upstream_mail_baseline()))
+            for verb, url in self.DOMAIN_SHARED_DATA_WRITES:
+                assert not resolver.is_allowed(verb, url), f"{verb} {url}"
+            assert resolver.is_allowed("GET", "/domains/a.org/contacts")
+            assert resolver.is_allowed("GET", "/domains/a.org/signature-templates")
+            assert resolver.is_allowed("POST", self.APPLY_SIGNATURES) is applies
+
+    def test_a_calendar_tenant_profile_still_republishes_the_contacts_when_answered_yes(self):
+        scope = Scope(Application.CALENDAR, Mode.DOMAIN)
+        baseline = find_profile("classpath://functional-admin-calendar-baseline.json")
+        generated = generate(INVENTORY, scope, grant_all(scope), baseline)
+        assert Resolver(expand(generated.rules, baseline)).is_allowed(
+            "POST", "/domains/a.org/contacts?action=republish"
+        )
+
+    #: Moves a user's messages into any folder that user may write (webadmin-proxy#84).
+    MAILBOX_TRIAGE = (
+        "/users/bob@a.org/mailboxes/INBOX/messages?action=triage",
+        "/users/bob@a.org/mailboxes/INBOX/messages",
+    )
+
+    def test_refusing_to_empty_a_mailbox_refuses_its_triage_over_every_mail_baseline(self):
+        for scope, uri in (
+            (MAIL_DOMAIN, "classpath://functional-admin-mail-baseline.json"),
+            (MAIL_GLOBAL, "classpath://linagora-mail-admin-profile.json"),
+            (MAIL_GLOBAL, "classpath://linagora-mail-support-profile.json"),
+        ):
+            baseline = find_profile(uri)
+            answers = {**grant_all(scope), "users.mailboxes.clear": False}
+            resolver = Resolver(expand(generate(INVENTORY, scope, answers, baseline).rules, baseline))
+            for url in self.MAILBOX_TRIAGE:
+                assert not resolver.is_allowed("POST", url), f"{uri} {url}"
+            assert resolver.is_allowed("PUT", "/users/bob@a.org/mailboxes/Archive")
+            assert resolver.is_allowed("POST", "/users/bob@a.org/mailboxes?task=reIndex")
+
+    def test_a_mailbox_triage_is_never_granted_without_a_baseline(self):
+        for scope in (MAIL_DOMAIN, MAIL_GLOBAL):
+            resolver = Resolver(generate(INVENTORY, scope, grant_all(scope)).rules)
+            for url in self.MAILBOX_TRIAGE:
+                assert not resolver.is_allowed("POST", url), url
+
+    def test_the_vendored_support_profile_refuses_the_mailbox_triage(self):
+        resolver = Resolver(find_profile("classpath://linagora-mail-support-profile.json").rules)
+        for url in self.MAILBOX_TRIAGE:
+            assert not resolver.is_allowed("POST", url), url
+
     def test_a_full_tenant_profile_still_refuses_what_the_frontend_never_calls(self):
         baseline = find_profile("classpath://functional-admin-mail-baseline.json")
         generated = generate(INVENTORY, MAIL_DOMAIN, grant_all(MAIL_DOMAIN), baseline)

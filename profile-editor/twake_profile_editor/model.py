@@ -113,9 +113,10 @@ class Node:
     modes: frozenset[Mode] = ALL_MODES
     help: Label | None = None
     note: str = ""
-    #: ``(verb, pattern)`` calls the frontend never makes but which read what this
+    #: ``(verb, pattern)`` calls the frontend never makes but which do what this
     #: node grants by other means -- ``?additionalFields=textBody`` gives the mail
-    #: the download gives. Refused with the node, granted otherwise.
+    #: the download gives, a triage takes the messages out of a mailbox as emptying
+    #: it does. Refused with the node; never granted by it, only left to the baseline.
     withholds: tuple[tuple[str, str], ...] = ()
 
     # -- structure ---------------------------------------------------------
