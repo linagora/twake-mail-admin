@@ -415,7 +415,7 @@ function MembersModal({
   };
 
   return (
-    <Dialog open onOpenChange={(v) => { if (!v) requestClose(); }}>
+    <Dialog open onOpenChange={(v) => { if (!v) void requestClose(); }}>
       <DialogContent className="max-w-lg" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t("domains.teamCalendars.members.title")} — {teamCalendar.displayName || teamCalendar.name}</DialogTitle>
@@ -538,7 +538,7 @@ function MembersModal({
           )}
 
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" size="sm" onClick={requestClose}>
+            <Button variant="outline" size="sm" onClick={() => void requestClose()}>
               {t("common.cancel")}
             </Button>
             {canManage && (
