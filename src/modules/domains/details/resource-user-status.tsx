@@ -13,6 +13,9 @@ export default function ResourceUserStatus({ status, ofOtherDomain, domain }: Pr
   const { t } = useTranslation();
   if (ofOtherDomain) return <span className="text-red-600">{t("domains.calendarResources.otherDomain", { domain })}</span>;
   switch (status) {
+    case "idle":
+      // Nothing typed yet: no status to show
+      return null;
     case "checking":
       return <span className="text-gray-400">{t("common.checking")}</span>;
     case "exists":
@@ -21,7 +24,5 @@ export default function ResourceUserStatus({ status, ofOtherDomain, domain }: Pr
       return <span className="text-orange-600">{t("common.userNotFound")}</span>;
     case "invalid":
       return <span className="text-red-600">{t("common.invalidUsername")}</span>;
-    default:
-      return null;
   }
 }
