@@ -81,9 +81,11 @@ routes. A generated DOMAIN profile therefore carries them itself (#803):
 
 - `DOMAIN_ALWAYS_DENIED` in `generator.py`, the reverse lookup deny, comes first.
   A DOMAIN grant it would block makes generation fail.
-- `DOMAIN_FALLBACK_DENIED`, the two template denies, comes right before the
+- `DOMAIN_FALLBACK_DENIED`, starting with the two template denies, comes right before the
   `include`; a granted template provisioning (`from=%@{domain}`) is emitted ahead
-  of them even though the vendored copy already allows it.
+  of them even though the vendored copy already allows it. It also denies writing
+  the domain's signature templates and contacts, which upstream's baseline grants
+  and DOMAIN mode has no page, hence no question, for (webadmin-proxy#85).
 
 `upstream_mail_baseline()` in `tests/test_generator.py` rebuilds the proxy's copy
 from the vendored one minus `VENDORED_ONLY_MAIL_RULES`, and the generator tests

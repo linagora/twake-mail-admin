@@ -135,7 +135,7 @@ def generate(
                     _append_unique(refused_requests, (verb, pattern, endpoint.accept))
 
     accepts = _forced_accepts(granted_requests, refused_requests)
-    withheld = _withheld(scoped, resolved, granted_keys, accepts, scope)
+    withheld = _withheld(scoped, resolved, granted_keys, accepts, scope, baseline)
 
     result = Generated(
         corrections=corrections,
@@ -201,16 +201,19 @@ def _withheld(
     granted: Sequence[tuple[str, str]],
     accepts: Accepts,
     scope: Scope,
+    baseline: Profile | None,
 ) -> list[tuple[str, str]]:
-    """The calls of refused nodes' ``withholds`` that the grants would let through."""
+    """The calls of refused nodes' ``withholds`` that the grants, or the baseline
+    included after them, would let through."""
     grants = Resolver(_merge_rules(granted, denied=False, accepts=accepts))
+    included = Resolver(baseline.rules) if baseline else None
     withheld: list[tuple[str, str]] = []
     for node in scoped.nodes:
         if resolved.get(node.id, False):
             continue
         for verb, pattern in node.withholds:
             key = (verb, domain_scope(pattern) if scope.is_domain else pattern)
-            if grants.is_allowed(*key):
+            if grants.is_allowed(*key) or (included and included.is_allowed(*key)):
                 _append_unique(withheld, key)
     return withheld
 
@@ -258,9 +261,29 @@ DOMAIN_ALWAYS_DENIED = (Rule(endpoint="/mappings/sources/{target}", denied=True)
 #: hence template provisioning ``from=`` a user of *any* tenant (#634). The scoped
 #: grant, ``from=%@{domain}``, is emitted ahead of these when answered yes
 #: (:func:`_rules_against_baseline`); anything else reaching them is refused.
+#:
+#: The same wildcards grant writing the signature templates and the contacts of the
+#: domain, which DOMAIN mode has no page for: no question is asked about them, so a
+#: support profile could not refuse them (webadmin-proxy#85). Applying the signature
+#: templates is asked about, hence no ``POST`` on them here.
 DOMAIN_FALLBACK_DENIED = (
     Rule(endpoint="/users/{user}/templates", verb=("POST",), denied=True),
     Rule(endpoint="/domains/{targetDomain}/templates", verb=("POST",), denied=True),
+    Rule(
+        endpoint="/domains/{targetDomain}/signature-templates",
+        verb=("PUT", "PATCH", "DELETE"),
+        denied=True,
+    ),
+    Rule(
+        endpoint="/domains/{targetDomain}/contacts",
+        verb=("POST", "PUT", "PATCH", "DELETE"),
+        denied=True,
+    ),
+    Rule(
+        endpoint="/domains/{targetDomain}/contacts/*",
+        verb=("POST", "PUT", "PATCH", "DELETE"),
+        denied=True,
+    ),
 )
 
 

@@ -1127,6 +1127,9 @@ USERS = page(
                     endpoints=[
                         may("DELETE", f"{_U}/mailboxes/{{mailboxName}}/messages")
                     ],
+                    # ?action=triage moves the messages into any folder the user may
+                    # write, one shared by the agent included (webadmin-proxy#84).
+                    withholds=[("POST", f"{_U}/mailboxes/{{mailboxName}}/messages")],
                 ),
                 action(
                     "delete-all",
