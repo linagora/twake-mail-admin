@@ -213,7 +213,7 @@ export default function CalendarDomainTeamAddressBooks({ domain, defaultOpen = f
                   members={membersOfBook(addressBook)}
                   permissions={permissions}
                   onEdit={openEdit}
-                  onDelete={handleDelete}
+                  onDelete={(addressBook) => void handleDelete(addressBook)}
                   onVisibility={setVisibilityOf}
                   onMembers={setMembersOf}
                 />

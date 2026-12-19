@@ -75,7 +75,7 @@ export default function TeamAddressBookVisibility({ domain, addressBook, onSaved
           {option(PUBLIC_READ, "public")}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" size="sm" onClick={onClose}>{t("common.cancel")}</Button>
-            <Button size="sm" onClick={handleSave} disabled={saving}>
+            <Button size="sm" onClick={() => void handleSave()} disabled={saving}>
               {saving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Save className="w-4 h-4 mr-1" />}
               {t("common.save")}
             </Button>
