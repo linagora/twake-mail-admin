@@ -61,6 +61,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Calendar domain page: a Team Address Books section lists the address books the domain owns (name, description, visibility, contact count, members), creates, edits, deletes, exports and imports them, publishes them to the users of the domain and manages their members. A contact import into a team address book is named after it in the tasks (#983).
 - Delegated Users: each delegatee shows whether they send as the user or on behalf of them, and it can be changed per row or when adding. The console reports when an older server ignored a restriction to sending on behalf, and offers to remove the delegation (#890, #893, #908, #909).
 - Unsent Mails: a "Purge old unsent mails" task deletes, without sending them, the unsent mails older than a retention (30d by default, at most 36500 days) (#919, #923).
+- Common Tasks: a safe "Report mailbox usage to Twake Workplace" task, under consistency repair, reports the size usage of every user and team mailbox to the Twake Workplace quota service (#932, #936).
+- Calendar Common Tasks, Cleanup: a "Prune calendar and address book sync change logs" task deletes the sync changes older than the side service's retention (#933, #937).
+- Common Tasks, Server: "Report spam to Rspamd" and "Report ham to Rspamd" train Rspamd from the mailboxes (#939).
+- Global mode: an address matching no page shows a "Page not found" page naming it, with a link back to Health Check, instead of an empty content area (#958).
 
 ### Changed
 
@@ -90,6 +94,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Booking links: a team calendar is named after its domain (#899, #914).
 - User page Mappings: the forward of a user to itself is shown as "Forward (copy kept)", and "Remove all Forward sources" warns that the user will no longer receive their own mail (#903, #911).
 - Domain address book import: a missing address book is created by the first import, the counter is refreshed once the import task is over, a file without contact is refused, and an unknown domain is reported as such (#891, #892).
+- Team mailbox extra senders and folder Extra ACL: an address with no account is named "not an existing user" in the add dialog, which keeps the typed address and disables Add until it changes (#951, #953).
+- Unsent Mails: resending a mail announces the task with the shared task toast (#959).
+- Domain contacts Clear and Copy users: a refusal is shown in the dialog with the server message, typed values kept, instead of a toast that vanished (#955).
 
 ### Fixed
 
@@ -179,6 +186,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Dialogs: when the action removes the button that opened the dialog (deleting a calendar or a row), the focus goes to a neighbouring control instead of being lost (#904, #910).
 - Add delegated user and Add member: an input that is no valid user name is no longer also flagged as another domain (#906, #907).
 - User page quota chip: takes the message-count limit into account, so a mailbox full by its message count no longer reads green or "Unlimited" (#902, #905).
+- Calendar resources: an unknown resource id no longer breaks the Calendar Resources of the domain until a page reload (#944, #949).
+- Numbered list rows are read with spaces between their number, name, description and chips by screen readers (#946, #947).
+- Domain contacts import: a 404 from the server is titled with the server message (#945, #948).
+- Add delegated user and Add member: the other-domain warning no longer pushes the fields and the Add button down while it is shown (#963, #966).
+- Tier user data: a fractional or negative retention period reads "Enter a whole number of at least 1 for the retention period." (#961, #968).
+- User page quota chip: message counts are formatted in the UI language (#964, #965).
+- Calendar resources: only users of the resource's domain are accepted as creator and administrators, as the side service requires (#957, #972).
+- Reprocess all mails: the maximum number of mails and the retries to skip are checked on the field (#962, #967).
+- Booking links: a duration above 2147483647 minutes is refused on the field instead of after Create or Save with a raw server message (#960).
+- Delete domain: the team mailboxes the domain still holds are counted, named in the consequence and require the typed confirmation, instead of the domain being called empty (#956).
+- Add team mailbox: names the server refuses are refused while typing, with a limit of 190 characters and a counter (#979, #980).
 
 ### Security
 
@@ -195,6 +213,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Domain administrators can no longer use the reverse mapping lookup, which listed and removed other tenants' aliases, forwards and groups (#786).
 - Generated DOMAIN profiles that refuse team mailbox quota edits also refuse `PUT …/quota/limit`, which sets both limits at once (#805).
 - nginx hides its version and sends a `Referrer-Policy: strict-origin-when-cross-origin` header (#768).
+- Generated profiles that refuse "Empty a mailbox" also deny the per-user mailbox triage, and DOMAIN profiles reusing a baseline deny writing the signature templates and the contacts of the domain; regenerate DOMAIN profiles to get these denials (#995).
 
 ## [1.0.12] - 2026-10-22
 
