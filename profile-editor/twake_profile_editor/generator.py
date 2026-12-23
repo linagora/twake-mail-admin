@@ -204,9 +204,9 @@ def _withheld(
     baseline: Profile | None,
 ) -> list[tuple[str, str]]:
     """The calls of refused nodes' ``withholds`` that the grants, or the baseline
-    included after them, would let through."""
+    included after them, could let through."""
     grants = Resolver(_merge_rules(granted, denied=False, accepts=accepts))
-    included = Resolver(baseline.rules) if baseline else None
+    included = _grantable(baseline) if baseline else None
     withheld: list[tuple[str, str]] = []
     for node in scoped.nodes:
         if resolved.get(node.id, False):
@@ -285,6 +285,16 @@ DOMAIN_FALLBACK_DENIED = (
         denied=True,
     ),
 )
+
+
+def _grantable(baseline: Profile) -> Resolver:
+    """What the proxy's own copy of ``baseline`` could allow: its grants, not its denies.
+
+    The proxy expands the ``include`` to the copy it ships, and an older release may
+    lack a deny the vendored copy holds. A refused call is therefore never left to a
+    deny of the baseline: the generated profile denies it itself.
+    """
+    return Resolver([rule for rule in baseline.rules if not rule.denied])
 
 
 def _refuse_always_denied_grants(granted: Sequence[tuple[str, str]]) -> None:
