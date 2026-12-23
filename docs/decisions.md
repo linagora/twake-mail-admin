@@ -523,7 +523,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 
 ## 2026-12-23, [Security] A generated profile never leaves a refused call to a deny of its baseline
 
-- Decision: over a baseline, GLOBAL and DOMAIN alike, the profile editor denies the triage of a refused "Empty a mailbox" as soon as a grant of the baseline covers it, even when the vendored baseline also denies it. This extends the 2026-11-26 decision on the denies a DOMAIN profile carries itself, and replaces "when the reused baseline grants it" of the 2026-12-19 decision on the mailbox triage.
+- Decision: over a baseline, GLOBAL and DOMAIN alike, the profile editor denies the triage of a refused "Empty a mailbox" as soon as a grant of the baseline covers it, even when the vendored baseline also denies it. The same goes for every other refused call, such as `DELETE /messages?user=…` of "Clean up old messages of a mailbox". This extends the 2026-11-26 decision on the denies a DOMAIN profile carries itself, and replaces "when the reused baseline grants it" of the 2026-12-19 decision on the mailbox triage.
 - Decided by: Benoit Tellier, request in session to fix the findings of the 2026-12-23 security review; ignoring every deny of the baseline, rather than listing the rules each webadmin-proxy release lacks, chosen by agent, to be confirmed by Benoit Tellier.
-- Why: the proxy expands the `include` to its own copy, and webadmin-proxy 1.2.1, the latest release, lacks the triage deny of the vendored support profile. The generated profile relied on it and let the triage through.
+- Why: the proxy expands the `include` to its own copy, and webadmin-proxy 1.2.1, the latest release, lacks the triage and `DELETE /messages` denies of the vendored support profile. The generated profile relied on them and let both calls through.
 - Scope: profile editor, generated profiles reusing a baseline, which must be regenerated. No UI change.
