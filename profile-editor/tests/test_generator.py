@@ -58,6 +58,22 @@ def upstream_mail_baseline():
     return replace(vendored, rules=(*rules, Rule(endpoint="/mappings/sources/%@{domain}")))
 
 
+#: The denies of the vendored support profile that webadmin-proxy 1.2.1, its latest
+#: release, does not have.
+UNRELEASED_SUPPORT_RULES = (
+    Rule(endpoint="/messages", verb=("DELETE",), denied=True),
+    Rule(endpoint="/users/{user}/mailboxes/*", verb=("POST", "PATCH"), denied=True),
+)
+
+
+def released_support_baseline():
+    """The support profile an include expands to on webadmin-proxy 1.2.1."""
+    vendored = find_profile("classpath://linagora-mail-support-profile.json")
+    rules = tuple(rule for rule in vendored.rules if rule not in UNRELEASED_SUPPORT_RULES)
+    assert len(rules) == len(vendored.rules) - len(UNRELEASED_SUPPORT_RULES)
+    return replace(vendored, rules=rules)
+
+
 def expand(rules, baseline) -> list[Rule]:
     """Replace the include directive by the baseline's rules, as the proxy does."""
     return [
@@ -412,6 +428,16 @@ class GeneratorTest(unittest.TestCase):
                 assert not resolver.is_allowed("POST", url), f"{uri} {url}"
             assert resolver.is_allowed("PUT", "/users/bob@a.org/mailboxes/Archive")
             assert resolver.is_allowed("POST", "/users/bob@a.org/mailboxes?task=reIndex")
+
+    def test_refusing_to_empty_a_mailbox_refuses_its_triage_over_the_released_support_profile(self):
+        """The proxy expands the include to its own copy, which may lack the vendored deny."""
+        vendored = find_profile("classpath://linagora-mail-support-profile.json")
+        released = released_support_baseline()
+        answers = {**grant_all(MAIL_GLOBAL), "users.mailboxes.clear": False}
+        rules = generate(INVENTORY, MAIL_GLOBAL, answers, vendored).rules
+        for url in self.MAILBOX_TRIAGE:
+            assert Resolver(released.rules).is_allowed("POST", url), url
+            assert not Resolver(expand(rules, released)).is_allowed("POST", url), url
 
     def test_a_mailbox_triage_is_never_granted_without_a_baseline(self):
         for scope in (MAIL_DOMAIN, MAIL_GLOBAL):
