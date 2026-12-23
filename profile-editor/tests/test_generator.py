@@ -14,11 +14,13 @@ from twake_profile_editor.generator import (
 )
 from twake_profile_editor.inventory import INVENTORY
 from twake_profile_editor.model import Application, Inventory, Kind, Mode, must, page
-from twake_profile_editor.profiles import IncludeDirective, find_profile
+from twake_profile_editor.profiles import IncludeDirective, find_profile, profiles_for
 from twake_profile_editor.resolver import Resolver, Rule
 
 MAIL_GLOBAL = Scope(Application.MAIL, Mode.GLOBAL)
 MAIL_DOMAIN = Scope(Application.MAIL, Mode.DOMAIN)
+CALENDAR_GLOBAL = Scope(Application.CALENDAR, Mode.GLOBAL)
+CALENDAR_DOMAIN = Scope(Application.CALENDAR, Mode.DOMAIN)
 
 
 def grant_all(scope: Scope) -> dict[str, bool]:
@@ -438,6 +440,28 @@ class GeneratorTest(unittest.TestCase):
         for url in self.MAILBOX_TRIAGE:
             assert Resolver(released.rules).is_allowed("POST", url), url
             assert not Resolver(expand(rules, released)).is_allowed("POST", url), url
+
+    def test_a_refused_call_is_refused_whatever_the_denies_of_the_proxy_baseline(self):
+        """No deny of the baseline is relied on: the proxy's copy may not have it."""
+        for scope in (MAIL_GLOBAL, MAIL_DOMAIN, CALENDAR_GLOBAL, CALENDAR_DOMAIN):
+            for baseline in profiles_for(scope.application):
+                generated = generate(INVENTORY, scope, {}, baseline)
+                assert not generated.warnings, f"{scope} {baseline.uri}"
+                without_denies = replace(
+                    baseline, rules=tuple(rule for rule in baseline.rules if not rule.denied)
+                )
+                resolver = Resolver(expand(generated.rules, without_denies))
+                for verb, url in endpoints_of(generate(INVENTORY, scope, grant_all(scope))):
+                    assert not resolver.is_allowed(verb, url), f"{scope} {baseline.uri} {verb} {url}"
+
+    def test_a_refused_mailbox_cleanup_is_refused_over_the_released_support_profile(self):
+        cleanup = "/messages?user=bob@a.org&mailbox=Trash&olderThan=30d"
+        vendored = find_profile("classpath://linagora-mail-support-profile.json")
+        released = released_support_baseline()
+        answers = {**grant_all(MAIL_GLOBAL), "users.cleanup-mailbox": False}
+        rules = generate(INVENTORY, MAIL_GLOBAL, answers, vendored).rules
+        assert Resolver(released.rules).is_allowed("DELETE", cleanup)
+        assert not Resolver(expand(rules, released)).is_allowed("DELETE", cleanup)
 
     def test_a_mailbox_triage_is_never_granted_without_a_baseline(self):
         for scope in (MAIL_DOMAIN, MAIL_GLOBAL):

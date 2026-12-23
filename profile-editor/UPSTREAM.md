@@ -92,7 +92,13 @@ from the vendored one minus `VENDORED_ONLY_MAIL_RULES`, and the generator tests
 expand the include against it. Any future vendored-only rule needs the same
 treatment, and an entry in that list.
 
-Both are security fixes that belong upstream; until webadmin-proxy ships them,
+The denies of a baseline are never relied on either: the proxy may be a release
+older than the vendored copy (1.2.1 lacks the `DELETE /messages` and mailbox triage
+denies of `linagora-mail-support-profile.json`). The generated profile denies by
+itself every refused call a *grant* of the baseline covers (`_grantable` in
+`generator.py`).
+
+The two differences above are security fixes that belong upstream; until webadmin-proxy ships them,
 these are the only accepted differences:
 
 ```sh

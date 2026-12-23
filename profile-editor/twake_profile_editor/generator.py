@@ -319,11 +319,12 @@ def _rules_against_baseline(
     domain: bool = False,
 ) -> list[Rule | IncludeDirective]:
     resolver = Resolver(baseline.rules)
+    grantable = _grantable(baseline)
     granted_set = set(granted)
 
     to_deny: list[tuple[str, str]] = []
     for key in candidates:
-        if key in granted_set or not resolver.is_allowed(*key):
+        if key in granted_set or not grantable.is_allowed(*key):
             continue
         shadowed = _granted_shadowed_by(key, granted)
         if shadowed:
