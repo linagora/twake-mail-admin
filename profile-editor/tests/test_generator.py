@@ -415,6 +415,8 @@ class GeneratorTest(unittest.TestCase):
     MAILBOX_TRIAGE = (
         "/users/bob@a.org/mailboxes/INBOX/messages?action=triage",
         "/users/bob@a.org/mailboxes/INBOX/messages",
+        # Work%2F2025, as webadmin-proxy 1.2.1 reads it: the whole path decoded
+        "/users/bob@a.org/mailboxes/Work/2025/messages?action=triage",
     )
 
     def test_refusing_to_empty_a_mailbox_refuses_its_triage_over_every_mail_baseline(self):
@@ -462,6 +464,25 @@ class GeneratorTest(unittest.TestCase):
         rules = generate(INVENTORY, MAIL_GLOBAL, answers, vendored).rules
         assert Resolver(released.rules).is_allowed("DELETE", cleanup)
         assert not Resolver(expand(rules, released)).is_allowed("DELETE", cleanup)
+
+    def test_refusing_to_delete_a_mailbox_still_lets_it_be_emptied(self):
+        """The deny of ``/mailboxes/*`` covers ``/mailboxes/{mailboxName}/messages``."""
+        for scope, uri in (
+            (MAIL_DOMAIN, "classpath://functional-admin-mail-baseline.json"),
+            (MAIL_GLOBAL, "classpath://linagora-mail-admin-profile.json"),
+            (MAIL_GLOBAL, "classpath://linagora-mail-support-profile.json"),
+        ):
+            baseline = find_profile(uri)
+            answers = {**grant_all(scope), "users.mailboxes.delete": False}
+            generated = generate(INVENTORY, scope, answers, baseline)
+            assert not generated.warnings, uri
+            resolver = Resolver(expand(generated.rules, baseline))
+            for name in ("INBOX", "Work/2025"):
+                assert not resolver.is_allowed("DELETE", f"/users/bob@a.org/mailboxes/{name}")
+            assert resolver.is_allowed("DELETE", "/users/bob@a.org/mailboxes/INBOX/messages"), uri
+            if scope is MAIL_DOMAIN:
+                # Granted by the baseline: the wider deny must not take it back
+                assert resolver.is_allowed("DELETE", "/users/bob@a.org/mailboxes/Work/2025/messages")
 
     def test_a_mailbox_triage_is_never_granted_without_a_baseline(self):
         for scope in (MAIL_DOMAIN, MAIL_GLOBAL):

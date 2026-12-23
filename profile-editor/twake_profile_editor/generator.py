@@ -60,6 +60,15 @@ DOMAIN_PLACEHOLDER = "%@{domain}"
 #: any tenant, whose folder gets copied into the caller's domain.
 USER_QUERY_PARAMS = ("user", "from")
 
+#: Path variables whose value may hold a ``/``, sent as ``%2F``: a mailbox name.
+#:
+#: webadmin-proxy up to 1.2.1 decodes the whole path before matching it, so such a
+#: value spans several segments and no rule naming the variable matches it: a deny is
+#: skipped, and the wider grant of the included baseline lets the call through. Over a
+#: baseline, they are written ``*`` in the denies (:func:`_across_segments`).
+MULTI_SEGMENT_VARS = ("{mailboxName}",)
+
+
 class UnscopedDomainRule(ValueError):
     """A DOMAIN-mode rule the proxy could not pin to the caller's domain.
 
@@ -220,22 +229,38 @@ def _withheld(
 
 def _withholding(
     granted: Sequence[tuple[str, str]],
-    withheld: Sequence[tuple[str, str]],
+    denied: Sequence[tuple[str, str]],
     accepts: Accepts,
 ) -> list[Rule]:
-    """The grants, with the withheld calls denied ahead of the grants covering them.
+    """The grants, with the denied calls ahead of the grants covering them.
 
-    A grant the deny would also block (``?additionalFields=messageSize`` under a
-    deny of ``?additionalFields``) goes first: it is narrower and still granted.
+    A grant a deny would also block (``?additionalFields=messageSize`` under a deny
+    of ``?additionalFields``) goes ahead of that deny: it is narrower and still
+    granted. The other denies come first, as they may in turn narrow that grant. It is
+    written as the deny is: spelled with a variable the deny spells ``*``, a value
+    holding a ``/`` would skip it and reach the deny.
     """
-    denies = [Rule(endpoint=pattern, verb=(verb,), denied=True) for verb, pattern in withheld]
-    first = [key for key in granted if _shadowed_by_any(key, denies)]
+    first = [key for key in granted if _shadowed_by_any(key, _denies(denied))]
     rest = [key for key in granted if key not in first]
+    late = [key for key in denied if _granted_shadowed_by(key, first)]
+    firm = [key for key in denied if key not in late]
+    if any("*" in _path(pattern) for _, pattern in late):
+        accepts = {
+            **accepts,
+            **{(verb, _across_segments(pattern)): accepts[verb, pattern]
+               for verb, pattern in first if (verb, pattern) in accepts},
+        }
+        first = [(verb, _across_segments(pattern)) for verb, pattern in first]
     return [
+        *_merge_rules(firm, denied=True),
         *_merge_rules(first, denied=False, accepts=accepts),
-        *_merge_rules(list(withheld), denied=True),
+        *_merge_rules(late, denied=True),
         *_merge_rules(rest, denied=False, accepts=accepts),
     ]
+
+
+def _denies(keys: Sequence[tuple[str, str]]) -> list[Rule]:
+    return [Rule(endpoint=pattern, verb=(verb,), denied=True) for verb, pattern in keys]
 
 
 # ---------------------------------------------------------------------------
@@ -341,25 +366,27 @@ def _rules_against_baseline(
             continue
         to_deny.append(key)
 
+    denied = [(verb, _across_segments(_deny_pattern(pattern))) for verb, pattern in to_deny]
+    for verb, pattern in withheld:
+        _append_unique(denied, (verb, _across_segments(pattern)))
+
     fallback = DOMAIN_FALLBACK_DENIED if domain else ()
-    withheld_denies = [Rule(endpoint=pattern, verb=(verb,), denied=True) for verb, pattern in withheld]
     extra = [
         key
         for key in granted
         if not resolver.is_allowed(*key)
         or _shadowed_by_any(key, fallback)
-        # The baseline grants every representation, and what the withheld denies cover
+        # The baseline grants every representation, and what the denies cover
         or key in accepts
-        or _shadowed_by_any(key, withheld_denies)
+        or _shadowed_by_any(key, _denies(denied))
     ]
 
-    # Denies first so they win the first-match race, then the endpoints the
-    # baseline does not cover or the fallback denies would block, then those
-    # denies, then the baseline itself.
+    # Denies first so they win the first-match race, but for the grants one of them
+    # would block, then the endpoints the baseline does not cover or the fallback
+    # denies would block, then those denies, then the baseline itself.
     return [
         *(DOMAIN_ALWAYS_DENIED if domain else ()),
-        *_merge_rules([(verb, _deny_pattern(pattern)) for verb, pattern in to_deny], denied=True),
-        *_withholding(extra, withheld, accepts),
+        *_withholding(extra, denied, accepts),
         *fallback,
         IncludeDirective(baseline.uri),
     ]
@@ -367,6 +394,14 @@ def _rules_against_baseline(
 
 def _shadowed_by_any(key: tuple[str, str], rules: Sequence[Rule]) -> bool:
     return any(_granted_shadowed_by_rule(rule, [key]) for rule in rules)
+
+
+def _across_segments(pattern: str) -> str:
+    """``pattern`` with ``*`` for the path variables whose value may hold a ``/``."""
+    path, sep, query = pattern.partition("?")
+    for variable in MULTI_SEGMENT_VARS:
+        path = path.replace(variable, "*")
+    return path + sep + query
 
 
 def _deny_pattern(pattern: str) -> str:

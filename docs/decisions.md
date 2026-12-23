@@ -527,3 +527,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Benoit Tellier, request in session to fix the findings of the 2026-12-23 security review; ignoring every deny of the baseline, rather than listing the rules each webadmin-proxy release lacks, chosen by agent, to be confirmed by Benoit Tellier.
 - Why: the proxy expands the `include` to its own copy, and webadmin-proxy 1.2.1, the latest release, lacks the triage and `DELETE /messages` denies of the vendored support profile. The generated profile relied on them and let both calls through.
 - Scope: profile editor, generated profiles reusing a baseline, which must be regenerated. No UI change.
+
+## 2026-12-23, [Security] The denies of a generated profile span the mailbox names holding a slash
+
+- Decision: over a baseline, the denies a generated profile carries write `*` in place of `{mailboxName}`, e.g. `DELETE /users/%@{domain}/mailboxes/*`. A granted call such a deny would also cover goes ahead of it, spelled with `*` too: with "Delete a mailbox" refused, `DELETE …/mailboxes/*/messages` of "Empty a mailbox" is granted first. Grants no deny covers keep the variable, and so do profiles without a baseline, which let nothing else through. The inventory and the console keep the variable names.
+- Decided by: Benoit Tellier, request in session to fix the findings of the 2026-12-23 security review; widening at emission rather than in the inventory chosen by agent, to be confirmed by Benoit Tellier.
+- Why: a mailbox name may hold a `/`, sent as `%2F`. webadmin-proxy 1.2.1, the latest release, decodes the whole path before matching, so `{mailboxName}` does not match `Work/2025`: the refusal was skipped and the baseline's `/users/%@{domain}/*` let the call through. webadmin-proxy `master` matches segment by segment ([PR #61](https://github.com/linagora/webadmin-proxy/pull/61)), where both spellings are equivalent.
+- Scope: profile editor, generated profiles reusing a mail baseline, which must be regenerated. No UI change.
