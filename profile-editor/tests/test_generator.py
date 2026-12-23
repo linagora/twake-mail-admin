@@ -484,6 +484,53 @@ class GeneratorTest(unittest.TestCase):
                 # Granted by the baseline: the wider deny must not take it back
                 assert resolver.is_allowed("DELETE", "/users/bob@a.org/mailboxes/Work/2025/messages")
 
+    #: ``var%2Fmail%2Ferror``, as webadmin-proxy 1.2.1 reads it: the whole path decoded.
+    REPOSITORY = "/mailRepositories/var/mail/error"
+
+    GLOBAL_PROFILES = (
+        "classpath://linagora-mail-admin-profile.json",
+        "classpath://linagora-mail-support-profile.json",
+    )
+
+    @staticmethod
+    def refusing(uri: str, *refused: str) -> Resolver:
+        baseline = find_profile(uri)
+        answers = {**grant_all(MAIL_GLOBAL), **{node: False for node in refused}}
+        return Resolver(expand(generate(INVENTORY, MAIL_GLOBAL, answers, baseline).rules, baseline))
+
+    def test_a_refused_repository_action_is_refused_on_a_real_repository_path(self):
+        resolver = self.refusing(self.GLOBAL_PROFILES[0], "mail-repositories.detail.clear-all")
+        assert not resolver.is_allowed("DELETE", f"{self.REPOSITORY}/mails")
+        assert resolver.is_allowed("DELETE", f"{self.REPOSITORY}/mails/key")
+        assert resolver.is_allowed("GET", f"{self.REPOSITORY}/mails")
+
+    def test_a_refused_download_withholds_the_mail_content_on_a_real_repository_path(self):
+        mail = f"{self.REPOSITORY}/mails/key"
+        for uri in self.GLOBAL_PROFILES:
+            resolver = self.refusing(uri, "mail-repositories.detail.mail.download")
+            assert not resolver.is_allowed("GET", f"{mail}?additionalFields=textBody"), uri
+            assert resolver.is_allowed("GET", f"{mail}?additionalFields=messageSize"), uri
+
+    def test_a_refused_repository_page_leaves_no_real_repository_path_readable(self):
+        for uri in self.GLOBAL_PROFILES:
+            resolver = self.refusing(uri, "mail-repositories")
+            for path in ("", "/mails", "/mails/key", "/mails/key?additionalFields=headers"):
+                assert not resolver.is_allowed("GET", f"{self.REPOSITORY}{path}"), f"{uri} {path}"
+
+    def test_a_refused_call_is_refused_when_the_caller_puts_a_slash_in_its_value(self):
+        baseline = find_profile(self.GLOBAL_PROFILES[0])
+        resolver = Resolver(expand(generate(INVENTORY, MAIL_GLOBAL, {}, baseline).rules, baseline))
+        for verb, url in (
+            ("POST", "/mappings/regex/a@a.org/targets/x/y"),
+            ("DELETE", "/mappings/regex/a@a.org/targets/x/y"),
+            ("PUT", "/address/forwards/bob@a.org/targets/me/@b.org"),
+            ("PUT", "/address/aliases/bob@a.org/sources/x/y@b.org"),
+            ("POST", "/mappings/address/x/y@b.org/targets/me@b.org"),
+            ("PUT", "/domains/a.org/team-mailboxes/sales/mailboxes/Work/2025"),
+        ):
+            assert Resolver(baseline.rules).is_allowed(verb, url), f"{verb} {url}"
+            assert not resolver.is_allowed(verb, url), f"{verb} {url}"
+
     def test_a_mailbox_triage_is_never_granted_without_a_baseline(self):
         for scope in (MAIL_DOMAIN, MAIL_GLOBAL):
             resolver = Resolver(generate(INVENTORY, scope, grant_all(scope)).rules)

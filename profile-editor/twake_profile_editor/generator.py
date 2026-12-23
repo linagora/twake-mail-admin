@@ -60,13 +60,29 @@ DOMAIN_PLACEHOLDER = "%@{domain}"
 #: any tenant, whose folder gets copied into the caller's domain.
 USER_QUERY_PARAMS = ("user", "from")
 
-#: Path variables whose value may hold a ``/``, sent as ``%2F``: a mailbox name.
+#: Path variables whose value may hold a ``/``, sent as ``%2F``: the name of a mailbox
+#: or of a team mailbox folder, a regex, an address the caller chooses freely, and the
+#: path of a mail repository, which always does (``var%2Fmail%2Ferror``).
 #:
 #: webadmin-proxy up to 1.2.1 decodes the whole path before matching it, so such a
 #: value spans several segments and no rule naming the variable matches it: a deny is
 #: skipped, and the wider grant of the included baseline lets the call through. Over a
 #: baseline, they are written ``*`` in the denies (:func:`_across_segments`).
-MULTI_SEGMENT_VARS = ("{mailboxName}",)
+MULTI_SEGMENT_VARS = (
+    "{mailboxName}",
+    "{folderName}",
+    "{encodedPath}",
+    "{mappingSource}",
+    "{regex}",
+    "{destination}",
+    "{source}",
+    "{alias}",
+    "{aliasSource}",
+    "{targetAddress}",
+    "{memberAddress}",
+    "{delegated}",
+    "{authorizedUser}",
+)
 
 
 class UnscopedDomainRule(ValueError):
