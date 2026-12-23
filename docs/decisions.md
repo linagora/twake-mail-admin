@@ -545,7 +545,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 
 ## 2026-12-23, [Security] Refusing "Delete every mailbox" refuses the mailboxes restore
 
-- Decision: the vendored `linagora-mail-support-profile.json` follows webadmin-proxy's and denies `POST /users/{user}/mailboxes?task=restore`. In the profile editor, refusing "Delete every mailbox" (`users.mailboxes.delete-all`) also denies that call, with or without a baseline; granting it adds no restore rule. The other tasks of the route, and the Reindex, Subscribe all and Recompute buttons gated on the route without its query, are unchanged.
-- Decided by: Benoit Tellier, request in session to fix the findings of the 2026-12-23 security review; a deny of `restore` alone rather than an allow-list of tasks, which would hide those buttons, and tying it to "Delete every mailbox", chosen by agent, to be confirmed by Benoit Tellier.
+- Decision: the vendored `linagora-mail-support-profile.json` and `linagora-mail-admin-profile.json` follow webadmin-proxy's and deny `POST /users/{user}/mailboxes?task=restore`. In the profile editor, refusing "Delete every mailbox" (`users.mailboxes.delete-all`) also denies that call, with or without a baseline; granting it adds no restore rule. The other tasks of the route, and the Reindex, Subscribe all and Recompute buttons gated on the route without its query, are unchanged.
+- Decided by: Benoit Tellier, request in session to fix the findings of the 2026-12-23 security review; a deny of `restore` alone rather than an allow-list of tasks, which would hide those buttons, and tying it to "Delete every mailbox", chosen by agent, to be confirmed by Benoit Tellier. Extending the deny to the admin profiles confirmed by Benoit Tellier in session.
 - Why: `?task=restore&force=true` deletes every mailbox of the user before reading the archive.
 - Scope: profile editor and vendored profile; generated mail profiles must be regenerated. No UI change.

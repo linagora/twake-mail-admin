@@ -6,6 +6,7 @@
         {"denied": true, "verb":["POST", "PUT", "PATCH", "DELETE"], "endpoint": "/domains/{domain}/aliases/*"},
         {"denied": true, "verb":["POST", "PUT", "PATCH", "DELETE"], "endpoint": "/users/{user}/authorizedUsers"},
         {"denied": true, "verb":["POST", "PUT", "PATCH", "DELETE"], "endpoint": "/users/{user}/authorizedUsers/*"},
+        {"denied": true, "verb":["POST"], "endpoint": "/users/{user}/mailboxes?task=restore"},
         {"verb":["DELETE"], "endpoint": "/messages?mailbox=Trash"},
         {"verb":["DELETE"], "endpoint": "/messages?mailbox=Spam"},
         {"endpoint": "/healthcheck"},
