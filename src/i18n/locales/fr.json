@@ -252,6 +252,29 @@
       "empty": "Aucune boîte partagée configurée.",
       "searchPlaceholder": "Rechercher des boîtes partagées…"
     },
+    "teamMailboxRename": {
+      "action": "Renommer",
+      "tooltip": "Renommer la boîte partagée",
+      "named": "Renommer la boîte partagée {{item}}",
+      "title": "Renommer la boîte partagée {{address}}",
+      "submit": "Renommer",
+      "newName": "Nouveau nom",
+      "preview": "Nouvelle adresse :",
+      "unchanged": "Le nouveau nom est le nom actuel.",
+      "alreadyExists": "Une boîte partagée nommée {{name}} existe déjà.",
+      "oldAddressStops": "{{address}} ne reçoit plus de mails : les mails qui lui sont envoyés sont rejetés.",
+      "vaultNotMoved": "Les messages supprimés du coffre restent stockés sous {{address}} : ils n'apparaîtront pas dans le coffre de la boîte partagée renommée.",
+      "notAtomic": "Le renommage n'est pas atomique : les dossiers sont renommés d'abord, puis les données associées.",
+      "keepOldAddress": "Continuer à recevoir les mails envoyés à l'ancienne adresse (ajouter un alias {{source}} → {{destination}})",
+      "renamed": "Boîte partagée {{from}} renommée en {{to}}",
+      "aliasFailed": "La boîte partagée a été renommée, mais l'alias {{source}} → {{destination}} n'a pas pu être ajouté",
+      "failure": {
+        "invalid": "Le serveur a refusé le nouveau nom.",
+        "missing": "La boîte partagée n'existe pas.",
+        "conflict": "{{to}} est déjà utilisée par une boîte partagée, un utilisateur, un groupe ou un alias.",
+        "partial": "Le renommage a échoué et a pu être appliqué en partie. Les journaux du serveur donnent le détail : vérifiez l'état de {{from}} et de {{to}} avant de corriger."
+      }
+    },
     "teamMailbox": {
       "members": "Membres",
       "member": "membre",

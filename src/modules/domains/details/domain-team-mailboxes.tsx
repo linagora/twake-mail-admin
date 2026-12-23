@@ -1,6 +1,6 @@
 import { useCallback, useId, useMemo, useState } from "react";
 import { Link } from "react-router";
-import { Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useFetchData } from "@/hooks/use-fetch-data";
 import { getTeamMailboxes, createTeamMailbox, deleteTeamMailbox } from "../api-client";
@@ -14,10 +14,11 @@ import { ListSearchPagination } from "@/components/custom/list-search-pagination
 import { SectionToggle, useSectionOpen } from "@/components/custom/collapsible-section";
 import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
 import { TEAM_MAILBOX_NAME_MAX_LENGTH, teamMailboxNameProblem } from "./team-mailbox-name";
+import RenameTeamMailboxDialog from "./rename-team-mailbox-dialog";
 
 const searchable = (mb: TeamMailbox) => [mb.name, mb.emailAddress];
 
-/** The contact the server created or removed together with a team mailbox. */
+/** The contact the server created or removed together with a team mailbox: both on a rename. */
 export interface TeamMailboxContactChange {
   added?: string;
   removed?: string;
@@ -26,7 +27,7 @@ export interface TeamMailboxContactChange {
 interface Props {
   domain: string;
   defaultOpen?: boolean;
-  /** Told after a team mailbox is created or deleted, with the address of its contact. */
+  /** Told after a team mailbox is created, deleted or renamed, with the addresses of its contacts. */
   onChanged?: (change: TeamMailboxContactChange) => void;
 }
 
@@ -37,6 +38,7 @@ export default function DomainTeamMailboxes({ domain, defaultOpen, onChanged }: 
   const canView = useIsAllowed("GET", "/domains/{domain}/team-mailboxes");
   const canCreate = useIsAllowed("PUT", "/domains/{domain}/team-mailboxes/{name}");
   const canDelete = useIsAllowed("DELETE", "/domains/{domain}/team-mailboxes/{name}");
+  const canRename = useIsAllowed("POST", "/domains/{domain}/team-mailboxes/{name}/rename/{newName}");
 
   const fetchMailboxes = useCallback(() => getTeamMailboxes(domain), [domain]);
   const {
@@ -49,6 +51,9 @@ export default function DomainTeamMailboxes({ domain, defaultOpen, onChanged }: 
   const [open, setOpen, openContentId] = useSectionOpen("team-mailboxes", defaultOpen ?? false);
   const [newName, setNewName] = useState("");
   const [showCreate, setShowCreate] = useState(false);
+  // The name is kept once the dialog closes, so that it does not change while it fades out
+  const [renaming, setRenaming] = useState("");
+  const [showRename, setShowRename] = useState(false);
   const fieldId = useId();
   const hintId = useId();
   const problemId = useId();
@@ -96,6 +101,12 @@ export default function DomainTeamMailboxes({ domain, defaultOpen, onChanged }: 
         description: <ErrorDisplayer error={err} />,
       });
     }
+  };
+
+  const handleRenamed = async (newName: string) => {
+    const oldAddress = mailboxes?.find((mb) => mb.name === renaming)?.emailAddress ?? `${renaming}@${domain}`;
+    onChanged?.({ removed: oldAddress, added: `${newName}@${domain}` });
+    await refresh();
   };
 
   return (
@@ -157,6 +168,18 @@ export default function DomainTeamMailboxes({ domain, defaultOpen, onChanged }: 
                     <span className="sr-only">— </span>
                     <span className="text-xs text-muted-foreground ml-1">{mb.emailAddress}</span>
                   </h4>
+                  {(canRename || canDelete) && (
+                  <div className="shrink-0 flex items-center gap-1">
+                  {canRename && (
+                    <button
+                      onClick={(e) => { e.preventDefault(); setRenaming(mb.name); setShowRename(true); }}
+                      className="shrink-0 p-2 rounded-md hover:bg-gray-200"
+                      title={t("domains.teamMailboxRename.tooltip")}
+                      aria-label={t("domains.teamMailboxRename.named", { item: mb.emailAddress })}
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                  )}
                   {canDelete && (
                     <button
                       onClick={(e) => { e.preventDefault(); handleRemove(mb.name); }}
@@ -166,6 +189,8 @@ export default function DomainTeamMailboxes({ domain, defaultOpen, onChanged }: 
                     >
                       <Trash2 className="w-4 h-4 text-red-600" />
                     </button>
+                  )}
+                  </div>
                   )}
                 </div>
               ))}
@@ -178,6 +203,18 @@ export default function DomainTeamMailboxes({ domain, defaultOpen, onChanged }: 
             </div>
           )}
         </div>
+      )}
+
+      {canRename && (
+        <RenameTeamMailboxDialog
+          open={showRename}
+          domain={domain}
+          name={renaming}
+          onClose={() => setShowRename(false)}
+          onRenamed={handleRenamed}
+          onStale={refresh}
+          existingNames={mailboxes?.map((mb) => mb.name).filter((name) => name !== renaming)}
+        />
       )}
 
       <FormDialog

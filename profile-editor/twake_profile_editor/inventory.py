@@ -373,6 +373,23 @@ DOMAINS = page(
                         may("DELETE", "/domains/{domain}/team-mailboxes/{name}")
                     ],
                 ),
+                action(
+                    "rename",
+                    "Rename a team mailbox",
+                    "Renommer une boîte partagée",
+                    # Within its domain: /domains/{domain} scopes it in DOMAIN mode
+                    endpoints=[
+                        may("POST", "/domains/{domain}/team-mailboxes/{name}/rename/{newName}")
+                    ],
+                ),
+                action(
+                    "rename-keep-old-address",
+                    "Keep receiving the mail of a renamed team mailbox's old address (alias old → new)",
+                    "Continuer à recevoir les mails de l'ancienne adresse d'une boîte partagée renommée (alias ancienne → nouvelle)",
+                    endpoints=[
+                        may("PUT", "/address/aliases/{username}/sources/{alias}")
+                    ],
+                ),
                 section(
                     "twake-space",
                     "Twake Space sub-tab",

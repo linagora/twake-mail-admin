@@ -3,12 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { AxiosError, AxiosHeaders } from "axios";
+// The alias checkbox of the rename dialog measures itself
+import "@/test/resize-observer";
 
 const mocks = vi.hoisted(() => ({
   api: {
     getTeamMailboxes: vi.fn(),
     createTeamMailbox: vi.fn(),
     deleteTeamMailbox: vi.fn(),
+    renameTeamMailbox: vi.fn(),
   },
 }));
 
@@ -21,6 +24,7 @@ vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => vi.fn() }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock("../api-client", () => mocks.api);
+vi.mock("@/modules/users/api-client", () => ({ addUserAlias: vi.fn().mockResolvedValue(undefined) }));
 
 import DomainTeamMailboxes from "./domain-team-mailboxes";
 
@@ -162,5 +166,27 @@ describe("domain team mailboxes: add", () => {
     expect((await within(dialog).findByRole("alert")).textContent).toContain(message);
     expect(screen.getByRole("dialog")).not.toBeNull();
     expect(nameField(dialog).value).toBe("support");
+  });
+});
+
+describe("domain team mailboxes: rename", () => {
+  it("names the row button after its team mailbox, and moves its contact to the new address", async () => {
+    mocks.api.renameTeamMailbox.mockResolvedValue(undefined);
+    const onChanged = vi.fn();
+    render(
+      <MemoryRouter>
+        <DomainTeamMailboxes domain="example.com" defaultOpen onChanged={onChanged} />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(await screen.findByLabelText('domains.teamMailboxRename.named {"item":"sales@example.com"}'));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("domains.teamMailboxRename.newName"), { target: { value: "marketing" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "domains.teamMailboxRename.submit" }));
+
+    await waitFor(() => expect(onChanged).toHaveBeenCalledWith({ removed: "sales@example.com", added: "marketing@example.com" }));
+    expect(mocks.api.renameTeamMailbox).toHaveBeenCalledWith("example.com", "sales", "marketing");
+    await waitFor(() => expect(mocks.api.getTeamMailboxes).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 });

@@ -1,7 +1,7 @@
 import { useCallback, useId, useMemo, useState } from "react";
 import UserLink from "@/components/custom/user-link";
-import { useParams } from "react-router";
-import { Plus, Trash2 } from "lucide-react";
+import { useNavigate, useParams } from "react-router";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
 import { useFetchData } from "@/hooks/use-fetch-data";
@@ -26,6 +26,7 @@ import { ExpandCollapseAll, SectionsProvider } from "@/components/custom/collaps
 import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
 import UserSuggestInput from "@/components/custom/user-suggest-input";
 import ReservedHint from "@/components/custom/reserved-hint";
+import RenameTeamMailboxDialog from "./rename-team-mailbox-dialog";
 
 const PAGE_LIMIT = Number(import.meta.env.VITE_PAGE_LIMIT) || 50;
 
@@ -42,6 +43,9 @@ const isOtherDomain = (username: string, mailboxDomain: string) => {
 // WebAdmin's PUT is an upsert: only the loaded members tell an addition from a role change
 const findMember = (members: GetTeamMailboxMembersResponseType, username: string) =>
   members.find((member) => member.username.toLowerCase() === username.trim().toLowerCase());
+
+const teamMailboxPath = (domain: string, mailbox: string) =>
+  `/domains/domain/${encodeURIComponent(domain)}/team-mailbox/${encodeURIComponent(mailbox)}`;
 
 // The provider wraps the whole page, so that Expand all / Collapse all also reach the members section
 export default function TeamMailboxDetail() {
@@ -62,6 +66,9 @@ function TeamMailboxDetailContent() {
   const canRemoveMember = useIsAllowed("DELETE", "/domains/{domain}/team-mailboxes/{mailbox}/members/{username}");
   const canSearch = useIsAllowed("POST", "/deletedMessages/users/{mailbox}/messages?force=true");
   const canRestore = useIsAllowed("POST", "/deletedMessages/teamMailbox/{mailbox}?action=restore");
+  const canRename = useIsAllowed("POST", "/domains/{domain}/team-mailboxes/{name}/rename/{newName}");
+  const navigate = useNavigate();
+  const [showRename, setShowRename] = useState(false);
 
   const fetchMembers = useCallback(
     () => getTeamMailboxMembers(domain!, mailbox!),
@@ -146,7 +153,33 @@ function TeamMailboxDetailContent() {
 
   return (
     <>
-    <Header headerTitle={`${mailbox}@${domain}`} headerSubTitle={t("domains.teamMailbox.detailKind")} breadcrumb={breadcrumbs.teamMailboxes(domain!)} actions={<ExpandCollapseAll />} />
+    <Header
+      headerTitle={`${mailbox}@${domain}`}
+      headerSubTitle={t("domains.teamMailbox.detailKind")}
+      breadcrumb={breadcrumbs.teamMailboxes(domain!)}
+      actions={(
+        <div className="flex items-center gap-3">
+          {canRename && (
+            <button type="button" data-compact-action className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline"
+              title={t("domains.teamMailboxRename.tooltip")} onClick={() => setShowRename(true)}>
+              <Pencil className="w-4 h-4" aria-hidden="true" />
+              <span data-action-label>{t("domains.teamMailboxRename.action")}</span>
+            </button>
+          )}
+          <ExpandCollapseAll />
+        </div>
+      )}
+    />
+    {canRename && (
+      <RenameTeamMailboxDialog
+        open={showRename}
+        domain={domain!}
+        name={mailbox!}
+        onClose={() => setShowRename(false)}
+        // The page of the old name would show a team mailbox that no longer exists
+        onRenamed={(newName) => navigate(teamMailboxPath(domain!, newName), { replace: true })}
+      />
+    )}
     <div className="mt-4 p-4 bg-white rounded-2">
       <TeamMailboxSpace domain={domain!} mailbox={mailbox!} onBound={refresh} />
 

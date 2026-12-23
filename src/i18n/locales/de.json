@@ -252,6 +252,29 @@
       "empty": "Keine Team-Postfächer konfiguriert.",
       "searchPlaceholder": "Team-Postfächer suchen..."
     },
+    "teamMailboxRename": {
+      "action": "Umbenennen",
+      "tooltip": "Team-Postfach umbenennen",
+      "named": "Team-Postfach {{item}} umbenennen",
+      "title": "Team-Postfach {{address}} umbenennen",
+      "submit": "Umbenennen",
+      "newName": "Neuer Name",
+      "preview": "Neue Adresse:",
+      "unchanged": "Der neue Name ist der aktuelle Name.",
+      "alreadyExists": "Ein Team-Postfach namens {{name}} existiert bereits.",
+      "oldAddressStops": "{{address}} empfängt keine E-Mails mehr: an sie gesendete E-Mails werden abgewiesen.",
+      "vaultNotMoved": "Gelöschte Nachrichten im Tresor bleiben unter {{address}} gespeichert: sie erscheinen nicht im Tresor des umbenannten Team-Postfachs.",
+      "notAtomic": "Das Umbenennen ist nicht atomar: zuerst werden die Ordner umbenannt, dann die zugehörigen Daten.",
+      "keepOldAddress": "An die alte Adresse gesendete E-Mails weiterhin empfangen (Alias {{source}} → {{destination}} hinzufügen)",
+      "renamed": "Team-Postfach {{from}} in {{to}} umbenannt",
+      "aliasFailed": "Das Team-Postfach wurde umbenannt, aber der Alias {{source}} → {{destination}} konnte nicht hinzugefügt werden",
+      "failure": {
+        "invalid": "Der Server hat den neuen Namen abgelehnt.",
+        "missing": "Das Team-Postfach existiert nicht.",
+        "conflict": "{{to}} wird bereits von einem Team-Postfach, einem Benutzer, einer Gruppe oder einem Alias verwendet.",
+        "partial": "Das Umbenennen ist fehlgeschlagen und wurde möglicherweise teilweise ausgeführt. Die Serverprotokolle enthalten die Details: prüfen Sie den Zustand von {{from}} und {{to}}, bevor Sie es beheben."
+      }
+    },
     "teamMailbox": {
       "members": "Mitglieder",
       "member": "Mitglied",

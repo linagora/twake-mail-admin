@@ -2,6 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
+// The alias checkbox of the rename dialog measures itself
+import "@/test/resize-observer";
 import { AxiosError, AxiosHeaders } from "axios";
 import type { UserExistsStatus } from "@/hooks/use-check-user-exists";
 
@@ -9,7 +11,9 @@ const mocks = vi.hoisted(() => ({
   confirm: vi.fn(),
   toast: vi.fn(),
   userStatus: vi.fn(),
+  navigate: vi.fn(),
   api: {
+    renameTeamMailbox: vi.fn(),
     getTeamMailboxMembers: vi.fn(),
     addTeamMailboxMember: vi.fn(),
     removeTeamMailboxMember: vi.fn(),
@@ -25,7 +29,7 @@ vi.mock("react-i18next", () => ({
     t: (key: string, options?: Record<string, unknown>) => (options ? `${key} ${JSON.stringify(options)}` : key),
   }),
 }));
-vi.mock("react-router", () => ({ useParams: () => ({ domain: "example.com", mailbox: "sales" }) }));
+vi.mock("react-router", () => ({ useParams: () => ({ domain: "example.com", mailbox: "sales" }), useNavigate: () => mocks.navigate }));
 vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => mocks.confirm }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: mocks.toast }) }));
@@ -42,6 +46,7 @@ vi.mock("./team-mailbox-space", () => ({ default: () => null }));
 vi.mock("@/modules/users/details/user-deleted-message-vault", () => ({ default: () => null }));
 // The member links need a router, out of the scope of these tests
 vi.mock("@/components/custom/user-link", () => ({ default: ({ address }: { address: string }) => address }));
+vi.mock("@/modules/users/api-client", () => ({ addUserAlias: vi.fn().mockResolvedValue(undefined) }));
 
 import TeamMailboxDetail from "./team-mailbox-detail";
 
@@ -296,5 +301,19 @@ describe("team mailbox members: read-only reader role", () => {
 
     expect(await screen.findByText("(domains.teamMailbox.reader)")).not.toBeNull();
     expect(screen.getByText("(auditor)")).not.toBeNull();
+  });
+});
+
+describe("team mailbox: rename", () => {
+  it("moves to the page of the new name, in place of the old one", async () => {
+    mocks.api.renameTeamMailbox.mockResolvedValue(undefined);
+    render(<TeamMailboxDetail />);
+
+    fireEvent.click(screen.getByTitle("domains.teamMailboxRename.tooltip"));
+    fireEvent.change(within(dialog()).getByLabelText("domains.teamMailboxRename.newName"), { target: { value: "marketing" } });
+    fireEvent.click(within(dialog()).getByRole("button", { name: "domains.teamMailboxRename.submit" }));
+
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/domains/domain/example.com/team-mailbox/marketing", { replace: true }));
+    expect(mocks.api.renameTeamMailbox).toHaveBeenCalledWith("example.com", "sales", "marketing");
   });
 });

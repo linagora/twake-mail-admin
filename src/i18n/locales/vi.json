@@ -248,6 +248,29 @@
       "empty": "Chưa cấu hình hộp thư nhóm nào.",
       "searchPlaceholder": "Tìm hộp thư nhóm..."
     },
+    "teamMailboxRename": {
+      "action": "Đổi tên",
+      "tooltip": "Đổi tên hộp thư nhóm",
+      "named": "Đổi tên hộp thư nhóm {{item}}",
+      "title": "Đổi tên hộp thư nhóm {{address}}",
+      "submit": "Đổi tên",
+      "newName": "Tên mới",
+      "preview": "Địa chỉ mới:",
+      "unchanged": "Tên mới trùng với tên hiện tại.",
+      "alreadyExists": "Đã có một hộp thư nhóm tên {{name}}.",
+      "oldAddressStops": "{{address}} ngừng nhận thư: thư gửi đến địa chỉ này sẽ bị từ chối.",
+      "vaultNotMoved": "Các thư đã xóa trong kho lưu trữ vẫn được lưu dưới {{address}}: chúng sẽ không xuất hiện trong kho của hộp thư nhóm đã đổi tên.",
+      "notAtomic": "Việc đổi tên không mang tính nguyên tử: các thư mục được đổi tên trước, sau đó đến dữ liệu liên quan.",
+      "keepOldAddress": "Tiếp tục nhận thư gửi đến địa chỉ cũ (thêm bí danh {{source}} → {{destination}})",
+      "renamed": "Đã đổi tên hộp thư nhóm {{from}} thành {{to}}",
+      "aliasFailed": "Hộp thư nhóm đã được đổi tên, nhưng không thể thêm bí danh {{source}} → {{destination}}",
+      "failure": {
+        "invalid": "Máy chủ đã từ chối tên mới.",
+        "missing": "Hộp thư nhóm không tồn tại.",
+        "conflict": "{{to}} đã được dùng bởi một hộp thư nhóm, người dùng, nhóm hoặc bí danh.",
+        "partial": "Đổi tên không thành công và có thể đã được áp dụng một phần. Nhật ký máy chủ có chi tiết: hãy kiểm tra trạng thái của cả {{from}} và {{to}} trước khi khắc phục."
+      }
+    },
     "teamMailbox": {
       "members": "Thành viên",
       "member": "thành viên",
