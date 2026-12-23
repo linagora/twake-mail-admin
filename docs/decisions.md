@@ -542,3 +542,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Why: every repository path James lists holds slashes (`var%2Fmail%2Ferror`), so on webadmin-proxy 1.2.1 no refusal on a mail repository ever applied over a baseline granting `/mailRepositories/*`.
 - Limits on webadmin-proxy 1.2.1, which cannot tell an encoded slash from a real one: with "Delete a mailbox" refused and "Empty a mailbox" granted, a mailbox whose name ends in `/messages` can still be deleted. Refusing "Download a mail" while granting "Mail details" also needs the `accept` field, which 1.2.1 does not know: the raw mail stays readable through the `Accept` header. It takes a webadmin-proxy built from `master` (or its next release), or refusing "Mail details".
 - Scope: profile editor, generated profiles reusing a mail baseline, which must be regenerated. No UI change.
+
+## 2026-12-23, [Security] Refusing "Delete every mailbox" refuses the mailboxes restore
+
+- Decision: the vendored `linagora-mail-support-profile.json` follows webadmin-proxy's and denies `POST /users/{user}/mailboxes?task=restore`. In the profile editor, refusing "Delete every mailbox" (`users.mailboxes.delete-all`) also denies that call, with or without a baseline; granting it adds no restore rule. The other tasks of the route, and the Reindex, Subscribe all and Recompute buttons gated on the route without its query, are unchanged.
+- Decided by: Benoit Tellier, request in session to fix the findings of the 2026-12-23 security review; a deny of `restore` alone rather than an allow-list of tasks, which would hide those buttons, and tying it to "Delete every mailbox", chosen by agent, to be confirmed by Benoit Tellier.
+- Why: `?task=restore&force=true` deletes every mailbox of the user before reading the archive.
+- Scope: profile editor and vendored profile; generated mail profiles must be regenerated. No UI change.

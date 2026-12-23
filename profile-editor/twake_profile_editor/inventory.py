@@ -1136,6 +1136,8 @@ USERS = page(
                     "Delete every mailbox",
                     "Supprimer toutes les boîtes aux lettres",
                     endpoints=[may("DELETE", f"{_U}/mailboxes")],
+                    # &force=true deletes every mailbox before it reads the archive
+                    withholds=[("POST", f"{_U}/mailboxes?task=restore")],
                 ),
                 action(
                     "reindex",

@@ -60,9 +60,10 @@ def upstream_mail_baseline():
     return replace(vendored, rules=(*rules, Rule(endpoint="/mappings/sources/%@{domain}")))
 
 
-#: The denies of the vendored support profile that webadmin-proxy 1.2.1, its latest
+#: The rules of the vendored support profile that webadmin-proxy 1.2.1, its latest
 #: release, does not have.
 UNRELEASED_SUPPORT_RULES = (
+    Rule(endpoint="/users/{user}/mailboxes?task=restore", verb=("POST",), denied=True),
     Rule(endpoint="/messages", verb=("DELETE",), denied=True),
     Rule(endpoint="/users/{user}/mailboxes/*", verb=("POST", "PATCH"), denied=True),
 )
@@ -541,6 +542,26 @@ class GeneratorTest(unittest.TestCase):
         resolver = Resolver(find_profile("classpath://linagora-mail-support-profile.json").rules)
         for url in self.MAILBOX_TRIAGE:
             assert not resolver.is_allowed("POST", url), url
+
+    MAILBOXES_RESTORE = "/users/bob@a.org/mailboxes?task=restore&force=true"
+
+    def test_the_vendored_support_profile_refuses_the_mailboxes_restore(self):
+        resolver = Resolver(find_profile("classpath://linagora-mail-support-profile.json").rules)
+        assert not resolver.is_allowed("POST", self.MAILBOXES_RESTORE)
+        # The gate of the console's Reindex, Subscribe all and Recompute buttons
+        assert resolver.is_allowed("POST", "/users/{username}/mailboxes")
+
+    def test_refusing_to_delete_every_mailbox_refuses_their_restore(self):
+        """A forced restore deletes every mailbox before it reads the archive."""
+        for scope in (MAIL_DOMAIN, MAIL_GLOBAL):
+            answers = {**grant_all(scope), "users.mailboxes.delete-all": False}
+            released = released_support_baseline()
+            for baseline in (None, released, *profiles_for(Application.MAIL)):
+                rules = generate(INVENTORY, scope, answers, baseline).rules
+                resolver = Resolver(expand(rules, baseline) if baseline else rules)
+                assert not resolver.is_allowed("POST", self.MAILBOXES_RESTORE), f"{scope} {baseline}"
+                assert resolver.is_allowed("POST", "/users/bob@a.org/mailboxes?task=reIndex")
+                assert resolver.is_allowed("POST", "/users/bob@a.org/mailboxes")
 
     def test_a_full_tenant_profile_still_refuses_what_the_frontend_never_calls(self):
         baseline = find_profile("classpath://functional-admin-mail-baseline.json")
