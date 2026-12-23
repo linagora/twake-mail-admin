@@ -549,3 +549,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Benoit Tellier, request in session to fix the findings of the 2026-12-23 security review; a deny of `restore` alone rather than an allow-list of tasks, which would hide those buttons, and tying it to "Delete every mailbox", chosen by agent, to be confirmed by Benoit Tellier.
 - Why: `?task=restore&force=true` deletes every mailbox of the user before reading the archive.
 - Scope: profile editor and vendored profile; generated mail profiles must be regenerated. No UI change.
+
+## 2026-12-23, [Security] The admin profile refuses the mailboxes restore too
+
+- Decision: the vendored `linagora-mail-admin-profile.json` follows webadmin-proxy's and denies `POST /users/{user}/mailboxes?task=restore`, as the support profile does since the previous entry, which this one extends.
+- Decided by: Benoit Tellier, in session, on [webadmin-proxy PR #89](https://github.com/linagora/webadmin-proxy/pull/89).
+- Why: the profile grants no `DELETE` on a user's mailboxes, and a forced restore deletes them all.
+- Scope: vendored profile. No UI change.
