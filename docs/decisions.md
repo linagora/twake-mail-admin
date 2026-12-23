@@ -556,3 +556,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Benoit Tellier, in session, on [webadmin-proxy PR #89](https://github.com/linagora/webadmin-proxy/pull/89).
 - Why: the profile grants no `DELETE` on a user's mailboxes, and a forced restore deletes them all.
 - Scope: vendored profile. No UI change.
+
+## 2026-12-23, [Tech] TypeScript 7 type-checks, side by side with the TypeScript 6.0 API for ESLint
+
+- Decision: `tsc` (build, `tsc -b`) is TypeScript 7 through the alias `"@typescript/native": "npm:typescript@~7.1.2"`, and `typescript` is aliased to `@typescript/typescript6` (6.0 API) for typescript-eslint, as documented in the TypeScript 7.0 announcement. `baseUrl` is removed from `tsconfig.json` and `tsconfig.app.json` (the `paths` are already relative), and `tsconfig.app.json` sets `"types": ["node"]`. No `--force`, `--legacy-peer-deps` nor override of the typescript-eslint peer range.
+- Decided by: Arsnael, request in session on [Dependabot PR #997](https://github.com/linagora/twake-mail-admin/pull/997).
+- Why: no typescript-eslint release (8.77.0 and canary included) accepts TypeScript 7, which no longer exports the JS compiler API it uses; TypeScript 7 refuses `baseUrl` (TS5102) and defaults `types` to `[]`, which hid the Node types the tests use (TS2591). The two aliases go once typescript-eslint supports TypeScript 7.
+- Scope: build and lint tooling only (`package.json`, `package-lock.json`, tsconfig files). No UI change.
