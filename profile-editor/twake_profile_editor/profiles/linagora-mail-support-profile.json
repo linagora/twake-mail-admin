@@ -12,6 +12,7 @@
         {"denied": true, "verb":["DELETE"], "endpoint": "/users/{user}/mailboxes"},
         {"denied": true, "verb":["DELETE"], "endpoint": "/users/{user}/mailboxes/*"},
         {"denied": true, "verb":["POST", "PATCH"], "endpoint": "/users/{user}/mailboxes/*"},
+        {"denied": true, "verb":["POST"], "endpoint": "/users/{user}/mailboxes?task=restore"},
         {"denied": true, "verb":["DELETE"], "endpoint": "/domains/{domain}/team-mailboxes/{mailbox}"},
         {"denied": true, "verb":["DELETE"], "endpoint": "/domains/{domain}/team-mailboxes/{mailbox}/mailboxes/{folder}"},
         {"denied": true, "verb": ["PUT"],"endpoint": "/domains/{domain}/ratelimits"},
