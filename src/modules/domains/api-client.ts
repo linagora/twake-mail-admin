@@ -71,6 +71,10 @@ export const deleteTeamMailbox = async (domain: string, name: string): Promise<v
   await apiClient.delete(`/domains/${encodeURIComponent(domain)}/team-mailboxes/${encodeURIComponent(name)}`);
 };
 
+export const renameTeamMailbox = async (domain: string, name: string, newName: string): Promise<void> => {
+  await apiClient.post(`/domains/${encodeURIComponent(domain)}/team-mailboxes/${encodeURIComponent(name)}/rename/${encodeURIComponent(newName)}`);
+};
+
 export const getTeamMailboxMembers = async (domain: string, mailbox: string): Promise<GetTeamMailboxMembersResponseType> => {
   return apiClient.get(`/domains/${encodeURIComponent(domain)}/team-mailboxes/${encodeURIComponent(mailbox)}/members`);
 };

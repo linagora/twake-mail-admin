@@ -19,9 +19,27 @@ import {
   getTeamMailboxSpace,
   importDomainAddressBook,
   MAIL_RECEPTION_UNAVAILABLE,
+  renameTeamMailbox,
   restoreTeamMailboxDeletedMessages,
   TWAKE_SPACE_UNAVAILABLE,
 } from "./api-client";
+
+describe("team mailbox rename", () => {
+  beforeEach(() => {
+    http.post.mockReset();
+    http.post.mockResolvedValue(undefined);
+  });
+
+  it("posts the new name in the path, with no body", async () => {
+    await renameTeamMailbox("example.com", "marketting", "communication");
+    expect(http.post).toHaveBeenCalledWith("/domains/example.com/team-mailboxes/marketting/rename/communication");
+  });
+
+  it("encodes both names", async () => {
+    await renameTeamMailbox("example.com", "#a", "b/c");
+    expect(http.post).toHaveBeenCalledWith("/domains/example.com/team-mailboxes/%23a/rename/b%2Fc");
+  });
+});
 
 describe("team mailbox space", () => {
   const notFound = (message: string) => Object.assign(new Error(message), { response: { status: 404, data: { statusCode: 404, type: "notFound", message } } });

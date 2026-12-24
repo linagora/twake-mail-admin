@@ -252,6 +252,30 @@
       "empty": "No hay buzones compartidos configurados.",
       "searchPlaceholder": "Buscar buzones compartidos..."
     },
+    "teamMailboxRename": {
+      "action": "Renombrar",
+      "tooltip": "Renombrar el buzón compartido",
+      "named": "Renombrar el buzón compartido {{item}}",
+      "title": "Renombrar el buzón compartido {{address}}",
+      "submit": "Renombrar",
+      "newName": "Nuevo nombre",
+      "preview": "Nueva dirección:",
+      "unchanged": "El nuevo nombre es el nombre actual.",
+      "alreadyExists": "Ya existe un buzón compartido llamado {{name}}.",
+      "oldAddressStops": "{{address}} deja de recibir correo: los correos enviados a ella se rechazan.",
+      "vaultNotMoved": "Los mensajes eliminados del depósito siguen almacenados bajo {{address}}: no aparecerán en el depósito del buzón compartido renombrado.",
+      "notAtomic": "El cambio de nombre no es atómico: primero se renombran las carpetas y después los datos asociados.",
+      "keepOldAddress": "Seguir recibiendo el correo enviado a la dirección antigua (añadir un alias {{source}} → {{destination}})",
+      "renamed": "Buzón compartido {{from}} renombrado a {{to}}",
+      "aliasFailed": "El buzón compartido se ha renombrado, pero no se ha podido añadir el alias {{source}} → {{destination}}",
+      "failure": {
+        "invalid": "El servidor ha rechazado el nuevo nombre.",
+        "missing": "El buzón compartido no existe.",
+        "unsupported": "Este servidor no permite cambiar el nombre de los buzones compartidos.",
+        "conflict": "{{to}} ya está en uso por un buzón compartido, un usuario, un grupo o un alias.",
+        "partial": "El cambio de nombre ha fallado y puede haberse aplicado en parte. Los registros del servidor tienen los detalles: compruebe el estado de {{from}} y de {{to}} antes de corregirlo."
+      }
+    },
     "teamMailbox": {
       "members": "Miembros",
       "member": "miembro",

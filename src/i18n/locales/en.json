@@ -252,6 +252,30 @@
       "empty": "No team mailboxes configured.",
       "searchPlaceholder": "Search team mailboxes..."
     },
+    "teamMailboxRename": {
+      "action": "Rename",
+      "tooltip": "Rename team mailbox",
+      "named": "Rename team mailbox {{item}}",
+      "title": "Rename team mailbox {{address}}",
+      "submit": "Rename",
+      "newName": "New name",
+      "preview": "New address:",
+      "unchanged": "The new name is the current name.",
+      "alreadyExists": "A team mailbox named {{name}} already exists.",
+      "oldAddressStops": "{{address}} stops receiving mail: mails sent to it are rejected.",
+      "vaultNotMoved": "Deleted messages in the vault stay stored under {{address}}: they will not appear in the vault of the renamed team mailbox.",
+      "notAtomic": "The rename is not atomic: the folders are renamed first, then the related data.",
+      "keepOldAddress": "Keep receiving mail sent to the old address (add an alias {{source}} → {{destination}})",
+      "renamed": "Team mailbox {{from}} renamed to {{to}}",
+      "aliasFailed": "The team mailbox was renamed, but the alias {{source}} → {{destination}} could not be added",
+      "failure": {
+        "invalid": "The server refused the new name.",
+        "missing": "Team mailbox does not exist.",
+        "unsupported": "This server does not support renaming team mailboxes.",
+        "conflict": "{{to}} is already used by a team mailbox, a user, a group or an alias.",
+        "partial": "The rename failed and may have been partially applied. The server logs have the details: check the state of both {{from}} and {{to}} before recovering."
+      }
+    },
     "teamMailbox": {
       "members": "Members",
       "member": "member",

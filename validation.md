@@ -202,6 +202,13 @@ The usage figures come from the same call as the tab load; there is no second en
 | Tab load | GET | `/domains/{domain}/team-mailboxes` | MUST |
 | "Create team mailbox" button | PUT | `/domains/{domain}/team-mailboxes/{name}` | MAY (do not show the button if missing) |
 | "Delete team mailbox" button | DELETE | `/domains/{domain}/team-mailboxes/{name}` | MAY (do not show the button if missing) |
+| "Rename team mailbox" button, on each row and on the team mailbox page | POST | `/domains/{domain}/team-mailboxes/{name}/rename/{newName}` | MAY (do not show the button if missing) |
+| "Rename team mailbox" dialog: "Keep receiving mail sent to the old address" | PUT | `/address/aliases/{username}/sources/{alias}` | MAY (no checkbox if missing: the dialog only says the old address stops receiving mail; `{username}` is the new address, `{alias}` the old one) |
+
+Note: a rename stays within the domain of the team mailbox, so in DOMAIN mode the
+`/domains/{domain}/*` rule of the mail baseline scopes it to the administered domain. The
+alias kept for the old address joins two addresses of that domain, which the DOMAIN alias
+rule allows (`/address/aliases/%@{domain}/sources/%@{domain}`).
 
 #### Team mailbox detail — Twake Space sub-tab
 

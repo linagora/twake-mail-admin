@@ -252,6 +252,30 @@
       "empty": "Nessuna casella condivisa configurata.",
       "searchPlaceholder": "Cerca caselle condivise..."
     },
+    "teamMailboxRename": {
+      "action": "Rinomina",
+      "tooltip": "Rinomina la casella condivisa",
+      "named": "Rinomina la casella condivisa {{item}}",
+      "title": "Rinomina la casella condivisa {{address}}",
+      "submit": "Rinomina",
+      "newName": "Nuovo nome",
+      "preview": "Nuovo indirizzo:",
+      "unchanged": "Il nuovo nome è il nome attuale.",
+      "alreadyExists": "Esiste già una casella condivisa chiamata {{name}}.",
+      "oldAddressStops": "{{address}} smette di ricevere posta: i messaggi inviati a questo indirizzo vengono rifiutati.",
+      "vaultNotMoved": "I messaggi eliminati nel vault restano memorizzati sotto {{address}}: non compariranno nel vault della casella condivisa rinominata.",
+      "notAtomic": "La rinomina non è atomica: prima vengono rinominate le cartelle, poi i dati collegati.",
+      "keepOldAddress": "Continua a ricevere la posta inviata al vecchio indirizzo (aggiungi un alias {{source}} → {{destination}})",
+      "renamed": "Casella condivisa {{from}} rinominata in {{to}}",
+      "aliasFailed": "La casella condivisa è stata rinominata, ma non è stato possibile aggiungere l'alias {{source}} → {{destination}}",
+      "failure": {
+        "invalid": "Il server ha rifiutato il nuovo nome.",
+        "missing": "La casella condivisa non esiste.",
+        "unsupported": "Questo server non consente di rinominare le caselle condivise.",
+        "conflict": "{{to}} è già usato da una casella condivisa, un utente, un gruppo o un alias.",
+        "partial": "La rinomina non è riuscita e potrebbe essere stata applicata in parte. I log del server contengono i dettagli: verificate lo stato di {{from}} e di {{to}} prima di correggere."
+      }
+    },
     "teamMailbox": {
       "members": "Membri",
       "member": "membro",

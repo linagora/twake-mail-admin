@@ -631,7 +631,7 @@ class GeneratorTest(unittest.TestCase):
 
     def test_a_domain_admin_cannot_rename_a_user_into_another_domain(self):
         generated = generate(INVENTORY, MAIL_DOMAIN, grant_all(MAIL_DOMAIN))
-        rules = [rule for rule in generated.rules if "/rename/" in rule.endpoint]
+        rules = [rule for rule in generated.rules if rule.endpoint.startswith("/users/") and "/rename/" in rule.endpoint]
         assert [rule.endpoint for rule in rules] == [
             "/users/%@{domain}/rename/%@{domain}?action=rename",
             "/users/%@{domain}/rename/%@{domain}",
@@ -641,6 +641,34 @@ class GeneratorTest(unittest.TestCase):
         assert not resolver.is_allowed("POST", "/users/a@a.org/rename/b@b.org?action=rename")
 
 
+
+    def test_a_domain_admin_renames_the_team_mailboxes_of_their_domain_only(self):
+        generated = generate(INVENTORY, MAIL_DOMAIN, grant_all(MAIL_DOMAIN))
+        resolver = Resolver(generated.rules)
+        assert resolver.is_allowed("POST", "/domains/{domain}/team-mailboxes/{name}/rename/{newName}")
+        assert ("POST", "/domains/{domain}/team-mailboxes/{name}/rename/{newName}") in endpoints_of(generated)
+
+    def test_a_refused_team_mailbox_rename_is_refused_over_the_mail_baseline(self):
+        baseline = find_profile("classpath://functional-admin-mail-baseline.json")
+        answers = grant_all(MAIL_DOMAIN)
+        answers["domains.team-mailboxes.rename"] = False
+        generated = generate(INVENTORY, MAIL_DOMAIN, answers, baseline)
+
+        expanded = []
+        for rule in generated.rules:
+            expanded.extend(baseline.rules if isinstance(rule, IncludeDirective) else [rule])
+        resolver = Resolver(expanded)
+        assert resolver.is_allowed("POST", "/domains/{domain}/team-mailboxes/{name}/rename/{newName}") is False
+        assert resolver.is_allowed("POST", "/domains/{domain}/team-mailboxes/sales/rename/marketing") is False
+
+    def test_keeping_the_old_team_mailbox_address_needs_no_alias_tab(self):
+        """The alias kept on a rename is the same call as "Add an alias": either answer grants it."""
+        answers = grant_all(MAIL_DOMAIN)
+        answers["users.aliases.add"] = False
+        generated = generate(INVENTORY, MAIL_DOMAIN, answers)
+        resolver = Resolver(generated.rules)
+        assert resolver.is_allowed("PUT", "/address/aliases/sales@a.org/sources/marketing@a.org")
+        assert not resolver.is_allowed("PUT", "/address/aliases/sales@a.org/sources/marketing@b.org")
 
     def test_a_fully_granting_domain_profile_is_pinned_to_the_domain(self):
         """Every DOMAIN rule names the caller's domain, so the proxy can pin it.
