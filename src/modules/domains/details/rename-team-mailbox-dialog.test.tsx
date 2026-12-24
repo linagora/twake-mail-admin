@@ -82,6 +82,11 @@ describe("renameFailure", () => {
     expect(renameFailure(httpError(status))).toBe(failure);
   });
 
+  it("reads a missing route as a backend without the rename", () => {
+    expect(renameFailure(httpError(404, "POST /domains/example.com/team-mailboxes/sales/rename/marketing can not be found")))
+      .toBe("unsupported");
+  });
+
   it("knows nothing of other errors", () => {
     expect(renameFailure(httpError(503))).toBeNull();
     expect(renameFailure(new Error("network"))).toBeNull();
@@ -138,6 +143,17 @@ describe("rename team mailbox dialog", () => {
     expect(mocks.addUserAlias).not.toHaveBeenCalled();
   });
 
+  it("warns that the old address stops receiving mail only when no alias keeps it", () => {
+    const { dialog } = renderDialog();
+    expect(within(dialog).queryByText(/domains.teamMailboxRename.oldAddressStops/)).toBeNull();
+
+    fireEvent.click(within(dialog).getByRole("checkbox"));
+    expect(within(dialog).getByText(/domains.teamMailboxRename.oldAddressStops/)).not.toBeNull();
+
+    fireEvent.click(within(dialog).getByRole("checkbox"));
+    expect(within(dialog).queryByText(/domains.teamMailboxRename.oldAddressStops/)).toBeNull();
+  });
+
   it("offers no alias when the profile refuses it", async () => {
     mocks.isAllowed.mockImplementation((_verb: string, pattern: string) => !pattern.startsWith("/address/aliases"));
     const { dialog, onRenamed } = renderDialog();
@@ -190,5 +206,17 @@ describe("rename team mailbox dialog", () => {
     expect(onStale).toHaveBeenCalled();
     expect(onRenamed).not.toHaveBeenCalled();
     expect(mocks.addUserAlias).not.toHaveBeenCalled();
+  });
+
+  it("tells a backend without the rename apart from a missing team mailbox", async () => {
+    mocks.renameTeamMailbox.mockRejectedValue(
+      httpError(404, "POST /domains/example.com/team-mailboxes/sales/rename/marketing can not be found"));
+    const { dialog, onRenamed, onStale } = renderDialog();
+    typeNewName(dialog, "marketing");
+    submit(dialog);
+
+    expect(await within(dialog).findByText(/domains.teamMailboxRename.failure.unsupported/)).not.toBeNull();
+    expect(onStale).not.toHaveBeenCalled();
+    expect(onRenamed).not.toHaveBeenCalled();
   });
 });

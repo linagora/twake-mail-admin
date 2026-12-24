@@ -267,6 +267,7 @@
       "failure": {
         "invalid": "Máy chủ đã từ chối tên mới.",
         "missing": "Hộp thư nhóm không tồn tại.",
+        "unsupported": "Máy chủ này không hỗ trợ đổi tên hộp thư nhóm.",
         "conflict": "{{to}} đã được dùng bởi một hộp thư nhóm, người dùng, nhóm hoặc bí danh.",
         "partial": "Đổi tên không thành công và có thể đã được áp dụng một phần. Nhật ký máy chủ có chi tiết: hãy kiểm tra trạng thái của cả {{from}} và {{to}} trước khi khắc phục."
       }

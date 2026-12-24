@@ -271,6 +271,7 @@
       "failure": {
         "invalid": "El servidor ha rechazado el nuevo nombre.",
         "missing": "El buzón compartido no existe.",
+        "unsupported": "Este servidor no permite cambiar el nombre de los buzones compartidos.",
         "conflict": "{{to}} ya está en uso por un buzón compartido, un usuario, un grupo o un alias.",
         "partial": "El cambio de nombre ha fallado y puede haberse aplicado en parte. Los registros del servidor tienen los detalles: compruebe el estado de {{from}} y de {{to}} antes de corregirlo."
       }

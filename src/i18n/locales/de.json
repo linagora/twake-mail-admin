@@ -271,6 +271,7 @@
       "failure": {
         "invalid": "Der Server hat den neuen Namen abgelehnt.",
         "missing": "Das Team-Postfach existiert nicht.",
+        "unsupported": "Dieser Server unterstützt das Umbenennen von Team-Postfächern nicht.",
         "conflict": "{{to}} wird bereits von einem Team-Postfach, einem Benutzer, einer Gruppe oder einem Alias verwendet.",
         "partial": "Das Umbenennen ist fehlgeschlagen und wurde möglicherweise teilweise ausgeführt. Die Serverprotokolle enthalten die Details: prüfen Sie den Zustand von {{from}} und {{to}}, bevor Sie es beheben."
       }

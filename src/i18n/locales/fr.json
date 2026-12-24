@@ -271,6 +271,7 @@
       "failure": {
         "invalid": "Le serveur a refusé le nouveau nom.",
         "missing": "La boîte partagée n'existe pas.",
+        "unsupported": "Ce serveur ne permet pas de renommer les boîtes partagées.",
         "conflict": "{{to}} est déjà utilisée par une boîte partagée, un utilisateur, un groupe ou un alias.",
         "partial": "Le renommage a échoué et a pu être appliqué en partie. Les journaux du serveur donnent le détail : vérifiez l'état de {{from}} et de {{to}} avant de corriger."
       }

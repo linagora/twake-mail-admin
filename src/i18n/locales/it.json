@@ -271,6 +271,7 @@
       "failure": {
         "invalid": "Il server ha rifiutato il nuovo nome.",
         "missing": "La casella condivisa non esiste.",
+        "unsupported": "Questo server non consente di rinominare le caselle condivise.",
         "conflict": "{{to}} è già usato da una casella condivisa, un utente, un gruppo o un alias.",
         "partial": "La rinomina non è riuscita e potrebbe essere stata applicata in parte. I log del server contengono i dettagli: verificate lo stato di {{from}} e di {{to}} prima di correggere."
       }
