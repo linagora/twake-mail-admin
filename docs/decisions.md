@@ -570,3 +570,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Arsnael, request in session on [Dependabot PR #997](https://github.com/linagora/twake-mail-admin/pull/997).
 - Why: no typescript-eslint release (8.77.0 and canary included) accepts TypeScript 7, which no longer exports the JS compiler API it uses; TypeScript 7 refuses `baseUrl` (TS5102) and defaults `types` to `[]`, which hid the Node types the tests use (TS2591). The two aliases go once typescript-eslint supports TypeScript 7.
 - Scope: build and lint tooling only (`package.json`, `package-lock.json`, tsconfig files). No UI change.
+
+## 2026-12-24, [Security] A refused user mailbox cleanup is denied on the user alone
+
+- Decision: when "Clean up old messages of a mailbox" (`users.cleanup-mailbox`) is refused, the profile editor also denies `DELETE /messages?user={username}` (`?user=%@{domain}` in DOMAIN mode) as soon as the grants or the reused baseline let it through, whatever the other parameters (`mailbox`, `olderThan`, `byExpiresHeader`, `useSavedDate`). The console's own spelling and its Trash / Spam gates are still denied as before, and granting the action changes nothing. The GLOBAL "Clean up old messages" (`/messages?mailbox=…`, without `user`) is not affected. This extends the 2026-12-23 decision "A generated profile never leaves a refused call to a deny of its baseline".
+- Decided by: chibenwa, [issue #1007](https://github.com/linagora/twake-mail-admin/issues/1007).
+- Why: webadmin-proxy requires every query parameter a rule lists, while James requires none of `mailbox` (INBOX by default), `olderThan` (or `byExpiresHeader`) and `useSavedDate`. A deny spelled like the console's call let `DELETE /messages?user=bob@a.org&olderThan=1d` reach the baseline's grant of `/messages?user=%@{domain}` and expunge the user's messages.
+- Scope: profile editor, generated profiles reusing a mail baseline, which must be regenerated. No UI change.
