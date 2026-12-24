@@ -466,6 +466,35 @@ class GeneratorTest(unittest.TestCase):
         assert Resolver(released.rules).is_allowed("DELETE", cleanup)
         assert not Resolver(expand(rules, released)).is_allowed("DELETE", cleanup)
 
+    #: Mailbox cleanups James accepts without the optional parameters the console sends
+    MAILBOX_CLEANUPS_WITHOUT_OPTIONAL_PARAMETERS = (
+        "/messages?user=bob@a.org&olderThan=1d",
+        "/messages?user=bob@a.org&mailbox=INBOX&olderThan=1d",
+        "/messages?user=bob@a.org&mailbox=Archive&olderThan=1d",
+        "/messages?user=bob@a.org&byExpiresHeader",
+    )
+
+    MAILBOX_CLEANUP_BASELINES = (
+        (MAIL_GLOBAL, released_support_baseline()),
+        (MAIL_DOMAIN, find_profile("classpath://functional-admin-mail-baseline.json")),
+        (MAIL_DOMAIN, upstream_mail_baseline()),
+    )
+
+    def test_a_refused_mailbox_cleanup_is_refused_without_its_optional_parameters(self):
+        for scope, baseline in self.MAILBOX_CLEANUP_BASELINES:
+            answers = {**grant_all(scope), "users.cleanup-mailbox": False}
+            rules = generate(INVENTORY, scope, answers, baseline).rules
+            resolver = Resolver(expand(rules, baseline))
+            for url in self.MAILBOX_CLEANUPS_WITHOUT_OPTIONAL_PARAMETERS:
+                assert Resolver(baseline.rules).is_allowed("DELETE", url), f"{scope} {url}"
+                assert not resolver.is_allowed("DELETE", url), f"{scope} {url}"
+
+    def test_a_granted_mailbox_cleanup_still_allows_the_console_call(self):
+        cleanup = "/messages?user=bob@a.org&mailbox=Archive&olderThan=30d&useSavedDate"
+        for scope, baseline in self.MAILBOX_CLEANUP_BASELINES:
+            rules = generate(INVENTORY, scope, grant_all(scope), baseline).rules
+            assert Resolver(expand(rules, baseline)).is_allowed("DELETE", cleanup), scope
+
     def test_refusing_to_delete_a_mailbox_still_lets_it_be_emptied(self):
         """The deny of ``/mailboxes/*`` covers ``/mailboxes/{mailboxName}/messages``."""
         for scope, uri in (

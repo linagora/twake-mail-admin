@@ -1103,6 +1103,9 @@ USERS = page(
                     ),
                 )
             ],
+            # James requires none of mailbox (INBOX by default), olderThan (or
+            # byExpiresHeader) and useSavedDate: deny on the user selector alone.
+            withholds=[("DELETE", "/messages?user={username}")],
         ),
         section(
             "mailboxes",
