@@ -9,7 +9,7 @@ import { TeamCalendar, TeamCalendarMember, TeamCalendarMemberRole, TeamCalendarS
 import DomainCalendarControls, { DomainCalendarApi } from "./domain-calendar-controls";
 import { useToast } from "@/hooks/use-toast";
 import { useConfirm } from "@/hooks/use-confirm";
-import { useCheckUserExists } from "@/hooks/use-check-user-exists";
+import { UserExistsStatus, isOfOtherDomain, useCheckUserExists } from "@/hooks/use-check-user-exists";
 import ErrorDisplayer from "@/components/custom/error-displayer";
 import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
 import { Button } from "@/components/ui/button";
@@ -349,10 +349,12 @@ function MembersModal({
   const existing = members ?? [];
 
   const trimmedUser = newUser.trim();
+  // The side service refuses (400 "Member must belong to domain") a user of another domain
+  const otherDomain = isOfOtherDomain(trimmedUser, domain);
   const isDuplicate =
     existing.some((m) => m.username === trimmedUser && !removals.has(m.username)) ||
     additions.some((a) => a.username === trimmedUser);
-  const canAdd = canManage && status === "exists" && !isDuplicate;
+  const canAdd = canManage && status === "exists" && !otherDomain && !isDuplicate;
 
   const toggleRemoval = (username: string) => {
     setRemovals((prev) => {
@@ -494,8 +496,9 @@ function MembersModal({
                 <UserSuggestInput
                   value={newUser}
                   onValueChange={setNewUser}
+                  domain={domain}
                   onKeyDown={(e) => e.key === "Enter" && handleStageAdd()}
-                  placeholder={t("domains.teamCalendars.members.placeholder")}
+                  placeholder={t("domains.teamCalendars.members.placeholder", { domain })}
                   aria-label={t("domains.teamCalendars.members.email")}
                   className="w-full px-3 py-2 border rounded-md text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500" wrapperClassName="flex-1 basis-48 min-w-0"
                 />
@@ -516,23 +519,7 @@ function MembersModal({
               </div>
               {/* What the role picked lets the member do */}
               <p id={roleHintId} className="text-xs text-muted-foreground">{t(`domains.teamCalendars.members.roleHints.${newRole}`)}</p>
-              <div className="h-4">
-                {trimmedUser && status === "checking" && (
-                  <span className="text-xs text-gray-400">{t("common.checking")}</span>
-                )}
-                {trimmedUser && status === "exists" && isDuplicate && (
-                  <span className="text-xs text-orange-500">{t("domains.teamCalendars.members.alreadyMember")}</span>
-                )}
-                {trimmedUser && status === "exists" && !isDuplicate && (
-                  <span className="text-xs text-green-600">{t("common.userExists")}</span>
-                )}
-                {trimmedUser && status === "not_found" && (
-                  <span className="text-xs text-orange-500">{t("common.userNotFound")}</span>
-                )}
-                {trimmedUser && status === "invalid" && (
-                  <span className="text-xs text-red-600">{t("common.invalidUsername")}</span>
-                )}
-              </div>
+              <NewMemberStatus username={trimmedUser} status={status} otherDomain={otherDomain} duplicate={isDuplicate} domain={domain} />
               <StagedChangesNotice count={stagedCount} blocking={blocking} />
             </div>
           )}
@@ -551,5 +538,33 @@ function MembersModal({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// What the typed address is: a user of another domain is refused by the side service
+function NewMemberStatus({ username, status, otherDomain, duplicate, domain }: {
+  username: string;
+  status: UserExistsStatus;
+  otherDomain: boolean;
+  duplicate: boolean;
+  domain: string;
+}) {
+  const { t } = useTranslation();
+  const message = (): { text: string; className: string } | null => {
+    if (!username) return null;
+    if (status === "invalid") return { text: t("common.invalidUsername"), className: "text-red-600" };
+    if (otherDomain) return { text: t("domains.teamCalendars.members.otherDomain", { domain }), className: "text-red-600" };
+    if (status === "checking") return { text: t("common.checking"), className: "text-gray-400" };
+    if (status === "not_found") return { text: t("common.userNotFound"), className: "text-orange-500" };
+    if (status !== "exists") return null;
+    return duplicate
+      ? { text: t("domains.teamCalendars.members.alreadyMember"), className: "text-orange-500" }
+      : { text: t("common.userExists"), className: "text-green-600" };
+  };
+  const shown = message();
+  return (
+    <div className="min-h-4">
+      {shown && <span className={`text-xs ${shown.className}`}>{shown.text}</span>}
+    </div>
   );
 }

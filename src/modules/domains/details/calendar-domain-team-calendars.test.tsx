@@ -11,7 +11,10 @@ vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => async () => false }));
 const typedUserStatus = vi.hoisted(() => ({ value: "idle" }));
-vi.mock("@/hooks/use-check-user-exists", () => ({ useCheckUserExists: () => typedUserStatus.value }));
+vi.mock("@/hooks/use-check-user-exists", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-check-user-exists")>()),
+  useCheckUserExists: () => typedUserStatus.value,
+}));
 const createTeamCalendar = vi.hoisted(() => vi.fn());
 const updateTeamCalendarMembers = vi.hoisted(() => vi.fn());
 vi.mock("../api-client", () => ({
@@ -132,6 +135,55 @@ describe("team calendars: members dialog", () => {
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(updateTeamCalendarMembers).toHaveBeenCalled();
+  });
+});
+
+describe("team calendars: member of another domain", () => {
+  async function typeNewMember(username: string) {
+    typedUserStatus.value = "exists";
+    await openSection();
+    fireEvent.click(screen.getByTitle("domains.teamCalendars.members.tooltip"));
+    const email = await screen.findByRole("combobox", { name: "domains.teamCalendars.members.email" });
+    fireEvent.change(email, { target: { value: username } });
+  }
+
+  const addButton = () => screen.getByRole("button", { name: "domains.teamCalendars.members.add" }) as HTMLButtonElement;
+  const applyButton = () => screen.getByRole("button", { name: "domains.teamCalendars.members.apply" }) as HTMLButtonElement;
+
+  it("refuses an existing user of another domain: no Add, no User exists, Apply blocked", async () => {
+    await typeNewMember("bob@other.org");
+
+    expect(screen.getByText("domains.teamCalendars.members.otherDomain")).not.toBeNull();
+    expect(screen.queryByText("common.userExists")).toBeNull();
+    expect(addButton().disabled).toBe(true);
+    expect(applyButton().disabled).toBe(true);
+  });
+
+  it("never sends a typed user of another domain on Apply", async () => {
+    updateTeamCalendarMembers.mockReset().mockResolvedValue(undefined);
+    await typeNewMember("bob@other.org");
+    fireEvent.change(screen.getByRole("combobox", { name: "domains.teamCalendars.members.roleOf alice@example.com" }), { target: { value: "manager" } });
+    fireEvent.click(applyButton());
+
+    expect(updateTeamCalendarMembers).not.toHaveBeenCalled();
+  });
+
+  it("accepts a user of the domain whatever the case of its domain part", async () => {
+    await typeNewMember("Bob@Example.COM");
+
+    expect(screen.queryByText("domains.teamCalendars.members.otherDomain")).toBeNull();
+    expect(screen.getByText("common.userExists")).not.toBeNull();
+    expect(addButton().disabled).toBe(false);
+  });
+
+  it("tells an ill-formed address is invalid, not of another domain", async () => {
+    typedUserStatus.value = "invalid";
+    await openSection();
+    fireEvent.click(screen.getByTitle("domains.teamCalendars.members.tooltip"));
+    fireEvent.change(await screen.findByRole("combobox", { name: "domains.teamCalendars.members.email" }), { target: { value: "a@b@c" } });
+
+    expect(screen.getByText("common.invalidUsername")).not.toBeNull();
+    expect(screen.queryByText("domains.teamCalendars.members.otherDomain")).toBeNull();
   });
 });
 

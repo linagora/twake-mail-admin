@@ -584,3 +584,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #1015](https://github.com/linagora/twake-mail-admin/issues/1015).
 - Why: the vendored mail baseline replaces upstream's `/mappings/sources/%@{domain}` grant by a deny (#770). Ignoring that deny left the generator seeing no grant for the call, so it emitted no deny. But the proxy expands the `include` to its own copy, which grants the route, and `{domain}` is unrestricted in GLOBAL mode, so the refused call went through.
 - Scope: profile editor, GLOBAL profiles reusing a mail baseline, which must be regenerated. No UI change.
+
+## 2026-12-25, [UX] Team calendar members accept only users of the team calendar's domain
+
+- Decision: in the team calendar Members dialog, an address whose domain part (after the last `@`, case insensitive) is not the team calendar's domain shows "Only users of <domain> can be members" in red in place of the user existence hint ("User exists" is no longer shown for it). It cannot be added (Add disabled, Enter ignored), and while typed it blocks Apply like an unknown address; it is never sent. An ill-formed address still reads "Invalid username". The suggestions under the field list only users of the domain, and its placeholder reads `user@<domain>`. Existing members are listed as before. This replaces "Team calendar members are left as they are" of the 2026-12-16 decision on calendar resources, and aligns the dialog with the team address book Members dialog of 2026-12-17.
+- Decided by: chibenwa, [issue #1014](https://github.com/linagora/twake-mail-admin/issues/1014); the same wording as team address books chosen by agent (PR for #1014), to be confirmed by chibenwa.
+- Why: the side service refuses such a member with 400 "Member must belong to domain", which made the whole staged batch fail with a generic "Error updating members" toast, while the dialog had said "User exists".
+- Scope: desktop and mobile, APPLICATION CALENDAR, calendar domain page and domain admin pages, Team Calendars section, in every locale.
