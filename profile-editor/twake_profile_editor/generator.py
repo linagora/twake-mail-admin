@@ -328,14 +328,26 @@ DOMAIN_FALLBACK_DENIED = (
 )
 
 
+#: Grants webadmin-proxy's own ``functional-admin-mail-baseline.json`` holds and the
+#: vendored copy replaced by a deny (``UPSTREAM.md``, #770): an ``include`` of a mail
+#: baseline still grants them on the proxy, whatever the vendored copy says.
+UPSTREAM_ONLY_MAIL_GRANTS = (Rule(endpoint="/mappings/sources/%@{domain}"),)
+
+
 def _grantable(baseline: Profile) -> Resolver:
     """What the proxy's own copy of ``baseline`` could allow: its grants, not its denies.
 
     The proxy expands the ``include`` to the copy it ships, and an older release may
     lack a deny the vendored copy holds. A refused call is therefore never left to a
-    deny of the baseline: the generated profile denies it itself.
+    deny of the baseline: the generated profile denies it itself. The grants only the
+    proxy's copy holds (:data:`UPSTREAM_ONLY_MAIL_GRANTS`) count as well.
     """
-    return Resolver([rule for rule in baseline.rules if not rule.denied])
+    grants = [rule for rule in baseline.rules if not rule.denied]
+    return Resolver([*grants, *_upstream_only_grants(baseline)])
+
+
+def _upstream_only_grants(baseline: Profile) -> tuple[Rule, ...]:
+    return UPSTREAM_ONLY_MAIL_GRANTS if Application.MAIL in baseline.applications else ()
 
 
 def _refuse_always_denied_grants(granted: Sequence[tuple[str, str]]) -> None:

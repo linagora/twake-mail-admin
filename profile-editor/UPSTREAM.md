@@ -96,7 +96,10 @@ The denies of a baseline are never relied on either: the proxy may be a release
 older than the vendored copy (1.2.1 lacks the `DELETE /messages` and mailbox triage
 denies of `linagora-mail-support-profile.json`). The generated profile denies by
 itself every refused call a *grant* of the baseline covers (`_grantable` in
-`generator.py`).
+`generator.py`). Those grants include the ones only the proxy's copy holds,
+`UPSTREAM_ONLY_MAIL_GRANTS` (the `/mappings/sources/%@{domain}` reverse lookup
+above), so a GLOBAL profile refusing it denies it as well (#1015). A future
+upstream grant the vendored copy drops needs an entry there too.
 
 The two differences above are security fixes that belong upstream; until webadmin-proxy ships them,
 these are the only accepted differences:
