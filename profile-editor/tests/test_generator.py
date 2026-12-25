@@ -534,6 +534,28 @@ class GeneratorTest(unittest.TestCase):
         assert resolver.is_allowed("DELETE", f"{self.REPOSITORY}/mails/key")
         assert resolver.is_allowed("GET", f"{self.REPOSITORY}/mails")
 
+    _ALL = "mail-repositories.detail"
+    _ONE = "mail-repositories.detail.mail"
+
+    #: The refused repository actions, with a call they make on a real repository. A
+    #: reprocess is gated on the bare path of the move, so refusing a move alone denies
+    #: nothing: it is refused along with the reprocess.
+    REPOSITORY_ACTIONS = (
+        ((f"{_ALL}.clear-all",), "DELETE", "/mails"),
+        ((f"{_ALL}.reprocess-all",), "PATCH", "/mails?action=reprocess"),
+        ((f"{_ALL}.reprocess-all", f"{_ALL}.move-all"), "PATCH", "/mails"),
+        ((f"{_ONE}.reprocess",), "PATCH", "/mails/key?action=reprocess"),
+        ((f"{_ONE}.reprocess", f"{_ONE}.move"), "PATCH", "/mails/key"),
+        ((f"{_ONE}.delete",), "DELETE", "/mails/key"),
+    )
+
+    def test_every_refused_repository_action_is_refused_on_a_real_repository_path(self):
+        for uri in self.GLOBAL_PROFILES:
+            for refused, verb, path in self.REPOSITORY_ACTIONS:
+                resolver = self.refusing(uri, *refused)
+                assert not resolver.is_allowed(verb, f"{self.REPOSITORY}{path}"), f"{uri} {refused}"
+                assert resolver.is_allowed("GET", f"{self.REPOSITORY}/mails/key"), f"{uri} {refused}"
+
     def test_a_refused_download_withholds_the_mail_content_on_a_real_repository_path(self):
         mail = f"{self.REPOSITORY}/mails/key"
         for uri in self.GLOBAL_PROFILES:
