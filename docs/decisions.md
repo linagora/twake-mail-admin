@@ -581,7 +581,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 ## 2026-12-25, [Security] A refused mapping sources call is denied over a mail baseline, in GLOBAL mode too
 
 - Decision: over a mail baseline (`functional-admin-mail-baseline.json`, or `linagora-mail-support-profile.json` which includes it), a GLOBAL profile refusing "Delete mapping sources" (`users.mappings.delete-sources`) or the user's mappings section denies `/mappings/sources/{username}` itself. To decide which refused calls to deny, the profile editor adds to the baseline's grants the ones webadmin-proxy's copy holds and the vendored one does not (`UPSTREAM_ONLY_MAIL_GRANTS` in `generator.py`, today `/mappings/sources/%@{domain}`). This extends the 2026-12-23 decision "A generated profile never leaves a refused call to a deny of its baseline". DOMAIN profiles are not changed: they already deny the route first (`DOMAIN_ALWAYS_DENIED`).
-- Decided by: chibenwa, [issue #1015](https://github.com/linagora/twake-mail-admin/issues/1015).
+- Decided by: chibenwa, [issue #1015](https://github.com/linagora/twake-mail-admin/issues/1015) and its duplicate [issue #1013](https://github.com/linagora/twake-mail-admin/issues/1013).
 - Why: the vendored mail baseline replaces upstream's `/mappings/sources/%@{domain}` grant by a deny (#770). Ignoring that deny left the generator seeing no grant for the call, so it emitted no deny. But the proxy expands the `include` to its own copy, which grants the route, and `{domain}` is unrestricted in GLOBAL mode, so the refused call went through.
 - Scope: profile editor, GLOBAL profiles reusing a mail baseline, which must be regenerated. No UI change.
 

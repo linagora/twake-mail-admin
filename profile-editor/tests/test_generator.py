@@ -80,6 +80,15 @@ def released_support_baseline():
     return replace(vendored, rules=rules)
 
 
+def support_over_upstream_mail_baseline():
+    """The vendored support profile, its mail baseline include expanded to the proxy's copy."""
+    vendored = find_profile("classpath://linagora-mail-support-profile.json")
+    mail_baseline = find_profile("classpath://functional-admin-mail-baseline.json").rules
+    own = vendored.rules[: len(vendored.rules) - len(mail_baseline)]
+    assert vendored.rules[len(own):] == mail_baseline
+    return replace(vendored, rules=(*own, *upstream_mail_baseline().rules))
+
+
 def expand(rules, baseline) -> list[Rule]:
     """Replace the include directive by the baseline's rules, as the proxy does."""
     return [
@@ -1003,6 +1012,17 @@ class GeneratorTest(unittest.TestCase):
         baseline = find_profile("classpath://functional-admin-mail-baseline.json")
         generated = generate(INVENTORY, MAIL_GLOBAL, grant_all(MAIL_GLOBAL), baseline)
         assert not any(rule.denied for rule in generated.rules if isinstance(rule, Rule))
+
+    def test_a_refused_mapping_sources_delete_is_refused_over_the_proxy_mail_baseline(self):
+        """The vendored mail baseline drops the grant the proxy's own copy still holds."""
+        vendored = find_profile("classpath://linagora-mail-support-profile.json")
+        proxy = support_over_upstream_mail_baseline()
+        answers = {**grant_all(MAIL_GLOBAL), "users.mappings.delete-sources": False}
+        resolver = Resolver(expand(generate(INVENTORY, MAIL_GLOBAL, answers, vendored).rules, proxy))
+        for url in self.REVERSE_MAPPING_URLS:
+            assert Resolver(proxy.rules).is_allowed("DELETE", url), url
+            assert not resolver.is_allowed("DELETE", url), url
+            assert resolver.is_allowed("GET", url), url
 
     def test_a_domain_grant_of_the_reverse_mapping_lookup_is_refused(self):
         """Dropping the always-deny instead would reopen #770 with a mere warning."""
