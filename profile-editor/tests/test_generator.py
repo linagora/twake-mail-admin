@@ -47,6 +47,9 @@ VENDORED_ONLY_MAIL_RULES = (
     Rule(endpoint="/mappings/sources/{target}", denied=True),
 )
 
+#: The grants webadmin-proxy's own mail baseline holds and the vendored one does not.
+UPSTREAM_ONLY_MAIL_GRANTS = (Rule(endpoint="/mappings/sources/%@{domain}"),)
+
 
 def upstream_mail_baseline():
     """The proxy's own classpath copy, which an include really expands to.
@@ -57,7 +60,7 @@ def upstream_mail_baseline():
     vendored = find_profile("classpath://functional-admin-mail-baseline.json")
     rules = tuple(rule for rule in vendored.rules if rule not in VENDORED_ONLY_MAIL_RULES)
     assert len(rules) == len(vendored.rules) - len(VENDORED_ONLY_MAIL_RULES)
-    return replace(vendored, rules=(*rules, Rule(endpoint="/mappings/sources/%@{domain}")))
+    return replace(vendored, rules=(*rules, *UPSTREAM_ONLY_MAIL_GRANTS))
 
 
 #: The rules of the vendored support profile that webadmin-proxy 1.2.1, its latest
@@ -450,9 +453,11 @@ class GeneratorTest(unittest.TestCase):
             for baseline in profiles_for(scope.application):
                 generated = generate(INVENTORY, scope, {}, baseline)
                 assert not generated.warnings, f"{scope} {baseline.uri}"
-                without_denies = replace(
-                    baseline, rules=tuple(rule for rule in baseline.rules if not rule.denied)
+                grants = tuple(rule for rule in baseline.rules if not rule.denied)
+                upstream_only = (
+                    UPSTREAM_ONLY_MAIL_GRANTS if Application.MAIL in baseline.applications else ()
                 )
+                without_denies = replace(baseline, rules=(*grants, *upstream_only))
                 resolver = Resolver(expand(generated.rules, without_denies))
                 for verb, url in endpoints_of(generate(INVENTORY, scope, grant_all(scope))):
                     assert not resolver.is_allowed(verb, url), f"{scope} {baseline.uri} {verb} {url}"
@@ -465,6 +470,32 @@ class GeneratorTest(unittest.TestCase):
         rules = generate(INVENTORY, MAIL_GLOBAL, answers, vendored).rules
         assert Resolver(released.rules).is_allowed("DELETE", cleanup)
         assert not Resolver(expand(rules, released)).is_allowed("DELETE", cleanup)
+
+    def test_a_refused_mapping_sources_removal_is_refused_over_the_proxy_baselines(self):
+        """The proxy's mail baseline grants ``/mappings/sources/%@{domain}`` (#1015)."""
+        sources = "/mappings/sources/bob@a.org?type=alias"
+        answers = {**grant_all(MAIL_GLOBAL), "users.mappings.delete-sources": False}
+        for uri in (
+            "classpath://linagora-mail-support-profile.json",
+            "classpath://functional-admin-mail-baseline.json",
+        ):
+            vendored = find_profile(uri)
+            rules = tuple(rule for rule in vendored.rules if rule not in VENDORED_ONLY_MAIL_RULES)
+            released = replace(vendored, rules=(*rules, *UPSTREAM_ONLY_MAIL_GRANTS))
+            generated = generate(INVENTORY, MAIL_GLOBAL, answers, vendored)
+            resolver = Resolver(expand(generated.rules, released))
+            assert Resolver(released.rules).is_allowed("DELETE", sources), uri
+            assert not resolver.is_allowed("DELETE", sources), uri
+            assert resolver.is_allowed("GET", sources), uri
+
+    def test_a_refused_mapping_sources_lookup_is_refused_over_the_proxy_mail_baseline(self):
+        sources = "/mappings/sources/bob@a.org?type=alias"
+        answers = {**grant_all(MAIL_GLOBAL), "users.mappings": False}
+        vendored = find_profile("classpath://functional-admin-mail-baseline.json")
+        generated = generate(INVENTORY, MAIL_GLOBAL, answers, vendored)
+        resolver = Resolver(expand(generated.rules, upstream_mail_baseline()))
+        for verb in ("GET", "DELETE"):
+            assert not resolver.is_allowed(verb, sources), verb
 
     #: Mailbox cleanups James accepts without the optional parameters the console sends
     MAILBOX_CLEANUPS_WITHOUT_OPTIONAL_PARAMETERS = (
