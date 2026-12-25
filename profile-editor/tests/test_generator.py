@@ -514,6 +514,31 @@ class GeneratorTest(unittest.TestCase):
                 # Granted by the baseline: the wider deny must not take it back
                 assert resolver.is_allowed("DELETE", "/users/bob@a.org/mailboxes/Work/2025/messages")
 
+    #: Refusable calls naming a mailbox, as webadmin-proxy 1.2.1 reads them (#1012).
+    MAILBOX_CALLS = (
+        ("users.mailboxes.clear", "DELETE", "/users/bob@a.org/mailboxes/{}/messages"),
+        ("users.mailboxes.delete", "DELETE", "/users/bob@a.org/mailboxes/{}"),
+        ("users.mailboxes.create", "PUT", "/users/bob@a.org/mailboxes/{}"),
+    )
+
+    def test_a_refused_mailbox_call_is_refused_for_the_names_holding_a_slash(self):
+        """``Work%2F2025`` spans several segments: a deny on ``{mailboxName}`` misses it."""
+        baselines = (
+            (MAIL_DOMAIN, find_profile("classpath://functional-admin-mail-baseline.json")),
+            (MAIL_DOMAIN, upstream_mail_baseline()),
+            (MAIL_GLOBAL, find_profile("classpath://linagora-mail-admin-profile.json")),
+            (MAIL_GLOBAL, find_profile("classpath://linagora-mail-support-profile.json")),
+            (MAIL_GLOBAL, released_support_baseline()),
+        )
+        for node, verb, path in self.MAILBOX_CALLS:
+            for scope, baseline in baselines:
+                answers = {**grant_all(scope), node: False}
+                generated = generate(INVENTORY, scope, answers, baseline)
+                resolver = Resolver(expand(generated.rules, baseline))
+                for name in ("INBOX", "Work/2025", "Work/2025/Q1"):
+                    call = path.format(name)
+                    assert not resolver.is_allowed(verb, call), (baseline.uri, verb, call)
+
     #: ``var%2Fmail%2Ferror``, as webadmin-proxy 1.2.1 reads it: the whole path decoded.
     REPOSITORY = "/mailRepositories/var/mail/error"
 
