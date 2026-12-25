@@ -561,6 +561,38 @@ class GeneratorTest(unittest.TestCase):
             assert Resolver(baseline.rules).is_allowed(verb, url), f"{verb} {url}"
             assert not resolver.is_allowed(verb, url), f"{verb} {url}"
 
+    TEAM_FOLDER = "/domains/a.org/team-mailboxes/sales/mailboxes"
+
+    #: The refused team folder actions, and a call of each on ``Work%2F2025``, as
+    #: webadmin-proxy 1.2.1 reads it: the whole path decoded
+    REFUSED_TEAM_FOLDER_CALLS = {
+        "domains.team-mailboxes.folders.delete": ("DELETE", f"{TEAM_FOLDER}/Work/2025"),
+        "domains.team-mailboxes.folders.subaddressing-toggle": (
+            "PUT",
+            f"{TEAM_FOLDER}/Work/2025/subaddressing",
+        ),
+        "domains.team-mailboxes.folders.extra-acl.add": (
+            "PUT",
+            f"{TEAM_FOLDER}/Work/2025/extraAcl/eve@a.org",
+        ),
+        "domains.team-mailboxes.folders.extra-acl.remove": (
+            "DELETE",
+            f"{TEAM_FOLDER}/Work/2025/extraAcl/eve@a.org",
+        ),
+    }
+
+    def test_a_refused_team_folder_action_is_refused_on_a_folder_name_holding_a_slash(self):
+        for scope, uri in (
+            (MAIL_DOMAIN, "classpath://functional-admin-mail-baseline.json"),
+            *((MAIL_GLOBAL, uri) for uri in self.GLOBAL_PROFILES),
+        ):
+            baseline = find_profile(uri)
+            for node, (verb, url) in self.REFUSED_TEAM_FOLDER_CALLS.items():
+                answers = {**grant_all(scope), node: False}
+                resolver = Resolver(expand(generate(INVENTORY, scope, answers, baseline).rules, baseline))
+                assert not resolver.is_allowed(verb, url), f"{uri} {node}"
+                assert not resolver.is_allowed(verb, url.replace("Work/2025", "INBOX")), f"{uri} {node}"
+
     def test_a_mailbox_triage_is_never_granted_without_a_baseline(self):
         for scope in (MAIL_DOMAIN, MAIL_GLOBAL):
             resolver = Resolver(generate(INVENTORY, scope, grant_all(scope)).rules)
