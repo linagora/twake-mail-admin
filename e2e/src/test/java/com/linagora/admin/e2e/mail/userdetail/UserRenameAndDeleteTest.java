@@ -119,7 +119,8 @@ class UserRenameAndDeleteTest extends MailAdminE2ETest {
         MailUserDetailPage detail = new MailUserDetailPage(app).open(user);
         Locator dialog = detail.tasks().open().run("Delete user data");
         assertThat(dialog.getByRole(com.microsoft.playwright.options.AriaRole.HEADING)).hasText("Delete all data of " + user);
-        assertThat(dialog).containsText("All mailboxes, messages, identities, labels, vacation and settings of " + user
+        assertThat(dialog).containsText("All mailboxes, messages, identities, labels, vacation, Sieve (mail filtering) scripts, Sieve quota"
+            + " and settings of " + user
             + " are permanently deleted. The account itself is kept. Its delegations are removed: " + user
             + " loses access to the accounts delegated to it, and the users it delegated its account to lose access to it."
             + " This cannot be undone.");
