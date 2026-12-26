@@ -1,6 +1,6 @@
-import { DeletionStep } from "../components/delete-user-data-form";
+import { TaskStep } from "../components/task-step-suggestions";
 
-const step = (name: string, description: string): DeletionStep => ({
+const step = (name: string, description: string): TaskStep => ({
   name,
   descriptionKey: `deleteUserDataForm.calendarSteps.${description}`,
 });
@@ -10,7 +10,7 @@ const step = (name: string, description: string): DeletionStep => ({
  * execution. They are only suggested: an older side service lacks some of them and a newer one
  * may add others, so any typed step is sent as-is.
  */
-export const CALENDAR_DELETION_STEPS: readonly DeletionStep[] = [
+export const CALENDAR_DELETION_STEPS: readonly TaskStep[] = [
   step("DavCalendarDeletionTaskStep", "calendars"),
   step("DavContactDeletionTaskStep", "contacts"),
   step("DavDomainMemberDeletionTaskStep", "domainMembers"),

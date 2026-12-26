@@ -6,6 +6,7 @@ import { reindexUserMailboxes, subscribeAllUserMailboxes, recomputeFastViewProje
 import RestoreCriteriaBuilder from "../components/restore-criteria-builder";
 import RenameUserForm from "../components/rename-user-form";
 import DeleteUserDataForm from "../components/delete-user-data-form";
+import { MAIL_DELETION_STEPS, MAIL_USERNAME_CHANGE_STEPS } from "./mail-task-steps";
 import ProvisionTemplatesForm, { ProvisionTemplatesValues } from "@/components/custom/provision-templates-form";
 import { provisionValuesError } from "@/components/custom/provision-source";
 import { describeProvisionRefusal } from "@/components/custom/provision-refusal";
@@ -329,7 +330,7 @@ export default function UserTasks({ username }: Props) {
       message: (
         <FormTaskContent
           initialValues={currentValues}
-          renderForm={(onChange) => <RenameUserForm username={username} onChange={onChange} />}
+          renderForm={(onChange) => <RenameUserForm username={username} onChange={onChange} steps={MAIL_USERNAME_CHANGE_STEPS} />}
           buildCommand={(values) => renameUserCommand(username, values)}
           onChange={(values) => { currentValues = values; }}
         />
@@ -361,7 +362,7 @@ export default function UserTasks({ username }: Props) {
       message: (
         <FormTaskContent
           initialValues={currentFromStep}
-          renderForm={(onChange) => <DeleteUserDataForm onChange={onChange} />}
+          renderForm={(onChange) => <DeleteUserDataForm onChange={onChange} steps={MAIL_DELETION_STEPS} />}
           buildCommand={(fromStep) => deleteUserDataCommand(username, fromStep)}
           onChange={(value) => { currentFromStep = value; }}
         />

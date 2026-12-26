@@ -1586,10 +1586,26 @@
     "newUsernameOtherDomain": "Tên người dùng mới phải thuộc miền {{domain}}",
     "targetMustExist": "Tên người dùng mới phải là một tài khoản đã tồn tại: việc đổi tên chỉ chuyển dữ liệu của người dùng hiện tại sang tài khoản đó.",
     "mergeIntoExisting": "Dữ liệu được hợp nhất vào tài khoản hiện có. Nếu cả hai tài khoản có nhãn với cùng từ khóa, tài khoản hiện có giữ nhãn của mình và nhãn của người dùng cũ bị loại bỏ. Nếu tài khoản hiện có đã có giới hạn tốc độ, chúng được giữ nguyên và giới hạn của người dùng cũ không được sao chép.",
+    "sieveMerge": "Các script Sieve (lọc thư), script đang hoạt động và hạn mức Sieve được chuyển sang tài khoản hiện có. Script có tên mà tài khoản hiện có đã dùng sẽ được đổi tên với hậu tố số (ví dụ script-1). Script đang hoạt động và hạn mức Sieve của người dùng cũ, nếu có, sẽ thay thế những cái của tài khoản hiện có.",
     "force": "Bắt buộc",
     "fromStep": "Tiếp tục từ bước",
     "fromStepPlaceholder": "e.g. MailboxUsernameChangeTaskStep",
-    "fromStepHelp": "Chỉ dùng để tiếp tục lần đổi tên bị lỗi giữa chừng: sao chép tên bước từ tác vụ bị lỗi."
+    "fromStepHelp": "Chỉ dùng để tiếp tục lần đổi tên bị lỗi giữa chừng: sao chép tên bước từ tác vụ bị lỗi.",
+    "steps": {
+      "forwards": "Chuyển tiếp địa chỉ cũ đến người dùng mới và chuyển các chuyển tiếp hiện có",
+      "filters": "Chuyển các quy tắc lọc của người dùng",
+      "delegations": "Chuyển các ủy quyền từ và đến người dùng",
+      "mailboxes": "Chuyển hộp thư và đăng ký của người dùng",
+      "acls": "Chuyển quyền của người dùng trên các hộp thư họ truy cập được",
+      "quota": "Chuyển hạn mức của người dùng",
+      "sieve": "Chuyển script Sieve, script đang hoạt động và hạn mức Sieve",
+      "contacts": "Chuyển danh bạ của người dùng",
+      "pgpKeys": "Chuyển khóa công khai PGP của người dùng",
+      "labels": "Chuyển nhãn của người dùng",
+      "jmapSettings": "Chuyển cài đặt JMAP của người dùng",
+      "rateLimits": "Chuyển giới hạn tốc độ của người dùng",
+      "saasAccount": "Chuyển thông tin tài khoản SaaS của người dùng"
+    }
   },
   "deleteUserDataForm": {
     "fromStep": "Tiếp tục từ bước",
@@ -1608,6 +1624,22 @@
       "secretLinks": "Xóa các liên kết bí mật của nguồn cấp ICS riêng tư của người dùng",
       "unsentMails": "Xóa các thư chưa gửi do người dùng gửi và gỡ người dùng khỏi người nhận của các thư khác",
       "user": "Xóa bản ghi của người dùng"
+    },
+    "mailSteps": {
+      "mappings": "Xóa các quy tắc viết lại liên quan đến người dùng (bí danh, chuyển tiếp...)",
+      "filters": "Xóa các quy tắc lọc của người dùng",
+      "delegations": "Xóa các ủy quyền từ và đến người dùng",
+      "mailboxes": "Xóa hộp thư và thư của người dùng, quyền và đăng ký của họ",
+      "webPush": "Xóa các đăng ký push của người dùng",
+      "identities": "Xóa danh tính của người dùng",
+      "vacation": "Xóa trả lời vắng mặt của người dùng",
+      "sieve": "Xóa script Sieve và hạn mức Sieve của người dùng",
+      "contacts": "Xóa danh bạ của người dùng",
+      "pgpKeys": "Xóa khóa công khai PGP của người dùng",
+      "firebase": "Xóa các đăng ký Firebase của người dùng",
+      "labels": "Xóa nhãn của người dùng",
+      "jmapSettings": "Xóa cài đặt JMAP của người dùng",
+      "publicAssets": "Xóa tài nguyên công khai của người dùng"
     }
   },
   "restoreCriteria": {
@@ -2667,7 +2699,7 @@
     "clear": "Làm trống",
     "typeToConfirm": "Nhập {{value}} để xác nhận",
     "consequence": {
-      "deleteUserData": "Mọi hộp thư, thư, danh tính, nhãn, trả lời vắng mặt và cài đặt của {{user}} sẽ bị xóa vĩnh viễn. Tài khoản vẫn được giữ. Các ủy quyền của tài khoản bị xóa: {{user}} mất quyền truy cập vào các tài khoản được ủy quyền cho mình, và những người dùng được người này ủy quyền tài khoản sẽ mất quyền truy cập vào đó. Không thể hoàn tác.",
+      "deleteUserData": "Mọi hộp thư, thư, danh tính, nhãn, trả lời vắng mặt, script Sieve (lọc thư), hạn mức Sieve và cài đặt của {{user}} sẽ bị xóa vĩnh viễn. Tài khoản vẫn được giữ. Các ủy quyền của tài khoản bị xóa: {{user}} mất quyền truy cập vào các tài khoản được ủy quyền cho mình, và những người dùng được người này ủy quyền tài khoản sẽ mất quyền truy cập vào đó. Không thể hoàn tác.",
       "deleteMailboxes": "Mọi hộp thư của {{user}} và toàn bộ thư bên trong sẽ bị xóa vĩnh viễn. Không thể hoàn tác.",
       "deleteMailbox": "\"{{mailbox}}\", các thư mục con và toàn bộ thư sẽ bị xóa vĩnh viễn.",
       "clearMailbox": "Mọi thư trong \"{{mailbox}}\" sẽ bị xóa vĩnh viễn; thư mục được giữ.",

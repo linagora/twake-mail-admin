@@ -113,6 +113,33 @@ describe("user tasks: confirmation dialogs preview their command", () => {
     expect(screen.getByText(command, { exact: false })).not.toBeNull();
   });
 
+  const offeredSteps = (label: string) => {
+    const list = document.getElementById(screen.getByLabelText(label).getAttribute("list")!)!;
+    return [...list.querySelectorAll("option")].map((o) => [o.value, o.label]);
+  };
+
+  it("offers the Sieve step among the mail deletion steps, after the vacation step", async () => {
+    await openDialog("users.tasks.deleteData");
+    const steps = offeredSteps("deleteUserDataForm.fromStep");
+    const sieve = steps.findIndex(([name]) => name === "SieveUserDeletionTaskStep");
+    expect(steps[sieve]).toEqual(["SieveUserDeletionTaskStep", "deleteUserDataForm.mailSteps.sieve"]);
+    expect(steps[sieve - 1][0]).toBe("VacationUserDeletionTaskStep");
+  });
+
+  it("offers the Sieve step among the rename steps, after the quota step", async () => {
+    await openDialog("users.tasks.renameUser");
+    const steps = offeredSteps("renameUserForm.fromStep");
+    const sieve = steps.findIndex(([name]) => name === "SieveUsernameChangeTaskStep");
+    expect(steps[sieve]).toEqual(["SieveUsernameChangeTaskStep", "renameUserForm.steps.sieve"]);
+    expect(steps[sieve - 1][0]).toBe("QuotaUsernameChangeTaskStep");
+  });
+
+  it("still sends a step it does not offer as typed", async () => {
+    await openDialog("users.tasks.deleteData");
+    fireEvent.change(screen.getByLabelText("deleteUserDataForm.fromStep"), { target: { value: "SomeFutureDeletionTaskStep" } });
+    expect(screen.getByText("curl -XPOST /users/bob@linagora.com?action=deleteData&fromStep=SomeFutureDeletionTaskStep", { exact: false })).not.toBeNull();
+  });
+
   it("follows the values typed in the form", async () => {
     await openDialog("users.tasks.renameUser");
     fireEvent.change(screen.getByLabelText("renameUserForm.newUsername"), { target: { value: "alice@linagora.com" } });

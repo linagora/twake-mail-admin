@@ -32,6 +32,29 @@ describe("rename user form", () => {
     expect(screen.queryByText("renameUserForm.mergeIntoExisting")).not.toBeNull();
   });
 
+  it("says how the Sieve scripts, the active script and the Sieve quota merge into the existing account", () => {
+    render(<RenameUserForm username="ren1@example.com" onChange={() => {}} />);
+    expect(screen.queryByText("renameUserForm.sieveMerge")).not.toBeNull();
+  });
+
+  it("offers the given steps with what they migrate", () => {
+    render(
+      <RenameUserForm
+        username="ren1@example.com"
+        onChange={() => {}}
+        steps={[{ name: "SieveUsernameChangeTaskStep", descriptionKey: "renameUserForm.steps.sieve" }]}
+      />,
+    );
+    const list = document.getElementById(screen.getByLabelText("renameUserForm.fromStep").getAttribute("list")!)!;
+    expect([...list.querySelectorAll("option")].map((o) => [o.value, o.label]))
+      .toEqual([["SieveUsernameChangeTaskStep", "renameUserForm.steps.sieve"]]);
+  });
+
+  it("offers no step list when none is given", () => {
+    render(<RenameUserForm username="ren1@example.com" onChange={() => {}} />);
+    expect(screen.getByLabelText("renameUserForm.fromStep").getAttribute("list")).toBeNull();
+  });
+
   it("describes the resume step field with its help", () => {
     render(<RenameUserForm username="ren1@example.com" onChange={() => {}} />);
     const field = screen.getByLabelText("renameUserForm.fromStep");
