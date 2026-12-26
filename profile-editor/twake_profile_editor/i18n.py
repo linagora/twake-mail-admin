@@ -136,6 +136,16 @@ STRINGS: dict[str, dict[str, str]] = {
             "La règle de refus a été omise ; l'endpoint reste accessible."
         ),
     },
+    "warn.refusal-overridden": {
+        "en": (
+            "{verb} {pattern} is granted by {granted}, which was answered yes: "
+            "refusing {refused} does not refuse it."
+        ),
+        "fr": (
+            "{verb} {pattern} est accordé par {granted}, qui a reçu la réponse oui : "
+            "refuser {refused} ne le refuse pas."
+        ),
+    },
     "warn.deny-all": {
         "en": (
             "nothing is granted: the profile is a single rule denying every call, as "

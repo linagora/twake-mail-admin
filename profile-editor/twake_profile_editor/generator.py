@@ -163,6 +163,7 @@ def generate(
 
     accepts = _forced_accepts(granted_requests, refused_requests)
     withheld = _withheld(scoped, resolved, granted_keys, accepts, scope, baseline)
+    warnings.extend(_overridden_refusals(scoped, resolved, scope))
 
     result = Generated(
         corrections=corrections,
@@ -182,6 +183,58 @@ def generate(
         granted_keys, all_keys, baseline, result, accepts, withheld, domain=scope.is_domain
     )
     return result
+
+
+def _overridden_refusals(
+    scoped: Inventory, resolved: Mapping[str, bool], scope: Scope
+) -> list[Label]:
+    """One warning per call a refused node makes that a granted node grants anyway.
+
+    Several nodes may declare the same ``(verb, pattern)``: the grant wins, as the
+    granted control would not work otherwise. Such a refusal has no effect on that
+    call, and the author is told so, naming both nodes, rather than left to believe
+    the refused control is out of reach.
+
+    A call refused in one representation only (the mail download) is not overridden
+    by a grant of another one (the mail detail as JSON): :func:`_forced_accepts`
+    keeps it refused.
+    """
+    granting: dict[tuple[str, str, str | None], str] = {}
+    refusing: dict[tuple[str, str, str | None], str] = {}
+    for node in scoped.nodes:
+        owners = granting if resolved.get(node.id, False) else refusing
+        for endpoint in node.endpoints:
+            for verb, pattern in _scoped_keys(endpoint, scope):
+                owners.setdefault((verb, pattern, endpoint.accept), node.id)
+    return [
+        _label(
+            "warn.refusal-overridden",
+            verb=verb,
+            pattern=pattern,
+            refused=refused,
+            granted=overriding,
+        )
+        for (verb, pattern, accept), refused in refusing.items()
+        if (overriding := _overriding(granting, verb, pattern, accept))
+    ]
+
+
+def _overriding(
+    granting: Mapping[tuple[str, str, str | None], str],
+    verb: str,
+    pattern: str,
+    accept: str | None,
+) -> str | None:
+    """The granted node serving the refused representation of ``verb pattern``, if any."""
+    return next(
+        (
+            node_id
+            for (granted_verb, granted_pattern, granted_accept), node_id in granting.items()
+            if (granted_verb, granted_pattern) == (verb, pattern)
+            and (accept is None or granted_accept in (None, accept))
+        ),
+        None,
+    )
 
 
 # ---------------------------------------------------------------------------
