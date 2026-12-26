@@ -1,18 +1,13 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
-
-/** A step of a deletion task, as named by WebAdmin, with the key of what it deletes. */
-export interface DeletionStep {
-  name: string;
-  descriptionKey: string;
-}
+import TaskStepSuggestions, { TaskStep } from "./task-step-suggestions";
 
 interface Props {
   onChange: (fromStep: string) => void;
   fromStepPlaceholderKey?: string;
   // Offered while typing, each with what it deletes; any other step can still be typed
-  steps?: readonly DeletionStep[];
+  steps?: readonly TaskStep[];
 }
 
 /**
@@ -38,11 +33,7 @@ export default function DeleteUserDataForm({ onChange, fromStepPlaceholderKey = 
           aria-describedby={`${fromStepId}-help`}
           onChange={(e) => onChange(e.target.value)}
         />
-        {hasSteps && (
-          <datalist id={stepsId}>
-            {steps.map(({ name, descriptionKey }) => <option key={name} value={name} label={t(descriptionKey)} />)}
-          </datalist>
-        )}
+        {hasSteps && <TaskStepSuggestions id={stepsId} steps={steps} />}
         <p id={`${fromStepId}-help`} className="text-xs text-muted-foreground mt-1">{t("deleteUserDataForm.fromStepHelp")}</p>
       </div>
     </details>

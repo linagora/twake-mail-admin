@@ -1604,10 +1604,26 @@
     "newUsernameOtherDomain": "Il nuovo nome utente deve appartenere al dominio {{domain}}",
     "targetMustExist": "Il nuovo nome utente deve essere un account esistente: la ridenominazione migra solo i dati dell'utente attuale verso di esso.",
     "mergeIntoExisting": "I dati vengono uniti nell'account esistente. Se entrambi gli account hanno un'etichetta con la stessa parola chiave, l'account esistente mantiene la propria etichetta e quella del vecchio utente viene scartata. Se l'account esistente ha già dei limiti di frequenza, vengono mantenuti e quelli del vecchio utente non vengono copiati.",
+    "sieveMerge": "Gli script Sieve (filtro della posta), lo script attivo e la quota Sieve passano all'account esistente. Uno script il cui nome è già usato dall'account esistente viene rinominato con un suffisso numerico (ad es. script-1). Lo script attivo e la quota Sieve del vecchio utente, se presenti, sostituiscono quelli dell'account esistente.",
     "force": "Forza",
     "fromStep": "Riprendi dal passaggio",
     "fromStepPlaceholder": "ad es. MailboxUsernameChangeTaskStep",
-    "fromStepHelp": "Solo per riprendere una ridenominazione interrotta: copia il nome del passo dall'attività fallita."
+    "fromStepHelp": "Solo per riprendere una ridenominazione interrotta: copia il nome del passo dall'attività fallita.",
+    "steps": {
+      "forwards": "Inoltra il vecchio indirizzo al nuovo utente e sposta gli inoltri esistenti",
+      "filters": "Sposta le regole di filtro dell'utente",
+      "delegations": "Sposta le deleghe da e verso l'utente",
+      "mailboxes": "Sposta le caselle e le iscrizioni dell'utente",
+      "acls": "Sposta i diritti dell'utente sulle caselle a cui ha accesso",
+      "quota": "Sposta la quota dell'utente",
+      "sieve": "Sposta gli script Sieve, lo script attivo e la quota Sieve",
+      "contacts": "Sposta i contatti dell'utente",
+      "pgpKeys": "Sposta le chiavi pubbliche PGP dell'utente",
+      "labels": "Sposta le etichette dell'utente",
+      "jmapSettings": "Sposta le impostazioni JMAP dell'utente",
+      "rateLimits": "Sposta i limiti di frequenza dell'utente",
+      "saasAccount": "Sposta le informazioni dell'account SaaS dell'utente"
+    }
   },
   "deleteUserDataForm": {
     "fromStep": "Riprendi dal passaggio",
@@ -1626,6 +1642,22 @@
       "secretLinks": "Elimina i link segreti dei feed ICS privati dell'utente",
       "unsentMails": "Elimina le email non inviate spedite dall'utente e lo rimuove dai destinatari delle altre",
       "user": "Elimina il record dell'utente"
+    },
+    "mailSteps": {
+      "mappings": "Elimina le regole di riscrittura legate all'utente (alias, inoltri...)",
+      "filters": "Elimina le regole di filtro dell'utente",
+      "delegations": "Rimuove le deleghe da e verso l'utente",
+      "mailboxes": "Elimina le caselle e i messaggi dell'utente, i suoi diritti e le sue iscrizioni",
+      "webPush": "Elimina le iscrizioni push dell'utente",
+      "identities": "Elimina le identità dell'utente",
+      "vacation": "Elimina la risposta automatica dell'utente",
+      "sieve": "Elimina gli script Sieve e la quota Sieve dell'utente",
+      "contacts": "Elimina i contatti dell'utente",
+      "pgpKeys": "Elimina le chiavi pubbliche PGP dell'utente",
+      "firebase": "Elimina le iscrizioni Firebase dell'utente",
+      "labels": "Elimina le etichette dell'utente",
+      "jmapSettings": "Elimina le impostazioni JMAP dell'utente",
+      "publicAssets": "Elimina le risorse pubbliche dell'utente"
     }
   },
   "restoreCriteria": {
@@ -2696,7 +2728,7 @@
     "clear": "Svuota",
     "typeToConfirm": "Digita {{value}} per confermare",
     "consequence": {
-      "deleteUserData": "Tutte le caselle, i messaggi, le identità, le etichette, la risposta automatica e le impostazioni di {{user}} vengono eliminati definitivamente. L'account resta. Le sue deleghe vengono rimosse: {{user}} perde l'accesso agli account a lui delegati, e gli utenti a cui aveva delegato il proprio account ne perdono l'accesso. Operazione irreversibile.",
+      "deleteUserData": "Tutte le caselle, i messaggi, le identità, le etichette, la risposta automatica, gli script Sieve (filtro della posta), la quota Sieve e le impostazioni di {{user}} vengono eliminati definitivamente. L'account resta. Le sue deleghe vengono rimosse: {{user}} perde l'accesso agli account a lui delegati, e gli utenti a cui aveva delegato il proprio account ne perdono l'accesso. Operazione irreversibile.",
       "deleteMailboxes": "Tutte le caselle di {{user}} e i relativi messaggi vengono eliminati definitivamente. Operazione irreversibile.",
       "deleteMailbox": "«{{mailbox}}», le sottocartelle e tutti i messaggi vengono eliminati definitivamente.",
       "clearMailbox": "Tutti i messaggi di «{{mailbox}}» vengono eliminati definitivamente; la cartella resta.",

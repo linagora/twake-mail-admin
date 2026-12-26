@@ -1604,10 +1604,26 @@
     "newUsernameOtherDomain": "The new username must be in the domain {{domain}}",
     "targetMustExist": "The new username must be an existing account: renaming only migrates the data of the current user to it.",
     "mergeIntoExisting": "The data is merged into the existing account. If both accounts have a label with the same keyword, the existing account keeps its own label and the old user's label is dropped. If the existing account already has rate limits, they are kept and the old user's limits are not copied.",
+    "sieveMerge": "The Sieve (mail filtering) scripts, the active script and the Sieve quota move to the existing account. A script whose name the existing account already uses is renamed with a numeric suffix (e.g. script-1). The old user's active script and Sieve quota, if any, replace those of the existing account.",
     "force": "Force",
     "fromStep": "Resume from step",
     "fromStepPlaceholder": "e.g. MailboxUsernameChangeTaskStep",
-    "fromStepHelp": "Only to resume a rename that failed midway: copy the step name from the failed task."
+    "fromStepHelp": "Only to resume a rename that failed midway: copy the step name from the failed task.",
+    "steps": {
+      "forwards": "Forwards the old address to the new user and moves the existing forwards",
+      "filters": "Moves the user's filtering rules",
+      "delegations": "Moves the delegations from and to the user",
+      "mailboxes": "Moves the user's mailboxes and subscriptions",
+      "acls": "Moves the user's rights on the mailboxes they can access",
+      "quota": "Moves the user's quota",
+      "sieve": "Moves the Sieve scripts, the active script and the Sieve quota",
+      "contacts": "Moves the user's contacts",
+      "pgpKeys": "Moves the user's PGP public keys",
+      "labels": "Moves the user's labels",
+      "jmapSettings": "Moves the user's JMAP settings",
+      "rateLimits": "Moves the user's rate limits",
+      "saasAccount": "Moves the user's SaaS account information"
+    }
   },
   "deleteUserDataForm": {
     "fromStep": "Resume from step",
@@ -1626,6 +1642,22 @@
       "secretLinks": "Deletes the secret links of the user's private ICS feeds",
       "unsentMails": "Deletes the unsent mails the user sent and removes the user from the recipients of the others",
       "user": "Deletes the user's record"
+    },
+    "mailSteps": {
+      "mappings": "Deletes the rewriting rules related to the user (aliases, forwards...)",
+      "filters": "Deletes the user's filtering rules",
+      "delegations": "Removes the delegations from and to the user",
+      "mailboxes": "Deletes the user's mailboxes and messages, their rights and their subscriptions",
+      "webPush": "Deletes the user's push subscriptions",
+      "identities": "Deletes the user's identities",
+      "vacation": "Deletes the user's vacation",
+      "sieve": "Deletes the user's Sieve scripts and Sieve quota",
+      "contacts": "Deletes the user's contacts",
+      "pgpKeys": "Deletes the user's PGP public keys",
+      "firebase": "Deletes the user's Firebase subscriptions",
+      "labels": "Deletes the user's labels",
+      "jmapSettings": "Deletes the user's JMAP settings",
+      "publicAssets": "Deletes the user's public assets"
     }
   },
   "restoreCriteria": {
@@ -2695,7 +2727,7 @@
     "clear": "Clear",
     "typeToConfirm": "Type {{value}} to confirm",
     "consequence": {
-      "deleteUserData": "All mailboxes, messages, identities, labels, vacation and settings of {{user}} are permanently deleted. The account itself is kept. Its delegations are removed: {{user}} loses access to the accounts delegated to it, and the users it delegated its account to lose access to it. This cannot be undone.",
+      "deleteUserData": "All mailboxes, messages, identities, labels, vacation, Sieve (mail filtering) scripts, Sieve quota and settings of {{user}} are permanently deleted. The account itself is kept. Its delegations are removed: {{user}} loses access to the accounts delegated to it, and the users it delegated its account to lose access to it. This cannot be undone.",
       "deleteMailboxes": "Every mailbox of {{user}} and all the messages they contain are permanently deleted. This cannot be undone.",
       "deleteMailbox": "\"{{mailbox}}\", its sub-folders and all their messages are permanently deleted.",
       "clearMailbox": "All messages of \"{{mailbox}}\" are permanently deleted; the folder is kept.",

@@ -3,19 +3,24 @@ import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import UserSuggestInput, { SUGGEST_INPUT_CLASS } from "@/components/custom/user-suggest-input";
+import TaskStepSuggestions, { TaskStep } from "./task-step-suggestions";
 
 interface Props {
   username: string;
   onChange: (values: { newUsername: string; force: boolean; fromStep: string }) => void;
+  // Offered while typing the resume step, each with what it migrates; any other step can still be typed
+  steps?: readonly TaskStep[];
 }
 
-export default function RenameUserForm({ username, onChange }: Props) {
+export default function RenameUserForm({ username, onChange, steps = [] }: Props) {
   const { t } = useTranslation();
   // Kept in state so that a re-render of the dialog (e.g. to report a missing field) does not reset them
   const [values, setValues] = useState({ newUsername: "", force: false, fromStep: "" });
   const idPrefix = useId();
   const newUsernameId = `${idPrefix}-new-username`;
   const fromStepId = `${idPrefix}-from-step`;
+  const stepsId = `${fromStepId}-steps`;
+  const hasSteps = steps.length > 0;
 
   const update = (change: Partial<typeof values>) => {
     const next = { ...values, ...change };
@@ -29,6 +34,7 @@ export default function RenameUserForm({ username, onChange }: Props) {
       <p className="text-sm text-muted-foreground">{t("renameUserForm.targetMustExist")}</p>
       {/* The target always exists, so every rename merges: say which side wins on a collision */}
       <p className="text-sm text-muted-foreground">{t("renameUserForm.mergeIntoExisting")}</p>
+      <p className="text-sm text-muted-foreground">{t("renameUserForm.sieveMerge")}</p>
       <div>
         <label htmlFor={newUsernameId} className="text-sm font-medium">{t("renameUserForm.newUsername")}</label>
         <UserSuggestInput
@@ -60,9 +66,11 @@ export default function RenameUserForm({ username, onChange }: Props) {
               className="mt-1"
               placeholder={t("renameUserForm.fromStepPlaceholder")}
               value={values.fromStep}
+              list={hasSteps ? stepsId : undefined}
               aria-describedby={`${fromStepId}-help`}
               onChange={(e) => update({ fromStep: e.target.value })}
             />
+            {hasSteps && <TaskStepSuggestions id={stepsId} steps={steps} />}
             <p id={`${fromStepId}-help`} className="text-xs text-muted-foreground mt-1">{t("renameUserForm.fromStepHelp")}</p>
           </div>
         </div>
