@@ -87,6 +87,27 @@ routes. A generated DOMAIN profile therefore carries them itself (#803):
   the domain's signature templates and contacts, which upstream's baseline grants
   and DOMAIN mode has no page, hence no question, for (webadmin-proxy#85).
 
+`functional-admin-calendar-baseline.json` is webadmin-proxy's copy with the legacy
+resource list bound to the one verb the legacy calendar side service scopes by its
+`domain` parameter (#1028):
+
+```json
+{"verb": ["GET"], "endpoint": "/resources?domain={domain}"},
+```
+
+Upstream grants every verb on it, and the proxy ignores a parameter a rule does not
+list: `POST /resources?domain=<own>` creates a resource in the tenant its body names,
+and `POST /resources?domain=<own>&task=repositionWriteRights` starts a platform-wide
+task. Only a side service old enough to still serve the legacy `/resources` routes is
+exposed. As for the mail differences, the vendored binding protects nothing at run
+time: every DOMAIN profile over a calendar baseline also emits
+`DOMAIN_CALENDAR_FALLBACK_DENIED` (`POST`, `PUT`, `PATCH`, `DELETE /resources`, any
+query) right after `DOMAIN_FALLBACK_DENIED`. Upstream's `/resources/{domain}` and
+`/resources/{domain}/*`, which give no verb either but match only a legacy resource id
+equal to the domain name, are left as they are and should be removed upstream in the
+same change. `upstream_calendar_baseline()` in `tests/test_generator.py` restores the
+unbound rule, and the generator tests expand the include against it.
+
 `upstream_mail_baseline()` in `tests/test_generator.py` rebuilds the proxy's copy
 from the vendored one minus `VENDORED_ONLY_MAIL_RULES`, and the generator tests
 expand the include against it. Any future vendored-only rule needs the same
@@ -101,10 +122,12 @@ itself every refused call a *grant* of the baseline covers (`_grantable` in
 above), so a GLOBAL profile refusing it denies it as well (#1015). A future
 upstream grant the vendored copy drops needs an entry there too.
 
-The two differences above are security fixes that belong upstream; until webadmin-proxy ships them,
+The differences above are security fixes that belong upstream; until webadmin-proxy ships them,
 these are the only accepted differences:
 
 ```sh
-diff <(gh api 'repos/linagora/webadmin-proxy/contents/src/main/resources/functional-admin-mail-baseline.json?ref=master' --jq .content | base64 -d) \
-  profile-editor/twake_profile_editor/profiles/functional-admin-mail-baseline.json
+for baseline in functional-admin-mail-baseline.json functional-admin-calendar-baseline.json; do
+  diff <(gh api "repos/linagora/webadmin-proxy/contents/src/main/resources/$baseline?ref=master" --jq .content | base64 -d) \
+    "profile-editor/twake_profile_editor/profiles/$baseline"
+done
 ```

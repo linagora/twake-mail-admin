@@ -329,6 +329,17 @@ DOMAIN_FALLBACK_DENIED = (
     ),
 )
 
+#: Emitted with :data:`DOMAIN_FALLBACK_DENIED` over a calendar baseline.
+#:
+#: The proxy's ``functional-admin-calendar-baseline.json`` grants every verb on
+#: ``/resources?domain={domain}``, while the legacy calendar side service only
+#: scopes ``GET`` by that parameter: a ``POST`` takes the domain from its body, or
+#: none at all for ``task=repositionWriteRights`` (#1028). A rule without query
+#: matches any query, so only the list of the caller's domain is left.
+DOMAIN_CALENDAR_FALLBACK_DENIED = (
+    Rule(endpoint="/resources", verb=("POST", "PUT", "PATCH", "DELETE"), denied=True),
+)
+
 
 #: Grants webadmin-proxy's own ``functional-admin-mail-baseline.json`` holds and the
 #: vendored copy replaced by a deny (``UPSTREAM.md``, #770): an ``include`` of a mail
@@ -400,7 +411,7 @@ def _rules_against_baseline(
     for verb, pattern in withheld:
         _append_unique(denied, (verb, _across_segments(pattern)))
 
-    fallback = DOMAIN_FALLBACK_DENIED if domain else ()
+    fallback = _domain_fallback_denied(baseline) if domain else ()
     extra = [
         key
         for key in granted
@@ -420,6 +431,12 @@ def _rules_against_baseline(
         *fallback,
         IncludeDirective(baseline.uri),
     ]
+
+
+def _domain_fallback_denied(baseline: Profile) -> tuple[Rule, ...]:
+    """:data:`DOMAIN_FALLBACK_DENIED`, plus the calendar ones over a calendar baseline."""
+    calendar = Application.CALENDAR in baseline.applications
+    return (*DOMAIN_FALLBACK_DENIED, *(DOMAIN_CALENDAR_FALLBACK_DENIED if calendar else ()))
 
 
 def _shadowed_by_any(key: tuple[str, str], rules: Sequence[Rule]) -> bool:

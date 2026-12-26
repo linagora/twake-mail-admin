@@ -63,6 +63,23 @@ def upstream_mail_baseline():
     return replace(vendored, rules=(*rules, *UPSTREAM_ONLY_MAIL_GRANTS))
 
 
+#: The vendored calendar baseline binds the legacy resource list to ``GET``;
+#: webadmin-proxy's own copy grants every verb on it (UPSTREAM.md, #1028).
+VENDORED_CALENDAR_RESOURCES_LIST = Rule(endpoint="/resources?domain={domain}", verb=("GET",))
+UPSTREAM_CALENDAR_RESOURCES_LIST = Rule(endpoint="/resources?domain={domain}")
+
+
+def upstream_calendar_baseline():
+    """The proxy's own copy of the calendar baseline, which an include really expands to."""
+    vendored = find_profile("classpath://functional-admin-calendar-baseline.json")
+    assert VENDORED_CALENDAR_RESOURCES_LIST in vendored.rules
+    rules = tuple(
+        UPSTREAM_CALENDAR_RESOURCES_LIST if rule == VENDORED_CALENDAR_RESOURCES_LIST else rule
+        for rule in vendored.rules
+    )
+    return replace(vendored, rules=rules)
+
+
 #: The rules of the vendored support profile that webadmin-proxy 1.2.1, its latest
 #: release, does not have.
 UNRELEASED_SUPPORT_RULES = (
@@ -458,6 +475,38 @@ class GeneratorTest(unittest.TestCase):
         assert Resolver(expand(generated.rules, baseline)).is_allowed(
             "POST", "/domains/a.org/contacts?action=republish"
         )
+
+    #: Legacy calendar resource calls the side service does not scope by ``?domain`` (#1028).
+    LEGACY_RESOURCE_WRITES = (
+        ("POST", "/resources?domain=a.org&task=repositionWriteRights"),
+        ("POST", "/resources?domain=a.org"),
+        ("PUT", "/resources?domain=a.org"),
+        ("PATCH", "/resources?domain=a.org"),
+        ("DELETE", "/resources?domain=a.org"),
+    )
+
+    def test_a_calendar_tenant_profile_only_lists_the_legacy_resources_of_its_domain(self):
+        vendored = find_profile("classpath://functional-admin-calendar-baseline.json")
+        upstream = upstream_calendar_baseline()
+        for answers in ({}, grant_all(CALENDAR_DOMAIN)):
+            generated = generate(INVENTORY, CALENDAR_DOMAIN, answers, vendored)
+            resolver = Resolver(expand(generated.rules, upstream))
+            for verb, url in self.LEGACY_RESOURCE_WRITES:
+                assert Resolver(upstream.rules).is_allowed(verb, url), f"{verb} {url}"
+                assert not resolver.is_allowed(verb, url), f"{verb} {url}"
+            if answers:
+                assert resolver.is_allowed("GET", "/resources?domain=a.org")
+
+    def test_the_vendored_calendar_baseline_lists_the_legacy_resources_only(self):
+        resolver = Resolver(find_profile("classpath://functional-admin-calendar-baseline.json").rules)
+        assert resolver.is_allowed("GET", "/resources?domain=a.org")
+        for verb, url in self.LEGACY_RESOURCE_WRITES:
+            assert not resolver.is_allowed(verb, url), f"{verb} {url}"
+
+    def test_a_mail_tenant_profile_carries_no_calendar_resource_deny(self):
+        baseline = find_profile("classpath://functional-admin-mail-baseline.json")
+        generated = generate(INVENTORY, MAIL_DOMAIN, grant_all(MAIL_DOMAIN), baseline)
+        assert not any(isinstance(rule, Rule) and rule.endpoint == "/resources" for rule in generated.rules)
 
     #: Moves a user's messages into any folder that user may write (webadmin-proxy#84).
     MAILBOX_TRIAGE = (
