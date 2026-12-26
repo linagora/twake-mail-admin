@@ -10,7 +10,9 @@ docker build --pull --no-cache -t linagora/twake-mail-admin .
 stage runs `apk upgrade` so that Alpine security fixes are applied even when the
 upstream `nginx:alpine` tag lags behind them. `--no-cache` matters as much: without
 it, Docker reuses the `apk upgrade` layer built earlier on the same machine, and the
-image keeps the Alpine packages of that day.
+image keeps the Alpine packages of that day. As a safeguard for builds that keep their
+cache (local, e2e, scanners), the Dockerfile keys the `apk upgrade` layer on the Alpine
+`latest-stable` package index: it is re-run whenever Alpine publishes a package update.
 
 ## Run
 
