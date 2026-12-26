@@ -35,6 +35,7 @@ from .model import (
     Inventory,
     Label,
     Mode,
+    Node,
     close_answers,
 )
 from .profiles import IncludeDirective, Profile
@@ -199,13 +200,12 @@ def _overridden_refusals(
     by a grant of another one (the mail detail as JSON): :func:`_forced_accepts`
     keeps it refused.
     """
-    granting: dict[tuple[str, str, str | None], str] = {}
-    refusing: dict[tuple[str, str, str | None], str] = {}
-    for node in scoped.nodes:
-        owners = granting if resolved.get(node.id, False) else refusing
-        for endpoint in node.endpoints:
-            for verb, pattern in _scoped_keys(endpoint, scope):
-                owners.setdefault((verb, pattern, endpoint.accept), node.id)
+    granting = _first_node_per_call(
+        [node for node in scoped.nodes if resolved.get(node.id, False)], scope
+    )
+    refusing = _first_node_per_call(
+        [node for node in scoped.nodes if not resolved.get(node.id, False)], scope
+    )
     return [
         _label(
             "warn.refusal-overridden",
@@ -217,6 +217,22 @@ def _overridden_refusals(
         for (verb, pattern, accept), refused in refusing.items()
         if (overriding := _overriding(granting, verb, pattern, accept))
     ]
+
+
+def _first_node_per_call(
+    nodes: Sequence[Node], scope: Scope
+) -> dict[tuple[str, str, str | None], str]:
+    """Each ``(verb, pattern, accept)`` the nodes call, to the first node calling it."""
+    calls = (
+        ((verb, pattern, endpoint.accept), node.id)
+        for node in nodes
+        for endpoint in node.endpoints
+        for verb, pattern in _scoped_keys(endpoint, scope)
+    )
+    owners: dict[tuple[str, str, str | None], str] = {}
+    for call, node_id in calls:
+        owners.setdefault(call, node_id)
+    return owners
 
 
 def _overriding(
