@@ -156,6 +156,41 @@ class GeneratorTest(unittest.TestCase):
 
 
 
+    def test_a_refused_add_alias_refuses_keeping_a_renamed_team_mailbox_old_address(self):
+        """Both questions grant the same call: the grant must not undo the refusal (#1029)."""
+        for scope, baseline_uri in (
+            (MAIL_GLOBAL, "classpath://linagora-mail-support-profile.json"),
+            (MAIL_DOMAIN, "classpath://functional-admin-mail-baseline.json"),
+        ):
+            with self.subTest(scope=scope):
+                baseline = find_profile(baseline_uri)
+                answers = grant_all(scope)
+                answers["users.aliases.add"] = False
+                generated = generate(INVENTORY, scope, answers, baseline)
+
+                corrections = {c.node_id: c for c in generated.corrections}
+                kept = corrections["domains.team-mailboxes.rename-keep-old-address"]
+                assert "users.aliases.add" in kept.reason.en
+                assert "users.aliases.add" in kept.reason.fr
+                pattern = "/address/aliases/{username}/sources/{alias}"
+                if scope.is_domain:
+                    pattern = domain_scope(pattern)
+                assert ("PUT", pattern) not in generated.granted
+                assert Resolver(expand(generated.rules, baseline)).is_allowed("PUT", pattern) is False
+
+    def test_a_refused_users_page_refuses_keeping_a_renamed_team_mailbox_old_address(self):
+        answers = grant_all(MAIL_GLOBAL)
+        answers["users"] = False
+        generated = generate(INVENTORY, MAIL_GLOBAL, answers)
+        overruled = {correction.node_id for correction in generated.corrections}
+        assert "domains.team-mailboxes.rename-keep-old-address" in overruled
+        assert ("PUT", "/address/aliases/{username}/sources/{alias}") not in generated.granted
+
+    def test_a_granted_add_alias_keeps_the_old_address_question_granted(self):
+        generated = generate(INVENTORY, MAIL_GLOBAL, grant_all(MAIL_GLOBAL))
+        assert generated.corrections == []
+        assert ("PUT", "/address/aliases/{username}/sources/{alias}") in generated.granted
+
     def test_corrections_are_reported_in_both_languages(self):
         answers = grant_all(MAIL_GLOBAL)
         answers["domains"] = False
@@ -858,11 +893,9 @@ class GeneratorTest(unittest.TestCase):
         assert resolver.is_allowed("POST", "/domains/{domain}/team-mailboxes/{name}/rename/{newName}") is False
         assert resolver.is_allowed("POST", "/domains/{domain}/team-mailboxes/sales/rename/marketing") is False
 
-    def test_keeping_the_old_team_mailbox_address_needs_no_alias_tab(self):
-        """The alias kept on a rename is the same call as "Add an alias": either answer grants it."""
-        answers = grant_all(MAIL_DOMAIN)
-        answers["users.aliases.add"] = False
-        generated = generate(INVENTORY, MAIL_DOMAIN, answers)
+    def test_keeping_the_old_team_mailbox_address_stays_within_the_domain(self):
+        """The alias kept on a rename is the call of "Add an alias", scoped as it is."""
+        generated = generate(INVENTORY, MAIL_DOMAIN, grant_all(MAIL_DOMAIN))
         resolver = Resolver(generated.rules)
         assert resolver.is_allowed("PUT", "/address/aliases/sales@a.org/sources/marketing@a.org")
         assert not resolver.is_allowed("PUT", "/address/aliases/sales@a.org/sources/marketing@b.org")

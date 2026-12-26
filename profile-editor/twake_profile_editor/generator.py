@@ -4,7 +4,9 @@ Three things happen here that a naive "concatenate the endpoints of every
 answered-yes node" would get wrong:
 
 1. **Downward closure** — an action inside a refused page is dropped, whatever
-   the answer file says (see :func:`~twake_profile_editor.model.close_downwards`).
+   the answer file says (see :func:`~twake_profile_editor.model.close_downwards`),
+   and so is a node whose ``requires`` is refused
+   (:func:`~twake_profile_editor.model.close_answers`).
 2. **Domain scoping** — in DOMAIN mode the user-address segment of a pattern
    becomes ``%@{domain}`` so the proxy can pin it to the caller's own domain,
    and ``url.patterns.restrictions`` is emitted alongside.
@@ -33,7 +35,7 @@ from .model import (
     Inventory,
     Label,
     Mode,
-    close_downwards,
+    close_answers,
 )
 from .profiles import IncludeDirective, Profile
 from .resolver import Resolver, Rule
@@ -141,7 +143,7 @@ def generate(
     baseline: Profile | None = None,
 ) -> Generated:
     scoped = inventory.for_scope(scope.application, scope.mode)
-    resolved, corrections = close_downwards(scoped, answers)
+    resolved, corrections = close_answers(scoped, answers)
 
     granted_keys: list[tuple[str, str]] = []
     all_keys: list[tuple[str, str]] = []
