@@ -303,6 +303,8 @@
       "removeMemberNamed": "Mitglied „{{item}}“ entfernen",
       "role": "Rolle",
       "otherDomainHint": "Dieser Benutzer gehört zu einer anderen Domain als das Team-Postfach ({{domain}}). Der Server lehnt ihn ab, sofern die domänenübergreifende Freigabe nicht aktiviert ist.",
+      "existingUserHint": "Nur ein vorhandener Benutzer kann als Mitglied hinzugefügt werden.",
+      "unknownUser": "{{username}} ist kein vorhandener Benutzer: Mitglieder müssen vorhandene Benutzer sein.",
       "detailKind": "Team-Postfach",
       "vaultRestore": {
         "title": "Alle gelöschten Nachrichten wiederherstellen",

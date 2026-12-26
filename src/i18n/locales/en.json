@@ -303,6 +303,8 @@
       "removeMemberNamed": "Remove member \"{{item}}\"",
       "role": "Role",
       "otherDomainHint": "This user belongs to another domain than the team mailbox ({{domain}}). The server will refuse it unless cross-domain sharing is enabled.",
+      "existingUserHint": "Only an existing user can be added as a member.",
+      "unknownUser": "{{username}} is not an existing user: members must be existing users.",
       "detailKind": "Team mailbox",
       "vaultRestore": {
         "title": "Restore all deleted messages",

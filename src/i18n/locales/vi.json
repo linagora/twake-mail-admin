@@ -299,6 +299,8 @@
       "removeMemberNamed": "Xóa thành viên \"{{item}}\"",
       "role": "Vai trò",
       "otherDomainHint": "Người dùng này thuộc một miền khác với hộp thư nhóm ({{domain}}). Máy chủ sẽ từ chối trừ khi bật chia sẻ giữa các miền.",
+      "existingUserHint": "Chỉ người dùng đã tồn tại mới có thể được thêm làm thành viên.",
+      "unknownUser": "{{username}} không phải là người dùng đã tồn tại: thành viên phải là người dùng đã tồn tại.",
       "detailKind": "Hộp thư nhóm",
       "vaultRestore": {
         "title": "Khôi phục tất cả thư đã xóa",
