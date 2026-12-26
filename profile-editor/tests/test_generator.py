@@ -900,6 +900,48 @@ class GeneratorTest(unittest.TestCase):
         assert resolver.is_allowed("PUT", "/address/aliases/sales@a.org/sources/marketing@a.org")
         assert not resolver.is_allowed("PUT", "/address/aliases/sales@a.org/sources/marketing@b.org")
 
+    def test_a_refused_alias_creation_is_not_granted_back_by_the_team_mailbox_section(self):
+        """The rename dialog's "keep the old address" follows "Add an alias" (#1027)."""
+        for scope in (MAIL_GLOBAL, MAIL_DOMAIN):
+            answers = grant_all(scope)
+            answers["users.aliases.add"] = False
+            for baseline in (None, *profiles_for(Application.MAIL)):
+                with self.subTest(scope=scope.mode.value, baseline=baseline and baseline.uri):
+                    generated = generate(INVENTORY, scope, answers, baseline)
+                    rules = expand(generated.rules, baseline) if baseline else generated.rules
+                    assert not Resolver(rules).is_allowed(
+                        "PUT", "/address/aliases/sales@a.org/sources/marketing@a.org"
+                    )
+
+    def test_a_refusal_another_answer_overrides_is_reported(self):
+        inventory = Inventory(
+            pages=(
+                page("a", "A", "A", endpoints=[must("GET", "/shared")]),
+                page("b", "B", "B", endpoints=[must("GET", "/shared")]),
+            )
+        )
+        generated = generate(inventory, CALENDAR_GLOBAL, {"a": False, "b": True})
+        assert [warning.en for warning in generated.warnings] == [
+            "GET /shared is granted by b, which was answered yes: refusing a does not refuse it."
+        ]
+        assert Resolver(generated.rules).is_allowed("GET", "/shared")
+
+    def test_a_mail_download_refused_beside_its_granted_detail_is_not_reported(self):
+        answers = grant_all(MAIL_GLOBAL)
+        answers["mail-repositories.detail.mail.download"] = False
+        generated = generate(INVENTORY, MAIL_GLOBAL, answers)
+        assert not any("refusing" in warning.en for warning in generated.warnings)
+
+    def test_a_refusal_no_answer_overrides_is_not_reported(self):
+        inventory = Inventory(
+            pages=(
+                page("a", "A", "A", endpoints=[must("GET", "/shared")]),
+                page("b", "B", "B", endpoints=[must("GET", "/shared")]),
+            )
+        )
+        generated = generate(inventory, CALENDAR_GLOBAL, {"a": False, "b": False})
+        assert not any("refusing" in warning.en for warning in generated.warnings)
+
     def test_a_fully_granting_domain_profile_is_pinned_to_the_domain(self):
         """Every DOMAIN rule names the caller's domain, so the proxy can pin it.
 
