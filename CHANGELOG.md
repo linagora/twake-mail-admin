@@ -44,6 +44,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - The calendar Delete user data dialog suggests the side service deletion steps, `BookingLinkDeletionTaskStep` included, and the user page is read again once the deletion ended (#856).
 - The calendar Delete user data dialog suggests `UserConfigurationDeletionTaskStep`, `SecretLinkDeletionTaskStep` and `UnsentMailDeletionTaskStep`, and its confirmation says the user's settings, the secret links of their private ICS feeds and the unsent mails they sent are deleted, and that they leave the recipients of the other unsent mails (#920).
 - The calendar Delete user data dialog suggests `DavSyncChangeLogDeletionTaskStep`, and its confirmation says the sync change logs of the user's calendars and address books are deleted (#941).
+- The mail Delete user data and Rename user dialogs suggest the James and TMail steps, `SieveUserDeletionTaskStep` and `SieveUsernameChangeTaskStep` included. The deletion confirmation says the Sieve scripts and Sieve quota are deleted, and the rename dialog says how the Sieve scripts, the active script and the Sieve quota merge into the existing account (#1024).
 - The delete confirmation for a registered user states that their calendar delegations are revoked (#590).
 - Calendar resources: all 40 icons of the side service are available (#409).
 - Domain contacts explain the two address books (#452).

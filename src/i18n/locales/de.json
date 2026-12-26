@@ -1604,10 +1604,26 @@
     "newUsernameOtherDomain": "Der neue Benutzername muss zur Domain {{domain}} gehören",
     "targetMustExist": "Der neue Benutzername muss ein bestehendes Konto sein: Das Umbenennen migriert nur die Daten des aktuellen Benutzers dorthin.",
     "mergeIntoExisting": "Die Daten werden in das bestehende Konto übernommen. Haben beide Konten ein Label mit demselben Schlüsselwort, behält das bestehende Konto sein eigenes Label und das Label des alten Benutzers wird verworfen. Hat das bestehende Konto bereits Ratenbegrenzungen, bleiben diese erhalten und die Begrenzungen des alten Benutzers werden nicht kopiert.",
+    "sieveMerge": "Die Sieve-Skripte (Mailfilterung), das aktive Skript und das Sieve-Kontingent gehen auf das bestehende Konto über. Ein Skript, dessen Namen das bestehende Konto bereits verwendet, wird mit einem numerischen Suffix umbenannt (z. B. script-1). Das aktive Skript und das Sieve-Kontingent des alten Benutzers ersetzen, falls vorhanden, die des bestehenden Kontos.",
     "force": "Erzwingen",
     "fromStep": "Ab Schritt fortsetzen",
     "fromStepPlaceholder": "z. B. MailboxUsernameChangeTaskStep",
-    "fromStepHelp": "Nur um eine abgebrochene Umbenennung fortzusetzen: Kopieren Sie den Schrittnamen aus der fehlgeschlagenen Aufgabe."
+    "fromStepHelp": "Nur um eine abgebrochene Umbenennung fortzusetzen: Kopieren Sie den Schrittnamen aus der fehlgeschlagenen Aufgabe.",
+    "steps": {
+      "forwards": "Leitet die alte Adresse an den neuen Benutzer weiter und übernimmt die bestehenden Weiterleitungen",
+      "filters": "Übernimmt die Filterregeln des Benutzers",
+      "delegations": "Übernimmt die Delegierungen von und an den Benutzer",
+      "mailboxes": "Übernimmt die Postfächer und Abonnements des Benutzers",
+      "acls": "Übernimmt die Rechte des Benutzers auf die Postfächer, auf die er Zugriff hat",
+      "quota": "Übernimmt das Kontingent des Benutzers",
+      "sieve": "Übernimmt die Sieve-Skripte, das aktive Skript und das Sieve-Kontingent",
+      "contacts": "Übernimmt die Kontakte des Benutzers",
+      "pgpKeys": "Übernimmt die öffentlichen PGP-Schlüssel des Benutzers",
+      "labels": "Übernimmt die Labels des Benutzers",
+      "jmapSettings": "Übernimmt die JMAP-Einstellungen des Benutzers",
+      "rateLimits": "Übernimmt die Ratenbegrenzungen des Benutzers",
+      "saasAccount": "Übernimmt die SaaS-Kontoinformationen des Benutzers"
+    }
   },
   "deleteUserDataForm": {
     "fromStep": "Ab Schritt fortsetzen",
@@ -1626,6 +1642,22 @@
       "secretLinks": "Löscht die geheimen Links der privaten ICS-Feeds des Benutzers",
       "unsentMails": "Löscht die vom Benutzer gesendeten nicht zugestellten Mails und entfernt ihn aus den Empfängern der anderen",
       "user": "Löscht den Datensatz des Benutzers"
+    },
+    "mailSteps": {
+      "mappings": "Löscht die Umschreibungsregeln des Benutzers (Aliase, Weiterleitungen...)",
+      "filters": "Löscht die Filterregeln des Benutzers",
+      "delegations": "Entfernt die Delegierungen von und an den Benutzer",
+      "mailboxes": "Löscht die Postfächer und Nachrichten des Benutzers, seine Rechte und Abonnements",
+      "webPush": "Löscht die Push-Abonnements des Benutzers",
+      "identities": "Löscht die Identitäten des Benutzers",
+      "vacation": "Löscht die Abwesenheitsnotiz des Benutzers",
+      "sieve": "Löscht die Sieve-Skripte und das Sieve-Kontingent des Benutzers",
+      "contacts": "Löscht die Kontakte des Benutzers",
+      "pgpKeys": "Löscht die öffentlichen PGP-Schlüssel des Benutzers",
+      "firebase": "Löscht die Firebase-Abonnements des Benutzers",
+      "labels": "Löscht die Labels des Benutzers",
+      "jmapSettings": "Löscht die JMAP-Einstellungen des Benutzers",
+      "publicAssets": "Löscht die öffentlichen Ressourcen des Benutzers"
     }
   },
   "restoreCriteria": {
@@ -2694,7 +2726,7 @@
     "clear": "Leeren",
     "typeToConfirm": "Geben Sie {{value}} zur Bestätigung ein",
     "consequence": {
-      "deleteUserData": "Alle Postfächer, Nachrichten, Identitäten, Labels, Abwesenheitsnotiz und Einstellungen von {{user}} werden endgültig gelöscht. Das Konto selbst bleibt bestehen. Seine Delegierungen werden entfernt: {{user}} verliert den Zugriff auf die an ihn delegierten Konten, und die Benutzer, an die er sein Konto delegiert hat, verlieren den Zugriff darauf. Dies kann nicht rückgängig gemacht werden.",
+      "deleteUserData": "Alle Postfächer, Nachrichten, Identitäten, Labels, Abwesenheitsnotiz, Sieve-Skripte (Mailfilterung), Sieve-Kontingent und Einstellungen von {{user}} werden endgültig gelöscht. Das Konto selbst bleibt bestehen. Seine Delegierungen werden entfernt: {{user}} verliert den Zugriff auf die an ihn delegierten Konten, und die Benutzer, an die er sein Konto delegiert hat, verlieren den Zugriff darauf. Dies kann nicht rückgängig gemacht werden.",
       "deleteMailboxes": "Alle Postfächer von {{user}} und alle enthaltenen Nachrichten werden endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
       "deleteMailbox": "„{{mailbox}}“, seine Unterordner und alle Nachrichten werden endgültig gelöscht.",
       "clearMailbox": "Alle Nachrichten in „{{mailbox}}“ werden endgültig gelöscht; der Ordner bleibt.",

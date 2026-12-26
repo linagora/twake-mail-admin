@@ -1604,10 +1604,26 @@
     "newUsernameOtherDomain": "Le nouveau nom d'utilisateur doit appartenir au domaine {{domain}}",
     "targetMustExist": "Le nouveau nom d'utilisateur doit être un compte existant : le renommage ne fait que migrer les données de l'utilisateur actuel vers ce compte.",
     "mergeIntoExisting": "Les données sont fusionnées dans le compte existant. Si les deux comptes ont une étiquette avec le même mot-clé, le compte existant conserve sa propre étiquette et celle de l'ancien utilisateur est supprimée. Si le compte existant a déjà des limites de débit, elles sont conservées et celles de l'ancien utilisateur ne sont pas copiées.",
+    "sieveMerge": "Les scripts Sieve (filtrage du courrier), le script actif et le quota Sieve passent au compte existant. Un script dont le compte existant utilise déjà le nom est renommé avec un suffixe numérique (ex. script-1). Le script actif et le quota Sieve de l'ancien utilisateur, s'il en a, remplacent ceux du compte existant.",
     "force": "Forcer",
     "fromStep": "Reprendre depuis l'étape",
     "fromStepPlaceholder": "ex. MailboxUsernameChangeTaskStep",
-    "fromStepHelp": "Uniquement pour reprendre un renommage interrompu : copiez le nom de l'étape depuis la tâche en échec."
+    "fromStepHelp": "Uniquement pour reprendre un renommage interrompu : copiez le nom de l'étape depuis la tâche en échec.",
+    "steps": {
+      "forwards": "Transfère l'ancienne adresse vers le nouvel utilisateur et déplace les transferts existants",
+      "filters": "Déplace les règles de filtrage de l'utilisateur",
+      "delegations": "Déplace les délégations de et vers l'utilisateur",
+      "mailboxes": "Déplace les boîtes et abonnements de l'utilisateur",
+      "acls": "Déplace les droits de l'utilisateur sur les boîtes auxquelles il a accès",
+      "quota": "Déplace le quota de l'utilisateur",
+      "sieve": "Déplace les scripts Sieve, le script actif et le quota Sieve",
+      "contacts": "Déplace les contacts de l'utilisateur",
+      "pgpKeys": "Déplace les clés publiques PGP de l'utilisateur",
+      "labels": "Déplace les étiquettes de l'utilisateur",
+      "jmapSettings": "Déplace les paramètres JMAP de l'utilisateur",
+      "rateLimits": "Déplace les limites de débit de l'utilisateur",
+      "saasAccount": "Déplace les informations du compte SaaS de l'utilisateur"
+    }
   },
   "deleteUserDataForm": {
     "fromStep": "Reprendre depuis l'étape",
@@ -1626,6 +1642,22 @@
       "secretLinks": "Supprime les liens secrets des flux ICS privés de l'utilisateur",
       "unsentMails": "Supprime les mails non envoyés de l'utilisateur et le retire des destinataires des autres",
       "user": "Supprime la fiche de l'utilisateur"
+    },
+    "mailSteps": {
+      "mappings": "Supprime les règles de réécriture liées à l'utilisateur (alias, transferts...)",
+      "filters": "Supprime les règles de filtrage de l'utilisateur",
+      "delegations": "Supprime les délégations de et vers l'utilisateur",
+      "mailboxes": "Supprime les boîtes et messages de l'utilisateur, ses droits et ses abonnements",
+      "webPush": "Supprime les abonnements push de l'utilisateur",
+      "identities": "Supprime les identités de l'utilisateur",
+      "vacation": "Supprime la réponse d'absence de l'utilisateur",
+      "sieve": "Supprime les scripts Sieve et le quota Sieve de l'utilisateur",
+      "contacts": "Supprime les contacts de l'utilisateur",
+      "pgpKeys": "Supprime les clés publiques PGP de l'utilisateur",
+      "firebase": "Supprime les abonnements Firebase de l'utilisateur",
+      "labels": "Supprime les étiquettes de l'utilisateur",
+      "jmapSettings": "Supprime les paramètres JMAP de l'utilisateur",
+      "publicAssets": "Supprime les ressources publiques de l'utilisateur"
     }
   },
   "restoreCriteria": {
@@ -2696,7 +2728,7 @@
     "clear": "Vider",
     "typeToConfirm": "Saisissez {{value}} pour confirmer",
     "consequence": {
-      "deleteUserData": "Toutes les boîtes, messages, identités, étiquettes, réponse d'absence et paramètres de {{user}} sont définitivement supprimés. Le compte lui-même est conservé. Ses délégations sont supprimées : {{user}} perd l'accès aux comptes qui lui étaient délégués, et les utilisateurs à qui il avait délégué son compte en perdent l'accès. Cette action est irréversible.",
+      "deleteUserData": "Toutes les boîtes, messages, identités, étiquettes, réponse d'absence, scripts Sieve (filtrage du courrier), quota Sieve et paramètres de {{user}} sont définitivement supprimés. Le compte lui-même est conservé. Ses délégations sont supprimées : {{user}} perd l'accès aux comptes qui lui étaient délégués, et les utilisateurs à qui il avait délégué son compte en perdent l'accès. Cette action est irréversible.",
       "deleteMailboxes": "Toutes les boîtes de {{user}} et tous leurs messages sont définitivement supprimés. Cette action est irréversible.",
       "deleteMailbox": "« {{mailbox}} », ses sous-dossiers et tous leurs messages sont définitivement supprimés.",
       "clearMailbox": "Tous les messages de « {{mailbox}} » sont définitivement supprimés ; le dossier est conservé.",

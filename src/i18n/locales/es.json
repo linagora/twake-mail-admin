@@ -1604,10 +1604,26 @@
     "newUsernameOtherDomain": "El nuevo nombre de usuario debe pertenecer al dominio {{domain}}",
     "targetMustExist": "El nuevo nombre de usuario debe ser una cuenta existente: el cambio de nombre solo migra los datos del usuario actual a ella.",
     "mergeIntoExisting": "Los datos se fusionan en la cuenta existente. Si ambas cuentas tienen una etiqueta con la misma palabra clave, la cuenta existente conserva su propia etiqueta y se descarta la del usuario anterior. Si la cuenta existente ya tiene límites de tasa, se conservan y no se copian los del usuario anterior.",
+    "sieveMerge": "Los scripts Sieve (filtrado del correo), el script activo y la cuota Sieve pasan a la cuenta existente. Un script cuyo nombre ya usa la cuenta existente se renombra con un sufijo numérico (p. ej. script-1). El script activo y la cuota Sieve del usuario anterior, si los tiene, sustituyen a los de la cuenta existente.",
     "force": "Forzar",
     "fromStep": "Reanudar desde el paso",
     "fromStepPlaceholder": "p. ej. MailboxUsernameChangeTaskStep",
-    "fromStepHelp": "Solo para reanudar un cambio de nombre que falló a medias: copie el nombre del paso de la tarea fallida."
+    "fromStepHelp": "Solo para reanudar un cambio de nombre que falló a medias: copie el nombre del paso de la tarea fallida.",
+    "steps": {
+      "forwards": "Reenvía la dirección antigua al nuevo usuario y traslada los reenvíos existentes",
+      "filters": "Traslada las reglas de filtrado del usuario",
+      "delegations": "Traslada las delegaciones desde y hacia el usuario",
+      "mailboxes": "Traslada los buzones y suscripciones del usuario",
+      "acls": "Traslada los derechos del usuario sobre los buzones a los que tiene acceso",
+      "quota": "Traslada la cuota del usuario",
+      "sieve": "Traslada los scripts Sieve, el script activo y la cuota Sieve",
+      "contacts": "Traslada los contactos del usuario",
+      "pgpKeys": "Traslada las claves públicas PGP del usuario",
+      "labels": "Traslada las etiquetas del usuario",
+      "jmapSettings": "Traslada los ajustes JMAP del usuario",
+      "rateLimits": "Traslada los límites de tasa del usuario",
+      "saasAccount": "Traslada la información de la cuenta SaaS del usuario"
+    }
   },
   "deleteUserDataForm": {
     "fromStep": "Reanudar desde el paso",
@@ -1626,6 +1642,22 @@
       "secretLinks": "Elimina los enlaces secretos de los feeds ICS privados del usuario",
       "unsentMails": "Elimina los correos no enviados que envió el usuario y lo quita de los destinatarios de los demás",
       "user": "Elimina el registro del usuario"
+    },
+    "mailSteps": {
+      "mappings": "Elimina las reglas de reescritura relacionadas con el usuario (alias, reenvíos...)",
+      "filters": "Elimina las reglas de filtrado del usuario",
+      "delegations": "Elimina las delegaciones desde y hacia el usuario",
+      "mailboxes": "Elimina los buzones y mensajes del usuario, sus derechos y sus suscripciones",
+      "webPush": "Elimina las suscripciones push del usuario",
+      "identities": "Elimina las identidades del usuario",
+      "vacation": "Elimina la respuesta de ausencia del usuario",
+      "sieve": "Elimina los scripts Sieve y la cuota Sieve del usuario",
+      "contacts": "Elimina los contactos del usuario",
+      "pgpKeys": "Elimina las claves públicas PGP del usuario",
+      "firebase": "Elimina las suscripciones Firebase del usuario",
+      "labels": "Elimina las etiquetas del usuario",
+      "jmapSettings": "Elimina los ajustes JMAP del usuario",
+      "publicAssets": "Elimina los recursos públicos del usuario"
     }
   },
   "restoreCriteria": {
@@ -2696,7 +2728,7 @@
     "clear": "Vaciar",
     "typeToConfirm": "Escriba {{value}} para confirmar",
     "consequence": {
-      "deleteUserData": "Todos los buzones, mensajes, identidades, etiquetas, respuesta de ausencia y ajustes de {{user}} se eliminan definitivamente. La cuenta se conserva. Sus delegaciones se eliminan: {{user}} pierde el acceso a las cuentas que le estaban delegadas, y los usuarios a los que había delegado su cuenta pierden el acceso a ella. No se puede deshacer.",
+      "deleteUserData": "Todos los buzones, mensajes, identidades, etiquetas, respuesta de ausencia, scripts Sieve (filtrado del correo), cuota Sieve y ajustes de {{user}} se eliminan definitivamente. La cuenta se conserva. Sus delegaciones se eliminan: {{user}} pierde el acceso a las cuentas que le estaban delegadas, y los usuarios a los que había delegado su cuenta pierden el acceso a ella. No se puede deshacer.",
       "deleteMailboxes": "Todos los buzones de {{user}} y sus mensajes se eliminan definitivamente. No se puede deshacer.",
       "deleteMailbox": "«{{mailbox}}», sus subcarpetas y todos sus mensajes se eliminan definitivamente.",
       "clearMailbox": "Todos los mensajes de «{{mailbox}}» se eliminan definitivamente; la carpeta se conserva.",
