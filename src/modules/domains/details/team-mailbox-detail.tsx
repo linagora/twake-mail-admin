@@ -27,6 +27,7 @@ import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
 import UserSuggestInput from "@/components/custom/user-suggest-input";
 import ReservedHint from "@/components/custom/reserved-hint";
 import RenameTeamMailboxDialog from "./rename-team-mailbox-dialog";
+import { useUnknownUserRefusal } from "./unknown-user-refusal";
 
 const PAGE_LIMIT = Number(import.meta.env.VITE_PAGE_LIMIT) || 50;
 
@@ -85,12 +86,14 @@ function TeamMailboxDetailContent() {
   const memberStatus = useCheckUserExists(newMember);
   const existingMember = findMember(members ?? [], newMember);
   const isRoleChange = !!existingMember && existingMember.role !== role;
-  const canSubmit = !!newMember.trim() && isSubmittableUserStatus(memberStatus) && (!existingMember || isRoleChange);
+  const { refused: memberRefused, refuse: refuseUnknownMember } = useUnknownUserRefusal(newMember, memberStatus);
+  const canSubmit = !!newMember.trim() && isSubmittableUserStatus(memberStatus) && (!existingMember || isRoleChange) && !memberRefused;
   // A role the console does not know is shown as the server sent it
   const roleLabel = (memberRole: string) => (isTeamMailboxRole(memberRole) ? t(`domains.teamMailbox.${memberRole}`) : memberRole);
   const roleDescriptionId = `${fieldId}-role-description`;
   const otherDomain = isOtherDomain(newMember, domain!);
   const otherDomainHintId = `${fieldId}-other-domain`;
+  const existingUserHintId = `${fieldId}-existing-user`;
 
   const sorted = useMemo(() => {
     if (!members) return [];
@@ -118,7 +121,11 @@ function TeamMailboxDetailContent() {
       // Declined: the modal stays open with the typed values
       return false;
     }
-    await addTeamMailboxMember(domain!, mailbox!, username, role);
+    try {
+      await addTeamMailboxMember(domain!, mailbox!, username, role);
+    } catch (err) {
+      return refuseUnknownMember(err, username);
+    }
     toast({
       title: isRoleChange
         ? t("domains.teamMailbox.memberRoleChanged", { username, role: roleLabel(role) })
@@ -269,12 +276,16 @@ function TeamMailboxDetailContent() {
               onValueChange={setNewMember}
               placeholder="user@domain.tld"
               className={FIELD_CLASS}
-              aria-describedby={otherDomain ? otherDomainHintId : undefined}
+              aria-describedby={otherDomain ? `${existingUserHintId} ${otherDomainHintId}` : existingUserHintId}
             />
+            <p id={existingUserHintId} className="mt-1 text-xs text-gray-500">{t("domains.teamMailbox.existingUserHint")}</p>
             {/* Reserved height: the status appearing does not resize the modal (a long "already a member" may wrap) */}
             <p className="min-h-4 mt-1 text-xs">
-              {memberStatus === "checking" && <span className="text-gray-400">{t("common.checking")}</span>}
-              {existingMember && (
+              {memberRefused && (
+                <span role="alert" className="text-red-600">{t("domains.teamMailbox.unknownUser", { username: newMember.trim() })}</span>
+              )}
+              {!memberRefused && memberStatus === "checking" && <span className="text-gray-400">{t("common.checking")}</span>}
+              {!memberRefused && existingMember && (
                 <span className="text-orange-600">
                   {t(isRoleChange ? "domains.teamMailbox.alreadyMemberRoleChange" : "domains.teamMailbox.alreadyMember", {
                     username: existingMember.username,
@@ -284,8 +295,8 @@ function TeamMailboxDetailContent() {
                   })}
                 </span>
               )}
-              {!existingMember && memberStatus === "exists" && <span className="text-green-700">{t("common.userExists")}</span>}
-              {memberStatus === "not_found" && <span className="text-orange-600">{t("common.userNotFound")}</span>}
+              {!memberRefused && !existingMember && memberStatus === "exists" && <span className="text-green-700">{t("common.userExists")}</span>}
+              {!memberRefused && memberStatus === "not_found" && <span className="text-orange-600">{t("common.userNotFound")}</span>}
               {memberStatus === "invalid" && <span className="text-red-600">{t("common.invalidUsername")}</span>}
             </p>
             <ReservedHint

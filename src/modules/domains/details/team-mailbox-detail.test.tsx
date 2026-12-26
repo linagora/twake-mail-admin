@@ -176,6 +176,75 @@ describe("team mailbox members: add a member", () => {
   });
 });
 
+const notFound = (message?: string) =>
+  new AxiosError("Request failed with status code 404", "ERR_BAD_REQUEST", undefined, undefined, {
+    status: 404,
+    statusText: "Not Found",
+    headers: {},
+    config: { headers: new AxiosHeaders() },
+    data: message === undefined ? "" : { statusCode: 404, type: "notFound", message },
+  });
+
+describe("team mailbox members: a user with no account", () => {
+  const unknownUser = 'domains.teamMailbox.unknownUser {"username":"ghost@example.com"}';
+  const refuseGhost = async () => {
+    mocks.confirm.mockResolvedValue(true);
+    mocks.api.addTeamMailboxMember.mockRejectedValue(notFound("User ghost@example.com does not exist"));
+    typeMember("ghost@example.com", "not_found");
+    fireEvent.click(addButton());
+    await within(dialog()).findByText(unknownUser);
+  };
+
+  it("tells, tied to the field, that only existing users can be added", () => {
+    typeMember("", "idle");
+
+    const hint = within(dialog()).getByText("domains.teamMailbox.existingUserHint");
+    expect(input().getAttribute("aria-describedby")).toBe(hint.id);
+  });
+
+  it("names the address refused by the 404 of the server, keeps it typed and adds no member", async () => {
+    await refuseGhost();
+
+    expect(within(dialog()).getByRole("alert").textContent).toBe(unknownUser);
+    expect(within(dialog()).queryByText("common.userNotFound")).toBeNull();
+    expect(within(dialog()).queryByText("common.serverMessage")).toBeNull();
+    expect(input().value).toBe("ghost@example.com");
+    expect(mocks.toast).not.toHaveBeenCalled();
+    expect(mocks.api.getTeamMailboxMembers).toHaveBeenCalledTimes(1);
+  });
+
+  it("makes no other PUT for the refused address: Add stays disabled until it changes", async () => {
+    await refuseGhost();
+
+    expect(addButton().disabled).toBe(true);
+    fireEvent.submit(input());
+    expect(mocks.api.addTeamMailboxMember).toHaveBeenCalledTimes(1);
+
+    mocks.userStatus.mockReturnValue("exists");
+    fireEvent.change(input(), { target: { value: "alice@example.com" } });
+    expect(within(dialog()).queryByText(unknownUser)).toBeNull();
+    expect(addButton().disabled).toBe(false);
+  });
+
+  it("takes a 404 with no message as the user's when the user was found missing", async () => {
+    mocks.confirm.mockResolvedValue(true);
+    mocks.api.addTeamMailboxMember.mockRejectedValue(notFound());
+    typeMember("ghost@example.com", "not_found");
+    fireEvent.click(addButton());
+
+    expect(await within(dialog()).findByText(unknownUser)).not.toBeNull();
+  });
+
+  it("shows the server message of a 404 for a missing team mailbox, not the user's", async () => {
+    mocks.api.addTeamMailboxMember.mockRejectedValue(notFound("The requested team mailbox does not exists"));
+    typeMember("alice@example.com", "exists");
+    fireEvent.click(addButton());
+
+    expect(await within(dialog()).findByText("The requested team mailbox does not exists")).not.toBeNull();
+    expect(within(dialog()).queryByText(/teamMailbox\.unknownUser/)).toBeNull();
+  });
+});
+
 describe("team mailbox members: user already a member", () => {
   const openWithManager = async (typed: string) => {
     mocks.api.getTeamMailboxMembers.mockResolvedValue([{ username: "charlotte@example.com", role: "manager" }]);
@@ -221,7 +290,7 @@ describe("team mailbox members: member of another domain", () => {
     typeMember("bob@other.org", "exists");
 
     expect(hint()?.textContent).toBe('domains.teamMailbox.otherDomainHint {"domain":"example.com"}');
-    expect(input().getAttribute("aria-describedby")).toBe(hint()?.id);
+    expect(input().getAttribute("aria-describedby")?.split(" ")).toContain(hint()?.id);
     // Cross-domain sharing may be enabled: the operator can still try
     expect(addButton().disabled).toBe(false);
   });
@@ -230,7 +299,7 @@ describe("team mailbox members: member of another domain", () => {
     typeMember(user, "exists");
 
     expect(hint()).toBeNull();
-    expect(input().getAttribute("aria-describedby")).toBeNull();
+    expect(input().getAttribute("aria-describedby")).toBe(within(dialog()).getByText("domains.teamMailbox.existingUserHint").id);
     // The room of the warning stays: the Role field and the buttons do not move when it shows up
     expect(dialog().querySelector("[data-reserved-text]")?.getAttribute("data-reserved-text"))
       .toBe('domains.teamMailbox.otherDomainHint {"domain":"example.com"}');

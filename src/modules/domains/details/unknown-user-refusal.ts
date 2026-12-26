@@ -2,9 +2,9 @@ import { useState } from "react";
 import axios from "axios";
 import type { UserExistsStatus } from "@/hooks/use-check-user-exists";
 
-// tmail-backend bed0373: adding a team mailbox extra sender or folder extra ACL entry answers
-// 404 "User <user> does not exist" for a user with no account, as it does for a missing team
-// mailbox or folder: only the server message tells them apart.
+// tmail-backend bed0373 (extra sender, folder extra ACL entry) and 6e93c48 (member): adding a user
+// with no account to a team mailbox answers 404 "User <user> does not exist", as it does for a
+// missing team mailbox or folder: only the server message tells them apart.
 const UNKNOWN_USER_MESSAGE = /^User\b.*\bdoes not exist/i;
 
 const serverMessage = (err: unknown): string => {

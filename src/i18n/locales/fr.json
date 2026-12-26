@@ -303,6 +303,8 @@
       "removeMemberNamed": "Retirer le membre « {{item}} »",
       "role": "Rôle",
       "otherDomainHint": "Cet utilisateur appartient à un autre domaine que la boîte partagée ({{domain}}). Le serveur le refusera, sauf si le partage entre domaines est activé.",
+      "existingUserHint": "Seul un utilisateur existant peut être ajouté comme membre.",
+      "unknownUser": "{{username}} n'est pas un utilisateur existant : les membres doivent être des utilisateurs existants.",
       "detailKind": "Boîte partagée",
       "vaultRestore": {
         "title": "Restaurer tous les messages supprimés",

@@ -303,6 +303,8 @@
       "removeMemberNamed": "Quitar al miembro «{{item}}»",
       "role": "Rol",
       "otherDomainHint": "Este usuario pertenece a un dominio distinto del buzón de equipo ({{domain}}). El servidor lo rechazará salvo que el uso compartido entre dominios esté habilitado.",
+      "existingUserHint": "Solo se puede añadir como miembro a un usuario existente.",
+      "unknownUser": "{{username}} no es un usuario existente: los miembros deben ser usuarios existentes.",
       "detailKind": "Buzón de equipo",
       "vaultRestore": {
         "title": "Restaurar todos los mensajes eliminados",

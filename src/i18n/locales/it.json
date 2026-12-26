@@ -303,6 +303,8 @@
       "removeMemberNamed": "Rimuovi il membro «{{item}}»",
       "role": "Ruolo",
       "otherDomainHint": "Questo utente appartiene a un dominio diverso da quello della casella di team ({{domain}}). Il server lo rifiuterà a meno che la condivisione tra domini non sia abilitata.",
+      "existingUserHint": "Solo un utente esistente può essere aggiunto come membro.",
+      "unknownUser": "{{username}} non è un utente esistente: i membri devono essere utenti esistenti.",
       "detailKind": "Casella di team",
       "vaultRestore": {
         "title": "Ripristina tutti i messaggi eliminati",
