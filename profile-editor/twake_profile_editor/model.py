@@ -118,6 +118,10 @@ class Node:
     #: the download gives, a triage takes the messages out of a mailbox as emptying
     #: it does. Refused with the node; never granted by it, only left to the baseline.
     withholds: tuple[tuple[str, str], ...] = ()
+    #: Ids of other nodes this one grants the calls of. Refusing any of them refuses
+    #: this node too (:func:`close_answers`): two questions sharing an endpoint, the
+    #: grant of one would otherwise silently undo the refusal of the other.
+    requires: tuple[str, ...] = ()
 
     # -- structure ---------------------------------------------------------
 
@@ -242,6 +246,7 @@ def node(
     help: Label | None = None,
     note: str = "",
     withholds: Sequence[tuple[str, str]] = (),
+    requires: Sequence[str] = (),
 ) -> Node:
     """Build a node, rewriting child ids so they are prefixed by this one."""
     return Node(
@@ -255,6 +260,7 @@ def node(
         help=help,
         note=note,
         withholds=tuple(withholds),
+        requires=tuple(requires),
     )
 
 
@@ -337,3 +343,42 @@ def close_downwards(
 def missing_answers(inventory: Inventory, answers: Mapping[str, bool]) -> list[str]:
     """Ids the tree asks about that the answer set says nothing on."""
     return [node.id for node in inventory.nodes if node.id not in answers]
+
+
+def close_answers(
+    inventory: Inventory, answers: Mapping[str, bool]
+) -> tuple[dict[str, bool], list[Correction]]:
+    """:func:`close_downwards`, then refuse every node whose :attr:`Node.requires`
+    is not granted, until both hold."""
+    effective = dict(answers)
+    unmet_corrections: list[Correction] = []
+    while True:
+        resolved, corrections = close_downwards(inventory, effective)
+        unmet = _unmet_requirements(inventory, resolved)
+        if not unmet:
+            return resolved, [*unmet_corrections, *corrections]
+        for node_id, missing in unmet:
+            effective[node_id] = False
+            unmet_corrections.append(_unmet_correction(node_id, missing))
+
+
+def _unmet_requirements(
+    inventory: Inventory, resolved: Mapping[str, bool]
+) -> list[tuple[str, str]]:
+    """Each granted node with a refused requirement, and the first one it lacks."""
+    return [
+        (current.id, missing[0])
+        for current in inventory.nodes
+        if resolved.get(current.id, False)
+        and (missing := [req for req in current.requires if not resolved.get(req, False)])
+    ]
+
+
+def _unmet_correction(node_id: str, missing: str) -> Correction:
+    return Correction(
+        node_id=node_id,
+        reason=Label(
+            en=f"disabled: it grants the calls of {missing}, which is not granted",
+            fr=f"désactivé : il accorde les appels de {missing}, qui n'est pas accordé",
+        ),
+    )

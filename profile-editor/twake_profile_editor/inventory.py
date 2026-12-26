@@ -384,8 +384,10 @@ DOMAINS = page(
                 ),
                 action(
                     "rename-keep-old-address",
-                    "Keep receiving the mail of a renamed team mailbox's old address (alias old → new)",
-                    "Continuer à recevoir les mails de l'ancienne adresse d'une boîte partagée renommée (alias ancienne → nouvelle)",
+                    "Keep receiving the mail of a renamed team mailbox's old address (alias old → new; needs \"Add an alias\" of the Users page)",
+                    "Continuer à recevoir les mails de l'ancienne adresse d'une boîte partagée renommée (alias ancienne → nouvelle ; nécessite « Ajouter un alias » de la page Utilisateurs)",
+                    # The very call of "Add an alias", on any user: refused with it
+                    requires=["users.aliases.add"],
                     endpoints=[
                         may("PUT", "/address/aliases/{username}/sources/{alias}")
                     ],

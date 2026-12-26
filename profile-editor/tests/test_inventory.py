@@ -74,6 +74,17 @@ class StructuralInvariantsTest(unittest.TestCase):
         ids = [node.id for node in INVENTORY.nodes]
         assert len(ids) == len(set(ids))
 
+    def test_every_requirement_names_another_node_of_the_same_scopes(self):
+        """A requirement absent from a scope would refuse its node there for good."""
+        for application in Application:
+            for mode in Mode:
+                scoped = INVENTORY.for_scope(application, mode)
+                ids = {node.id for node in scoped.nodes}
+                for node in scoped.nodes:
+                    for required in node.requires:
+                        assert required != node.id
+                        assert required in ids, (node.id, required, application, mode)
+
     def test_child_ids_are_exactly_their_parent_plus_one_segment(self):
         """Catches a subtree prefixed twice, e.g. domains.aliases.aliases.add."""
         parents = INVENTORY.parents
