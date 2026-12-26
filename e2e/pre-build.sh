@@ -12,7 +12,7 @@ set -euo pipefail
 E2E_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_DIR="$(cd "$E2E_DIR/.." && pwd)"
 ADMIN_IMAGE="${ADMIN_IMAGE:-twake-mail-admin-e2e}"
-TMAIL_BACKEND_IMAGE="${TMAIL_BACKEND_IMAGE:-linagora/tmail-backend:distributed-1.0.24.1}"
+TMAIL_BACKEND_IMAGE="${TMAIL_BACKEND_IMAGE:-linagora/tmail-backend:distributed-1.0.24.2}"
 
 if [ "${1:-}" != "--skip-admin" ]; then
   echo "==> Building the admin app image $ADMIN_IMAGE from $REPO_DIR"

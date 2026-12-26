@@ -8,7 +8,7 @@
 # stack fits in about 3 GB.
 services:
   tmail-backend:
-    image: ${TMAIL_BACKEND_IMAGE:-linagora/tmail-backend:distributed-1.0.24.1}
+    image: ${TMAIL_BACKEND_IMAGE:-linagora/tmail-backend:distributed-1.0.24.2}
     hostname: tmail-backend.local
     depends_on:
       cassandra:
