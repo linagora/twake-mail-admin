@@ -22,7 +22,7 @@ FORMAT_VERSION = 1
 
 #: What a profile may be called: it names the files written in ``--out-dir``, so an
 #: answer file received from someone else must not choose another folder.
-_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _.@+-]*")
+_NAME = re.compile(r"[^\W_][\w .@+'()-]*")
 
 
 class AnswersError(RuntimeError):
@@ -34,7 +34,7 @@ def checked_name(name: str, *, source: str) -> str:
     if not _NAME.fullmatch(name):
         raise AnswersError(
             f"{source}: {name!r} cannot name a profile: use letters, digits, spaces and "
-            "._@+- only, starting with a letter or a digit (no folder)"
+            "._@+-'() only, starting with a letter or a digit (no folder)"
         )
     return name
 

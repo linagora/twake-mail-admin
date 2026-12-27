@@ -443,20 +443,21 @@ DOMAIN_FALLBACK_DENIED = (
 #: Giving a team mailbox to a user of another tenant: the granted calls are pinned to
 #: ``%@{domain}`` and emitted ahead of these, but ``/domains/{domain}/*`` also takes any
 #: other address, and the answer of the backend tells whether it is an account. Removing
-#: such a user stays allowed (2026-12-08 decision). The folder name may hold a ``/``.
+#: such a user stays allowed (2026-12-08 decision). An address or a folder name may hold a
+#: ``/``, which only ``*`` spans (:data:`MULTI_SEGMENT_VARS`).
 DOMAIN_MAIL_FALLBACK_DENIED = (
     Rule(
-        endpoint="/domains/{targetDomain}/team-mailboxes/{mailbox}/members/{user}",
+        endpoint="/domains/{targetDomain}/team-mailboxes/{mailbox}/members/*",
         verb=("PUT",),
         denied=True,
     ),
     Rule(
-        endpoint="/domains/{targetDomain}/team-mailboxes/{mailbox}/extraSenders/{user}",
+        endpoint="/domains/{targetDomain}/team-mailboxes/{mailbox}/extraSenders/*",
         verb=("PUT",),
         denied=True,
     ),
     Rule(
-        endpoint="/domains/{targetDomain}/team-mailboxes/{mailbox}/mailboxes/*/extraAcl/{user}",
+        endpoint="/domains/{targetDomain}/team-mailboxes/{mailbox}/mailboxes/*/extraAcl/*",
         verb=("PUT",),
         denied=True,
     ),
@@ -472,9 +473,18 @@ DOMAIN_MAIL_FALLBACK_DENIED = (
 #:
 #: A domain administrator only names administrators of the domain: older side services
 #: accept a user of another one. Removing such an administrator stays allowed.
+#:
+#: DOMAIN mode has no page for the team calendars and the team address books, nor for
+#: emptying the domain members address book: no question refuses writing them.
 DOMAIN_CALENDAR_FALLBACK_DENIED = (
     Rule(endpoint="/resources", verb=("POST", "PUT", "PATCH", "DELETE"), denied=True),
-    Rule(endpoint="/domains/{targetDomain}/admins/{user}", verb=("PUT",), denied=True),
+    Rule(endpoint="/domains/{targetDomain}/admins/*", verb=("PUT",), denied=True),
+    *(
+        Rule(endpoint=endpoint, verb=("POST", "PUT", "PATCH", "DELETE"), denied=True)
+        for collection in ("team-calendars", "team-addressbooks")
+        for endpoint in (f"/domains/{{targetDomain}}/{collection}", f"/domains/{{targetDomain}}/{collection}/*")
+    ),
+    Rule(endpoint="/addressbook/domain-members/{targetDomain}", verb=("DELETE",), denied=True),
 )
 
 #: Actions the calendar side service reads trimmed and whatever their case, while the

@@ -145,6 +145,14 @@ class GenerateFromTest(CliTestCase):
                 assert "cannot name a profile" in err
         assert not out_dir.exists()
 
+    def test_a_name_with_accents_is_accepted(self):
+        recorded = self.record_domains_only()
+        raw = {**json.loads(recorded.read_text()), "name": "Équipe support (été)"}
+        recorded.write_text(json.dumps(raw))
+        code, _, _ = self.run_cli(["--generate-from", str(recorded), "--out-dir", str(self.tmp_path)])
+        assert code == 0
+        assert (self.tmp_path / "Équipe support (été).json").exists()
+
     def test_a_tenant_profile_over_an_operator_profile_fails_cleanly(self):
         recorded = self.record_domains_only()
         answers = answers_io.load(recorded)

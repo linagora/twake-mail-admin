@@ -505,6 +505,11 @@ class GeneratorTest(unittest.TestCase):
             ("DELETE", "/domains/a.org"),
             ("PUT", "/users/bob@a.org?force"),
             ("DELETE", "/users/bob@a.org"),
+            ("POST", "/domains/a.org/team-calendars"),
+            ("DELETE", "/domains/a.org/team-calendars/some-id"),
+            ("POST", "/domains/a.org/team-calendars/some-id/members/invitee"),
+            ("DELETE", "/domains/a.org/team-addressbooks/some-id"),
+            ("DELETE", "/addressbook/domain-members/a.org"),
         )
         generated = generate(INVENTORY, CALENDAR_DOMAIN, self.read_only(CALENDAR_DOMAIN), vendored)
         resolver = Resolver(expand(generated.rules, released))
@@ -520,6 +525,24 @@ class GeneratorTest(unittest.TestCase):
             resolver = Resolver(expand(generated.rules, baseline))
             assert not resolver.is_allowed("PUT", "/quota/users/bob@a.org"), baseline.uri
             assert not resolver.is_allowed("PUT", "/quota/domains/a.org"), baseline.uri
+
+    def test_a_read_only_profile_refuses_the_user_writes_of_the_released_baselines(self):
+        """In GLOBAL mode too: no question names these calls, the console never makes them."""
+        writes = (
+            ("PUT", "/users/bob@a.org?force"),
+            ("DELETE", "/users/bob@a.org"),
+            ("DELETE", "/users/bob@a.org/authorizedUsers"),
+            ("DELETE", "/deletedMessages/users/bob@a.org/messages/some-id"),
+        )
+        for scope, baseline in (
+            (MAIL_GLOBAL, released_support_baseline()),
+            (MAIL_GLOBAL, released_mail_baseline()),
+            (MAIL_DOMAIN, released_mail_baseline()),
+        ):
+            rules = generate(INVENTORY, scope, self.read_only(scope), baseline).rules
+            resolver = Resolver(expand(rules, baseline))
+            for verb, url in writes:
+                assert not resolver.is_allowed(verb, url), f"{scope} {baseline.uri} {verb} {url}"
 
     def test_a_tenant_profile_granting_nothing_over_a_baseline_denies_every_call(self):
         """The include would come without the restriction pinning it to the domain."""
@@ -561,6 +584,8 @@ class GeneratorTest(unittest.TestCase):
         for url in self.TEAM_MAILBOX_USER_WRITES:
             assert resolver.is_allowed("PUT", url.format("bob@a.org")), url
             assert not resolver.is_allowed("PUT", url.format("eve@b.org")), url
+            # x%2Fy@b.org, as webadmin-proxy 1.2.1 reads it
+            assert not resolver.is_allowed("PUT", url.format("x/y@b.org")), url
             assert resolver.is_allowed("DELETE", url.format("eve@b.org")), url
             # The console still shows the buttons
             assert resolver.is_allowed("PUT", url.format("{username}")), url
@@ -572,6 +597,7 @@ class GeneratorTest(unittest.TestCase):
             resolver = Resolver(expand(generated.rules, proxy_copy))
             assert resolver.is_allowed("PUT", "/domains/a.org/admins/bob@a.org")
             assert not resolver.is_allowed("PUT", "/domains/a.org/admins/eve@b.org")
+            assert not resolver.is_allowed("PUT", "/domains/a.org/admins/x/y@b.org")
             assert resolver.is_allowed("DELETE", "/domains/a.org/admins/eve@b.org")
 
     def test_a_refused_export_or_import_is_refused_whatever_the_spelling_of_its_action(self):
