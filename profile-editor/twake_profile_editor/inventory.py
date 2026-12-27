@@ -287,6 +287,8 @@ DOMAINS = page(
                         may("PUT", "/quota/domains/{domain}/count"),
                         may("PUT", "/quota/domains/{domain}/size"),
                     ],
+                    # Sets both limits at once
+                    withholds=[("PUT", "/quota/domains/{domain}")],
                 ),
                 action(
                     "reset-size",
@@ -1214,6 +1216,8 @@ USERS = page(
                         may("PUT", "/quota/users/{username}/count"),
                         may("PUT", "/quota/users/{username}/size"),
                     ],
+                    # Sets both limits at once
+                    withholds=[("PUT", "/quota/users/{username}")],
                 ),
                 action(
                     "clear",

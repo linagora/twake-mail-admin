@@ -19,10 +19,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Sequence
 
-from .answers import Answers
+from .answers import Answers, checked_name
+from .generator import Scope, baselines_for
 from .i18n import t
 from .model import Application, Inventory, Mode, Node
-from .profiles import profiles_for
 from .prompt import Choice, Prompter
 
 ALL = "__all__"
@@ -73,6 +73,8 @@ def run(
 
     if name is None:
         name = prompter.text(t("ask.name", lang), default=prefill.name if prefill else "")
+    # Before the questions: a refused name would lose the answers
+    name = checked_name(name, source="--name")
 
     application = Application(
         prompter.select(
@@ -94,7 +96,7 @@ def run(
             default=prefill.mode.value if prefill else Mode.GLOBAL.value,
         )
     )
-    baseline = _ask_baseline(prompter, lang, application, prefill)
+    baseline = _ask_baseline(prompter, lang, Scope(application, mode), prefill)
 
     scoped = inventory.for_scope(application, mode)
     values: dict[str, bool] = {}
@@ -125,17 +127,19 @@ def run(
 
 
 def _ask_baseline(
-    prompter: Prompter, lang: str, application: Application, prefill: Answers | None
+    prompter: Prompter, lang: str, scope: Scope, prefill: Answers | None
 ) -> str | None:
-    candidates = profiles_for(application)
+    candidates = baselines_for(scope)
     if not candidates:
         return None
     choices = [Choice(NO_BASELINE, t("choice.no-baseline", lang))]
     choices += [Choice(profile.uri, profile.label) for profile in candidates]
+    previous = prefill.baseline if prefill else None
     chosen = prompter.select(
         t("ask.baseline", lang),
         choices,
-        default=(prefill.baseline if prefill and prefill.baseline else NO_BASELINE),
+        # A profile recorded before may no longer be offered in this mode
+        default=previous if any(choice.value == previous for choice in choices) else NO_BASELINE,
     )
     return None if chosen == NO_BASELINE else chosen
 

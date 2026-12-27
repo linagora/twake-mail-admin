@@ -127,6 +127,37 @@ class GenerateFromTest(CliTestCase):
         assert code == 1
         assert "not valid JSON" in err
 
+    def test_a_name_reaching_another_folder_is_refused(self):
+        recorded = self.record_domains_only()
+        out_dir = self.tmp_path / "a" / "out"
+        raw = json.loads(recorded.read_text())
+        for name in ("../evil", "/tmp/evil", "sub/evil", "..", ".hidden", "a\\b", "evil\n", "-x"):
+            with self.subTest(name=name):
+                recorded.write_text(json.dumps({**raw, "name": name}))
+                code, _, err = self.run_cli(["--generate-from", str(recorded), "--out-dir", str(out_dir)])
+                assert code == 1
+                assert "cannot name a profile" in err
+                recorded.write_text(json.dumps(raw))
+                code, _, err = self.run_cli(
+                    ["--generate-from", str(recorded), f"--name={name}", "--out-dir", str(out_dir)]
+                )
+                assert code == 1
+                assert "cannot name a profile" in err
+        assert not out_dir.exists()
+
+    def test_a_tenant_profile_over_an_operator_profile_fails_cleanly(self):
+        recorded = self.record_domains_only()
+        answers = answers_io.load(recorded)
+        answers.mode = Mode.DOMAIN
+        answers.baseline = "classpath://linagora-mail-admin-profile.json"
+        answers_io.save(recorded, answers)
+
+        code, _, err = self.run_cli(
+            ["--generate-from", str(recorded), "--out-dir", str(self.tmp_path / "out")]
+        )
+        assert code == 1
+        assert "platform operator profile" in err
+
     def test_an_unknown_baseline_fails_cleanly(self):
         recorded = self.record_domains_only()
         stale = answers_io.load(recorded)
@@ -230,8 +261,26 @@ class CheckTest(CliTestCase):
         )
         assert code == 0
         assert 'spells the field "verbs"' in err
-        # Reported the way the proxy reads it: matching every verb, so it shows.
+        # Reported the way the proxy reads it: the alias of "verb".
         assert "+ Health check [visible]" in out
+
+    def test_a_verbs_rule_only_covers_the_verbs_it_lists(self):
+        path = self.tmp_path / "rules.json"
+        path.write_text(json.dumps([{"verbs": ["DELETE"], "endpoint": "/healthcheck"}]))
+        code, out, _ = self.run_cli(
+            ["--check", str(path), "--application", "MAIL", "--mode", "GLOBAL"]
+        )
+        assert code == 0
+        assert "Health check [visible]" not in out
+
+    def test_a_rule_the_proxy_refuses_fails_cleanly(self):
+        path = self.tmp_path / "rules.json"
+        path.write_text(json.dumps([{"denied": "yes", "endpoint": "/healthcheck"}]))
+        code, _, err = self.run_cli(
+            ["--check", str(path), "--application", "MAIL", "--mode", "GLOBAL"]
+        )
+        assert code == 1
+        assert '"denied" must be true or false' in err
 
 
 class ArgumentHandlingTest(CliTestCase):

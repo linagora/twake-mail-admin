@@ -41,6 +41,9 @@ defined in `env.js`. In development, Vite serves [`public/env.js`](public/env.js
 edit it to point at your environment (see [`env.js.example`](env.js.example) for
 every option: `VITE_API_BASE_URL`, `MODE`, `DOMAIN`, `APPLICATION`).
 
+`env.js` is served to anyone, without authentication: never put a secret in it, such
+as a paid geolocation API key in `GEOIP_URL`.
+
 Build-time defaults can also be set in a `.env` file, created from `.env.example`:
 
 ```sh

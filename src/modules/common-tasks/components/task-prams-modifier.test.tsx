@@ -71,6 +71,14 @@ describe("task parameters: field labels", () => {
     expect(screen.getByRole("combobox", { name: "commonTasks.durationUnit" })).toBeTruthy();
   });
 
+  it("reads months as a unit of their own, never as the minutes \"m\" means to the servers", () => {
+    render(<TaskParamsModifier params={[{ key: "olderThan", type: "duration", defaultValue: "6month" }]} handleChangeParam={() => {}} />);
+
+    expect((screen.getByLabelText("olderThan (common.optional)") as HTMLInputElement).value).toBe("6");
+    expect(screen.getByRole("combobox", { name: "commonTasks.durationUnit" }).textContent).toBe("commonTasks.units.month");
+    expect(Object.keys(en.commonTasks.units)).toEqual(["h", "d", "w", "month", "y"]);
+  });
+
   it("names the clear button of the duration field", () => {
     render(<TaskParamsModifier params={PARAMS} handleChangeParam={() => {}} />);
 

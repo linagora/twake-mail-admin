@@ -57,7 +57,7 @@ const TIER_PARAMS: TaskParam[] = [
 ];
 
 // The duration field sends "<amount><unit>": WebAdmin refuses 0, which used to evict the whole account
-const TIERING_PATTERN = /^(\d+)[hdwmy]$/;
+const TIERING_PATTERN = /^(\d+)(?:h|d|w|month|y)$/;
 
 const tieringErrorKey = (tiering: string | undefined): string | null => {
   if (!tiering) return "users.tasks.tieringRequired";

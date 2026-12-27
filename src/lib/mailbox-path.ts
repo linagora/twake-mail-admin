@@ -35,6 +35,17 @@ export function isDotSegment(name: string): boolean {
 }
 
 /**
+ * Whether the path of this URL holds a dot segment, plain or percent-encoded: the browser would
+ * resolve it away and send the request to another route, "/users/bob/addressbooks/.." to "/users/bob/".
+ */
+export function hasDotSegment(url: string): boolean {
+  return url
+    .split(/[?#]/, 1)[0]
+    .split(/[/\\]/)
+    .some((segment) => isDotSegment(segment.replace(/%2e/gi, ".")));
+}
+
+/**
  * The folders provisioned with every team mailbox: WebAdmin refuses to delete them.
  */
 const TEAM_MAILBOX_SYSTEM_FOLDERS: ReadonlySet<string> = new Set(["INBOX", "Sent", "Trash", "Outbox", "Drafts", "Templates"]);

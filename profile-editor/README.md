@@ -169,6 +169,9 @@ directory) are GLOBAL only.
 
 ### Reusing a baseline
 
+In DOMAIN mode only the tenant baselines (`functional-admin-*`) are offered: a platform
+operator profile grants calls no restriction pins to the domain.
+
 Reuse emits an `include`, never a flattened copy, so the profile keeps tracking
 the proxy:
 

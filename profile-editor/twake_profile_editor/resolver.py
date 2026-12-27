@@ -25,6 +25,10 @@ from typing import Sequence
 VERBS = ("GET", "POST", "PUT", "DELETE", "PATCH", "HEAD")
 
 
+class RuleError(ValueError):
+    """A rule webadmin-proxy refuses to start with."""
+
+
 @dataclass(frozen=True)
 class Rule:
     """One entry of an ``allowed.urls`` list."""
@@ -37,19 +41,26 @@ class Rule:
     #: representation only.
     accept: str | None = None
 
-    #: The spelling the proxy reads. Its documentation shows ``verbs`` in one
-    #: example; the Java configuration parser looks only at ``verb``, so a rule
-    #: written that way silently applies to every verb. Mirrored here rather than
-    #: tolerated, so --check reports what the proxy will really do.
+    #: The spelling the proxy reads, and the alias it accepts for it.
     VERB_KEY = "verb"
+    VERB_ALIAS = "verbs"
 
     @classmethod
     def from_json(cls, raw: dict) -> "Rule":
-        verb = raw.get(cls.VERB_KEY)
+        """Reads a rule as webadmin-proxy does, refusing what it refuses at start-up."""
+        if cls.VERB_KEY in raw and cls.VERB_ALIAS in raw:
+            raise RuleError(f'a rule holds both "verb" and "verbs": {raw!r}')
+        key = cls.VERB_ALIAS if cls.VERB_ALIAS in raw else cls.VERB_KEY
+        verb = raw.get(key)
+        if key in raw and not (isinstance(verb, list) and verb and all(isinstance(v, str) for v in verb)):
+            raise RuleError(f"{key!r} must be a non-empty list of verbs: {raw!r}")
+        denied = raw.get("denied", False)
+        if not isinstance(denied, bool):
+            raise RuleError(f'"denied" must be true or false: {raw!r}')
         return cls(
             endpoint=raw["endpoint"],
             verb=tuple(verb) if verb is not None else None,
-            denied=bool(raw.get("denied", False)),
+            denied=denied,
             accept=raw.get("accept"),
         )
 
