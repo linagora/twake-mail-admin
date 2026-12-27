@@ -1,6 +1,10 @@
 [
   {"verb": ["POST"], "endpoint": "/domains/{domain}/addressbooks/{addressBookId}?action=copyFrom&sourceDomain={domain}"},
   {"denied": true, "endpoint": "/domains/{targetDomain}/addressbooks/{addressBookId}?sourceDomain"},
+  {"denied": true, "verb": ["POST"], "endpoint": "/domains/{targetDomain}?action=deleteData"},
+  {"denied": true, "verb": ["PUT", "DELETE"], "endpoint": "/domains/{targetDomain}"},
+  {"verb": ["PUT"], "endpoint": "/domains/{domain}/admins/%@{domain}"},
+  {"denied": true, "verb": ["PUT"], "endpoint": "/domains/{targetDomain}/admins/{user}"},
   {"endpoint": "/domains/{domain}"},
   {"endpoint": "/domains/{domain}/*"},
   {"endpoint": "/users/%@{domain}"},

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import unittest
 
-from twake_profile_editor.resolver import Resolver, Rule
+from twake_profile_editor.resolver import Resolver, Rule, RuleError
 
 
 def resolve(rules: list[Rule], verb: str, pattern: str) -> bool:
@@ -939,11 +939,25 @@ class ResolverTest(unittest.TestCase):
 
 
 
-    def test_the_verbs_misspelling_applies_to_every_verb_as_the_proxy_reads_it(self):
-        """docs/02-configuration.md shows `verbs` once; the proxy only reads `verb`."""
+    def test_the_verbs_alias_applies_to_the_listed_verbs_as_the_proxy_reads_it(self):
         rule = Rule.from_json({"verbs": ["DELETE"], "endpoint": "/x"})
-        assert rule.verb is None
-        assert resolve([rule], "GET", "/x") is True
+        assert rule.verb == ("DELETE",)
+        assert resolve([rule], "GET", "/x") is False
+        assert resolve([rule], "DELETE", "/x") is True
+
+    def test_the_rules_the_proxy_refuses_to_start_with_are_refused(self):
+        for fields in (
+            {"verb": ["GET"], "verbs": ["GET"]},
+            {"verb": []},
+            {"verb": "GET"},
+            {"verb": None},
+            {"verbs": [1]},
+            {"denied": "yes"},
+            {"denied": 1},
+            {"denied": None},
+        ):
+            with self.subTest(fields=fields), self.assertRaises(RuleError):
+                Rule.from_json({**fields, "endpoint": "/x"})
 
     def test_rule_with_accept_round_trips_through_json(self):
         raw = {"verb": ["GET"], "endpoint": "/x", "accept": "application/json"}

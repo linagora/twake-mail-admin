@@ -1,6 +1,7 @@
 import axios, { AxiosResponse, AxiosError, InternalAxiosRequestConfig, AxiosRequestConfig } from "axios";
 import { getBearerToken, removeBearerToken } from "./auth";
 import { decodeBlobErrorBody } from "./blob-error-body";
+import { hasDotSegment } from "./mailbox-path";
 
 export interface APIError {
   response?: AxiosResponse;
@@ -38,6 +39,15 @@ export const apiClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+});
+
+// An id chosen outside of the console (an address book named "..") must not turn an action into a
+// request on the parent route, such as deleting the user instead of the address book.
+apiClient.interceptors.request.use((config) => {
+  if (hasDotSegment(config.url ?? "")) {
+    throw new Error(`Request not sent: "${config.url}" holds a "." or ".." name, which would reach another resource`);
+  }
+  return config;
 });
 
 // Registered first so that the auth interceptors and callers see decoded bodies.

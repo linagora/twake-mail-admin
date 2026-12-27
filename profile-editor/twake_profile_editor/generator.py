@@ -24,6 +24,7 @@ denied ahead of the grant that would let it through.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Mapping, Sequence
 
@@ -38,7 +39,7 @@ from .model import (
     Node,
     close_answers,
 )
-from .profiles import IncludeDirective, Profile
+from .profiles import IncludeDirective, Profile, profiles_for
 from .resolver import Resolver, Rule
 
 #: Path variables that denote the address of a user of the administered domain.
@@ -96,6 +97,8 @@ class UnscopedDomainRule(ValueError):
     such as ``/registeredUsers``, ``/tasks`` or ``/mailingLists/{address}`` must
     never reach a domain administrator's profile, and there is no exemption: the
     inventory has to model a domain-scoped variant, or make the endpoint GLOBAL only.
+    A baseline is held to it too: the platform operator profiles are not reusable in
+    DOMAIN mode.
     """
 
 
@@ -175,6 +178,12 @@ def generate(
 
     if scope.is_domain:
         _refuse_always_denied_grants(granted_keys)
+        if baseline is not None:
+            _refuse_unscoped_baseline(baseline)
+        if not granted_keys:
+            # An include would bring grants no restriction pins to the domain
+            result.rules = _deny_all(result)
+            return result
 
     if baseline is None:
         result.rules = _withholding(granted_keys, withheld, accepts) or _deny_all(result)
@@ -199,6 +208,9 @@ def _overridden_refusals(
     A call refused in one representation only (the mail download) is not overridden
     by a grant of another one (the mail detail as JSON): :func:`_forced_accepts`
     keeps it refused.
+
+    Calls are compared as the proxy does, whatever the name of their variables: the
+    Mappings page spells ``{userAddress}`` what the Users page calls ``{username}``.
     """
     granting = _first_node_per_call(
         [node for node in scoped.nodes if resolved.get(node.id, False)], scope
@@ -246,11 +258,30 @@ def _overriding(
         (
             node_id
             for (granted_verb, granted_pattern, granted_accept), node_id in granting.items()
-            if (granted_verb, granted_pattern) == (verb, pattern)
+            if granted_verb == verb
+            and _same_route(granted_pattern, pattern)
             and (accept is None or granted_accept in (None, accept))
         ),
         None,
     )
+
+
+def _same_route(granted: str, refused: str) -> bool:
+    """Whether a grant of the first pattern serves every call of the second one.
+
+    Variable names carry no meaning, and the parameters a rule does not list are
+    ignored. A literal is not a variable: granting ``addressbooks/dab`` does not
+    override refusing ``addressbooks/{addressBookId}``.
+    """
+    granted_path, _, granted_query = _anonymous(granted).partition("?")
+    refused_path, _, refused_query = _anonymous(refused).partition("?")
+    # "{params}" stands for the parameters the console may add
+    required = {param for param in granted_query.split("&") if param} - {"{}"}
+    return granted_path == refused_path and required <= set(refused_query.split("&"))
+
+
+def _anonymous(pattern: str) -> str:
+    return re.sub(r"\{[^{}]+\}", "{}", pattern)
 
 
 # ---------------------------------------------------------------------------
@@ -396,6 +427,40 @@ DOMAIN_FALLBACK_DENIED = (
         verb=("POST", "PUT", "PATCH", "DELETE"),
         denied=True,
     ),
+    # The account, domain and quota writes the console never makes in DOMAIN mode, so
+    # that no question refuses them. The baselines deny them only since webadmin-proxy
+    # 8ed3256 (mail) and 9e4d816 (calendar), after its 1.2.1 release: PUT /users/{user}?force
+    # resets a password.
+    Rule(endpoint="/domains/{targetDomain}?action=deleteData", verb=("POST",), denied=True),
+    Rule(endpoint="/domains/{targetDomain}", verb=("PUT", "DELETE"), denied=True),
+    Rule(endpoint="/users/{targetUser}", verb=("PUT", "DELETE"), denied=True),
+    Rule(endpoint="/quota/users/{targetUser}", verb=("PUT",), denied=True),
+    Rule(endpoint="/quota/domains/{targetDomain}", verb=("PUT",), denied=True),
+)
+
+#: Emitted with :data:`DOMAIN_FALLBACK_DENIED` over a mail baseline.
+#:
+#: Giving a team mailbox to a user of another tenant: the granted calls are pinned to
+#: ``%@{domain}`` and emitted ahead of these, but ``/domains/{domain}/*`` also takes any
+#: other address, and the answer of the backend tells whether it is an account. Removing
+#: such a user stays allowed (2026-12-08 decision). An address or a folder name may hold a
+#: ``/``, which only ``*`` spans (:data:`MULTI_SEGMENT_VARS`).
+DOMAIN_MAIL_FALLBACK_DENIED = (
+    Rule(
+        endpoint="/domains/{targetDomain}/team-mailboxes/{mailbox}/members/*",
+        verb=("PUT",),
+        denied=True,
+    ),
+    Rule(
+        endpoint="/domains/{targetDomain}/team-mailboxes/{mailbox}/extraSenders/*",
+        verb=("PUT",),
+        denied=True,
+    ),
+    Rule(
+        endpoint="/domains/{targetDomain}/team-mailboxes/{mailbox}/mailboxes/*/extraAcl/*",
+        verb=("PUT",),
+        denied=True,
+    ),
 )
 
 #: Emitted with :data:`DOMAIN_FALLBACK_DENIED` over a calendar baseline.
@@ -405,9 +470,28 @@ DOMAIN_FALLBACK_DENIED = (
 #: scopes ``GET`` by that parameter: a ``POST`` takes the domain from its body, or
 #: none at all for ``task=repositionWriteRights`` (#1028). A rule without query
 #: matches any query, so only the list of the caller's domain is left.
+#:
+#: A domain administrator only names administrators of the domain: older side services
+#: accept a user of another one. Removing such an administrator stays allowed.
+#:
+#: DOMAIN mode has no page for the team calendars and the team address books, nor for
+#: emptying the domain members address book: no question refuses writing them.
 DOMAIN_CALENDAR_FALLBACK_DENIED = (
     Rule(endpoint="/resources", verb=("POST", "PUT", "PATCH", "DELETE"), denied=True),
+    Rule(endpoint="/domains/{targetDomain}/admins/*", verb=("PUT",), denied=True),
+    *(
+        Rule(endpoint=endpoint, verb=("POST", "PUT", "PATCH", "DELETE"), denied=True)
+        for collection in ("team-calendars", "team-addressbooks")
+        for endpoint in (f"/domains/{{targetDomain}}/{collection}", f"/domains/{{targetDomain}}/{collection}/*")
+    ),
+    Rule(endpoint="/addressbook/domain-members/{targetDomain}", verb=("DELETE",), denied=True),
 )
+
+#: Actions the calendar side service reads trimmed and whatever their case, while the
+#: proxy compares them exactly: ``?action=Export`` skips a deny of ``?action=export``.
+#: Over a baseline, refusing one denies every action of its route, after the grants of
+#: the other ones (:func:`_any_spelling`).
+LENIENT_ACTIONS = ("export", "import", "copyFrom")
 
 
 #: Grants webadmin-proxy's own ``functional-admin-mail-baseline.json`` holds and the
@@ -430,6 +514,30 @@ def _grantable(baseline: Profile) -> Resolver:
 
 def _upstream_only_grants(baseline: Profile) -> tuple[Rule, ...]:
     return UPSTREAM_ONLY_MAIL_GRANTS if Application.MAIL in baseline.applications else ()
+
+
+def _refuse_unscoped_baseline(baseline: Profile) -> None:
+    """Fail on a baseline granting calls ``url.patterns.restrictions`` cannot pin."""
+    unscoped = unscoped_grants(baseline)
+    if unscoped:
+        raise UnscopedDomainRule(
+            f"{baseline.uri} is a platform operator profile: it grants "
+            f"{unscoped[0].endpoint} and {len(unscoped) - 1} other rule(s) on every domain. "
+            "Reuse a tenant baseline (functional-admin-*) in DOMAIN mode, or none."
+        )
+
+
+def unscoped_grants(baseline: Profile) -> list[Rule]:
+    return [rule for rule in baseline.rules if not rule.denied and not is_domain_scoped(rule.endpoint)]
+
+
+def baselines_for(scope: Scope) -> tuple[Profile, ...]:
+    """The profiles a scope may reuse: a domain administrator's holds no unscoped grant."""
+    return tuple(
+        profile
+        for profile in profiles_for(scope.application)
+        if not scope.is_domain or not unscoped_grants(profile)
+    )
 
 
 def _refuse_always_denied_grants(granted: Sequence[tuple[str, str]]) -> None:
@@ -476,7 +584,9 @@ def _rules_against_baseline(
             continue
         to_deny.append(key)
 
-    denied = [(verb, _across_segments(_deny_pattern(pattern))) for verb, pattern in to_deny]
+    denied: list[tuple[str, str]] = []
+    for verb, pattern in to_deny:
+        _append_unique(denied, (verb, _across_segments(_any_spelling(_deny_pattern(pattern)))))
     for verb, pattern in withheld:
         _append_unique(denied, (verb, _across_segments(pattern)))
 
@@ -489,6 +599,11 @@ def _rules_against_baseline(
         # The baseline grants every representation, and what the denies cover
         or key in accepts
         or _shadowed_by_any(key, _denies(denied))
+    ]
+    # A fallback deny also takes the values holding a "/": so must the grant ahead of it
+    extra = [
+        (verb, _across_segments(pattern)) if _shadowed_by_any((verb, pattern), fallback) else (verb, pattern)
+        for verb, pattern in extra
     ]
 
     # Denies first so they win the first-match race, but for the grants one of them
@@ -503,13 +618,23 @@ def _rules_against_baseline(
 
 
 def _domain_fallback_denied(baseline: Profile) -> tuple[Rule, ...]:
-    """:data:`DOMAIN_FALLBACK_DENIED`, plus the calendar ones over a calendar baseline."""
-    calendar = Application.CALENDAR in baseline.applications
-    return (*DOMAIN_FALLBACK_DENIED, *(DOMAIN_CALENDAR_FALLBACK_DENIED if calendar else ()))
+    """:data:`DOMAIN_FALLBACK_DENIED`, plus the ones of the application of the baseline."""
+    return (
+        *DOMAIN_FALLBACK_DENIED,
+        *(DOMAIN_MAIL_FALLBACK_DENIED if Application.MAIL in baseline.applications else ()),
+        *(DOMAIN_CALENDAR_FALLBACK_DENIED if Application.CALENDAR in baseline.applications else ()),
+    )
 
 
 def _shadowed_by_any(key: tuple[str, str], rules: Sequence[Rule]) -> bool:
     return any(_granted_shadowed_by_rule(rule, [key]) for rule in rules)
+
+
+def _any_spelling(pattern: str) -> str:
+    """A deny of one of :data:`LENIENT_ACTIONS`, widened to any ``action`` of the route."""
+    path, _, query = pattern.partition("?")
+    lenient = any(param == f"action={action}" for param in query.split("&") for action in LENIENT_ACTIONS)
+    return f"{path}?action" if lenient else pattern
 
 
 def _across_segments(pattern: str) -> str:

@@ -111,7 +111,9 @@ export function DomainSidebar() {
         </div>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarNavGroups groups={groups} isActive={(url) => location.pathname.startsWith(url)} />
+        <nav aria-label={t("sidebar.title")} className="flex flex-col gap-2">
+          <SidebarNavGroups groups={groups} isActive={(url) => location.pathname.startsWith(url)} />
+        </nav>
       </SidebarContent>
       <SidebarSeparator />
       <SidebarFooter>

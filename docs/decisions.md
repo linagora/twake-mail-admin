@@ -633,3 +633,73 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #1027](https://github.com/linagora/twake-mail-admin/issues/1027); a warning rather than refusing the shared call, chosen by agent (PR for #1027), to be confirmed by chibenwa. Removing the question, first proposed in this PR, was dropped for the `requires` approach of #1029 merged meanwhile.
 - Why: several questions grant the same `(verb, pattern)` from different branches of the tree, and the author refusing one of them was not told that another answer granted it back.
 - Scope: profile editor only (generator, i18n). No UI change.
+
+## 2026-12-27, [Security] A generated DOMAIN profile refuses the account, domain and quota writes itself
+
+- Decision: `DOMAIN_FALLBACK_DENIED` in `profile-editor/twake_profile_editor/generator.py` also denies `POST /domains/{domain}?action=deleteData`, `PUT` and `DELETE /domains/{domain}`, `PUT` and `DELETE /users/{user}`, `PUT /quota/users/{user}` and `PUT /quota/domains/{domain}`, over every baseline, and over the calendar one the writes on the team calendars and team address books and `DELETE /addressbook/domain-members/{domain}`, which DOMAIN mode has no page for; an answer granting one of them still comes first. In both modes, refusing "Update the quota" denies the `PUT` setting both limits at once, refusing "Delete all data of a user" denies `PUT` and `DELETE /users/{user}` (account creation, password reset, removal), refusing "Remove a delegated user" denies removing them all, and refusing "Restore deleted messages" denies removing one from the vault. A DOMAIN profile granting nothing over a baseline is a single deny of every call, without `include`. This extends the 2026-11-26 decision "A generated DOMAIN profile carries the vendored-only security rules itself".
+- Decided by: agent, from the security review of 2026-12-27, to be confirmed by chibenwa.
+- Why: webadmin-proxy 1.2.1 ships baselines without these denies, and no DOMAIN question covers these calls, so a read-only domain administrator kept them. An `include` alone, with no grant, came without the restriction pinning it to the domain.
+- Scope: profile editor, generated DOMAIN profiles reusing a baseline (and GLOBAL ones refusing one of these questions); they must be regenerated.
+
+## 2026-12-27, [Security] A DOMAIN profile only reuses a tenant baseline
+
+- Decision: in DOMAIN mode the profile editor offers, and accepts from a `.questions` file, only the profiles whose every grant is bound to `{domain}`: `functional-admin-mail-baseline.json` and `functional-admin-calendar-baseline.json`. Generation over a platform operator profile (Linagora admin or support) fails with a message naming the tenant baselines. GLOBAL mode still offers them all.
+- Decided by: agent, from the security review of 2026-12-27, to be confirmed by chibenwa.
+- Why: the restriction on the domain only constrains the rules holding `{domain}`; the other grants of an operator profile reached the domain administrator on every tenant.
+- Scope: profile editor, interview and `--generate-from`. An existing `.questions` naming an operator profile in DOMAIN mode has to choose another baseline.
+
+## 2026-12-27, [Security] A domain administrator only gives a team mailbox, or the administration of the domain, to users of the domain
+
+- Decision: a generated DOMAIN profile over the mail baseline allows adding a team mailbox member, an extra sender or a folder right for the users of the domain only, even when cross-domain sharing is enabled on the server; over the calendar baseline, adding a domain administrator likewise. Removing one of another domain stays allowed (2026-12-08 and 2026-11-25 decisions). GLOBAL profiles are unchanged.
+- Decided by: Benoit Tellier, in session, for the team mailboxes; the domain administrators by agent, following the 2026-11-25 decision "Domain Admins accepts only users of the domain", to be confirmed by Benoit Tellier.
+- Why: the answer of tmail-backend to these writes tells which addresses of other tenants are accounts, and an older calendar side service accepts an administrator of another domain. A profile generated without baseline already had this limit.
+- Scope: profile editor, generated DOMAIN profiles reusing a baseline; they must be regenerated. The order of the checks in tmail-backend remains to be fixed there.
+
+## 2026-12-27, [Security] Refusing an export, an import or a copy refuses every action of its route over a baseline
+
+- Decision: over a reused baseline, refusing `?action=export`, `?action=import` or `?action=copyFrom` denies any `action` on that route, after the grants of the actions answered yes. Without baseline nothing changes: only the granted spellings are allowed.
+- Decided by: agent, from the security review of 2026-12-27, to be confirmed by chibenwa.
+- Why: the calendar side service trims `action` and ignores its case, while webadmin-proxy compares it exactly: `?action=Export` skipped the deny.
+- Scope: profile editor, generated profiles reusing a baseline; they must be regenerated.
+
+## 2026-12-27, [Security] Binding a team mailbox to a Twake Space is left to the platform operator in the shipped profiles
+
+- Decision: the vendored mail baseline follows webadmin-proxy's and denies `PUT /domains/{domain}/team-mailboxes/{name}/space`; `linagora-mail-admin-profile.json` keeps it. Users of the other shipped mail profiles no longer see "Bind to a space"; a generated profile answering yes to that question still grants it.
+- Decided by: Benoit Tellier, in session.
+- Why: with a `deletedAt`, the call removes every member of the team mailbox and lets the next purge delete it, whatever the profile refuses.
+- Scope: shipped mail profiles, in webadmin-proxy and in the profile editor. No UI change.
+
+## 2026-12-27, [Security] The profile editor reads rules as the proxy does, and compares refusals by route
+
+- Decision: `--check` reads `verbs` as the alias of `verb` (with a deprecation warning), and refuses the rules webadmin-proxy refuses at startup: both fields together, an empty or non-list `verb`, a `denied` that is not a boolean. The warning "a refusal another answer overrides" compares calls whatever the name of their variables, and counts a grant without query as covering any query. A profile name must be a plain file name, from the answer file, `--name` and the prompt.
+- Decided by: agent, from the security review of 2026-12-27, to be confirmed by chibenwa.
+- Why: the report did not tell what the proxy really does; "Remove an alias" and "Remove a forward" of the user page were silently granted back by the Mappings page; a recorded name holding `../` wrote outside `--out-dir`.
+- Scope: profile editor only.
+
+## 2026-12-27, [Tech] The console never sends a request whose path holds a "." or ".." segment
+
+- Decision: the API client refuses, before sending it, any request whose path holds a dot segment, plain or percent-encoded; the page shows the error as any other failure.
+- Decided by: agent, from the security review of 2026-12-27, to be confirmed by chibenwa.
+- Why: the browser resolves such a segment away, so deleting an address book named ".." became `DELETE /users/{user}`. One guard in the client covers every route, present and future, rather than one check per call.
+- Scope: desktop and mobile, every request of the console.
+
+## 2026-12-27, [UX] The "Months" of a duration field is sent as `month`
+
+- Decision: the duration fields (tiering, calendar archival) send `<n>month` for "Months"; the other units are unchanged. The command preview shows the same value.
+- Decided by: agent, from the security review of 2026-12-27, to be confirmed by chibenwa.
+- Why: the servers read `m` as minutes: "older than 6 months" acted on data older than 6 minutes.
+- Scope: desktop and mobile, every task dialog with a duration field, in every locale.
+
+## 2026-12-27, [UI] The sidebar is a navigation landmark
+
+- Decision: the entries of the three sidebars (platform, mail domain, calendar domain) are in a `nav` named "Navigation"; the logo, language and sign-out stay outside of it. No visual change.
+- Decided by: agent, from the QA report of 2026-12-27, to be confirmed by chibenwa.
+- Why: screen reader users could not jump to the menu.
+- Scope: desktop and mobile, every locale.
+
+## 2026-12-27, [Infra] `env.js` holds no secret, geolocation key included
+
+- Decision: the `GEOIP_URL` example no longer shows a paid ip-api key; `env.js.example`, `README.md` and `DOCKER.md` say that `env.js` is public and point to a relay adding the key on the server side, or a self-hosted service. The console does not refuse a URL holding a key.
+- Decided by: agent, from the security review of 2026-12-27, to be confirmed by chibenwa.
+- Why: nginx serves `env.js` to anyone, without authentication.
+- Scope: documentation. A key already deployed this way should be revoked.

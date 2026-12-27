@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import unittest
 from dataclasses import replace
 
@@ -9,6 +10,7 @@ from twake_profile_editor.generator import (
     Generated,
     Scope,
     UnscopedDomainRule,
+    baselines_for,
     domain_scope,
     generate,
 )
@@ -78,6 +80,35 @@ def upstream_calendar_baseline():
         for rule in vendored.rules
     )
     return replace(vendored, rules=rules)
+
+
+def _is_unreleased_tenant_deny(rule: Rule) -> bool:
+    """The account, domain, quota, space and admin denies webadmin-proxy 1.2.1 lacks."""
+    return rule.denied and rule.endpoint in (
+        "/domains/{targetDomain}?action=deleteData",
+        "/domains/{targetDomain}",
+        "/users/{targetUser}",
+        "/quota/users/{targetUser}",
+        "/quota/domains/{targetDomain}",
+        "/domains/{targetDomain}/team-mailboxes/{name}/space",
+        "/domains/{targetDomain}/admins/{user}",
+    )
+
+
+def _released(baseline, denies: int):
+    rules = tuple(rule for rule in baseline.rules if not _is_unreleased_tenant_deny(rule))
+    assert len(rules) == len(baseline.rules) - denies
+    return replace(baseline, rules=rules)
+
+
+def released_mail_baseline():
+    """The mail baseline an include expands to on webadmin-proxy 1.2.1."""
+    return _released(upstream_mail_baseline(), denies=6)
+
+
+def released_calendar_baseline():
+    """The calendar baseline an include expands to on webadmin-proxy 1.2.1."""
+    return _released(upstream_calendar_baseline(), denies=3)
 
 
 #: The rules of the vendored support profile that webadmin-proxy 1.2.1, its latest
@@ -445,6 +476,161 @@ class GeneratorTest(unittest.TestCase):
         assert resolver.is_allowed("GET", "/quota/domains/a.org")
         assert resolver.is_allowed("GET", "/domains/a.org/team-mailboxes/sales/quota")
 
+    def test_a_read_only_tenant_profile_refuses_every_write_of_the_released_mail_baseline(self):
+        """webadmin-proxy 1.2.1 has none of the account, domain and quota denies."""
+        vendored = find_profile("classpath://functional-admin-mail-baseline.json")
+        released = released_mail_baseline()
+        for verb, url in self.NEVER_GRANTED_TO_A_TENANT:
+            assert Resolver(released.rules).is_allowed(verb, url), f"{verb} {url}"
+        generated = generate(INVENTORY, MAIL_DOMAIN, self.read_only(MAIL_DOMAIN), vendored)
+        resolver = Resolver(expand(generated.rules, released))
+        for verb, url in self.REFUSED_TO_A_READ_ONLY_TENANT:
+            assert not resolver.is_allowed(verb, url), f"{verb} {url}"
+        assert resolver.is_allowed("GET", "/quota/users/bob@a.org")
+        assert resolver.is_allowed("GET", "/users/bob@a.org/mailboxes")
+
+        generated = generate(INVENTORY, MAIL_DOMAIN, grant_all(MAIL_DOMAIN), vendored)
+        resolver = Resolver(expand(generated.rules, released))
+        for verb, url in self.NEVER_GRANTED_TO_A_TENANT:
+            assert not resolver.is_allowed(verb, url), f"{verb} {url}"
+        for verb, url in self.QUOTA_WRITES:
+            assert resolver.is_allowed(verb, url), f"{verb} {url}"
+
+    def test_a_calendar_tenant_profile_refuses_the_domain_writes_of_the_released_baseline(self):
+        vendored = find_profile("classpath://functional-admin-calendar-baseline.json")
+        released = released_calendar_baseline()
+        writes = (
+            ("POST", "/domains/a.org?action=deleteData"),
+            ("PUT", "/domains/a.org"),
+            ("DELETE", "/domains/a.org"),
+            ("PUT", "/users/bob@a.org?force"),
+            ("DELETE", "/users/bob@a.org"),
+            ("POST", "/domains/a.org/team-calendars"),
+            ("DELETE", "/domains/a.org/team-calendars/some-id"),
+            ("POST", "/domains/a.org/team-calendars/some-id/members/invitee"),
+            ("DELETE", "/domains/a.org/team-addressbooks/some-id"),
+            ("DELETE", "/addressbook/domain-members/a.org"),
+        )
+        generated = generate(INVENTORY, CALENDAR_DOMAIN, self.read_only(CALENDAR_DOMAIN), vendored)
+        resolver = Resolver(expand(generated.rules, released))
+        for verb, url in writes:
+            assert Resolver(released.rules).is_allowed(verb, url), f"{verb} {url}"
+            assert not resolver.is_allowed(verb, url), f"{verb} {url}"
+
+    def test_refusing_a_quota_update_refuses_setting_both_limits_at_once(self):
+        """In GLOBAL mode too, where no fallback deny applies."""
+        for baseline in baselines_for(MAIL_GLOBAL):
+            answers = {**grant_all(MAIL_GLOBAL), "users.quota.save": False, "domains.quota.save": False}
+            generated = generate(INVENTORY, MAIL_GLOBAL, answers, baseline)
+            resolver = Resolver(expand(generated.rules, baseline))
+            assert not resolver.is_allowed("PUT", "/quota/users/bob@a.org"), baseline.uri
+            assert not resolver.is_allowed("PUT", "/quota/domains/a.org"), baseline.uri
+
+    def test_a_read_only_profile_refuses_the_user_writes_of_the_released_baselines(self):
+        """In GLOBAL mode too: no question names these calls, the console never makes them."""
+        writes = (
+            ("PUT", "/users/bob@a.org?force"),
+            ("DELETE", "/users/bob@a.org"),
+            ("DELETE", "/users/bob@a.org/authorizedUsers"),
+            ("DELETE", "/deletedMessages/users/bob@a.org/messages/some-id"),
+        )
+        for scope, baseline in (
+            (MAIL_GLOBAL, released_support_baseline()),
+            (MAIL_GLOBAL, released_mail_baseline()),
+            (MAIL_DOMAIN, released_mail_baseline()),
+        ):
+            rules = generate(INVENTORY, scope, self.read_only(scope), baseline).rules
+            resolver = Resolver(expand(rules, baseline))
+            for verb, url in writes:
+                assert not resolver.is_allowed(verb, url), f"{scope} {baseline.uri} {verb} {url}"
+
+    def test_a_tenant_profile_granting_nothing_over_a_baseline_denies_every_call(self):
+        """The include would come without the restriction pinning it to the domain."""
+        for scope in (MAIL_DOMAIN, CALENDAR_DOMAIN):
+            for baseline in baselines_for(scope):
+                generated = generate(INVENTORY, scope, {}, baseline)
+                assert generated.to_json() == [{"denied": True, "endpoint": "/*"}]
+                assert generated.warnings
+
+    def test_a_tenant_profile_over_a_baseline_always_carries_the_restriction(self):
+        for scope in (MAIL_DOMAIN, CALENDAR_DOMAIN):
+            for baseline in baselines_for(scope):
+                generated = generate(INVENTORY, scope, self.read_only(scope), baseline)
+                assert generated.restrictions["domain"]["operator"] == "HAS_DOMAIN"
+
+    def test_a_platform_operator_profile_is_never_the_baseline_of_a_tenant_profile(self):
+        for scope in (MAIL_DOMAIN, CALENDAR_DOMAIN):
+            assert [profile.uri for profile in baselines_for(scope)] == [
+                f"classpath://functional-admin-{scope.application.value.lower()}-baseline.json"
+            ]
+            for baseline in set(profiles_for(scope.application)) - set(baselines_for(scope)):
+                with self.assertRaises(UnscopedDomainRule):
+                    generate(INVENTORY, scope, grant_all(scope), baseline)
+        assert baselines_for(MAIL_GLOBAL) == profiles_for(Application.MAIL)
+
+    #: Calls giving a team mailbox to a user, whose answer tells whether that user exists.
+    TEAM_MAILBOX_USER_WRITES = (
+        "/domains/a.org/team-mailboxes/sales/members/{}",
+        "/domains/a.org/team-mailboxes/sales/extraSenders/{}",
+        "/domains/a.org/team-mailboxes/sales/mailboxes/INBOX/extraAcl/{}",
+        # Work%2F2025, as webadmin-proxy 1.2.1 reads it: the whole path decoded
+        "/domains/a.org/team-mailboxes/sales/mailboxes/Work/2025/extraAcl/{}",
+    )
+
+    def test_a_tenant_profile_only_gives_a_team_mailbox_to_users_of_its_domain(self):
+        baseline = find_profile("classpath://functional-admin-mail-baseline.json")
+        generated = generate(INVENTORY, MAIL_DOMAIN, grant_all(MAIL_DOMAIN), baseline)
+        resolver = Resolver(expand(generated.rules, upstream_mail_baseline()))
+        for url in self.TEAM_MAILBOX_USER_WRITES:
+            assert resolver.is_allowed("PUT", url.format("bob@a.org")), url
+            assert not resolver.is_allowed("PUT", url.format("eve@b.org")), url
+            # x%2Fy@b.org, as webadmin-proxy 1.2.1 reads it
+            assert not resolver.is_allowed("PUT", url.format("x/y@b.org")), url
+            assert resolver.is_allowed("DELETE", url.format("eve@b.org")), url
+            # The console still shows the buttons
+            assert resolver.is_allowed("PUT", url.format("{username}")), url
+
+    def test_a_calendar_tenant_profile_only_names_administrators_of_its_domain(self):
+        baseline = find_profile("classpath://functional-admin-calendar-baseline.json")
+        generated = generate(INVENTORY, CALENDAR_DOMAIN, grant_all(CALENDAR_DOMAIN), baseline)
+        for proxy_copy in (upstream_calendar_baseline(), released_calendar_baseline()):
+            resolver = Resolver(expand(generated.rules, proxy_copy))
+            assert resolver.is_allowed("PUT", "/domains/a.org/admins/bob@a.org")
+            assert not resolver.is_allowed("PUT", "/domains/a.org/admins/eve@b.org")
+            assert not resolver.is_allowed("PUT", "/domains/a.org/admins/x/y@b.org")
+            assert resolver.is_allowed("DELETE", "/domains/a.org/admins/eve@b.org")
+
+    def test_a_refused_export_or_import_is_refused_whatever_the_spelling_of_its_action(self):
+        """The calendar side service trims the action and ignores its case."""
+        routes = [
+            (scope, node.id, pattern, action)
+            for scope in (CALENDAR_GLOBAL, CALENDAR_DOMAIN)
+            for node in INVENTORY.for_scope(scope.application, scope.mode).nodes
+            for endpoint in node.endpoints
+            for _, pattern in endpoint.keys
+            for action in ("export", "import")
+            if pattern.endswith(f"?action={action}")
+        ]
+        assert len(routes) > 20
+        for scope, node_id, pattern, action in routes:
+            other = {"export": "import", "import": "export"}[action]
+            path = pattern.partition("?")[0]
+            for variable, value in (
+                ("{domain}", "a.org"), ("{username}", "bob@a.org"), ("{targetDomain}", "a.org")
+            ):
+                path = path.replace(variable, value)
+            path = re.sub(r"\{[^}]+\}", "some-id", path)
+            others = [n for s, n, p, a in routes if (s, a) == (scope, other) and p == pattern.replace(action, other)]
+            for baseline in baselines_for(scope):
+                answers = {**grant_all(scope), node_id: False}
+                generated = generate(INVENTORY, scope, answers, baseline)
+                resolver = Resolver(expand(generated.rules, baseline))
+                with self.subTest(scope=scope.mode.value, node=node_id, baseline=baseline.uri):
+                    for spelling in (action, action.capitalize(), action.upper(), f"%20{action}", f"{action}%20"):
+                        assert not resolver.is_allowed("POST", f"{path}?action={spelling}"), spelling
+                    # The domain members address book has no import
+                    assert not others or resolver.is_allowed("POST", f"{path}?action={other}")
+
     #: Writes the mail baseline grants but DOMAIN mode has no page for (webadmin-proxy#85).
     DOMAIN_SHARED_DATA_WRITES = (
         ("PUT", "/domains/a.org/signature-templates"),
@@ -543,9 +729,12 @@ class GeneratorTest(unittest.TestCase):
     def test_a_refused_call_is_refused_whatever_the_denies_of_the_proxy_baseline(self):
         """No deny of the baseline is relied on: the proxy's copy may not have it."""
         for scope in (MAIL_GLOBAL, MAIL_DOMAIN, CALENDAR_GLOBAL, CALENDAR_DOMAIN):
-            for baseline in profiles_for(scope.application):
-                generated = generate(INVENTORY, scope, {}, baseline)
-                assert not generated.warnings, f"{scope} {baseline.uri}"
+            for baseline in baselines_for(scope):
+                answers = {} if scope.mode is Mode.GLOBAL else self.read_only(scope)
+                generated = generate(INVENTORY, scope, answers, baseline)
+                granted = set(generated.granted)
+                if not answers:
+                    assert not generated.warnings, f"{scope} {baseline.uri}"
                 grants = tuple(rule for rule in baseline.rules if not rule.denied)
                 upstream_only = (
                     UPSTREAM_ONLY_MAIL_GRANTS if Application.MAIL in baseline.applications else ()
@@ -553,6 +742,8 @@ class GeneratorTest(unittest.TestCase):
                 without_denies = replace(baseline, rules=(*grants, *upstream_only))
                 resolver = Resolver(expand(generated.rules, without_denies))
                 for verb, url in endpoints_of(generate(INVENTORY, scope, grant_all(scope))):
+                    if (verb, url) in granted:
+                        continue
                     assert not resolver.is_allowed(verb, url), f"{scope} {baseline.uri} {verb} {url}"
 
     def test_a_refused_mailbox_cleanup_is_refused_over_the_released_support_profile(self):
@@ -788,7 +979,7 @@ class GeneratorTest(unittest.TestCase):
         for scope in (MAIL_DOMAIN, MAIL_GLOBAL):
             answers = {**grant_all(scope), "users.mailboxes.delete-all": False}
             released = released_support_baseline()
-            for baseline in (None, released, *profiles_for(Application.MAIL)):
+            for baseline in (None, *baselines_for(scope), *([released] if scope is MAIL_GLOBAL else [])):
                 rules = generate(INVENTORY, scope, answers, baseline).rules
                 resolver = Resolver(expand(rules, baseline) if baseline else rules)
                 assert not resolver.is_allowed("POST", self.MAILBOXES_RESTORE), f"{scope} {baseline}"
@@ -905,7 +1096,7 @@ class GeneratorTest(unittest.TestCase):
         for scope in (MAIL_GLOBAL, MAIL_DOMAIN):
             answers = grant_all(scope)
             answers["users.aliases.add"] = False
-            for baseline in (None, *profiles_for(Application.MAIL)):
+            for baseline in (None, *baselines_for(scope)):
                 with self.subTest(scope=scope.mode.value, baseline=baseline and baseline.uri):
                     generated = generate(INVENTORY, scope, answers, baseline)
                     rules = expand(generated.rules, baseline) if baseline else generated.rules
@@ -931,6 +1122,34 @@ class GeneratorTest(unittest.TestCase):
         answers["mail-repositories.detail.mail.download"] = False
         generated = generate(INVENTORY, MAIL_GLOBAL, answers)
         assert not any("refusing" in warning.en for warning in generated.warnings)
+
+    def test_a_refusal_overridden_under_another_variable_name_is_reported(self):
+        """The Mappings page removes aliases and forwards by the very calls of the user page."""
+        for refused, granting in (
+            ("users.aliases.remove", "mappings.remove-alias"),
+            ("users.forwards.remove", "mappings.remove-forward"),
+        ):
+            answers = {**grant_all(MAIL_GLOBAL), refused: False}
+            warnings = [warning.en for warning in generate(INVENTORY, MAIL_GLOBAL, answers).warnings]
+            assert any(granting in warning and refused in warning for warning in warnings), warnings
+
+    def test_a_grant_of_a_wider_query_overrides_a_refusal(self):
+        for granted, refused, reported in (
+            ("/x/{a}", "/x/{b}?action=run", True),
+            ("/x/{a}?force&{params}", "/x/{b}?force", True),
+            ("/x/{a}?action=run", "/x/{b}", False),
+            ("/x/{a}?action=run", "/x/{b}?action=stop", False),
+            # One address book is granted, not every one
+            ("/x/dab", "/x/{b}", False),
+        ):
+            inventory = Inventory(
+                pages=(
+                    page("a", "A", "A", endpoints=[must("POST", refused)]),
+                    page("b", "B", "B", endpoints=[must("POST", granted)]),
+                )
+            )
+            generated = generate(inventory, CALENDAR_GLOBAL, {"a": False, "b": True})
+            assert bool(generated.warnings) is reported, f"{granted} {refused}"
 
     def test_a_refusal_no_answer_overrides_is_not_reported(self):
         inventory = Inventory(

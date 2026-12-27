@@ -2035,7 +2035,7 @@
       "h": "Giờ",
       "d": "Ngày",
       "w": "Tuần",
-      "m": "Tháng",
+      "month": "Tháng",
       "y": "Năm"
     },
     "group": {

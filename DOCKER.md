@@ -30,6 +30,8 @@ Pass the `VITE_API_BASE_URL` environment variable:
 docker run -p 3333:80 -e VITE_API_BASE_URL=https://api.example.com linagora/twake-mail-admin
 ```
 
+`env.js` is served to anyone, without authentication: never put a secret in it.
+
 ## Docker Compose
 
 Set the API URL via the environment variable:

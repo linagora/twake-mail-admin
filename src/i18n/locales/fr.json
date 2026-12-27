@@ -2057,7 +2057,7 @@
       "h": "Heures",
       "d": "Jours",
       "w": "Semaines",
-      "m": "Mois",
+      "month": "Mois",
       "y": "Années"
     },
     "group": {

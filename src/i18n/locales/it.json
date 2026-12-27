@@ -2057,7 +2057,7 @@
       "h": "Ore",
       "d": "Giorni",
       "w": "Settimane",
-      "m": "Mesi",
+      "month": "Mesi",
       "y": "Anni"
     },
     "group": {

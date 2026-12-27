@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Iterable
 
 from .model import Application
-from .resolver import Rule
+from .resolver import Rule, RuleError
 
 PROFILE_DIR = Path(__file__).parent / "profiles"
 
@@ -147,7 +147,10 @@ def _expand(entries: Iterable[dict], *, base_dir: Path, depth: int) -> list[Rule
             continue
         if "endpoint" not in entry:
             raise ProfileError(f'rule entry has neither "endpoint" nor "include": {entry!r}')
-        rules.append(Rule.from_json(entry))
+        try:
+            rules.append(Rule.from_json(entry))
+        except RuleError as exc:
+            raise ProfileError(str(exc)) from exc
     return rules
 
 

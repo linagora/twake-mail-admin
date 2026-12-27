@@ -35,6 +35,12 @@ afterEach(() => {
 });
 
 describe("sidebar groups", () => {
+  it("exposes its entries as a navigation landmark", () => {
+    renderSidebar();
+    const nav = screen.getByRole("navigation", { name: "Navigation" });
+    expect(nav.querySelectorAll("a")).toHaveLength(document.querySelectorAll('[data-sidebar="group"] a').length);
+  });
+
   it("groups the mail entries by what the operator comes to do", () => {
     renderSidebar();
     expect(groups()).toEqual([

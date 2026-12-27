@@ -8,9 +8,9 @@ import sys
 from pathlib import Path
 
 from . import answers as answers_io
-from .answers import Answers, AnswersError
+from .answers import Answers, AnswersError, checked_name
 from .check import check, render
-from .generator import Generated, Scope, generate
+from .generator import Generated, Scope, UnscopedDomainRule, generate
 from .i18n import t
 from .interview import run as run_interview
 from .inventory import INVENTORY
@@ -89,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.generate_from:
             return _run_generate_from(args, lang)
         return _run_interview(args, lang)
-    except (UsageError, AnswersError, ProfileError) as exc:
+    except (UsageError, AnswersError, ProfileError, UnscopedDomainRule) as exc:
         print(f"{PROGRAM}: {exc}", file=sys.stderr)
         return 1
     except PrompterError as exc:
@@ -132,7 +132,7 @@ def _run_generate_from(args, lang: str) -> int:
     if not args.fr:
         lang = recorded.language
     if args.name:
-        recorded.name = args.name
+        recorded.name = checked_name(args.name, source="--name")
 
     scoped = INVENTORY.for_scope(recorded.application, recorded.mode)
     unanswered = missing_answers(scoped, recorded.values)
@@ -292,7 +292,7 @@ def _resolve_scope(args, lang: str) -> tuple[Application, Mode]:
 
 
 def _warn_about_misspelled_verbs(raw: object, path: Path) -> None:
-    """`verbs` silently widens a rule to every verb; the proxy only reads `verb`."""
+    """`verbs` is an alias the proxy accepts, but older releases ignored it."""
     entries = raw.get("allowed.urls", []) if isinstance(raw, dict) else raw
     if not isinstance(entries, list):
         return
@@ -300,8 +300,9 @@ def _warn_about_misspelled_verbs(raw: object, path: Path) -> None:
         if isinstance(entry, dict) and "verbs" in entry and "verb" not in entry:
             print(
                 f"{PROGRAM}: {path}: rule {entry.get('endpoint')!r} spells the field "
-                '"verbs"; the proxy reads only "verb", so this rule applies to every '
-                "verb. Reported as the proxy will treat it.",
+                '"verbs", a deprecated alias of "verb": webadmin-proxy reads it, but its '
+                "older releases ignored it and applied the rule to every verb. Rename it "
+                'to "verb".',
                 file=sys.stderr,
             )
 

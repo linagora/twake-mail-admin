@@ -11,6 +11,7 @@ someone would rather flip three booleans than walk the questions again.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -19,8 +20,23 @@ from .model import Application, Mode
 FORMAT_VERSION = 1
 
 
+#: What a profile may be called: it names the files written in ``--out-dir``, so an
+#: answer file received from someone else must not choose another folder.
+_NAME = re.compile(r"[^\W_][\w .@+'()-]*")
+
+
 class AnswersError(RuntimeError):
     """The answer file is unusable."""
+
+
+def checked_name(name: str, *, source: str) -> str:
+    """``name``, or an :class:`AnswersError` when it is not a plain file name."""
+    if not _NAME.fullmatch(name):
+        raise AnswersError(
+            f"{source}: {name!r} cannot name a profile: use letters, digits, spaces and "
+            "._@+-'() only, starting with a letter or a digit (no folder)"
+        )
+    return name
 
 
 @dataclass
@@ -68,7 +84,7 @@ class Answers:
                 )
 
         return cls(
-            name=_require_str(raw, "name", source),
+            name=checked_name(_require_str(raw, "name", source), source=source),
             application=_require_enum(raw, "application", Application, source),
             mode=_require_enum(raw, "mode", Mode, source),
             baseline=raw.get("baseline") or None,

@@ -287,6 +287,8 @@ DOMAINS = page(
                         may("PUT", "/quota/domains/{domain}/count"),
                         may("PUT", "/quota/domains/{domain}/size"),
                     ],
+                    # Sets both limits at once
+                    withholds=[("PUT", "/quota/domains/{domain}")],
                 ),
                 action(
                     "reset-size",
@@ -1088,6 +1090,8 @@ USERS = page(
             "Delete all data of a user",
             "Supprimer toutes les données d'un utilisateur",
             endpoints=[may("POST", f"{_U}?action=deleteData")],
+            # Never called by the console: PUT ?force resets the password of the user
+            withholds=[("PUT", _U), ("DELETE", _U)],
         ),
         action(
             "cleanup-mailbox",
@@ -1214,6 +1218,8 @@ USERS = page(
                         may("PUT", "/quota/users/{username}/count"),
                         may("PUT", "/quota/users/{username}/size"),
                     ],
+                    # Sets both limits at once
+                    withholds=[("PUT", "/quota/users/{username}")],
                 ),
                 action(
                     "clear",
@@ -1371,6 +1377,8 @@ USERS = page(
                     "Remove a delegated user",
                     "Retirer un utilisateur délégué",
                     endpoints=[may("DELETE", f"{_U}/authorizedUsers/{{delegated}}")],
+                    # Removes every delegated user at once
+                    withholds=[("DELETE", f"{_U}/authorizedUsers")],
                 ),
             ],
         ),
@@ -1493,6 +1501,8 @@ USERS = page(
                             gates=("/deletedMessages/users/{username}",),
                         )
                     ],
+                    # Removes a message from the vault for good
+                    withholds=[("DELETE", "/deletedMessages/users/{username}/messages/{messageId}")],
                 ),
             ],
         ),

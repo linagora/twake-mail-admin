@@ -17,10 +17,11 @@ import {
 } from "../param-descriptions";
 import { paramErrorKey } from "../param-validation";
 
-const DURATION_UNITS = ["h", "d", "w", "m", "y"] as const;
+// Sent as is: the DurationParser of the servers reads "m" as minutes, a month is "month"
+const DURATION_UNITS = ["h", "d", "w", "month", "y"] as const;
 
 const DEFAULT_DURATION_UNIT = "d";
-const DURATION_PATTERN = /^(\d+)([hdwmy])$/;
+const DURATION_PATTERN = /^(\d+)(h|d|w|month|y)$/;
 
 // Radix forbids an empty item value: the "no value" option of a select goes through this one.
 const EMPTY_OPTION = "__empty__";

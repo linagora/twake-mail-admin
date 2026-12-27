@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { folderNameProblem, isDotSegment, isTeamMailboxSystemFolder, parseMailboxPath } from "./mailbox-path";
+import { folderNameProblem, hasDotSegment, isDotSegment, isTeamMailboxSystemFolder, parseMailboxPath } from "./mailbox-path";
 
 describe("mailbox path", () => {
   it("tells the owner and the mailbox of a private path", () => {
@@ -48,6 +48,16 @@ describe("dot segment", () => {
     expect(isDotSegment("...")).toBe(false);
     expect(isDotSegment("a.b")).toBe(false);
     expect(isDotSegment("../x")).toBe(false);
+  });
+});
+
+describe("URL holding a dot segment", () => {
+  it.each(["/users/bob/addressbooks/..", "/users/bob/addressbooks/../publicRight", "/users/./x", "/a/%2E%2e", "/a/.%2e?x", "/a/..?action=export", "/a\\..\\b", "..", "http://api/a/.."])("tells %s", (url) => {
+    expect(hasDotSegment(url)).toBe(true);
+  });
+
+  it.each(["", "/", "/users/bob.smith@a.tld", "/users/bob/mailboxes/a..b", "/a/...", "/a/..%2Fb", "/a/%252e%252e", "/a?path=/../b", "http://api.example.com/a"])("does not take %s for one", (url) => {
+    expect(hasDotSegment(url)).toBe(false);
   });
 });
 

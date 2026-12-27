@@ -113,6 +113,14 @@ from the vendored one minus `VENDORED_ONLY_MAIL_RULES`, and the generator tests
 expand the include against it. Any future vendored-only rule needs the same
 treatment, and an entry in that list.
 
+The account, domain and quota writes no DOMAIN question covers (`PUT`/`DELETE
+/users/{user}`, `PUT`/`DELETE /domains/{domain}`, the domain wipe, `PUT` of a whole
+quota) are denied by both copies of the baselines, but not by webadmin-proxy 1.2.1:
+`DOMAIN_FALLBACK_DENIED` holds them too. `DOMAIN_MAIL_FALLBACK_DENIED` and
+`DOMAIN_CALENDAR_FALLBACK_DENIED` keep the users of other domains out of the team
+mailboxes and of the domain administrators. `released_mail_baseline()` and
+`released_calendar_baseline()` in `tests/test_generator.py` rebuild the 1.2.1 copies.
+
 The denies of a baseline are never relied on either: the proxy may be a release
 older than the vendored copy (1.2.1 lacks the `DELETE /messages` and mailbox triage
 denies of `linagora-mail-support-profile.json`). The generated profile denies by
