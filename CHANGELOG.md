@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Geolocation of client IPs on the network channels map is now opt-in: set an https `GEOIP_URL` in `env.js` to enable it. Client IPs are no longer sent in clear text to ip-api.com.
 - Regenerate the `webadmin-proxy` profiles of domain administrators (DOMAIN mode) and redeploy them. They are stricter: a profile granting nothing now denies every call, and domain alias writes, `copyFrom` and the Twake Space sync are no longer granted to domain administrators. Aliases, renames and template provisioning are pinned to the administrator's own domain, and the global `/registeredUsers`, `/tasks` and `/mailingLists` routes are never granted. The reverse mapping lookup `/mappings/sources/{user}`, which lists and removes the mappings of every domain pointing at a user, is no longer granted either. Every generated DOMAIN profile now carries this deny and the template-provisioning rules itself, because webadmin-proxy's own `functional-admin-mail-baseline.json` still grants the reverse lookup and template provisioning from a user of any domain (the vendored copy's rules only apply through a `file://` include of that copy). DOMAIN profiles generated before this fix (#803) must be regenerated.
 - Rebuild the Docker image with `docker build --pull --no-cache`: the serve image applies Alpine security updates (libxslt, busybox, OpenSSL CVEs), and a cached `apk upgrade` layer would bring back the packages of the day it was built (#863).
+- Regenerate and redeploy the `webadmin-proxy` profiles generated before the denials listed under Security (mailbox triage, mailbox and mail repository names holding a slash, mailbox restore, user mailbox cleanup, mapping sources, calendar resources, renamed team mailbox old address): the older ones still let those calls through (#1008, #1016, #1033, #1034).
 
 ### Added
 
@@ -66,6 +67,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Calendar Common Tasks, Cleanup: a "Prune calendar and address book sync change logs" task deletes the sync changes older than the side service's retention (#933, #937).
 - Common Tasks, Server: "Report spam to Rspamd" and "Report ham to Rspamd" train Rspamd from the mailboxes (#939).
 - Global mode: an address matching no page shows a "Page not found" page naming it, with a link back to Health Check, instead of an empty content area (#958).
+- Team mailboxes: a Rename action on each row of the list and on the team mailbox page. Its dialog checks the new name like the creation, previews the new address, states the consequences and can add the alias old -> new (#999, #1005).
 
 ### Changed
 
@@ -96,6 +98,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - User page Mappings: the forward of a user to itself is shown as "Forward (copy kept)", and "Remove all Forward sources" warns that the user will no longer receive their own mail (#903, #911).
 - Domain address book import: a missing address book is created by the first import, the counter is refreshed once the import task is over, a file without contact is refused, and an unknown domain is reported as such (#891, #892).
 - Team mailbox extra senders and folder Extra ACL: an address with no account is named "not an existing user" in the add dialog, which keeps the typed address and disables Add until it changes (#951, #953).
+- Team mailbox Add member: an address with no account is named "not an existing user" in the dialog, which keeps the typed address and role and disables Add until it changes (#1023, #1026).
 - Unsent Mails: resending a mail announces the task with the shared task toast (#959).
 - Domain contacts Clear and Copy users: a refusal is shown in the dialog with the server message, typed values kept, instead of a toast that vanished (#955).
 
@@ -198,6 +201,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Booking links: a duration above 2147483647 minutes is refused on the field instead of after Create or Save with a raw server message (#960).
 - Delete domain: the team mailboxes the domain still holds are counted, named in the consequence and require the typed confirmation, instead of the domain being called empty (#956).
 - Add team mailbox: names the server refuses are refused while typing, with a limit of 190 characters and a counter (#979, #980).
+- Team calendar Members dialog: a user of another domain is refused instead of being accepted and failing the whole batch on Apply (#1017).
 
 ### Security
 
@@ -215,6 +219,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - Generated DOMAIN profiles that refuse team mailbox quota edits also refuse `PUT …/quota/limit`, which sets both limits at once (#805).
 - nginx hides its version and sends a `Referrer-Policy: strict-origin-when-cross-origin` header (#768).
 - Generated profiles that refuse "Empty a mailbox" also deny the per-user mailbox triage, and DOMAIN profiles reusing a baseline deny writing the signature templates and the contacts of the domain; regenerate DOMAIN profiles to get these denials (#995).
+- Generated profiles now deny every refused call, even those the vendored baseline already denies and those the proxy's own copy of the baseline grants. The denials cover mailbox names and mail repository paths holding a slash, and refusing to delete every mailbox also refuses their restore.
+- A refused user mailbox cleanup is denied on the user alone: `DELETE /messages?user=…&olderThan=…` could reach the baseline's grant for the messages of a user of the domain (#1007, #1008).
+- A refused "Delete mapping sources" is denied over a mail baseline in GLOBAL mode, where the proxy's own copy grants the route (#1015, #1016).
+- Calendar DOMAIN profiles only list the legacy calendar resources: they deny creating, changing and deleting resources through `/resources`, which the proxy's calendar baseline granted for every verb (#1028, #1033).
+- Refusing "Add an alias" also refuses keeping a renamed team mailbox's old address, which granted the same call; the generator now warns when a refusal is overridden by another answer (#1027, #1029, #1032, #1034).
+- The Docker image re-applies the Alpine security updates whenever Alpine publishes one, even on a cached build (busybox CVE-2026-124747 and CVE-2026-38754) (#1030, #1031).
 
 ## [1.0.12] - 2026-10-22
 
