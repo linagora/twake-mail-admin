@@ -51,7 +51,7 @@ describe("task names", () => {
     // Calendar
     "reindex-calendar-events", "schedule-alarms", "add-missing-fields", "calendar-archival", "calendar-import",
     "addressbook-import", "domain-calendar-import", "resend-unsent-mails", "delete-unsent-mails",
-    "purge-unsent-mails", "prune-sync-changes",
+    "purge-unsent-mails", "prune-sync-changes", "reindex-contact-autocomplete",
   ])("names %s", (type) => {
     expect(taskTypeLabel(t, type)).not.toBe(type);
   });

@@ -411,6 +411,12 @@ Note: an address book row is shown when at least one of its actions is allowed; 
 |---------|------|---------|----------|
 | "Republish common contacts" button | POST | `/domains/{domain}/contacts?action=republish` | MAY (do not show the button if missing) |
 
+### Domain detail — Calendar: Reindex contact autocomplete *(APPLICATION:"CALENDAR" only)*
+
+| Trigger | Verb | Pattern | MUST/MAY |
+|---------|------|---------|----------|
+| "Reindex contact autocomplete for this domain" button | POST | `/domains/{domain}/contacts/autocomplete?task=reindex` | MAY (do not show the button if missing) |
+
 ### Domain detail — Calendar: Settings section *(APPLICATION:"CALENDAR" only)*
 
 | Trigger | Verb | Pattern | MUST/MAY |
@@ -635,6 +641,12 @@ administered domain.
 | Trigger | Verb | Pattern | MUST/MAY |
 |---------|------|---------|----------|
 | "Republish common contacts" button | POST | `/users/{username}/contacts?action=republish` | MAY (do not show the button if missing) |
+
+### User detail — Calendar: Reindex contact autocomplete *(APPLICATION:"CALENDAR" only)*
+
+| Trigger | Verb | Pattern | MUST/MAY |
+|---------|------|---------|----------|
+| "Reindex contact autocomplete for this user" button | POST | `/users/{username}/contacts/autocomplete?task=reindex` | MAY (do not show the button if missing) |
 
 ### User detail — Calendar: Calendars section *(APPLICATION:"CALENDAR" only)*
 
@@ -1020,6 +1032,7 @@ Note: Hide tasks button that are not allowed
 | "Import LDAP users" button | POST | `/registeredUsers/tasks?task=importFromLDAP` | MAY |
 | "Sync domain members" button | POST | `/addressbook/domain-members?task=sync` | MAY |
 | "Reindex calendar events" button | POST | `/calendars?task=reindex` | MAY |
+| "Reindex contact autocomplete (all users and domains)" button | POST | `/contacts/autocomplete?task=reindex` | MAY |
 | "Archive calendar events" button | POST | `/calendars?task=archive` | MAY |
 | "Schedule alarms" button | POST | `/calendars?task=scheduleAlarms` | MAY |
 | "Add missing user fields" button | POST | `/registeredUsers?action=addMissingFields` | MAY |

@@ -415,6 +415,10 @@ export const republishDomainContacts = async (
   return apiClient.post(`/domains/${encodeURIComponent(domain)}/contacts?${query.toString()}`);
 };
 
+// The owned address books of the domain, of its users and of its teams
+export const reindexDomainContactAutocomplete = async (domain: string): Promise<RunTaskResponse> =>
+  apiClient.post(`/domains/${encodeURIComponent(domain)}/contacts/autocomplete?task=reindex`);
+
 export const syncDomainMembers = async (domain: string): Promise<RunTaskResponse> => {
   return apiClient.post(`/addressbook/domain-members/${encodeURIComponent(domain)}?task=sync`);
 };

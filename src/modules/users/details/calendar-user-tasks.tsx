@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import TaskRow from "@/components/custom/task-row";
-import { deleteUserData, archiveUserCalendarEvents, republishUserContacts } from "../api-client";
+import { deleteUserData, archiveUserCalendarEvents, reindexUserContactAutocomplete, republishUserContacts } from "../api-client";
 import DeleteUserDataForm from "../components/delete-user-data-form";
 import { useTaskCreatedToast } from "@/hooks/use-task-created-toast";
 import { useConfirm } from "@/hooks/use-confirm";
@@ -44,6 +44,7 @@ export default function CalendarUserTasks({ username, onDataDeleted }: Props) {
   const canDeleteData = useIsAllowed("POST", "/users/{username}?action=deleteData");
   const canArchiveCalendar = useIsAllowed("POST", "/calendars/{username}");
   const canRepublishContacts = useIsAllowed("POST", "/users/{username}/contacts?action=republish");
+  const canReindexAutocomplete = useIsAllowed("POST", "/users/{username}/contacts/autocomplete?task=reindex");
   const [open, setOpen, openContentId] = useSectionOpen("tasks");
 
 
@@ -130,6 +131,22 @@ export default function CalendarUserTasks({ username, onDataDeleted }: Props) {
     });
   };
 
+  const reindexAutocompleteCommand = `curl -XPOST /users/${username}/contacts/autocomplete?task=reindex`;
+
+  const handleReindexAutocomplete = () => confirm({
+    header: t("users.calendarTasks.reindexAutocompleteTitle"),
+    message: (
+      <ConfirmTaskContent
+        message={<p>{t("users.calendarTasks.reindexAutocompleteConfirm", { username })}</p>}
+        command={reindexAutocompleteCommand}
+      />
+    ),
+    action: async () => {
+      const data = await reindexUserContactAutocomplete(username);
+      toastTaskCreated(data.taskId, undefined, taskTypeLabel(t, "reindex-contact-autocomplete"));
+    },
+  });
+
   return (
     <div className="mt-6">
       <SectionToggle open={open} onToggle={() => setOpen(!open)} controls={openContentId}>
@@ -145,6 +162,14 @@ export default function CalendarUserTasks({ username, onDataDeleted }: Props) {
               risk="safe"
               command={`curl -XPOST /users/${username}/contacts?action=republish`}
               onRun={handleRepublishContacts}
+            />
+          )}
+          {canReindexAutocomplete && (
+            <TaskRow
+              title={t("users.calendarTasks.reindexAutocompleteButton")}
+              description={t("users.tasks.desc.reindexAutocomplete")}
+              command={reindexAutocompleteCommand}
+              onRun={handleReindexAutocomplete}
             />
           )}
           {canArchiveCalendar && (

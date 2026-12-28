@@ -399,3 +399,62 @@ describe("task details: event dead letter redeliveries", () => {
     expect(taskTarget(((key: string) => key) as never, task)).toBe("not.a.Group");
   });
 });
+
+describe("task details: contact autocomplete reindexing", () => {
+  const COUNTERS = {
+    processedContactCount: 1200,
+    failedContactCount: 3,
+    failedAddressBookCount: 1,
+    failedUserCount: 0,
+    failedDomainCount: 0,
+  };
+  const reindexTask = (status: string, additionalInformation: Record<string, unknown>) => ({
+    taskId: "t1", type: "reindex-contact-autocomplete", status,
+    failedDate: status === "failed" ? "2026-12-28T10:05:00Z" : undefined,
+    completedDate: status === "completed" ? "2026-12-28T10:05:00Z" : undefined,
+    additionalInformation: { type: "reindex-contact-autocomplete", ...additionalInformation },
+  } as unknown as TaskDetailResponse);
+  const renderSummary = (status: string, additionalInformation: Record<string, unknown>) =>
+    render(<MemoryRouter><TaskSummary task={reindexTask(status, additionalInformation)} /></MemoryRouter>);
+
+  it("labels its five counters", () => {
+    const grid = renderTaskOfType("reindex-contact-autocomplete", { type: "reindex-contact-autocomplete", ...COUNTERS });
+    expect(grid.textContent).toContain("tasks.info.processedContactCount1200");
+    expect(grid.textContent).toContain("tasks.info.failedContactCount3");
+    expect(grid.textContent).toContain("tasks.info.failedAddressBookCount1");
+    expect(grid.textContent).toContain("tasks.info.failedUsers0");
+    expect(grid.textContent).toContain("tasks.info.failedDomainCount0");
+  });
+
+  it.each([
+    [{ username: "bob@example.com" }, "bob@example.com"],
+    [{ domain: "example.com" }, "example.com"],
+    [{}, null],
+  ])("names the user or the domain it reindexed, when scoped: %j", (scope, target) => {
+    expect(taskTarget(((key: string) => key) as never, reindexTask("completed", { ...COUNTERS, ...scope }))).toBe(target);
+  });
+
+  it("tells a PARTIAL run, reported as failed, from its failure counters", () => {
+    renderSummary("failed", COUNTERS);
+    expect(screen.getByText("tasks.failedAt").nextElementSibling!.textContent)
+      .toContain("tasks.failureNote.contactAutocompleteReindexPartial");
+  });
+
+  it.each(["failedContactCount", "failedAddressBookCount", "failedUserCount", "failedDomainCount"])(
+    "tells a partial run when only %s is above 0",
+    (counter) => {
+      renderSummary("failed", { processedContactCount: 5, [counter]: 1 });
+      expect(screen.queryByText("tasks.failureNote.contactAutocompleteReindexPartial")).not.toBeNull();
+    },
+  );
+
+  it("adds nothing to a failure without a failed item", () => {
+    renderSummary("failed", { ...COUNTERS, failedContactCount: 0, failedAddressBookCount: 0 });
+    expect(screen.queryByText(/tasks\.failureNote/)).toBeNull();
+  });
+
+  it("adds nothing to a completed run", () => {
+    renderSummary("completed", { ...COUNTERS, failedContactCount: 0, failedAddressBookCount: 0 });
+    expect(screen.queryByText(/tasks\.failureNote/)).toBeNull();
+  });
+});

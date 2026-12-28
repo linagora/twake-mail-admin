@@ -19,6 +19,7 @@ import {
   runMailUsageReportTask,
   runRspamdReportTask,
   runPruneSyncChangesTask,
+  runContactAutocompleteReindexTask,
 } from "@/modules/common-tasks/api-client";
 import { AdditionalParams, ReIndexMode, Task, TaskKey } from "@/modules/common-tasks/types";
 
@@ -132,6 +133,9 @@ export function useRunTask() {
         break;
       case TaskKey.PRUNE_SYNC_CHANGES:
         data = await runPruneSyncChangesTask();
+        break;
+      case TaskKey.CONTACT_AUTOCOMPLETE_REINDEX:
+        data = await runContactAutocompleteReindexTask();
         break;
       default:
         break;

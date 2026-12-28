@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/apiClient";
-import { AdditionalParams, ReIndexMode, TaskDetailResponse, TaskRequest } from "./types";
+import { AdditionalParams, ReIndexMode, RunTaskResponse, TaskDetailResponse, TaskRequest } from "./types";
 import { appConfig } from "@/lib/config";
 
 const parsePayloadToSearchParams = (payload: any) => {
@@ -183,6 +183,10 @@ export const runClearDomainMembersContactsTask = async (payload?: AdditionalPara
 // Sabre deletes the sync changes of every calendar and address book older than its retention
 export const runPruneSyncChangesTask = async (): Promise<any> =>
   apiClient.post<any, any>(`/syncChanges?action=prune`);
+
+// Reindexes the contacts of the owned address books of every user, domain and team into the autocomplete index
+export const runContactAutocompleteReindexTask = async (): Promise<RunTaskResponse> =>
+  apiClient.post<RunTaskResponse, RunTaskResponse>(`/contacts/autocomplete?task=reindex`);
 
 // In DOMAIN mode, try domain-scoped task route first; fall back to global on 404.
 // No session cache — 404 here means "task not owned by this domain", not a backend capability gap.

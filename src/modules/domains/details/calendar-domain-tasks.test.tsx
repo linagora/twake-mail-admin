@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   deleteAllUsersData: vi.fn(),
   syncDomainMembers: vi.fn(),
   republishDomainContacts: vi.fn(),
+  reindexDomainContactAutocomplete: vi.fn(),
 }));
 const toast = vi.hoisted(() => vi.fn());
 
@@ -84,6 +85,49 @@ describe("calendar domain tasks: sync domain members dialog", () => {
 
     expect((await screen.findByRole("alert")).textContent).toContain("can not be found");
     expect(screen.getByText("domains.calendarTasks.syncTitle")).not.toBeNull();
+    expect(toast).not.toHaveBeenCalled();
+  });
+});
+
+describe("calendar domain tasks: reindex the contact autocomplete of the domain", () => {
+  const openReindexDialog = () => {
+    render(
+      <MemoryRouter>
+        <ConfirmProvider>
+          <CalendarDomainTasks domain={DOMAIN} defaultOpen />
+        </ConfirmProvider>
+      </MemoryRouter>
+    );
+    const row = screen.getByText("domains.calendarTasks.reindexAutocompleteButton").closest("[data-task-row]") as HTMLElement;
+    expect(within(row).queryByText("domains.calendarTasks.reindexAutocompleteDesc")).not.toBeNull();
+    fireEvent.click(within(row).getByRole("button", { name: /^common\.run / }));
+  };
+
+  it("previews the command of the domain", () => {
+    openReindexDialog();
+
+    expect(within(screen.getByRole("dialog")).getByText(`curl -XPOST /domains/${DOMAIN}/contacts/autocomplete?task=reindex`)).not.toBeNull();
+  });
+
+  it("starts the reindexing of the domain and announces it", async () => {
+    api.reindexDomainContactAutocomplete.mockResolvedValueOnce({ taskId: "task-1" });
+    openReindexDialog();
+
+    clickConfirm();
+
+    await waitFor(() => expect(screen.queryByText("domains.calendarTasks.reindexAutocompleteTitle")).toBeNull());
+    expect(api.reindexDomainContactAutocomplete).toHaveBeenCalledWith(DOMAIN);
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: "common.taskCreated" }));
+  });
+
+  it("keeps the dialog open with the server message when the domain is unknown", async () => {
+    api.reindexDomainContactAutocomplete.mockRejectedValueOnce(new Error("domain not found: open-paas.org"));
+    openReindexDialog();
+
+    clickConfirm();
+
+    expect((await screen.findByRole("alert")).textContent).toContain("domain not found: open-paas.org");
+    expect(screen.getByText("domains.calendarTasks.reindexAutocompleteTitle")).not.toBeNull();
     expect(toast).not.toHaveBeenCalled();
   });
 });

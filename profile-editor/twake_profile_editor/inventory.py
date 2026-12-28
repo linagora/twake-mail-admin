@@ -213,6 +213,19 @@ def _domain_tasks(modes: frozenset[Mode] | None = None) -> list[Node]:
             applications=CALENDAR,
             endpoints=[may("POST", "/domains/{domain}/contacts?action=republish")],
         ),
+        action(
+            "reindex-contact-autocomplete",
+            "Calendar: reindex the contact autocomplete of the domain",
+            "Agenda : réindexer l'autocomplétion des contacts du domaine",
+            applications=CALENDAR,
+            note=(
+                "The address books owned by the domain, by its users and by "
+                "its teams."
+            ),
+            endpoints=[
+                may("POST", "/domains/{domain}/contacts/autocomplete?task=reindex")
+            ],
+        ),
     ]
     return nodes if modes is None else [replace(node, modes=modes) for node in nodes]
 
@@ -1767,6 +1780,13 @@ USERS = page(
             applications=CALENDAR,
             endpoints=[may("POST", f"{_U}/contacts?action=republish")],
         ),
+        action(
+            "reindex-contact-autocomplete",
+            "Calendar: reindex the contact autocomplete of a user",
+            "Agenda : réindexer l'autocomplétion des contacts d'un utilisateur",
+            applications=CALENDAR,
+            endpoints=[may("POST", f"{_U}/contacts/autocomplete?task=reindex")],
+        ),
         section(
             "calendars",
             "Calendar: Calendars section",
@@ -2816,6 +2836,17 @@ COMMON_TASKS = page(
                 "address book, the sync changes older than its retention."
             ),
             endpoints=[may("POST", "/syncChanges?action=prune")],
+        ),
+        action(
+            "reindex-contact-autocomplete",
+            "Reindex contact autocomplete (all users and domains)",
+            "Réindexer l'autocomplétion des contacts (tous les utilisateurs et domaines)",
+            applications=CALENDAR,
+            note=(
+                "Global operation: reindexes the owned address books of every "
+                "user, domain and team."
+            ),
+            endpoints=[may("POST", "/contacts/autocomplete?task=reindex")],
         ),
         action(
             "add-missing-user-fields",

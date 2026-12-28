@@ -806,7 +806,11 @@
       "republishContactsConfirm": "¿Volver a publicar los contactos comunes de «{{domain}}» y de sus usuarios?",
       "republishContactsButton": "Volver a publicar los contactos comunes",
       "republishContactsDesc": "Volver a publicar los contactos del dominio y de sus usuarios en el bus de contactos comunes.",
-      "errorRepublishingContacts": "Error al volver a publicar los contactos comunes"
+      "errorRepublishingContacts": "Error al volver a publicar los contactos comunes",
+      "reindexAutocompleteTitle": "Reindexar el autocompletado de contactos",
+      "reindexAutocompleteButton": "Reindexar el autocompletado de contactos de este dominio",
+      "reindexAutocompleteDesc": "Úsela cuando las sugerencias de contactos omiten contactos o muestran contactos desactualizados. Reindexa las libretas de direcciones propiedad del dominio, de sus usuarios y de sus equipos; se omiten las libretas compartidas, delegadas y suscritas.",
+      "reindexAutocompleteConfirm": "¿Reindexar el autocompletado de contactos de «{{domain}}»: las libretas de direcciones propiedad del dominio, de sus usuarios y de sus equipos?"
     },
     "addressBookCounts": {
       "title": "Contactos del dominio",
@@ -1326,7 +1330,8 @@
         "deleteData": "Elimina definitivamente los buzones, mensajes y ajustes de este usuario; la cuenta se conserva.",
         "calendarDeleteData": "Elimina definitivamente los calendarios, libretas de direcciones y enlaces de reserva de este usuario.",
         "archive": "Mueve los eventos del calendario principal de este usuario que cumplen los criterios a un calendario «Archival». Sus demás calendarios no se modifican.",
-        "republishContacts": "Cuando faltan los contactos de este usuario para los demás. Los vuelve a publicar."
+        "republishContacts": "Cuando faltan los contactos de este usuario para los demás. Los vuelve a publicar.",
+        "reindexAutocomplete": "Úsela cuando las sugerencias de contactos de este usuario omiten contactos o muestran contactos desactualizados. Reindexa las libretas de direcciones de su propiedad; se omiten las compartidas, delegadas y suscritas."
       }
     },
     "calendarTasks": {
@@ -1339,7 +1344,10 @@
       "republishContactsButton": "Volver a publicar los contactos comunes",
       "republishContactsDesc": "Volver a publicar los contactos de {{username}} en el bus de contactos comunes.",
       "errorRepublishContacts": "Error al volver a publicar los contactos comunes",
-      "archiveAllWarning": "Sin criterios: todos los eventos del calendario principal de {{username}} se moverán a un calendario «Archival». Sus demás calendarios no se modifican."
+      "archiveAllWarning": "Sin criterios: todos los eventos del calendario principal de {{username}} se moverán a un calendario «Archival». Sus demás calendarios no se modifican.",
+      "reindexAutocompleteTitle": "Reindexar el autocompletado de contactos",
+      "reindexAutocompleteButton": "Reindexar el autocompletado de contactos de este usuario",
+      "reindexAutocompleteConfirm": "¿Reindexar el autocompletado de contactos de las libretas de direcciones propiedad de {{username}}?"
     },
     "calendars": {
       "title": "Calendarios",
@@ -1820,7 +1828,10 @@
       "spamMessageCount": "Mensajes spam encontrados",
       "reportedSpamMessageCount": "Mensajes spam notificados",
       "hamMessageCount": "Mensajes legítimos encontrados",
-      "reportedHamMessageCount": "Mensajes legítimos notificados"
+      "reportedHamMessageCount": "Mensajes legítimos notificados",
+      "processedContactCount": "Contactos procesados",
+      "failedAddressBookCount": "Libretas de direcciones fallidas",
+      "failedDomainCount": "Dominios fallidos"
     },
     "cancelTarget": " para {{target}}",
     "targetCalendar": {
@@ -1837,7 +1848,8 @@
     },
     "domainListTitle": "Tareas del dominio",
     "failureNote": {
-      "pruneSyncChanges": "Un fallo significa que Sabre no pudo purgar los cambios."
+      "pruneSyncChanges": "Un fallo significa que Sabre no pudo purgar los cambios.",
+      "contactAutocompleteReindexPartial": "Ejecución parcial: algunos contactos, libretas de direcciones, usuarios o dominios fallaron, los demás se reindexaron. Los contadores de fallos indican cuántos."
     }
   },
   "commonTasks": {
@@ -2103,7 +2115,8 @@
       "sendEmail": "Envía un correo a través del procesamiento de correo del servidor, a los destinatarios que nombran sus cabeceras: redactado aquí, pegado o cargado desde un archivo .eml.",
       "pruneSyncChanges": "Elimina, para cada calendario y libreta de direcciones, los cambios de sincronización más antiguos que la retención configurada en Sabre. Los clientes cuyo token de sincronización es más antiguo se resincronizan por completo. Normalmente se ejecuta periódicamente (p. ej. mediante un CronJob).",
       "rspamdReportSpam": "Entrena el filtro antispam Rspamd con los mensajes de la carpeta Spam de cada usuario. Úsela tras activar Rspamd, o periódicamente si el listener de notificación en directo está desactivado. No modifica ningún correo.",
-      "rspamdReportHam": "Entrena el filtro antispam Rspamd con los mensajes de todas las carpetas de cada usuario, salvo Spam y Papelera, como correo legítimo. Úsela tras activar Rspamd, o periódicamente si el listener de notificación en directo está desactivado. No modifica ningún correo."
+      "rspamdReportHam": "Entrena el filtro antispam Rspamd con los mensajes de todas las carpetas de cada usuario, salvo Spam y Papelera, como correo legítimo. Úsela tras activar Rspamd, o periódicamente si el listener de notificación en directo está desactivado. No modifica ningún correo.",
+      "contactAutocompleteReindex": "Úsela cuando las sugerencias de contactos omiten contactos o muestran contactos desactualizados. Reindexa los contactos de las libretas de direcciones propiedad de cada usuario, dominio y equipo; se omiten las libretas compartidas, delegadas y suscritas, así como los buzones de equipo."
     },
     "archiveAllEvents": "Archivar todos los eventos",
     "archiveAllWarning": "Sin criterios: todos los eventos del calendario principal de cada usuario registrado se moverán a un calendario «Archival». Los demás calendarios no se modifican.",
@@ -2116,7 +2129,8 @@
     "pruneSyncChanges": "Purgar los registros de sincronización de calendarios y libretas de direcciones",
     "rspamdReportSpam": "Notificar spam a Rspamd",
     "rspamdReportHam": "Notificar correo legítimo a Rspamd",
-    "rspamdUnavailable": "La notificación a Rspamd no está disponible en este servidor: requiere la extensión Rspamd de James (FeedMessageRoute declarada en webadmin.properties)."
+    "rspamdUnavailable": "La notificación a Rspamd no está disponible en este servidor: requiere la extensión Rspamd de James (FeedMessageRoute declarada en webadmin.properties).",
+    "contactAutocompleteReindex": "Reindexar el autocompletado de contactos (todos los usuarios y dominios)"
   },
   "healthCheck": {
     "checking": "Comprobando los componentes, esto puede tardar un poco…",
@@ -2790,7 +2804,8 @@
     "recomputeTeamMailboxQuotas": "Recalcular las cuotas de los buzones de equipo",
     "teamMailboxRestoreDeleted": "Restaurar los mensajes eliminados de un buzón de equipo",
     "resendUnsentMail": "Reenviar correo no enviado",
-    "pruneSyncChanges": "Purga de los registros de sincronización"
+    "pruneSyncChanges": "Purga de los registros de sincronización",
+    "contactAutocompleteReindex": "Reindexación del autocompletado de contactos"
   },
   "twakeSpace": {
     "organizationIdOptional": "ID de organización (opcional)",

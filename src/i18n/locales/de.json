@@ -806,7 +806,11 @@
       "republishContactsConfirm": "Die gemeinsamen Kontakte von „{{domain}}“ und ihrer Benutzer erneut veröffentlichen?",
       "republishContactsButton": "Gemeinsame Kontakte erneut veröffentlichen",
       "republishContactsDesc": "Die Kontakte der Domain und ihrer Benutzer erneut auf dem Bus für gemeinsame Kontakte veröffentlichen.",
-      "errorRepublishingContacts": "Fehler beim erneuten Veröffentlichen der gemeinsamen Kontakte"
+      "errorRepublishingContacts": "Fehler beim erneuten Veröffentlichen der gemeinsamen Kontakte",
+      "reindexAutocompleteTitle": "Kontakt-Autovervollständigung neu indexieren",
+      "reindexAutocompleteButton": "Kontakt-Autovervollständigung dieser Domain neu indexieren",
+      "reindexAutocompleteDesc": "Verwenden, wenn Kontaktvorschläge Kontakte auslassen oder veraltete anzeigen. Indexiert die Adressbücher neu, die der Domain, ihren Benutzern und ihren Teams gehören; geteilte, delegierte und abonnierte Adressbücher werden übersprungen.",
+      "reindexAutocompleteConfirm": "Die Kontakt-Autovervollständigung von „{{domain}}“ neu indexieren: die Adressbücher der Domain, ihrer Benutzer und ihrer Teams?"
     },
     "addressBookCounts": {
       "title": "Domain-Kontakte",
@@ -1326,7 +1330,8 @@
         "deleteData": "Löscht endgültig Postfächer, Nachrichten und Einstellungen dieses Benutzers; das Konto bleibt.",
         "calendarDeleteData": "Löscht endgültig Kalender, Adressbücher und Buchungslinks dieses Benutzers.",
         "archive": "Verschiebt passende Termine aus dem Hauptkalender dieses Benutzers in einen Kalender „Archival“. Seine anderen Kalender bleiben unverändert.",
-        "republishContacts": "Wenn die Kontakte dieses Benutzers bei anderen fehlen. Veröffentlicht sie erneut."
+        "republishContacts": "Wenn die Kontakte dieses Benutzers bei anderen fehlen. Veröffentlicht sie erneut.",
+        "reindexAutocomplete": "Verwenden, wenn Kontaktvorschläge dieses Benutzers Kontakte auslassen oder veraltete anzeigen. Indexiert seine eigenen Adressbücher neu; geteilte, delegierte und abonnierte werden übersprungen."
       }
     },
     "calendarTasks": {
@@ -1339,7 +1344,10 @@
       "republishContactsButton": "Gemeinsame Kontakte erneut veröffentlichen",
       "republishContactsDesc": "Die Kontakte von {{username}} erneut auf dem Bus für gemeinsame Kontakte veröffentlichen.",
       "errorRepublishContacts": "Fehler beim erneuten Veröffentlichen der gemeinsamen Kontakte",
-      "archiveAllWarning": "Kein Kriterium gesetzt: Alle Termine aus dem Hauptkalender von {{username}} werden in einen Kalender „Archival“ verschoben. Die anderen Kalender bleiben unverändert."
+      "archiveAllWarning": "Kein Kriterium gesetzt: Alle Termine aus dem Hauptkalender von {{username}} werden in einen Kalender „Archival“ verschoben. Die anderen Kalender bleiben unverändert.",
+      "reindexAutocompleteTitle": "Kontakt-Autovervollständigung neu indexieren",
+      "reindexAutocompleteButton": "Kontakt-Autovervollständigung dieses Benutzers neu indexieren",
+      "reindexAutocompleteConfirm": "Die Kontakt-Autovervollständigung der Adressbücher von {{username}} neu indexieren?"
     },
     "calendars": {
       "title": "Kalender",
@@ -1819,7 +1827,10 @@
       "spamMessageCount": "Gefundene Spam-Nachrichten",
       "reportedSpamMessageCount": "Gemeldete Spam-Nachrichten",
       "hamMessageCount": "Gefundene Ham-Nachrichten",
-      "reportedHamMessageCount": "Gemeldete Ham-Nachrichten"
+      "reportedHamMessageCount": "Gemeldete Ham-Nachrichten",
+      "processedContactCount": "Verarbeitete Kontakte",
+      "failedAddressBookCount": "Fehlgeschlagene Adressbücher",
+      "failedDomainCount": "Fehlgeschlagene Domains"
     },
     "cancelTarget": " für {{target}}",
     "targetCalendar": {
@@ -1836,7 +1847,8 @@
     },
     "domainListTitle": "Aufgaben der Domain",
     "failureNote": {
-      "pruneSyncChanges": "Ein Fehlschlag bedeutet, dass Sabre die Änderungen nicht bereinigen konnte."
+      "pruneSyncChanges": "Ein Fehlschlag bedeutet, dass Sabre die Änderungen nicht bereinigen konnte.",
+      "contactAutocompleteReindexPartial": "Teilweise ausgeführt: einige Kontakte, Adressbücher, Benutzer oder Domains sind fehlgeschlagen, die übrigen wurden neu indexiert. Die Fehlerzähler nennen ihre Anzahl."
     }
   },
   "commonTasks": {
@@ -2102,7 +2114,8 @@
       "sendEmail": "Sendet eine E-Mail über die Mailverarbeitung des Servers an die in ihren Kopfzeilen genannten Empfänger: hier verfasst, eingefügt oder aus einer .eml-Datei geladen.",
       "pruneSyncChanges": "Löscht für jeden Kalender und jedes Adressbuch die Synchronisierungsänderungen, die älter als die auf Sabre konfigurierte Aufbewahrungsdauer sind. Clients mit einem älteren Synchronisierungstoken synchronisieren vollständig neu. Wird normalerweise regelmäßig ausgeführt (z. B. durch einen CronJob).",
       "rspamdReportSpam": "Trainiert den Rspamd-Spamfilter mit den Nachrichten im Spam-Ordner jedes Benutzers. Nach dem Aktivieren von Rspamd ausführen, oder regelmäßig, wenn der Live-Melde-Listener aus ist. Ändert keine E-Mail.",
-      "rspamdReportHam": "Trainiert den Rspamd-Spamfilter mit den Nachrichten aller Ordner jedes Benutzers, außer Spam und Papierkorb, als legitime E-Mail. Nach dem Aktivieren von Rspamd ausführen, oder regelmäßig, wenn der Live-Melde-Listener aus ist. Ändert keine E-Mail."
+      "rspamdReportHam": "Trainiert den Rspamd-Spamfilter mit den Nachrichten aller Ordner jedes Benutzers, außer Spam und Papierkorb, als legitime E-Mail. Nach dem Aktivieren von Rspamd ausführen, oder regelmäßig, wenn der Live-Melde-Listener aus ist. Ändert keine E-Mail.",
+      "contactAutocompleteReindex": "Verwenden, wenn Kontaktvorschläge Kontakte auslassen oder veraltete anzeigen. Indexiert die Kontakte der Adressbücher neu, die jedem Benutzer, jeder Domain und jedem Team gehören; geteilte, delegierte und abonnierte Adressbücher sowie Team-Postfächer werden übersprungen."
     },
     "archiveAllEvents": "Alle Termine archivieren",
     "archiveAllWarning": "Kein Kriterium gesetzt: Alle Termine aus dem Hauptkalender jedes registrierten Benutzers werden in einen Kalender „Archival“ verschoben. Andere Kalender bleiben unverändert.",
@@ -2115,7 +2128,8 @@
     "pruneSyncChanges": "Synchronisierungsprotokolle der Kalender und Adressbücher bereinigen",
     "rspamdReportSpam": "Spam an Rspamd melden",
     "rspamdReportHam": "Ham an Rspamd melden",
-    "rspamdUnavailable": "Die Meldung an Rspamd ist auf diesem Server nicht verfügbar: Sie erfordert die Rspamd-Erweiterung von James (FeedMessageRoute in webadmin.properties deklariert)."
+    "rspamdUnavailable": "Die Meldung an Rspamd ist auf diesem Server nicht verfügbar: Sie erfordert die Rspamd-Erweiterung von James (FeedMessageRoute in webadmin.properties deklariert).",
+    "contactAutocompleteReindex": "Kontakt-Autovervollständigung neu indexieren (alle Benutzer und Domains)"
   },
   "healthCheck": {
     "checking": "Komponenten werden geprüft, dies kann eine Weile dauern…",
@@ -2788,7 +2802,8 @@
     "recomputeTeamMailboxQuotas": "Kontingente der Team-Postfächer neu berechnen",
     "teamMailboxRestoreDeleted": "Gelöschte Nachrichten eines Team-Postfachs wiederherstellen",
     "resendUnsentMail": "Nicht gesendete Mail erneut senden",
-    "pruneSyncChanges": "Synchronisierungsprotokolle bereinigen"
+    "pruneSyncChanges": "Synchronisierungsprotokolle bereinigen",
+    "contactAutocompleteReindex": "Neuindexierung der Kontakt-Autovervollständigung"
   },
   "twakeSpace": {
     "organizationIdOptional": "Organisations-ID (optional)",
