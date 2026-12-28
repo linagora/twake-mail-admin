@@ -20,7 +20,7 @@ public class CommonTasksPage {
     public static final String[] TASKS = {
         "Import LDAP users", "Domain member synchronization", "Add missing fields to registered users",
         "Republish all common contacts",
-        "Calendar event reindexing",
+        "Calendar event reindexing", "Reindex contact autocomplete (all users and domains)",
         "Alarm rescheduling",
         "Calendar event archival", "Delete domain members contacts of all domains",
         "Prune calendar and address book sync change logs"};

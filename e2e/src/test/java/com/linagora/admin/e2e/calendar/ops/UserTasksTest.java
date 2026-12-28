@@ -51,7 +51,8 @@ class UserTasksTest extends CalendarAdminE2ETest {
 
         CalendarUserPage userPage = CalendarUserPage.open(app, user).expandTasks();
         // Republish first, then the tasks that modify and delete data, each stating its risk
-        assertThat(userPage.taskTitles()).hasText(new String[] {"Republish common contacts", "Archive calendar events", "Delete user data"});
+        assertThat(userPage.taskTitles()).hasText(new String[] {"Republish common contacts", "Reindex contact autocomplete for this user",
+            "Archive calendar events", "Delete user data"});
         assertThat(userPage.taskRow("Republish common contacts")).not().containsText("Modifies data");
         assertThat(userPage.taskRow("Archive calendar events")).containsText("Modifies data");
         assertThat(userPage.taskRow("Delete user data")).containsText("Deletes data");

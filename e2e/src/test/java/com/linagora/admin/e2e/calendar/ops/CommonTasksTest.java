@@ -44,12 +44,13 @@ class CommonTasksTest extends CalendarAdminE2ETest {
         "curl -XPOST /registeredUsers?action=addMissingFields",
         "curl -XPOST /contacts?action=republish&contactsPerSecond=100",
         "curl -XPOST /calendars?task=reindex&eventsPerSecond=100",
+        "curl -XPOST /contacts/autocomplete?task=reindex",
         "curl -XPOST /calendars?task=scheduleAlarms&eventsPerSecond=100",
         "curl -XPOST /calendars?task=archive&eventsPerSecond=100",
         "curl -XDELETE /addressbook/domain-members",
         "curl -XPOST /syncChanges?action=prune"};
-    private static final int ARCHIVAL = 6;
-    private static final int DELETE_MEMBERS_CONTACTS = 7;
+    private static final int ARCHIVAL = 7;
+    private static final int DELETE_MEMBERS_CONTACTS = 8;
 
     /** Reads the task id from the "Task created" toast. */
     /** The task a "Task created" toast names "<task name> — Task <short id>": earlier toasts may still be shown. */

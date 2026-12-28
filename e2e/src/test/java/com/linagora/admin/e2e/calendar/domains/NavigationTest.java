@@ -166,7 +166,7 @@ class NavigationTest extends CalendarAdminE2ETest {
         assertDocLink(app, "/common-tasks", DOC);
 
         Locator taskDocs = app.main().getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("(doc)").setExact(true));
-        assertThat(taskDocs).hasCount(9);
+        assertThat(taskDocs).hasCount(10);
         List<String> hrefs = taskDocs.all().stream().map(link -> link.getAttribute("href")).toList();
         // In the order of the task groups: users and contacts, search index, consistency repair, cleanup;
         // within a group, the riskier tasks last
@@ -176,6 +176,7 @@ class NavigationTest extends CalendarAdminE2ETest {
             DOC + "#add-missing-fields-to-registered-users",
             DOC + "#common-contacts-routes",
             DOC + "#calendar-event-reindexing",
+            DOC + "#contact-autocomplete",
             DOC + "#alarm-rescheduling",
             DOC + "#calendar-event-archival",
             DOC + "#pruning-the-sync-change-logs",
