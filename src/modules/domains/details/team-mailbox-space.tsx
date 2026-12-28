@@ -3,6 +3,7 @@ import axios from "axios";
 import { Copy, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useIsAllowed } from "@/lib/proxy-resolver-context";
+import { appConfig } from "@/lib/config";
 import { useFetchData } from "@/hooks/use-fetch-data";
 import { useToast } from "@/hooks/use-toast";
 import { useConfirm } from "@/hooks/use-confirm";
@@ -31,6 +32,9 @@ export default function TeamMailboxSpace({ domain, mailbox, onBound }: Props) {
   const { toast } = useToast();
   const canView = useIsAllowed("GET", "/domains/{domain}/team-mailboxes/{mailbox}/space");
   const canBind = useIsAllowed("PUT", "/domains/{domain}/team-mailboxes/{mailbox}/space");
+  // The purge deletes the mails of a team mailbox bound to a deleted space: left to the platform operator
+  const operatorAllowed = useIsAllowed("PUT", "/spaces/bindings/{domain}/{mailbox}");
+  const canBindDeleted = appConfig.mode !== "DOMAIN" && operatorAllowed;
   const canSync = useIsAllowed("POST", "/spaces?action=sync");
   const syncSpaces = useSyncSpaces();
 
@@ -97,6 +101,7 @@ export default function TeamMailboxSpace({ domain, mailbox, onBound }: Props) {
           domain={domain}
           mailbox={mailbox}
           current={space ?? null}
+          canBindDeleted={canBindDeleted}
           onBound={handleBound}
         />
       )}
@@ -158,10 +163,12 @@ interface DialogProps {
   mailbox: string;
   // Prefills the identifiers, e.g. to reopen a space closed by mistake
   current: Space | null;
+  // Only the platform operator may call the route binding to a deleted space
+  canBindDeleted: boolean;
   onBound: () => Promise<unknown>;
 }
 
-function BindSpaceDialog({ open, onClose, title, domain, mailbox, current, onBound }: DialogProps) {
+function BindSpaceDialog({ open, onClose, title, domain, mailbox, current, canBindDeleted, onBound }: DialogProps) {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const fieldId = useId();
@@ -250,10 +257,24 @@ function BindSpaceDialog({ open, onClose, title, domain, mailbox, current, onBou
           {spaceIdInvalid && t("domains.teamMailboxSpace.invalidSpaceId")}
         </p>
       </div>
-      <label className="flex items-center gap-2 text-sm font-medium">
-        <input type="checkbox" checked={values.deleted} onChange={(e) => update({ deleted: e.target.checked })} />
-        {t("domains.teamMailboxSpace.deletedSpace")}
-      </label>
+      <div>
+        <label className={`flex items-center gap-2 text-sm font-medium ${canBindDeleted ? "" : "text-gray-400"}`}>
+          <input
+            type="checkbox"
+            checked={values.deleted}
+            disabled={!canBindDeleted}
+            onChange={(e) => update({ deleted: e.target.checked })}
+            aria-describedby={canBindDeleted ? undefined : `${fieldId}-deleted-operator-only`}
+          />
+          {t("domains.teamMailboxSpace.deletedSpace")}
+        </label>
+        {/* Shown as text rather than as a tooltip, so that it also reads on touch screens */}
+        {!canBindDeleted && (
+          <p id={`${fieldId}-deleted-operator-only`} className="mt-1 text-xs text-gray-500">
+            {t("domains.teamMailboxSpace.deletedSpaceOperatorOnly")}
+          </p>
+        )}
+      </div>
       {values.deleted && (
         <div className="space-y-2">
           <p className="text-sm text-gray-600">{t("domains.teamMailboxSpace.deletedSpaceHelp")}</p>

@@ -47,6 +47,13 @@
     "sizeUnlimited": "-1 für unbegrenzt",
     "taskCreated": "Aufgabe erstellt",
     "taskLink": "Aufgabe {{taskId}}",
+    "importRefused": {
+      "tooLarge": "Die Datei ist größer, als der Server für einen Import akzeptiert. Teilen Sie sie in kleinere Dateien auf.",
+      "tooManyItems": "Der Server begrenzt die Anzahl der Termine oder Kontakte pro Import. Teilen Sie die Datei in kleinere Dateien auf.",
+      "timeout": "Das Hochladen hat zu lange gedauert (mehr als 2 Minuten). Versuchen Sie es erneut, eventuell mit einer kleineren Datei.",
+      "tooManyPending": "Zu viele Importe warten bereits oder laufen auf dem Server. Versuchen Sie es erneut, sobald einer davon beendet ist.",
+      "pendingTasksLink": "Wartende Importe anzeigen"
+    },
     "errorPrefix": "Fehler: {{message}}",
     "fetchFailed": "Daten konnten nicht geladen werden: {{message}}",
     "notAvailable": "k. A.",
@@ -325,11 +332,12 @@
       "bind": "Mit einem Space verknüpfen",
       "reopen": "Space wieder öffnen",
       "bound": "Team-Postfach mit dem Space verknüpft",
-      "bindHelp": "Die Verknüpfung schreibt die Organisations- und Space-Annotationen des Team-Postfachs, entfernt sein Löschdatum und fordert eine Synchronisierung dieses Space an, die seine Mitglieder festlegt.",
+      "bindHelp": "Die Verknüpfung mit einem aktiven Space dient für Spaces, die der Twake-Mail-Nebendienst erstellt hat, oder um einen versehentlich geschlossenen Space wieder zu öffnen. Sie schreibt die Organisations- und Space-Annotationen des Team-Postfachs, entfernt sein Löschdatum und fordert eine Synchronisierung dieses Space an, die seine Mitglieder festlegt.",
       "organizationIdRequired": "Geben Sie die Organisations-ID ein.",
       "invalidSpaceId": "Die Space-ID muss eine UUID sein, z. B. 11111111-1111-1111-1111-111111111111.",
       "deletedSpace": "Der Space wurde gelöscht (Migration)",
-      "deletedSpaceHelp": "Für Spaces, die der Twake-Mail-Nebendienst gelöscht, aber noch nicht bereinigt hat. Die Mitglieder werden entfernt, es wird keine Synchronisierung angefordert, und das Team-Postfach wird bereinigt, sobald die Aufbewahrungsfrist seit diesem Datum abgelaufen ist.",
+      "deletedSpaceHelp": "Nur für den Plattformbetreiber. Für Spaces, die der Twake-Mail-Nebendienst gelöscht, aber noch nicht bereinigt hat. Die Mitglieder werden entfernt, es wird keine Synchronisierung angefordert, und das Team-Postfach wird samt seinen E-Mails gelöscht, sobald die Aufbewahrungsfrist seit diesem Datum abgelaufen ist.",
+      "deletedSpaceOperatorOnly": "Nur der Plattformbetreiber kann ein Team-Postfach mit einem gelöschten Space verknüpfen, da die Bereinigung danach seine E-Mails löscht.",
       "deletedAt": "Gelöscht am (Ihre Ortszeit)",
       "deletedAtHint": "Aus Ihrer Ortszeit umgerechnet und in UTC gesendet.",
       "deletedAtUtc": "In UTC gesendet als {{instant}}.",
@@ -533,6 +541,10 @@
       }
     },
     "calendarDetail": {},
+    "calendarName": {
+      "blank": "Der Name darf nicht leer sein",
+      "controlCharacters": "Der Name darf keine Steuerzeichen wie Zeilenumbrüche oder Tabulatoren enthalten"
+    },
     "domainSettings": {
       "title": "Domain-Einstellungen",
       "useDefault": "Systemstandard verwenden",

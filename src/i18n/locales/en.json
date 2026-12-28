@@ -47,6 +47,13 @@
     "sizeUnlimited": "-1 for unlimited",
     "taskCreated": "Task created",
     "taskLink": "Task {{taskId}}",
+    "importRefused": {
+      "tooLarge": "The file is larger than the server accepts for an import. Split it into smaller files.",
+      "tooManyItems": "The server limits how many events or contacts one import can hold. Split the file into smaller ones.",
+      "timeout": "The upload took too long (more than 2 minutes). Retry, maybe with a smaller file.",
+      "tooManyPending": "Too many imports are already waiting or running on the server. Retry once one of them is over.",
+      "pendingTasksLink": "See the pending imports"
+    },
     "errorPrefix": "Error: {{message}}",
     "fetchFailed": "Failed to fetch data: {{message}}",
     "notAvailable": "N/A",
@@ -325,11 +332,12 @@
       "bind": "Bind to a space",
       "reopen": "Reopen space",
       "bound": "Team mailbox bound to the space",
-      "bindHelp": "Binding writes the organization and space annotations of the team mailbox, clears its deletion date and requests a sync of that space, which sets its members.",
+      "bindHelp": "Binding to a live space is for spaces created by the Twake Mail side service, or to reopen a space closed by mistake. It writes the organization and space annotations of the team mailbox, clears its deletion date and requests a sync of that space, which sets its members.",
       "organizationIdRequired": "Enter the organization ID.",
       "invalidSpaceId": "The space ID must be a UUID, e.g. 11111111-1111-1111-1111-111111111111.",
       "deletedSpace": "The space was deleted (migration)",
-      "deletedSpaceHelp": "Use for spaces the Twake Mail side service deleted but did not purge yet. The members are removed, no sync is requested, and the team mailbox is purged once the retention has passed since this date.",
+      "deletedSpaceHelp": "Platform operator only. Use for spaces the Twake Mail side service deleted but did not purge yet. The members are removed, no sync is requested, and the team mailbox and its mails are deleted once the retention has passed since this date.",
+      "deletedSpaceOperatorOnly": "Only the platform operator can bind a team mailbox to a deleted space, because the purge then deletes its mails.",
       "deletedAt": "Deleted at (your local time)",
       "deletedAtHint": "Converted from your local time and sent in UTC.",
       "deletedAtUtc": "Sent in UTC as {{instant}}.",
@@ -533,6 +541,10 @@
       }
     },
     "calendarDetail": {},
+    "calendarName": {
+      "blank": "The name must not be blank",
+      "controlCharacters": "The name must not contain control characters such as line breaks or tabs"
+    },
     "domainSettings": {
       "title": "Domain settings",
       "useDefault": "Use system default",

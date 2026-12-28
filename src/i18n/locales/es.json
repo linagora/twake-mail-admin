@@ -47,6 +47,13 @@
     "sizeUnlimited": "-1 para ilimitado",
     "taskCreated": "Tarea creada",
     "taskLink": "Tarea {{taskId}}",
+    "importRefused": {
+      "tooLarge": "El archivo supera el tamaño que el servidor acepta para una importación. Divídalo en archivos más pequeños.",
+      "tooManyItems": "El servidor limita cuántos eventos o contactos puede contener una importación. Divida el archivo en archivos más pequeños.",
+      "timeout": "La subida tardó demasiado (más de 2 minutos). Vuelva a intentarlo, quizá con un archivo más pequeño.",
+      "tooManyPending": "Ya hay demasiadas importaciones en espera o en curso en el servidor. Vuelva a intentarlo cuando termine una de ellas.",
+      "pendingTasksLink": "Ver las importaciones pendientes"
+    },
     "errorPrefix": "Error: {{message}}",
     "fetchFailed": "Error al cargar los datos: {{message}}",
     "notAvailable": "N/D",
@@ -325,11 +332,12 @@
       "bind": "Vincular a un espacio",
       "reopen": "Reabrir el espacio",
       "bound": "Buzón compartido vinculado al espacio",
-      "bindHelp": "La vinculación escribe las anotaciones de organización y de espacio del buzón compartido, borra su fecha de eliminación y solicita una sincronización de ese espacio, que define sus miembros.",
+      "bindHelp": "La vinculación a un espacio activo sirve para los espacios creados por el servicio auxiliar de Twake Mail, o para reabrir un espacio cerrado por error. Escribe las anotaciones de organización y de espacio del buzón compartido, borra su fecha de eliminación y solicita una sincronización de ese espacio, que define sus miembros.",
       "organizationIdRequired": "Introduzca el ID de la organización.",
       "invalidSpaceId": "El ID del espacio debe ser un UUID, p. ej. 11111111-1111-1111-1111-111111111111.",
       "deletedSpace": "El espacio fue eliminado (migración)",
-      "deletedSpaceHelp": "Para los espacios que el servicio auxiliar de Twake Mail eliminó pero aún no purgó. Se retiran los miembros, no se solicita ninguna sincronización y el buzón compartido se purga una vez transcurrida la retención desde esta fecha.",
+      "deletedSpaceHelp": "Solo para el operador de la plataforma. Para los espacios que el servicio auxiliar de Twake Mail eliminó pero aún no purgó. Se retiran los miembros, no se solicita ninguna sincronización y el buzón compartido y sus correos se eliminan una vez transcurrida la retención desde esta fecha.",
+      "deletedSpaceOperatorOnly": "Solo el operador de la plataforma puede vincular un buzón compartido a un espacio eliminado, porque la purga elimina después sus correos.",
       "deletedAt": "Eliminado el (su hora local)",
       "deletedAtHint": "Convertido desde su hora local y enviado en UTC.",
       "deletedAtUtc": "Enviado en UTC como {{instant}}.",
@@ -533,6 +541,10 @@
       }
     },
     "calendarDetail": {},
+    "calendarName": {
+      "blank": "El nombre no debe estar vacío",
+      "controlCharacters": "El nombre no debe contener caracteres de control, como saltos de línea o tabulaciones"
+    },
     "domainSettings": {
       "title": "Ajustes del dominio",
       "useDefault": "Usar el valor predeterminado del sistema",

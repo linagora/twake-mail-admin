@@ -187,9 +187,15 @@ export const getTeamMailboxSpace = async (domain: string, mailbox: string): Prom
   }
 };
 
+// The route of the domain refuses deletedAt: binding to a deleted space is the operator's own route
+const spaceBindingPath = (domain: string, mailbox: string, binding: TeamMailboxSpaceBinding): string =>
+  binding.deletedAt !== undefined
+    ? `/spaces/bindings/${encodeURIComponent(domain)}/${encodeURIComponent(mailbox)}`
+    : `/domains/${encodeURIComponent(domain)}/team-mailboxes/${encodeURIComponent(mailbox)}/space`;
+
 export const bindTeamMailboxSpace = async (domain: string, mailbox: string, binding: TeamMailboxSpaceBinding): Promise<void> => {
   await apiClient.put(
-    `/domains/${encodeURIComponent(domain)}/team-mailboxes/${encodeURIComponent(mailbox)}/space`,
+    spaceBindingPath(domain, mailbox, binding),
     binding,
     { headers: { "Content-Type": "application/json" } }
   );

@@ -215,7 +215,8 @@ rule allows (`/address/aliases/%@{domain}/sources/%@{domain}`).
 | Trigger | Verb | Pattern | MUST/MAY |
 |---------|------|---------|----------|
 | Sub-tab load | GET | `/domains/{domain}/team-mailboxes/{mailbox}/space` | MUST (do not show the sub-tab if missing, nor on a server without the Twake Space extension, whose WebAdmin answers "GET ... can not be found"; the 404 of a mailbox bound to no space reads "Not bound to any Twake space") |
-| "Bind to a space" / "Reopen space" dialog, optionally to a deleted space | PUT | `/domains/{domain}/team-mailboxes/{mailbox}/space` | MAY (do not show the button if missing) |
+| "Bind to a space" / "Reopen space" dialog, to a live space | PUT | `/domains/{domain}/team-mailboxes/{mailbox}/space` | MAY (do not show the button if missing; this route refuses `deletedAt` with a 400) |
+| "Bind to a space" dialog: "The space was deleted" (platform operator only: GLOBAL mode) | PUT | `/spaces/bindings/{domain}/{mailbox}` | MAY (in DOMAIN mode or if missing, the checkbox is disabled and the dialog says only the platform operator can bind to a deleted space; DOMAIN profiles and the mail baseline never grant it) |
 | "Sync this space" button (GLOBAL mode only: one task over the spaces of every domain) | POST | `/spaces?action=sync` | MAY (do not show the button if missing) |
 
 #### Team mailbox detail — Members sub-tab

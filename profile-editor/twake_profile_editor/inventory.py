@@ -420,6 +420,15 @@ DOMAINS = page(
                             endpoints=[may("PUT", f"{_TM}/space")],
                         ),
                         action(
+                            "bind-deleted",
+                            "Bind a team mailbox to a deleted space (platform operator only: the purge then deletes its mails)",
+                            "Rattacher une boîte partagée à un espace supprimé (opérateur de la plateforme uniquement : la purge supprime ensuite ses mails)",
+                            # Never granted to a domain administrator, even within the domain
+                            endpoints=[
+                                may("PUT", "/spaces/bindings/{domain}/{mailbox}", modes=GLOBAL)
+                            ],
+                        ),
+                        action(
                             "sync",
                             "Sync this space",
                             "Synchroniser cet espace",

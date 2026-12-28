@@ -91,6 +91,7 @@ def _is_unreleased_tenant_deny(rule: Rule) -> bool:
         "/quota/users/{targetUser}",
         "/quota/domains/{targetDomain}",
         "/domains/{targetDomain}/team-mailboxes/{name}/space",
+        "/spaces/bindings/{targetDomain}/{name}",
         "/domains/{targetDomain}/admins/{user}",
     )
 
@@ -103,7 +104,7 @@ def _released(baseline, denies: int):
 
 def released_mail_baseline():
     """The mail baseline an include expands to on webadmin-proxy 1.2.1."""
-    return _released(upstream_mail_baseline(), denies=6)
+    return _released(upstream_mail_baseline(), denies=7)
 
 
 def released_calendar_baseline():
@@ -372,6 +373,20 @@ class GeneratorTest(unittest.TestCase):
     def test_a_domain_admin_cannot_start_the_platform_wide_spaces_sync(self):
         generated = generate(INVENTORY, MAIL_DOMAIN, grant_all(MAIL_DOMAIN))
         assert not Resolver(generated.rules).is_allowed("POST", "/spaces?action=sync")
+
+    def test_a_domain_admin_cannot_bind_a_team_mailbox_of_its_domain_to_a_deleted_space(self):
+        baseline = find_profile("classpath://functional-admin-mail-baseline.json")
+        generated = generate(INVENTORY, MAIL_DOMAIN, grant_all(MAIL_DOMAIN), baseline)
+        for resolver in (
+            Resolver(generate(INVENTORY, MAIL_DOMAIN, grant_all(MAIL_DOMAIN)).rules),
+            Resolver(baseline.rules),
+            Resolver(expand(generated.rules, baseline)),
+        ):
+            assert not resolver.is_allowed("PUT", "/spaces/bindings/a.org/sales")
+
+    def test_a_platform_operator_may_bind_a_team_mailbox_to_a_deleted_space(self):
+        generated = generate(INVENTORY, MAIL_GLOBAL, grant_all(MAIL_GLOBAL))
+        assert Resolver(generated.rules).is_allowed("PUT", "/spaces/bindings/a.org/sales")
 
     def test_a_domain_admin_cannot_copy_the_directory_of_another_domain(self):
         for application in Application:

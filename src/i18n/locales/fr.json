@@ -47,6 +47,13 @@
     "sizeUnlimited": "-1 pour illimité",
     "taskCreated": "Tâche créée",
     "taskLink": "Tâche {{taskId}}",
+    "importRefused": {
+      "tooLarge": "Le fichier dépasse la taille qu'accepte le serveur pour un import. Découpez-le en fichiers plus petits.",
+      "tooManyItems": "Le serveur limite le nombre d'événements ou de contacts d'un import. Découpez le fichier en fichiers plus petits.",
+      "timeout": "L'envoi a pris trop de temps (plus de 2 minutes). Réessayez, éventuellement avec un fichier plus petit.",
+      "tooManyPending": "Trop d'imports sont déjà en attente ou en cours sur le serveur. Réessayez une fois l'un d'eux terminé.",
+      "pendingTasksLink": "Voir les imports en attente"
+    },
     "errorPrefix": "Erreur : {{message}}",
     "fetchFailed": "Échec du chargement des données : {{message}}",
     "notAvailable": "N/A",
@@ -325,11 +332,12 @@
       "bind": "Rattacher à un espace",
       "reopen": "Rouvrir l'espace",
       "bound": "Boîte partagée rattachée à l'espace",
-      "bindHelp": "Le rattachement écrit les annotations d'organisation et d'espace de la boîte partagée, efface sa date de suppression et demande une synchronisation de cet espace, qui en définit les membres.",
+      "bindHelp": "Le rattachement à un espace actif sert aux espaces créés par le service annexe de Twake Mail, ou à rouvrir un espace fermé par erreur. Il écrit les annotations d'organisation et d'espace de la boîte partagée, efface sa date de suppression et demande une synchronisation de cet espace, qui en définit les membres.",
       "organizationIdRequired": "Saisissez l'ID de l'organisation.",
       "invalidSpaceId": "L'ID de l'espace doit être un UUID, par exemple 11111111-1111-1111-1111-111111111111.",
       "deletedSpace": "L'espace a été supprimé (migration)",
-      "deletedSpaceHelp": "À utiliser pour les espaces que le service annexe de Twake Mail a supprimés sans les avoir encore purgés. Les membres sont retirés, aucune synchronisation n'est demandée et la boîte partagée est purgée une fois la rétention écoulée depuis cette date.",
+      "deletedSpaceHelp": "Réservé à l'opérateur de la plateforme. À utiliser pour les espaces que le service annexe de Twake Mail a supprimés sans les avoir encore purgés. Les membres sont retirés, aucune synchronisation n'est demandée et la boîte partagée et ses mails sont supprimés une fois la rétention écoulée depuis cette date.",
+      "deletedSpaceOperatorOnly": "Seul l'opérateur de la plateforme peut rattacher une boîte partagée à un espace supprimé, car la purge supprime ensuite ses mails.",
       "deletedAt": "Supprimé le (votre heure locale)",
       "deletedAtHint": "Converti depuis votre heure locale et envoyé en UTC.",
       "deletedAtUtc": "Envoyé en UTC : {{instant}}.",
@@ -533,6 +541,10 @@
       }
     },
     "calendarDetail": {},
+    "calendarName": {
+      "blank": "Le nom ne doit pas être vide",
+      "controlCharacters": "Le nom ne doit pas contenir de caractères de contrôle, comme des retours à la ligne ou des tabulations"
+    },
     "domainSettings": {
       "title": "Réglages du domaine",
       "useDefault": "Valeur par défaut du système",
