@@ -19,6 +19,8 @@ import { SectionToggle, useSectionFact, useSectionOpen } from "@/components/cust
 import SharedWithChip from "@/components/custom/shared-with-chip";
 import { StagedChangesNotice, blocksSave, useDiscardGuard } from "@/components/custom/staged-changes";
 import UserSuggestInput from "@/components/custom/user-suggest-input";
+import CalendarNameHint from "./calendar-name-hint";
+import { calendarNameProblem, optionalCalendarNameProblem, shownCalendarNameProblem } from "../calendar-name";
 
 const ROLE_OPTIONS: TeamCalendarMemberRole[] = ["viewer", "member", "manager"];
 
@@ -85,6 +87,12 @@ export default function CalendarDomainTeamCalendars({ domain, defaultOpen = fals
 
   if (!canView) return null;
 
+  // The side service refuses a blank name or display name, or one holding a control character (400);
+  // a display name left blank is the name
+  const newNameProblem = calendarNameProblem(newName);
+  const newDisplayNameProblem = optionalCalendarNameProblem(newDisplayName);
+  const editDisplayNameProblem = calendarNameProblem(editDisplayName);
+
   const closeCreate = () => {
     setShowCreate(false);
     setNewName("");
@@ -94,7 +102,7 @@ export default function CalendarDomainTeamCalendars({ domain, defaultOpen = fals
   // Throws on a refusal: the modal shows it and keeps the typed values
   const handleAdd = async () => {
     const name = newName.trim();
-    if (!name) return;
+    if (newNameProblem || newDisplayNameProblem) return;
     await createTeamCalendar(domain, { name, displayName: newDisplayName.trim() || name });
     toast({ title: t("domains.teamCalendars.created") });
     closeCreate();
@@ -113,7 +121,7 @@ export default function CalendarDomainTeamCalendars({ domain, defaultOpen = fals
 
   const handleUpdate = async (teamCalendar: TeamCalendar) => {
     const displayName = editDisplayName.trim();
-    if (!displayName) return;
+    if (editDisplayNameProblem) return;
     try {
       await updateTeamCalendar(domain, teamCalendar.id, { displayName });
       toast({ title: t("domains.teamCalendars.updated") });
@@ -183,15 +191,20 @@ export default function CalendarDomainTeamCalendars({ domain, defaultOpen = fals
                   {/* Wide enough to stay readable: on a phone the actions wrap under the name instead of squeezing it */}
                   <div className="flex-1 min-w-48">
                     {editingId === teamCalendar.id ? (
-                      <div className="flex items-center gap-2">
-                        <span className="text-gray-500">{offset + index + 1}/</span>
-                        <span className="text-sm font-medium">{teamCalendar.name}</span>
-                        <input type="text" value={editDisplayName} onChange={(e) => setEditDisplayName(e.target.value)}
-                          onKeyDown={(e) => { if (e.key === "Enter") handleUpdate(teamCalendar); if (e.key === "Escape") cancelEdit(); }}
-                          autoFocus placeholder={t("domains.teamCalendars.displayNamePlaceholder")}
-                          aria-label={t("domains.teamCalendars.displayNameLabel")}
-                          className="flex-1 px-3 py-1.5 border rounded-md text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500" />
-                      </div>
+                      <>
+                        <div className="flex items-center gap-2">
+                          <span className="text-gray-500">{offset + index + 1}/</span>
+                          <span className="text-sm font-medium">{teamCalendar.name}</span>
+                          <input type="text" value={editDisplayName} onChange={(e) => setEditDisplayName(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === "Enter") handleUpdate(teamCalendar); if (e.key === "Escape") cancelEdit(); }}
+                            autoFocus placeholder={t("domains.teamCalendars.displayNamePlaceholder")}
+                            aria-label={t("domains.teamCalendars.displayNameLabel")}
+                            aria-invalid={shownCalendarNameProblem(editDisplayName, editDisplayNameProblem) !== null}
+                            aria-describedby={`${idPrefix}-editDisplayName-hint`}
+                            className="flex-1 px-3 py-1.5 border rounded-md text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <CalendarNameHint id={`${idPrefix}-editDisplayName-hint`} problem={shownCalendarNameProblem(editDisplayName, editDisplayNameProblem)} />
+                      </>
                     ) : (
                       <h4 className="text-sm font-medium leading-snug break-words">
                         <span className="text-gray-500 mr-2">{offset + index + 1}/</span>{" "}
@@ -210,7 +223,7 @@ export default function CalendarDomainTeamCalendars({ domain, defaultOpen = fals
                   <div className="flex items-center gap-1 shrink-0 ml-auto">
                     {editingId === teamCalendar.id ? (
                       <>
-                        <button onClick={() => handleUpdate(teamCalendar)} disabled={!editDisplayName.trim()}
+                        <button onClick={() => handleUpdate(teamCalendar)} disabled={editDisplayNameProblem !== null}
                           className="p-2 rounded-md hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed" title={t("common.save")}>
                           <Check className="w-4 h-4 text-green-600" />
                         </button>
@@ -274,18 +287,22 @@ export default function CalendarDomainTeamCalendars({ domain, defaultOpen = fals
         onClose={closeCreate}
         title={t("domains.teamCalendars.newTitle")}
         submitLabel={t("common.create")}
-        submitDisabled={!newName.trim()}
+        submitDisabled={newNameProblem !== null || newDisplayNameProblem !== null}
         onSubmit={handleAdd}
       >
         <div>
           <label htmlFor={`${idPrefix}-newName`} className="text-sm font-medium">{t("domains.teamCalendars.nameLabel")} <span className="text-red-500">*</span></label>
           <input id={`${idPrefix}-newName`} autoFocus type="text" value={newName} onChange={(e) => setNewName(e.target.value)}
+            aria-invalid={shownCalendarNameProblem(newName, newNameProblem) !== null} aria-describedby={`${idPrefix}-newName-hint`}
             placeholder={t("domains.teamCalendars.namePlaceholder")} className={FIELD_CLASS} />
+          <CalendarNameHint id={`${idPrefix}-newName-hint`} problem={shownCalendarNameProblem(newName, newNameProblem)} />
         </div>
         <div>
           <label htmlFor={`${idPrefix}-newDisplayName`} className="text-sm font-medium">{t("domains.teamCalendars.displayNameLabel")}</label>
           <input id={`${idPrefix}-newDisplayName`} type="text" value={newDisplayName} onChange={(e) => setNewDisplayName(e.target.value)}
+            aria-invalid={newDisplayNameProblem !== null} aria-describedby={`${idPrefix}-newDisplayName-hint`}
             placeholder={t("domains.teamCalendars.displayNamePlaceholder")} className={FIELD_CLASS} />
+          <CalendarNameHint id={`${idPrefix}-newDisplayName-hint`} problem={newDisplayNameProblem} />
         </div>
       </FormDialog>
     </div>

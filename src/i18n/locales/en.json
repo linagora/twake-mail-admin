@@ -47,6 +47,13 @@
     "sizeUnlimited": "-1 for unlimited",
     "taskCreated": "Task created",
     "taskLink": "Task {{taskId}}",
+    "importRefused": {
+      "tooLarge": "The file is larger than the server accepts for an import. Split it into smaller files.",
+      "tooManyItems": "The server limits how many events or contacts one import can hold. Split the file into smaller ones.",
+      "timeout": "The upload took too long (more than 2 minutes). Retry, maybe with a smaller file.",
+      "tooManyPending": "Too many imports are already waiting or running on the server. Retry once one of them is over.",
+      "pendingTasksLink": "See the pending imports"
+    },
     "errorPrefix": "Error: {{message}}",
     "fetchFailed": "Failed to fetch data: {{message}}",
     "notAvailable": "N/A",
@@ -534,6 +541,10 @@
       }
     },
     "calendarDetail": {},
+    "calendarName": {
+      "blank": "The name must not be blank",
+      "controlCharacters": "The name must not contain control characters such as line breaks or tabs"
+    },
     "domainSettings": {
       "title": "Domain settings",
       "useDefault": "Use system default",

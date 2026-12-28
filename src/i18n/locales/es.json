@@ -47,6 +47,13 @@
     "sizeUnlimited": "-1 para ilimitado",
     "taskCreated": "Tarea creada",
     "taskLink": "Tarea {{taskId}}",
+    "importRefused": {
+      "tooLarge": "El archivo supera el tamaño que el servidor acepta para una importación. Divídalo en archivos más pequeños.",
+      "tooManyItems": "El servidor limita cuántos eventos o contactos puede contener una importación. Divida el archivo en archivos más pequeños.",
+      "timeout": "La subida tardó demasiado (más de 2 minutos). Vuelva a intentarlo, quizá con un archivo más pequeño.",
+      "tooManyPending": "Ya hay demasiadas importaciones en espera o en curso en el servidor. Vuelva a intentarlo cuando termine una de ellas.",
+      "pendingTasksLink": "Ver las importaciones pendientes"
+    },
     "errorPrefix": "Error: {{message}}",
     "fetchFailed": "Error al cargar los datos: {{message}}",
     "notAvailable": "N/D",
@@ -534,6 +541,10 @@
       }
     },
     "calendarDetail": {},
+    "calendarName": {
+      "blank": "El nombre no debe estar vacío",
+      "controlCharacters": "El nombre no debe contener caracteres de control, como saltos de línea o tabulaciones"
+    },
     "domainSettings": {
       "title": "Ajustes del dominio",
       "useDefault": "Usar el valor predeterminado del sistema",

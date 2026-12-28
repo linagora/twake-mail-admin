@@ -157,6 +157,31 @@ describe("CalendarResourceDetail", () => {
     expect(api.updateResource).not.toHaveBeenCalled();
   });
 
+  it.each(["QA\tRoom", "QA Room\u0000"])("says why the name %j is refused and does not save it", async (name) => {
+    render(<CalendarResourceDetail />);
+
+    fireEvent.click(await screen.findByText("common.edit"));
+    const field = screen.getByRole("textbox", { name: "domains.calendarResources.fieldName *" });
+    fireEvent.change(field, { target: { value: name } });
+    const save = screen.getByRole("button", { name: "common.save" }) as HTMLButtonElement;
+    fireEvent.click(save);
+
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById(field.getAttribute("aria-describedby")!)!.textContent).toBe("domains.calendarName.controlCharacters");
+    expect(save.disabled).toBe(true);
+    expect(api.updateResource).not.toHaveBeenCalled();
+  });
+
+  it("saves a name with accents and an emoji", async () => {
+    render(<CalendarResourceDetail />);
+
+    fireEvent.click(await screen.findByText("common.edit"));
+    fireEvent.change(screen.getByRole("textbox", { name: "domains.calendarResources.fieldName *" }), { target: { value: "Salle Éole 🌬️" } });
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+
+    await waitFor(() => expect(api.updateResource).toHaveBeenCalledWith("open-paas.org", "room-2", expect.objectContaining({ name: "Salle Éole 🌬️" })));
+  });
+
   it("says a deleted resource was deleted and offers no Edit, Add or Remove administrator", async () => {
     api.getResource.mockResolvedValue({ ...resource, deleted: true, administrators: [{ email: "bob@open-paas.org" }] });
     render(<CalendarResourceDetail />);
