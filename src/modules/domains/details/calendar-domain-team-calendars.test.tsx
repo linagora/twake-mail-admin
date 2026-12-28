@@ -16,6 +16,7 @@ vi.mock("@/hooks/use-check-user-exists", async (importOriginal) => ({
   useCheckUserExists: () => typedUserStatus.value,
 }));
 const createTeamCalendar = vi.hoisted(() => vi.fn());
+const updateTeamCalendar = vi.hoisted(() => vi.fn());
 const updateTeamCalendarMembers = vi.hoisted(() => vi.fn());
 vi.mock("../api-client", () => ({
   getTeamCalendars: async () => [{
@@ -24,7 +25,7 @@ vi.mock("../api-client", () => ({
   getTeamCalendarMembers: async () => [{ username: "alice@example.com", role: "member", davRight: "" }],
   getTeamCalendarEventCount: async () => ({ count: 0 }),
   createTeamCalendar,
-  updateTeamCalendar: vi.fn(),
+  updateTeamCalendar,
   deleteTeamCalendar: vi.fn(),
   updateTeamCalendarMembers,
   exportTeamCalendar: vi.fn(),
@@ -214,6 +215,91 @@ describe("team calendars: creation modal", () => {
 
     expect((await within(dialog).findByRole("alert")).textContent).toContain("Already exists");
     expect(name).toHaveProperty("value", "support");
+  });
+});
+
+describe("team calendars: names the side service refuses", () => {
+  const hintOf = (field: HTMLElement) => document.getElementById(field.getAttribute("aria-describedby")!)!.textContent;
+
+  const openCreation = async () => {
+    createTeamCalendar.mockReset().mockResolvedValue(undefined);
+    await openSection();
+    fireEvent.click(screen.getByTitle("domains.teamCalendars.addTooltip"));
+    const dialog = await screen.findByRole("dialog", { name: "domains.teamCalendars.newTitle" });
+    return {
+      name: within(dialog).getByLabelText("domains.teamCalendars.nameLabel", { exact: false }),
+      displayName: within(dialog).getByLabelText("domains.teamCalendars.displayNameLabel", { exact: false }),
+      create: within(dialog).getByRole("button", { name: "common.create" }) as HTMLButtonElement,
+    };
+  };
+
+  it.each(["support\tteam", "support\u0007"])("says why the name %j is refused and keeps Create disabled", async (value) => {
+    const { name, create } = await openCreation();
+    fireEvent.change(name, { target: { value } });
+    fireEvent.click(create);
+
+    expect(name.getAttribute("aria-invalid")).toBe("true");
+    expect(hintOf(name)).toBe("domains.calendarName.controlCharacters");
+    expect(create.disabled).toBe(true);
+    expect(createTeamCalendar).not.toHaveBeenCalled();
+  });
+
+  it("says why a display name with a control character is refused and keeps Create disabled", async () => {
+    const { name, displayName, create } = await openCreation();
+    fireEvent.change(name, { target: { value: "support" } });
+    fireEvent.change(displayName, { target: { value: "Support\u0000" } });
+    fireEvent.click(create);
+
+    expect(hintOf(displayName)).toBe("domains.calendarName.controlCharacters");
+    expect(create.disabled).toBe(true);
+    expect(createTeamCalendar).not.toHaveBeenCalled();
+  });
+
+  it("says a name of spaces only is blank, but takes a blank display name for the name", async () => {
+    const { name, displayName, create } = await openCreation();
+    fireEvent.change(name, { target: { value: "  " } });
+    fireEvent.change(displayName, { target: { value: "  " } });
+
+    expect(hintOf(name)).toBe("domains.calendarName.blank");
+    expect(hintOf(displayName)).toBe("");
+    expect(create.disabled).toBe(true);
+  });
+
+  it("creates a team calendar whose display name has accents and an emoji", async () => {
+    const { name, displayName, create } = await openCreation();
+    fireEvent.change(name, { target: { value: "support" } });
+    fireEvent.change(displayName, { target: { value: "Équipe support 🚀" } });
+    fireEvent.click(create);
+
+    await vi.waitFor(() => expect(createTeamCalendar).toHaveBeenCalledWith("example.com", { name: "support", displayName: "Équipe support 🚀" }));
+  });
+
+  it.each([["Sales\tteam", "domains.calendarName.controlCharacters"], ["   ", "domains.calendarName.blank"]])(
+    "says why the new display name %j of a renamed team calendar is refused and keeps Save disabled",
+    async (value, hint) => {
+      updateTeamCalendar.mockReset();
+      await openSection();
+      fireEvent.click(screen.getByTitle("domains.teamCalendars.editTooltip"));
+      const field = screen.getByRole("textbox", { name: "domains.teamCalendars.displayNameLabel" });
+      fireEvent.change(field, { target: { value } });
+      fireEvent.keyDown(field, { key: "Enter" });
+      const save = screen.getByTitle("common.save") as HTMLButtonElement;
+
+      expect(field.getAttribute("aria-invalid")).toBe("true");
+      expect(hintOf(field)).toBe(hint);
+      expect(save.disabled).toBe(true);
+      expect(updateTeamCalendar).not.toHaveBeenCalled();
+    },
+  );
+
+  it("renames a team calendar with accents and an emoji", async () => {
+    updateTeamCalendar.mockReset().mockResolvedValue(undefined);
+    await openSection();
+    fireEvent.click(screen.getByTitle("domains.teamCalendars.editTooltip"));
+    fireEvent.change(screen.getByRole("textbox", { name: "domains.teamCalendars.displayNameLabel" }), { target: { value: "Ventes 🎯" } });
+    fireEvent.click(screen.getByTitle("common.save"));
+
+    await vi.waitFor(() => expect(updateTeamCalendar).toHaveBeenCalledWith("example.com", "sales", { displayName: "Ventes 🎯" }));
   });
 });
 

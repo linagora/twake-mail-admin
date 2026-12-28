@@ -533,6 +533,10 @@
       }
     },
     "calendarDetail": {},
+    "calendarName": {
+      "blank": "The name must not be blank",
+      "controlCharacters": "The name must not contain control characters such as line breaks or tabs"
+    },
     "domainSettings": {
       "title": "Domain settings",
       "useDefault": "Use system default",

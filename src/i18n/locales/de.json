@@ -533,6 +533,10 @@
       }
     },
     "calendarDetail": {},
+    "calendarName": {
+      "blank": "Der Name darf nicht leer sein",
+      "controlCharacters": "Der Name darf keine Steuerzeichen wie Zeilenumbrüche oder Tabulatoren enthalten"
+    },
     "domainSettings": {
       "title": "Domain-Einstellungen",
       "useDefault": "Systemstandard verwenden",

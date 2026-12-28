@@ -533,6 +533,10 @@
       }
     },
     "calendarDetail": {},
+    "calendarName": {
+      "blank": "Il nome non deve essere vuoto",
+      "controlCharacters": "Il nome non deve contenere caratteri di controllo, come a capo o tabulazioni"
+    },
     "domainSettings": {
       "title": "Impostazioni del dominio",
       "useDefault": "Usa il valore predefinito di sistema",

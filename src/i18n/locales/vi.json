@@ -529,6 +529,10 @@
       }
     },
     "calendarDetail": {},
+    "calendarName": {
+      "blank": "Tên không được để trống",
+      "controlCharacters": "Tên không được chứa ký tự điều khiển như ngắt dòng hoặc tab"
+    },
     "domainSettings": {
       "title": "Cài đặt tên miền",
       "useDefault": "Dùng mặc định hệ thống",
