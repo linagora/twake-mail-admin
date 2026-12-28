@@ -189,6 +189,10 @@ const DETAIL_LABEL_KEYS: Record<string, string> = {
   // Prune of the sync change logs of Sabre
   calendarChangesDeleted: "tasks.info.calendarChangesDeleted",
   addressBookChangesDeleted: "tasks.info.addressBookChangesDeleted",
+  // Contact autocomplete reindexing (failedContactCount and failedUserCount are labelled above)
+  processedContactCount: "tasks.info.processedContactCount",
+  failedAddressBookCount: "tasks.info.failedAddressBookCount",
+  failedDomainCount: "tasks.info.failedDomainCount",
 };
 
 // A list of names or ids, e.g. the failed users. An empty list tells nothing of its items:
@@ -217,6 +221,13 @@ const MAIL_USAGE_REPORT: string = "mail-usage-report";
 // The prune of the sync change logs: the side service only relays it to Sabre
 const PRUNE_SYNC_CHANGES: string = "prune-sync-changes";
 
+// Reindexes the owned address books into the contact autocomplete index, of everyone, a domain or a user
+const REINDEX_CONTACT_AUTOCOMPLETE: string = "reindex-contact-autocomplete";
+// A count above 0 ends the reindexing PARTIAL, which the task manager reports as failed
+const CONTACT_AUTOCOMPLETE_FAILURE_COUNTERS: readonly string[] = [
+  "failedContactCount", "failedAddressBookCount", "failedUserCount", "failedDomainCount",
+];
+
 // Labels of the keys a task type gives its own meaning, before the common ones
 const TYPE_DETAIL_LABEL_KEYS: Record<string, Record<string, string>> = {
   [RECOMPUTE_TEAM_MAILBOX_QUOTAS]: TEAM_MAILBOX_QUOTA_LABEL_KEYS,
@@ -241,8 +252,16 @@ const FAILURE_NOTE_KEYS: Record<string, string> = {
   [PRUNE_SYNC_CHANGES]: "tasks.failureNote.pruneSyncChanges",
 };
 
-const failureNoteKey = (task: TaskDetailResponse): string | undefined =>
-  task.status === TaskStatus.FAILED ? FAILURE_NOTE_KEYS[task.type] : undefined;
+const isPartialContactAutocompleteReindex = (task: TaskDetailResponse): boolean =>
+  task.type === REINDEX_CONTACT_AUTOCOMPLETE
+    && CONTACT_AUTOCOMPLETE_FAILURE_COUNTERS.some((key) => Number(task.additionalInformation?.[key]) > 0);
+
+const failureNoteKey = (task: TaskDetailResponse): string | undefined => {
+  if (task.status !== TaskStatus.FAILED) return undefined;
+  return isPartialContactAutocompleteReindex(task)
+    ? "tasks.failureNote.contactAutocompleteReindexPartial"
+    : FAILURE_NOTE_KEYS[task.type];
+};
 
 // Instants of the details, formatted as the dates of the task: the cutoff of the unsent mails purge
 const isDateDetail = (task: TaskDetailResponse, key: string) =>
@@ -373,6 +392,7 @@ export const TASK_TYPE_LABEL_KEYS: Record<string, string> = {
   [DELETE_UNSENT_MAILS]: "unsentMails.deleteAllTitle",
   [PURGE_UNSENT_MAILS]: "unsentMails.purgeTitle",
   [PRUNE_SYNC_CHANGES]: "taskTypes.pruneSyncChanges",
+  [REINDEX_CONTACT_AUTOCOMPLETE]: "taskTypes.contactAutocompleteReindex",
 };
 
 /** The task types of Twake Calendar's WebAdmin; the others are run by James or TMail. */
@@ -396,6 +416,7 @@ export const CALENDAR_TASK_TYPES: ReadonlySet<string> = new Set([
   "delete-unsent-mails",
   "purge-unsent-mails",
   PRUNE_SYNC_CHANGES,
+  REINDEX_CONTACT_AUTOCOMPLETE,
 ]);
 
 /** The task types both WebAdmins run: deleting the data of a user or of a whole domain. */

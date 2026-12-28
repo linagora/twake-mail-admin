@@ -811,7 +811,11 @@
       "republishContactsConfirm": "Đăng lại liên hệ chung của tên miền \"{{domain}}\" và của người dùng thuộc tên miền?",
       "republishContactsButton": "Đăng lại liên hệ chung",
       "republishContactsDesc": "Đăng lại liên hệ của tên miền và của người dùng thuộc tên miền lên bus liên hệ chung.",
-      "errorRepublishingContacts": "Lỗi khi đăng lại liên hệ chung"
+      "errorRepublishingContacts": "Lỗi khi đăng lại liên hệ chung",
+      "reindexAutocompleteTitle": "Lập chỉ mục lại tự động hoàn thành liên hệ",
+      "reindexAutocompleteButton": "Lập chỉ mục lại tự động hoàn thành liên hệ của tên miền này",
+      "reindexAutocompleteDesc": "Dùng khi gợi ý liên hệ bỏ sót liên hệ hoặc hiển thị liên hệ cũ. Lập chỉ mục lại sổ địa chỉ thuộc sở hữu của tên miền, người dùng và các nhóm của tên miền; bỏ qua sổ địa chỉ được chia sẻ, ủy quyền và đăng ký.",
+      "reindexAutocompleteConfirm": "Lập chỉ mục lại tự động hoàn thành liên hệ của tên miền \"{{domain}}\": sổ địa chỉ thuộc sở hữu của tên miền, người dùng và các nhóm của tên miền?"
     },
     "addressBookCounts": {
       "title": "Liên hệ của tên miền",
@@ -1321,7 +1325,8 @@
         "deleteData": "Xóa vĩnh viễn hộp thư, thư và cài đặt của người dùng này; tài khoản được giữ lại.",
         "calendarDeleteData": "Xóa vĩnh viễn lịch, sổ địa chỉ và liên kết đặt lịch của người dùng này.",
         "archive": "Chuyển các sự kiện khớp tiêu chí trong lịch chính của người dùng này vào lịch \"Archival\". Các lịch khác của họ không bị thay đổi.",
-        "republishContacts": "Khi người khác thiếu liên hệ của người dùng này. Xuất bản lại chúng."
+        "republishContacts": "Khi người khác thiếu liên hệ của người dùng này. Xuất bản lại chúng.",
+        "reindexAutocomplete": "Dùng khi gợi ý liên hệ của người dùng này bỏ sót liên hệ hoặc hiển thị liên hệ cũ. Lập chỉ mục lại các sổ địa chỉ họ sở hữu; bỏ qua sổ được chia sẻ, ủy quyền và đăng ký."
       }
     },
     "calendarTasks": {
@@ -1334,7 +1339,10 @@
       "republishContactsButton": "Đăng lại liên hệ chung",
       "republishContactsDesc": "Đăng lại liên hệ của {{username}} lên bus liên hệ chung.",
       "errorRepublishContacts": "Lỗi khi đăng lại liên hệ chung",
-      "archiveAllWarning": "Chưa đặt tiêu chí: mọi sự kiện trong lịch chính của {{username}} sẽ được chuyển sang lịch \"Archival\". Các lịch khác không bị thay đổi."
+      "archiveAllWarning": "Chưa đặt tiêu chí: mọi sự kiện trong lịch chính của {{username}} sẽ được chuyển sang lịch \"Archival\". Các lịch khác không bị thay đổi.",
+      "reindexAutocompleteTitle": "Lập chỉ mục lại tự động hoàn thành liên hệ",
+      "reindexAutocompleteButton": "Lập chỉ mục lại tự động hoàn thành liên hệ của người dùng này",
+      "reindexAutocompleteConfirm": "Lập chỉ mục lại tự động hoàn thành liên hệ của các sổ địa chỉ thuộc sở hữu của {{username}}?"
     },
     "calendars": {
       "title": "Lịch",
@@ -1811,7 +1819,10 @@
       "spamMessageCount": "Thư rác tìm thấy",
       "reportedSpamMessageCount": "Thư rác đã báo cáo",
       "hamMessageCount": "Thư hợp lệ tìm thấy",
-      "reportedHamMessageCount": "Thư hợp lệ đã báo cáo"
+      "reportedHamMessageCount": "Thư hợp lệ đã báo cáo",
+      "processedContactCount": "Liên hệ đã xử lý",
+      "failedAddressBookCount": "Sổ địa chỉ thất bại",
+      "failedDomainCount": "Tên miền thất bại"
     },
     "cancelTarget": " cho {{target}}",
     "targetCalendar": {
@@ -1828,7 +1839,8 @@
     },
     "domainListTitle": "Tác vụ của tên miền",
     "failureNote": {
-      "pruneSyncChanges": "Thất bại nghĩa là Sabre không dọn được các thay đổi."
+      "pruneSyncChanges": "Thất bại nghĩa là Sabre không dọn được các thay đổi.",
+      "contactAutocompleteReindexPartial": "Chạy một phần: một số liên hệ, sổ địa chỉ, người dùng hoặc tên miền bị lỗi, phần còn lại đã được lập chỉ mục lại. Bộ đếm lỗi cho biết số lượng."
     }
   },
   "commonTasks": {
@@ -2093,7 +2105,8 @@
       "sendEmail": "Gửi email qua quy trình xử lý thư của máy chủ, đến những người nhận có trong tiêu đề: soạn tại đây, dán hoặc tải từ tệp .eml.",
       "pruneSyncChanges": "Xóa, cho mỗi lịch và sổ địa chỉ, các thay đổi đồng bộ cũ hơn thời gian lưu giữ được cấu hình trên Sabre. Các ứng dụng có mã đồng bộ cũ hơn sẽ đồng bộ lại toàn bộ. Thường được chạy định kỳ (ví dụ bằng một CronJob).",
       "rspamdReportSpam": "Huấn luyện bộ lọc thư rác Rspamd bằng các thư trong thư mục Spam của mọi người dùng. Dùng sau khi bật Rspamd, hoặc định kỳ khi trình lắng nghe báo cáo trực tiếp bị tắt. Không thay đổi thư nào.",
-      "rspamdReportHam": "Huấn luyện bộ lọc thư rác Rspamd bằng các thư trong mọi thư mục của mỗi người dùng, trừ Spam và Thùng rác, như thư hợp lệ. Dùng sau khi bật Rspamd, hoặc định kỳ khi trình lắng nghe báo cáo trực tiếp bị tắt. Không thay đổi thư nào."
+      "rspamdReportHam": "Huấn luyện bộ lọc thư rác Rspamd bằng các thư trong mọi thư mục của mỗi người dùng, trừ Spam và Thùng rác, như thư hợp lệ. Dùng sau khi bật Rspamd, hoặc định kỳ khi trình lắng nghe báo cáo trực tiếp bị tắt. Không thay đổi thư nào.",
+      "contactAutocompleteReindex": "Dùng khi gợi ý liên hệ bỏ sót liên hệ hoặc hiển thị liên hệ cũ. Lập chỉ mục lại các liên hệ của sổ địa chỉ thuộc sở hữu của mọi người dùng, tên miền và nhóm; bỏ qua sổ địa chỉ được chia sẻ, ủy quyền và đăng ký, cũng như hộp thư nhóm."
     },
     "archiveAllEvents": "Lưu trữ mọi sự kiện",
     "archiveAllWarning": "Chưa đặt tiêu chí: mọi sự kiện trong lịch chính của mọi người dùng đã đăng ký sẽ được chuyển sang lịch \"Archival\". Các lịch khác không bị thay đổi.",
@@ -2106,7 +2119,8 @@
     "pruneSyncChanges": "Dọn nhật ký đồng bộ của lịch và sổ địa chỉ",
     "rspamdReportSpam": "Báo cáo thư rác cho Rspamd",
     "rspamdReportHam": "Báo cáo thư hợp lệ cho Rspamd",
-    "rspamdUnavailable": "Báo cáo cho Rspamd không khả dụng trên máy chủ này: cần phần mở rộng Rspamd của James (FeedMessageRoute khai báo trong webadmin.properties)."
+    "rspamdUnavailable": "Báo cáo cho Rspamd không khả dụng trên máy chủ này: cần phần mở rộng Rspamd của James (FeedMessageRoute khai báo trong webadmin.properties).",
+    "contactAutocompleteReindex": "Lập chỉ mục lại tự động hoàn thành liên hệ (mọi người dùng và tên miền)"
   },
   "healthCheck": {
     "checking": "Đang kiểm tra các thành phần, việc này có thể mất một lúc…",
@@ -2771,7 +2785,8 @@
     "recomputeTeamMailboxQuotas": "Tính lại hạn mức hộp thư nhóm",
     "teamMailboxRestoreDeleted": "Khôi phục thư đã xóa của hộp thư nhóm",
     "resendUnsentMail": "Gửi lại thư chưa gửi",
-    "pruneSyncChanges": "Dọn nhật ký đồng bộ"
+    "pruneSyncChanges": "Dọn nhật ký đồng bộ",
+    "contactAutocompleteReindex": "Lập chỉ mục lại tự động hoàn thành liên hệ"
   },
   "twakeSpace": {
     "organizationIdOptional": "ID tổ chức (tùy chọn)",

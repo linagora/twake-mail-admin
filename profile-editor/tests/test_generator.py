@@ -349,6 +349,27 @@ class GeneratorTest(unittest.TestCase):
             assert not resolver.is_allowed("PUT", path), path
             assert not resolver.is_allowed("DELETE", path), path
 
+    def test_a_domain_admin_only_reindexes_the_contact_autocomplete_of_the_domain(self):
+        generated = generate(INVENTORY, CALENDAR_DOMAIN, grant_all(CALENDAR_DOMAIN))
+        # What HAS_DOMAIN does for an administrator of a.org
+        resolver = Resolver(
+            [replace(rule, endpoint=rule.endpoint.replace("{domain}", "a.org"))
+             for rule in generated.rules if isinstance(rule, Rule)]
+        )
+        assert resolver.is_allowed("POST", "/domains/a.org/contacts/autocomplete?task=reindex")
+        assert resolver.is_allowed("POST", "/users/alice@a.org/contacts/autocomplete?task=reindex")
+        for path in (
+            "/contacts/autocomplete?task=reindex",
+            "/domains/b.org/contacts/autocomplete?task=reindex",
+            "/users/bob@b.org/contacts/autocomplete?task=reindex",
+            "/users/bob@b.org/contacts/autocomplete?task=reindex&domain=a.org",
+        ):
+            assert not resolver.is_allowed("POST", path), path
+
+    def test_a_platform_operator_reindexes_the_contact_autocomplete_of_everyone(self):
+        generated = generate(INVENTORY, CALENDAR_GLOBAL, grant_all(CALENDAR_GLOBAL))
+        assert Resolver(generated.rules).is_allowed("POST", "/contacts/autocomplete?task=reindex")
+
     def test_a_domain_admin_cannot_start_the_platform_wide_spaces_sync(self):
         generated = generate(INVENTORY, MAIL_DOMAIN, grant_all(MAIL_DOMAIN))
         assert not Resolver(generated.rules).is_allowed("POST", "/spaces?action=sync")

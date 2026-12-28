@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { ConfirmProvider } from "@/components/custom/confirm-provider";
 
@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   deleteUserData: vi.fn(),
   archiveUserCalendarEvents: vi.fn(),
   republishUserContacts: vi.fn(),
+  reindexUserContactAutocomplete: vi.fn(),
 }));
 const toast = vi.hoisted(() => vi.fn());
 
@@ -287,5 +288,42 @@ describe("calendar user tasks: a rate the server would refuse", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("commonTasks.params.invalidPositiveInteger");
     clickConfirm();
     expect(api.archiveUserCalendarEvents).not.toHaveBeenCalled();
+  });
+});
+
+describe("calendar user tasks: reindex the contact autocomplete of the user", () => {
+  const AUTOCOMPLETE = "users.calendarTasks.reindexAutocompleteButton";
+
+  it("describes it and previews the command of the user", () => {
+    renderTasks();
+    expect(screen.getByText("users.tasks.desc.reindexAutocomplete")).not.toBeNull();
+
+    runTask(AUTOCOMPLETE);
+
+    expect(within(screen.getByRole("dialog")).getByText(`curl -XPOST /users/${USERNAME}/contacts/autocomplete?task=reindex`)).not.toBeNull();
+  });
+
+  it("starts the reindexing of the user and announces it", async () => {
+    api.reindexUserContactAutocomplete.mockResolvedValueOnce({ taskId: "task-3" });
+    renderTasks();
+    runTask(AUTOCOMPLETE);
+
+    clickConfirm();
+
+    await waitFor(() => expect(screen.queryByText("users.calendarTasks.reindexAutocompleteTitle")).toBeNull());
+    expect(api.reindexUserContactAutocomplete).toHaveBeenCalledWith(USERNAME);
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: "common.taskCreated" }));
+  });
+
+  it("keeps the dialog open with the server message when the user is unknown", async () => {
+    api.reindexUserContactAutocomplete.mockRejectedValueOnce(new Error(`user not found: ${USERNAME}`));
+    renderTasks();
+    runTask(AUTOCOMPLETE);
+
+    clickConfirm();
+
+    expect((await screen.findByRole("alert")).textContent).toContain(`user not found: ${USERNAME}`);
+    expect(screen.getByText("users.calendarTasks.reindexAutocompleteTitle")).not.toBeNull();
+    expect(toast).not.toHaveBeenCalled();
   });
 });

@@ -116,3 +116,40 @@ describe("calendar common tasks: prune the sync change logs", () => {
     expect(mocks.toast).not.toHaveBeenCalled();
   });
 });
+
+describe("calendar common tasks: reindex the contact autocomplete of everyone", () => {
+  const REINDEX = "commonTasks.contactAutocompleteReindex";
+  const REINDEX_RULE: ProxyRule = { verb: ["POST"], endpoint: "/contacts/autocomplete?task=reindex" };
+  const reindexRow = () => screen.getByText(REINDEX).closest("[data-task-row]") as HTMLElement;
+
+  it("lists it under search, described, as a safe task", () => {
+    renderWith([REINDEX_RULE]);
+    const searchGroup = screen.getByRole("region", { name: "commonTasks.group.search" });
+    expect(within(searchGroup).queryByText(REINDEX)).not.toBeNull();
+    expect(within(searchGroup).queryByText("commonTasks.desc.contactAutocompleteReindex")).not.toBeNull();
+    expect(within(reindexRow()).queryByText(/^tasks\.risk\./)).toBeNull();
+  });
+
+  it("hides it without POST /contacts/autocomplete?task=reindex", () => {
+    renderWith([{ verb: ["POST"], endpoint: "/contacts?action=republish" }]);
+    expect(screen.queryByText(REINDEX)).toBeNull();
+  });
+
+  it("shows the command in the Run tooltip", async () => {
+    renderWith([REINDEX_RULE]);
+    fireEvent.focus(within(reindexRow()).getByRole("button", { name: /^common\.run / }));
+
+    expect((await screen.findByRole("tooltip")).textContent).toBe("curl -XPOST /contacts/autocomplete?task=reindex");
+  });
+
+  it("starts the reindexing and announces it", async () => {
+    mocks.runTask.mockResolvedValue("task-id");
+    renderWith([REINDEX_RULE]);
+
+    fireEvent.click(within(reindexRow()).getByRole("button", { name: /^common\.run / }));
+
+    await waitFor(() => expect(mocks.toast).toHaveBeenCalledTimes(1));
+    expect(mocks.runTask).toHaveBeenCalledWith(TaskKey.CONTACT_AUTOCOMPLETE_REINDEX, undefined, {});
+    expect(mocks.toast.mock.calls[0][0].title).toBe("common.taskCreated");
+  });
+});

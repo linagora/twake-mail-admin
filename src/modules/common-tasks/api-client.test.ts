@@ -12,6 +12,7 @@ import {
   runAllUsersReindexTask,
   runBlobGarbageCollectionTask,
   runCleanupJmapUploadsTask,
+  runContactAutocompleteReindexTask,
   runFixMappingTask,
   runMailUsageReportTask,
   runPruneSyncChangesTask,
@@ -28,6 +29,18 @@ describe("prune of the sync change logs", () => {
     http.post.mockResolvedValue({ taskId: "task-1" });
     await expect(runPruneSyncChangesTask()).resolves.toEqual({ taskId: "task-1" });
     expect(http.post).toHaveBeenCalledWith("/syncChanges?action=prune");
+  });
+});
+
+describe("contact autocomplete reindexing of everyone", () => {
+  beforeEach(() => {
+    http.post.mockReset();
+  });
+
+  it("asks the side service to reindex every user, domain and team, without a body", async () => {
+    http.post.mockResolvedValue({ taskId: "task-1" });
+    await expect(runContactAutocompleteReindexTask()).resolves.toEqual({ taskId: "task-1" });
+    expect(http.post).toHaveBeenCalledWith("/contacts/autocomplete?task=reindex");
   });
 });
 

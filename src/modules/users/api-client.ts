@@ -684,6 +684,10 @@ export const republishUserContacts = async (
   );
 };
 
+// The address books the user owns
+export const reindexUserContactAutocomplete = async (username: string): Promise<RunTaskResponse> =>
+  apiClient.post(`/users/${encodeURIComponent(username)}/contacts/autocomplete?task=reindex`);
+
 export const archiveUserCalendarEvents = async (
   username: string,
   params: {

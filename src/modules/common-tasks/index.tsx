@@ -277,6 +277,15 @@ const CALENDAR_TASKS: TaskProps[] = [
     doc: calendarWebadminDoc('calendar-event-reindexing'),
   },
   {
+    nameKey: 'commonTasks.contactAutocompleteReindex',
+    group: 'search',
+    taskKey: TaskKey.CONTACT_AUTOCOMPLETE_REINDEX,
+    command: 'curl -XPOST /contacts/autocomplete?task=reindex',
+    params: [],
+    doc: calendarWebadminDoc('contact-autocomplete'),
+    allowanceCheck: { verb: 'POST', pattern: '/contacts/autocomplete?task=reindex' },
+  },
+  {
     nameKey: 'commonTasks.calendarEventArchival',
     group: 'cleanup',
     taskKey: TaskKey.CALENDAR_EVENT_ARCHIVAL,

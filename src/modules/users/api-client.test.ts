@@ -7,7 +7,14 @@ vi.mock("@/lib/apiClient", () => ({
   getRaw: vi.fn(),
 }));
 
-import { addDelegatedUser, getDelegatedUsers, getUsers, listUsernames, reindexUserMailboxes } from "./api-client";
+import {
+  addDelegatedUser,
+  getDelegatedUsers,
+  getUsers,
+  listUsernames,
+  reindexUserContactAutocomplete,
+  reindexUserMailboxes,
+} from "./api-client";
 
 describe("delegated users", () => {
   beforeEach(() => {
@@ -78,5 +85,17 @@ describe("user mailboxes reindexing", () => {
   it("sends force when asked, to reindex an unknown user", async () => {
     await reindexUserMailboxes("bob@linagora.com", { mode: "rebuildAll", force: true });
     expect(http.post).toHaveBeenCalledWith("/users/bob%40linagora.com/mailboxes?task=reIndex&mode=rebuildAll&force=");
+  });
+});
+
+describe("contact autocomplete reindexing of a user", () => {
+  beforeEach(() => {
+    http.post.mockReset();
+  });
+
+  it("asks the side service to reindex the user, URL encoded, without a body", async () => {
+    http.post.mockResolvedValue({ taskId: "task-1" });
+    await expect(reindexUserContactAutocomplete("bob@linagora.com")).resolves.toEqual({ taskId: "task-1" });
+    expect(http.post).toHaveBeenCalledWith("/users/bob%40linagora.com/contacts/autocomplete?task=reindex");
   });
 });

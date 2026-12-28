@@ -19,6 +19,7 @@ import {
   storeDomainDkim,
   getTeamMailboxSpace,
   importDomainAddressBook,
+  reindexDomainContactAutocomplete,
   MAIL_RECEPTION_UNAVAILABLE,
   renameTeamMailbox,
   restoreTeamMailboxDeletedMessages,
@@ -301,5 +302,17 @@ describe("domain DKIM", () => {
     http.put.mockResolvedValue(undefined);
     await storeDomainDkim("linagora.com", { selector: "s2" });
     expect(http.put).toHaveBeenCalledWith("/domains/linagora.com/dkim", { selector: "s2" }, { headers: { "Content-Type": "application/json" } });
+  });
+});
+
+describe("contact autocomplete reindexing of a domain", () => {
+  beforeEach(() => {
+    http.post.mockReset();
+  });
+
+  it("asks the side service to reindex the domain, URL encoded, without a body", async () => {
+    http.post.mockResolvedValue({ taskId: "task-1" });
+    await expect(reindexDomainContactAutocomplete("a b.org")).resolves.toEqual({ taskId: "task-1" });
+    expect(http.post).toHaveBeenCalledWith("/domains/a%20b.org/contacts/autocomplete?task=reindex");
   });
 });

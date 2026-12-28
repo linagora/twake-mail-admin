@@ -41,6 +41,7 @@ export enum TaskKey {
   CLEAR_DOMAIN_MEMBERS_CONTACTS = 'clear-domain-members-contacts-dav',
   REPUBLISH_COMMON_CONTACTS = 'republish-common-contacts',
   PRUNE_SYNC_CHANGES = 'prune-sync-changes',
+  CONTACT_AUTOCOMPLETE_REINDEX = 'reindex-contact-autocomplete',
 };
 
 export type TaskRequest = {
