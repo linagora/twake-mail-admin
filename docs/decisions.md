@@ -703,3 +703,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent, from the security review of 2026-12-27, to be confirmed by chibenwa.
 - Why: nginx serves `env.js` to anyone, without authentication.
 - Scope: documentation. A key already deployed this way should be revoked.
+
+## 2026-12-28, [UX] A calendar or address book import refused by the server's limits says what to do
+
+- Decision: every ICS and vCard import (user calendars and address books, team calendars, resources, Domain contacts `dab`, team address books) keeps its error toast and its title, and puts a hint before the server message. For a 413 it says the file is larger than the server accepts and should be split. For a 400 whose message reads "beyond the maximum of" it says the server limits how many events or contacts one import holds. For a 408 it says the upload took more than 2 minutes and to retry, maybe with a smaller file. For a 429 it says too many imports are waiting or running and to retry once one is over. On the platform console, when `GET /tasks` is allowed, the 429 hint also links to the Tasks list filtered on the type of the import (`/tasks?type=<task type>`). Any other 400 (invalid or empty document) keeps its handling. None of these answers announces a task. The import buttons gain no note about the limits, because the server does not expose them.
+- Decided by: chibenwa, [issue #1040](https://github.com/linagora/twake-mail-admin/issues/1040), following twake-calendar-side-service [de24c18](https://github.com/linagora/twake-calendar-side-service/commit/de24c182ddf96e119e9641968576d957eb895ed2). The hint in the toast rather than in a dialog, no link in the domain consoles, and no note on the buttons were chosen by agent (PR for #1040), to be confirmed by chibenwa.
+- Why: an import picks a file and sends it directly, so no dialog stays open to keep the file selected. Picking the same file again retries it. The domain Tasks pages do not list tasks by type, or do not list them at all.
+- Scope: desktop and mobile, every locale, the six import actions of the calendar sections.

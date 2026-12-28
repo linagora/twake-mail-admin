@@ -47,6 +47,13 @@
     "sizeUnlimited": "-1 để không giới hạn",
     "taskCreated": "Đã tạo tác vụ",
     "taskLink": "Tác vụ {{taskId}}",
+    "importRefused": {
+      "tooLarge": "Tệp lớn hơn mức máy chủ chấp nhận cho một lần nhập. Hãy chia nhỏ tệp.",
+      "tooManyItems": "Máy chủ giới hạn số sự kiện hoặc liên hệ trong một lần nhập. Hãy chia tệp thành các tệp nhỏ hơn.",
+      "timeout": "Tải lên mất quá nhiều thời gian (hơn 2 phút). Hãy thử lại, có thể với một tệp nhỏ hơn.",
+      "tooManyPending": "Có quá nhiều lần nhập đang chờ hoặc đang chạy trên máy chủ. Hãy thử lại khi một trong số đó kết thúc.",
+      "pendingTasksLink": "Xem các lần nhập đang chờ"
+    },
     "errorPrefix": "Lỗi: {{message}}",
     "fetchFailed": "Không thể tải dữ liệu: {{message}}",
     "notAvailable": "N/A",

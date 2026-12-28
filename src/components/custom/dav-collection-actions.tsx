@@ -7,11 +7,14 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Download, Loader2, Upload, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { useFetchData } from "@/hooks/use-fetch-data";
 import { useToast } from "@/hooks/use-toast";
 import { useTaskCreatedToast } from "@/hooks/use-task-created-toast";
 import { taskTypeLabel } from "@/modules/tasks/task-summary";
 import ErrorDisplayer from "@/components/custom/error-displayer";
+import { importRefusalOf, type ImportRefusal } from "@/components/custom/import-refusal";
+import { useIsAllowed } from "@/lib/proxy-resolver-context";
 import { getTaskDetail } from "@/modules/common-tasks/api-client";
 import { TaskStatus, type RunTaskResponse } from "@/modules/common-tasks/types";
 import { useDomain } from "@/modules/domain-admin/domain-context";
@@ -159,6 +162,8 @@ export function ImportCollectionButton({
   const { toast } = useToast();
   const toastTaskCreated = useTaskCreatedToast();
   const domain = useDomain() || undefined;
+  // Only the global Tasks page lists tasks by type: a domain one lists none, or not by type.
+  const canListTasks = useIsAllowed("GET", "/tasks") && !domain;
   const inputRef = useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState(false);
   // The task outlives a collapsed section: nothing is polled or set afterwards.
@@ -185,7 +190,16 @@ export function ImportCollectionButton({
       await waitForTask(taskId, domain, () => mounted.current);
       if (mounted.current) onImported();
     } catch (err) {
-      toast({ title: errorTitleFor?.(err) ?? errorTitle, description: <ErrorDisplayer error={err} /> });
+      toast({
+        title: errorTitleFor?.(err) ?? errorTitle,
+        description: (
+          <ImportFailure
+            error={err}
+            refusal={importRefusalOf(err)}
+            pendingTasksUrl={canListTasks ? `/tasks?type=${encodeURIComponent(taskType)}` : undefined}
+          />
+        ),
+      });
     } finally {
       if (mounted.current) setImporting(false);
     }
@@ -206,6 +220,36 @@ export function ImportCollectionButton({
           : <Upload className="w-3.5 h-3.5 text-gray-600" />}
         <ActionLabel label={label} />
       </button>
+    </>
+  );
+}
+
+/**
+ * An import the server refused: what its limits mean for the operator, when one of them
+ * was hit, then the server message. No task was created, so none is announced.
+ */
+function ImportFailure({
+  error,
+  refusal,
+  pendingTasksUrl,
+}: {
+  error: unknown;
+  refusal?: ImportRefusal;
+  // The Tasks list of this import type, offered when too many imports are pending
+  pendingTasksUrl?: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {refusal && <p className="mb-1">{t(`common.importRefused.${refusal}`)}</p>}
+      {refusal === "tooManyPending" && pendingTasksUrl && (
+        <p className="mb-1">
+          <Link className="text-blue-500 hover:underline" to={pendingTasksUrl}>
+            {t("common.importRefused.pendingTasksLink")}
+          </Link>
+        </p>
+      )}
+      <ErrorDisplayer error={error} />
     </>
   );
 }
