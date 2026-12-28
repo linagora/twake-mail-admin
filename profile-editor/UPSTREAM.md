@@ -121,6 +121,11 @@ quota) are denied by both copies of the baselines, but not by webadmin-proxy 1.2
 mailboxes and of the domain administrators. `released_mail_baseline()` and
 `released_calendar_baseline()` in `tests/test_generator.py` rebuild the 1.2.1 copies.
 
+The vendored mail baseline also denies `PUT /spaces/bindings/{targetDomain}/{name}`,
+the operator-only route binding a team mailbox to a deleted space (#1039), which
+webadmin-proxy does not deny yet. No baseline grant reaches it, and the generator only
+asks for it in GLOBAL mode: the deny guards against a future broad `/spaces/*` grant.
+
 The denies of a baseline are never relied on either: the proxy may be a release
 older than the vendored copy (1.2.1 lacks the `DELETE /messages` and mailbox triage
 denies of `linagora-mail-support-profile.json`). The generated profile denies by

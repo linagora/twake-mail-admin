@@ -14,6 +14,7 @@
   {"denied": true, "verb": ["PUT"], "endpoint": "/quota/users/{targetUser}"},
   {"denied": true, "verb": ["PUT"], "endpoint": "/quota/domains/{targetDomain}"},
   {"denied": true, "verb": ["PUT"], "endpoint": "/domains/{targetDomain}/team-mailboxes/{name}/space"},
+  {"denied": true, "verb": ["PUT"], "endpoint": "/spaces/bindings/{targetDomain}/{name}"},
   {"endpoint": "/domains/{domain}"},
   {"endpoint": "/domains/{domain}/*"},
   {"verb": ["POST"], "endpoint": "/users/%@{domain}/rename/%@{domain}"},
