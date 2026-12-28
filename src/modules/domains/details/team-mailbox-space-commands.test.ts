@@ -33,9 +33,14 @@ describe("team mailbox space binding (Europe/Paris)", () => {
       .toEqual({ organizationId: "org-1", spaceId: SPACE_ID, deletedAt: "2026-10-01T08:00:00Z" });
   });
 
-  it("previews the call with its JSON content type and body", () => {
+  it("previews the binding to a live space on the route of the domain, with its JSON content type and body", () => {
+    expect(bindSpaceCommand("example.com", "sales", { organizationId: "org-1", spaceId: SPACE_ID }))
+      .toBe(`curl -XPUT /domains/example.com/team-mailboxes/sales/space -H "Content-Type: application/json" -d '{"organizationId":"org-1","spaceId":"${SPACE_ID}"}'`);
+  });
+
+  it("previews the binding to a deleted space on the route of the platform operator", () => {
     expect(bindSpaceCommand("example.com", "sales", { organizationId: "org-1", spaceId: SPACE_ID, deletedAt: "2026-10-01T08:00:00Z" }))
-      .toBe(`curl -XPUT /domains/example.com/team-mailboxes/sales/space -H "Content-Type: application/json" -d '{"organizationId":"org-1","spaceId":"${SPACE_ID}","deletedAt":"2026-10-01T08:00:00Z"}'`);
+      .toBe(`curl -XPUT /spaces/bindings/example.com/sales -H "Content-Type: application/json" -d '{"organizationId":"org-1","spaceId":"${SPACE_ID}","deletedAt":"2026-10-01T08:00:00Z"}'`);
   });
 
   it.each([

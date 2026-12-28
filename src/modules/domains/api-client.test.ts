@@ -8,6 +8,7 @@ vi.mock("@/lib/apiClient", () => ({
 }));
 
 import {
+  bindTeamMailboxSpace,
   clearDomainAddressBook,
   copyIntoDomainAddressBook,
   exportDomainAddressBook,
@@ -69,6 +70,33 @@ describe("team mailbox space", () => {
     const failure = Object.assign(new Error("boom"), { response: { status: 500, data: {} } });
     http.get.mockRejectedValue(failure);
     await expect(getTeamMailboxSpace("example.com", "sales")).rejects.toBe(failure);
+  });
+});
+
+describe("team mailbox space binding", () => {
+  const SPACE_ID = "11111111-1111-1111-1111-111111111111";
+  const JSON_HEADERS = { headers: { "Content-Type": "application/json" } };
+
+  beforeEach(() => {
+    http.put.mockReset();
+    http.put.mockResolvedValue(undefined);
+  });
+
+  it("binds to a live space through the route of the domain", async () => {
+    const binding = { organizationId: "org-1", spaceId: SPACE_ID };
+    await bindTeamMailboxSpace("example.com", "sales", binding);
+    expect(http.put).toHaveBeenCalledWith("/domains/example.com/team-mailboxes/sales/space", binding, JSON_HEADERS);
+  });
+
+  it("binds to a deleted space through the route of the platform operator, which accepts deletedAt", async () => {
+    const binding = { organizationId: "org-1", spaceId: SPACE_ID, deletedAt: "2026-10-01T08:00:00Z" };
+    await bindTeamMailboxSpace("example.com", "sales", binding);
+    expect(http.put).toHaveBeenCalledWith("/spaces/bindings/example.com/sales", binding, JSON_HEADERS);
+  });
+
+  it("encodes the domain and the name in the route of the platform operator", async () => {
+    await bindTeamMailboxSpace("example.com", "a/b", { organizationId: "org-1", spaceId: SPACE_ID, deletedAt: "2026-10-01T08:00:00Z" });
+    expect(http.put.mock.calls[0][0]).toBe("/spaces/bindings/example.com/a%2Fb");
   });
 });
 

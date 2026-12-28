@@ -25,5 +25,9 @@ export const toSpaceBinding = (values: SpaceBindingValues): TeamMailboxSpaceBind
   ...(values.deleted ? { deletedAt: toUtcInstant(values.deletedAt) } : {}),
 });
 
+// Without deletedAt, the route of the domain; with it, the route of the platform operator
+const bindSpacePath = (domain: string, mailbox: string, binding: TeamMailboxSpaceBinding) =>
+  binding.deletedAt !== undefined ? `/spaces/bindings/${domain}/${mailbox}` : `/domains/${domain}/team-mailboxes/${mailbox}/space`;
+
 export const bindSpaceCommand = (domain: string, mailbox: string, binding: TeamMailboxSpaceBinding) =>
-  `curl -XPUT /domains/${domain}/team-mailboxes/${mailbox}/space -H "Content-Type: application/json" -d '${JSON.stringify(binding)}'`;
+  `curl -XPUT ${bindSpacePath(domain, mailbox, binding)} -H "Content-Type: application/json" -d '${JSON.stringify(binding)}'`;

@@ -703,3 +703,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent, from the security review of 2026-12-27, to be confirmed by chibenwa.
 - Why: nginx serves `env.js` to anyone, without authentication.
 - Scope: documentation. A key already deployed this way should be revoked.
+
+## 2026-12-28, [Security] Binding a team mailbox to a deleted space goes through the operator route, in GLOBAL mode only
+
+- Decision: the "Bind to a space" dialog sends a binding with `deletedAt` to `PUT /spaces/bindings/{domain}/{name}` (the command preview shows that route), and a binding to a live space to `PUT /domains/{domain}/team-mailboxes/{name}/space` as before. "The space was deleted" is disabled in DOMAIN mode, and when the profile does not grant the operator route; a text under it, visible on touch screens, reads "Only the platform operator can bind a team mailbox to a deleted space, because the purge then deletes its mails." A 400 keeps the dialog open with the server message. The help texts say what each binding is for. The profile editor asks "Bind a team mailbox to a deleted space" in GLOBAL mode only, and the vendored mail baseline denies the route. "Bind to a space" itself stays gated as decided on 2026-12-27 ("Binding a team mailbox to a Twake Space is left to the platform operator in the shipped profiles").
+- Decided by: chibenwa, [issue #1039](https://github.com/linagora/twake-mail-admin/issues/1039), following tmail-backend [aaa8d34](https://github.com/linagora/tmail-backend/commit/aaa8d34cad149116b5c599e98def4d42d5d46113); a disabled checkbox with a visible text rather than a hidden option, and the deny added to the vendored mail baseline, chosen by agent (PR for #1039), to be confirmed by chibenwa.
+- Why: the route of the domain now refuses `deletedAt` with a 400; binding to a deleted space removes the members and lets the purge delete the mails, which a domain administrator must not trigger.
+- Scope: desktop and mobile, team mailbox page, every locale; profile editor, generated profiles (GLOBAL ones may now grant the operator route; DOMAIN ones over the mail baseline must be regenerated to carry the deny).

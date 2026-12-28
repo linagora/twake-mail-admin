@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   confirm: vi.fn(),
   toast: vi.fn(),
   onBound: vi.fn(),
+  config: { mode: "GLOBAL" },
+  deniedRoutes: new Set<string>(),
   api: {
     getTeamMailboxSpace: vi.fn(),
     bindTeamMailboxSpace: vi.fn(),
@@ -23,7 +25,10 @@ vi.mock("react-i18next", () => ({
     t: (key: string, options?: Record<string, unknown>) => (options ? `${key} ${JSON.stringify(options)}` : key),
   }),
 }));
-vi.mock("@/lib/proxy-resolver-context", () => ({ useIsAllowed: () => true }));
+vi.mock("@/lib/proxy-resolver-context", () => ({
+  useIsAllowed: (verb: string, pattern: string) => !mocks.deniedRoutes.has(`${verb} ${pattern}`),
+}));
+vi.mock("@/lib/config", () => ({ appConfig: mocks.config }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => mocks.confirm }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: mocks.toast }) }));
 vi.mock("../api-client", () => mocks.api);
@@ -74,6 +79,8 @@ afterAll(() => {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.config.mode = "GLOBAL";
+  mocks.deniedRoutes.clear();
   mocks.api.getTeamMailboxSpace.mockResolvedValue(null);
   mocks.api.bindTeamMailboxSpace.mockResolvedValue(undefined);
 });
@@ -199,6 +206,59 @@ describe("team mailbox Twake Space: bind", () => {
 
     expect(await within(dialog()).findByText("Invalid deletedAt")).not.toBeNull();
     expect(within(dialog()).queryByText("domains.teamMailboxSpace.conflict")).toBeNull();
+  });
+
+  it("shows the 400 of the route of the domain refusing deletedAt with the WebAdmin message", async () => {
+    const refusal = "deletedAt can only be set by the operator, on /spaces/bindings";
+    mocks.api.bindTeamMailboxSpace.mockRejectedValue(webAdminError(400, refusal));
+    await openBindDialog();
+    fillIdentifiers("org-1", SPACE_ID);
+    submit();
+
+    expect(await within(dialog()).findByText(refusal)).not.toBeNull();
+    expect(mocks.onBound).not.toHaveBeenCalled();
+  });
+
+  it("previews the binding to a deleted space on the route of the platform operator", async () => {
+    await openBindDialog();
+    fillIdentifiers("org-1", SPACE_ID);
+    expect(within(dialog()).getByText(/curl -XPUT/).textContent).toContain("/domains/example.com/team-mailboxes/sales/space");
+
+    markDeletedAt("2026-10-01T10:00");
+    expect(within(dialog()).getByText(/curl -XPUT/).textContent).toContain("/spaces/bindings/example.com/sales");
+  });
+});
+
+describe("team mailbox Twake Space: binding to a deleted space is left to the platform operator", () => {
+  const deletedSpaceOption = () => within(dialog()).getByLabelText("domains.teamMailboxSpace.deletedSpace") as HTMLInputElement;
+
+  it("offers the option in GLOBAL mode when the route of the operator is allowed", async () => {
+    await openBindDialog();
+
+    expect(deletedSpaceOption().disabled).toBe(false);
+    expect(within(dialog()).queryByText("domains.teamMailboxSpace.deletedSpaceOperatorOnly")).toBeNull();
+  });
+
+  it("disables the option in DOMAIN mode and explains why, still binding to a live space", async () => {
+    mocks.config.mode = "DOMAIN";
+    await openBindDialog();
+
+    expect(deletedSpaceOption().disabled).toBe(true);
+    expect(within(dialog()).getByText("domains.teamMailboxSpace.deletedSpaceOperatorOnly")).not.toBeNull();
+
+    fillIdentifiers("org-1", SPACE_ID);
+    submit();
+    await waitFor(() =>
+      expect(mocks.api.bindTeamMailboxSpace).toHaveBeenCalledWith("example.com", "sales", { organizationId: "org-1", spaceId: SPACE_ID })
+    );
+  });
+
+  it("disables the option when the profile does not grant the route of the operator", async () => {
+    mocks.deniedRoutes.add("PUT /spaces/bindings/{domain}/{mailbox}");
+    await openBindDialog();
+
+    expect(deletedSpaceOption().disabled).toBe(true);
+    expect(within(dialog()).getByText("domains.teamMailboxSpace.deletedSpaceOperatorOnly")).not.toBeNull();
   });
 });
 
