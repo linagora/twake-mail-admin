@@ -47,6 +47,13 @@
     "sizeUnlimited": "-1 per illimitato",
     "taskCreated": "Attività creata",
     "taskLink": "Attività {{taskId}}",
+    "importRefused": {
+      "tooLarge": "Il file supera la dimensione che il server accetta per un'importazione. Dividilo in file più piccoli.",
+      "tooManyItems": "Il server limita quanti eventi o contatti può contenere un'importazione. Dividi il file in file più piccoli.",
+      "timeout": "Il caricamento ha richiesto troppo tempo (più di 2 minuti). Riprova, magari con un file più piccolo.",
+      "tooManyPending": "Troppe importazioni sono già in attesa o in corso sul server. Riprova quando una di esse sarà terminata.",
+      "pendingTasksLink": "Vedi le importazioni in attesa"
+    },
     "errorPrefix": "Errore: {{message}}",
     "fetchFailed": "Impossibile caricare i dati: {{message}}",
     "notAvailable": "N/D",

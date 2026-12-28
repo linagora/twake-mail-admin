@@ -47,6 +47,13 @@
     "sizeUnlimited": "-1 für unbegrenzt",
     "taskCreated": "Aufgabe erstellt",
     "taskLink": "Aufgabe {{taskId}}",
+    "importRefused": {
+      "tooLarge": "Die Datei ist größer, als der Server für einen Import akzeptiert. Teilen Sie sie in kleinere Dateien auf.",
+      "tooManyItems": "Der Server begrenzt die Anzahl der Termine oder Kontakte pro Import. Teilen Sie die Datei in kleinere Dateien auf.",
+      "timeout": "Das Hochladen hat zu lange gedauert (mehr als 2 Minuten). Versuchen Sie es erneut, eventuell mit einer kleineren Datei.",
+      "tooManyPending": "Zu viele Importe warten bereits oder laufen auf dem Server. Versuchen Sie es erneut, sobald einer davon beendet ist.",
+      "pendingTasksLink": "Wartende Importe anzeigen"
+    },
     "errorPrefix": "Fehler: {{message}}",
     "fetchFailed": "Daten konnten nicht geladen werden: {{message}}",
     "notAvailable": "k. A.",
