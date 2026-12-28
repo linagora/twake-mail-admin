@@ -172,6 +172,46 @@ describe("CalendarDomainResources creation modal", () => {
   });
 });
 
+describe("CalendarDomainResources creation: names the side service refuses", () => {
+  const typeName = async (name: string) => {
+    api.getResources.mockResolvedValue([]);
+    api.createResource.mockResolvedValue(undefined);
+    userStatus.byUser = { "alice@open-paas.org": "exists" };
+    render(<CalendarDomainResources domain="open-paas.org" defaultOpen />);
+
+    fireEvent.click(await screen.findByTitle("domains.calendarResources.addTooltip"));
+    const field = screen.getByRole("textbox", { name: "domains.calendarResources.fieldName *" });
+    fireEvent.change(field, { target: { value: name } });
+    fireEvent.change(screen.getByLabelText(/domains.calendarResources.creatorLabel/), { target: { value: "alice@open-paas.org" } });
+    const create = screen.getByText("common.create").closest("button") as HTMLButtonElement;
+    return { field, create };
+  };
+
+  it.each(["Room\t2", "Room\u00072"])("says why the name %j is refused and keeps Create disabled", async (name) => {
+    const { field, create } = await typeName(name);
+    fireEvent.click(create);
+
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById(field.getAttribute("aria-describedby")!)!.textContent).toBe("domains.calendarName.controlCharacters");
+    expect(create.disabled).toBe(true);
+    expect(api.createResource).not.toHaveBeenCalled();
+  });
+
+  it("says a name of spaces only is blank", async () => {
+    const { field } = await typeName("   ");
+
+    expect(document.getElementById(field.getAttribute("aria-describedby")!)!.textContent).toBe("domains.calendarName.blank");
+  });
+
+  it("creates a resource named with accents and an emoji", async () => {
+    const { field, create } = await typeName("Salle de réunion 🚀");
+
+    expect(field.getAttribute("aria-invalid")).toBe("false");
+    fireEvent.click(create);
+    await vi.waitFor(() => expect(api.createResource).toHaveBeenCalledWith(expect.objectContaining({ name: "Salle de réunion 🚀" })));
+  });
+});
+
 describe("CalendarDomainResources creation: a typed administrator is never dropped", () => {
   const fill = async (admin: string) => {
     api.getResources.mockResolvedValue([]);

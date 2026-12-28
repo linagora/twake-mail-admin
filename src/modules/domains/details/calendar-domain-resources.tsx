@@ -12,6 +12,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useConfirm } from "@/hooks/use-confirm";
 import { isOfOtherDomain, useCheckUserExists } from "@/hooks/use-check-user-exists";
 import ResourceUserStatus from "./resource-user-status";
+import CalendarNameHint from "./calendar-name-hint";
+import { calendarNameProblem, shownCalendarNameProblem } from "../calendar-name";
 import ResourceIconPicker from "@/components/custom/resource-icon-picker";
 import ErrorDisplayer from "@/components/custom/error-displayer";
 import FormDialog, { FIELD_CLASS } from "@/components/custom/form-dialog";
@@ -78,6 +80,10 @@ export default function CalendarDomainResources({ domain, defaultOpen = false, r
   const resourcePage = (resourceId: string) =>
     resourceLink ? resourceLink(resourceId) : `/domains/domain/${encodeURIComponent(domain)}/resource/${encodeURIComponent(resourceId)}`;
 
+  // The side service refuses a blank name or one holding a control character (400)
+  const nameProblem = calendarNameProblem(newName);
+  const shownNameProblem = shownCalendarNameProblem(newName, nameProblem);
+
   // The side service refuses a creator or an administrator of another domain (400)
   const creator = newCreator.trim();
   const creatorOfOtherDomain = isOfOtherDomain(creator, domain);
@@ -113,7 +119,7 @@ export default function CalendarDomainResources({ domain, defaultOpen = false, r
   // Throws on a refusal: the modal shows it and keeps the typed values
   const handleAdd = async () => {
     const name = newName.trim();
-    if (!name || !creatorValid || pendingAdminBlocks) return;
+    if (nameProblem || !creatorValid || pendingAdminBlocks) return;
     const administrators = pendingAdminAddable && !newAdministrators.some((a) => a.email === pendingAdmin)
       ? [...newAdministrators, { email: pendingAdmin }]
       : newAdministrators;
@@ -236,13 +242,15 @@ export default function CalendarDomainResources({ domain, defaultOpen = false, r
         onClose={resetCreate}
         title={t("domains.calendarResources.newTitle")}
         submitLabel={t("common.create")}
-        submitDisabled={!newName.trim() || !creatorValid || pendingAdminBlocks}
+        submitDisabled={nameProblem !== null || !creatorValid || pendingAdminBlocks}
         onSubmit={handleAdd}
       >
         <div>
           <label htmlFor={`${idPrefix}-name`} className="text-sm font-medium">{t("domains.calendarResources.fieldName")} <span className="text-red-500">*</span></label>
           <input id={`${idPrefix}-name`} autoFocus type="text" value={newName} onChange={(e) => setNewName(e.target.value)}
+            aria-invalid={shownNameProblem !== null} aria-describedby={`${idPrefix}-name-hint`}
             placeholder={t("domains.calendarResources.namePlaceholder")} className={FIELD_CLASS} />
+          <CalendarNameHint id={`${idPrefix}-name-hint`} problem={shownNameProblem} />
         </div>
         <div>
           <label htmlFor={`${idPrefix}-description`} className="text-sm font-medium">{t("domains.calendarResources.fieldDescription")}</label>
