@@ -8,6 +8,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useConfirm } from "@/hooks/use-confirm";
 import { isOfOtherDomain, useCheckUserExists } from "@/hooks/use-check-user-exists";
 import ResourceUserStatus from "./resource-user-status";
+import CalendarNameHint from "./calendar-name-hint";
+import { calendarNameProblem, shownCalendarNameProblem } from "../calendar-name";
 import ResourceIconPicker from "@/components/custom/resource-icon-picker";
 import { Button } from "@/components/ui/button";
 import { isKnownResourceIcon, resourceDisplayName } from "../resource-display";
@@ -77,6 +79,9 @@ export default function CalendarResourceDetail() {
   const [editDescription, setEditDescription] = useState("");
   const [editIcon, setEditIcon] = useState("");
   const [saving, setSaving] = useState(false);
+  // The side service refuses a blank name or one holding a control character (400)
+  const nameProblem = calendarNameProblem(editName);
+  const shownNameProblem = shownCalendarNameProblem(editName, nameProblem);
 
   const admins = useMemo(() => {
     if (!resource?.administrators) return [];
@@ -143,8 +148,7 @@ export default function CalendarResourceDetail() {
 
   const handleSave = async () => {
     const name = editName.trim();
-    // The side service refuses a blank name (400)
-    if (!resource || !name) return;
+    if (!resource || nameProblem) return;
     setSaving(true);
     try {
       await updateResource(domain, resource.id, {
@@ -200,7 +204,9 @@ export default function CalendarResourceDetail() {
               <div>
                 <label htmlFor={`${idPrefix}-name`} className="text-sm font-medium text-gray-500">{t("domains.calendarResources.fieldName")} <span className="text-red-500">*</span></label>
                 <input id={`${idPrefix}-name`} type="text" value={editName} onChange={(e) => setEditName(e.target.value)}
+                  aria-invalid={shownNameProblem !== null} aria-describedby={`${idPrefix}-name-hint`}
                   className="w-full mt-1 px-3 py-2 border rounded-md text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500" />
+                <CalendarNameHint id={`${idPrefix}-name-hint`} problem={shownNameProblem} />
               </div>
               <div>
                 <label htmlFor={`${idPrefix}-description`} className="text-sm font-medium text-gray-500">{t("domains.calendarResources.fieldDescription")}</label>
@@ -214,7 +220,7 @@ export default function CalendarResourceDetail() {
               <div className="flex justify-end gap-2 pt-1">
                 <button onClick={() => setEditing(false)}
                   className="px-4 py-2 border rounded-md text-sm hover:bg-gray-100 transition">{t("common.cancel")}</button>
-                <button onClick={handleSave} disabled={saving || !editName.trim()}
+                <button onClick={handleSave} disabled={saving || nameProblem !== null}
                   className="flex items-center gap-1 px-4 py-2 bg-blue-500 text-white rounded-md text-sm hover:bg-blue-600 transition disabled:opacity-50 disabled:cursor-not-allowed">
                   <Save className="w-4 h-4" />
                   {saving ? t("domains.calendarResources.saving") : t("common.save")}
