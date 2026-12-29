@@ -58,9 +58,12 @@ public class AdminApp {
         return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(name).setExact(true));
     }
 
-    /** The open dialog: confirmation, task parameters, details... */
+    /**
+     * The open dialog: confirmation, task parameters, details... Not the one fading out: Radix gives the rest
+     * of the page back to the accessibility tree as soon as a dialog closes, before its exit animation ends.
+     */
     public Locator dialog() {
-        return page.getByRole(AriaRole.DIALOG);
+        return page.getByRole(AriaRole.DIALOG).and(page.locator("[data-state=open]"));
     }
 
     /** Clicks "Confirm" in the open dialog and waits for it to close. */
