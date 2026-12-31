@@ -123,6 +123,21 @@ describe("calendar user data deletion", () => {
     expect(t("confirm.consequence.deleteCalendarUserData").toLowerCase()).toContain(syncChangeLogs.toLowerCase());
     expect(t("deleteUserDataForm.calendarSteps.syncChangeLogs").toLowerCase()).toContain(syncChangeLogs.toLowerCase());
   });
+
+  it.each([
+    ["en", "contact autocomplete"],
+    ["fr", "autocomplétion des contacts"],
+    ["de", "Kontakt-Autovervollständigung"],
+    ["es", "autocompletado de contactos"],
+    ["it", "completamento automatico dei contatti"],
+    ["ru", "автодополнения контактов"],
+    ["mn", "харилцагчийн автомат гүйцээлт"],
+    ["vi", "tự động hoàn thành liên hệ"],
+  ])("%s says the contact autocomplete data is deleted and describes its step", (lng, contactAutocomplete) => {
+    const t = i18n.getFixedT(lng);
+    expect(t("confirm.consequence.deleteCalendarUserData").toLowerCase()).toContain(contactAutocomplete.toLowerCase());
+    expect(t("deleteUserDataForm.calendarSteps.contactAutocomplete").toLowerCase()).toContain(contactAutocomplete.toLowerCase());
+  });
 });
 
 describe("populate email query view description", () => {
