@@ -108,6 +108,12 @@ equal to the domain name, are left as they are and should be removed upstream in
 same change. `upstream_calendar_baseline()` in `tests/test_generator.py` restores the
 unbound rule, and the generator tests expand the include against it.
 
+The vendored calendar baseline also denies `PUT` and `DELETE
+/domains/{targetDomain}/aliases/{source}`, as the mail one does: the answer tells whether
+the source domain, possibly of another tenant, is hosted. The same rule is proposed
+upstream (webadmin-proxy#98); until it is merged and released,
+`DOMAIN_CALENDAR_FALLBACK_DENIED` denies these calls in every generated DOMAIN profile.
+
 `upstream_mail_baseline()` in `tests/test_generator.py` rebuilds the proxy's copy
 from the vendored one minus `VENDORED_ONLY_MAIL_RULES`, and the generator tests
 expand the include against it. Any future vendored-only rule needs the same

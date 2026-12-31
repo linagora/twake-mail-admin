@@ -225,6 +225,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 - A refused user mailbox cleanup is denied on the user alone: `DELETE /messages?user=…&olderThan=…` could reach the baseline's grant for the messages of a user of the domain (#1007, #1008).
 - A refused "Delete mapping sources" is denied over a mail baseline in GLOBAL mode, where the proxy's own copy grants the route (#1015, #1016).
 - Calendar DOMAIN profiles only list the legacy calendar resources: they deny creating, changing and deleting resources through `/resources`, which the proxy's calendar baseline granted for every verb (#1028, #1033).
+- Calendar DOMAIN profiles deny writing domain aliases (`PUT`/`DELETE /domains/{domain}/aliases/{source}`): the answer told a domain administrator whether another domain is hosted. Regenerate and redeploy them.
 - Refusing "Add an alias" also refuses keeping a renamed team mailbox's old address, which granted the same call; the generator now warns when a refusal is overridden by another answer (#1027, #1029, #1032, #1034).
 - The Docker image re-applies the Alpine security updates whenever Alpine publishes one, even on a cached build (busybox CVE-2026-124747 and CVE-2026-38754) (#1030, #1031).
 
