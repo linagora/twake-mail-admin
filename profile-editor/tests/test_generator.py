@@ -71,6 +71,11 @@ VENDORED_CALENDAR_RESOURCES_LIST = Rule(endpoint="/resources?domain={domain}", v
 UPSTREAM_CALENDAR_RESOURCES_LIST = Rule(endpoint="/resources?domain={domain}")
 
 
+CALENDAR_ALIASES_DENY = Rule(
+    endpoint="/domains/{targetDomain}/aliases/{source}", verb=("PUT", "DELETE"), denied=True
+)
+
+
 def upstream_calendar_baseline():
     """The proxy's own copy of the calendar baseline, which an include really expands to."""
     vendored = find_profile("classpath://functional-admin-calendar-baseline.json")
@@ -109,7 +114,10 @@ def released_mail_baseline():
 
 def released_calendar_baseline():
     """The calendar baseline an include expands to on webadmin-proxy 1.2.1."""
-    return _released(upstream_calendar_baseline(), denies=3)
+    baseline = _released(upstream_calendar_baseline(), denies=3)
+    # The mail baseline of 1.2.1 already has this deny, the calendar one does not
+    assert CALENDAR_ALIASES_DENY in baseline.rules
+    return replace(baseline, rules=tuple(rule for rule in baseline.rules if rule != CALENDAR_ALIASES_DENY))
 
 
 #: The rules of the vendored support profile that webadmin-proxy 1.2.1, its latest
@@ -635,6 +643,18 @@ class GeneratorTest(unittest.TestCase):
             assert not resolver.is_allowed("PUT", "/domains/a.org/admins/eve@b.org")
             assert not resolver.is_allowed("PUT", "/domains/a.org/admins/x/y@b.org")
             assert resolver.is_allowed("DELETE", "/domains/a.org/admins/eve@b.org")
+
+    def test_a_calendar_tenant_never_writes_domain_aliases(self):
+        """The answer tells whether the source domain, of any tenant, is hosted."""
+        vendored = find_profile("classpath://functional-admin-calendar-baseline.json")
+        released = released_calendar_baseline()
+        generated = generate(INVENTORY, CALENDAR_DOMAIN, grant_all(CALENDAR_DOMAIN), vendored)
+        for verb in ("PUT", "DELETE"):
+            url = "/domains/a.org/aliases/b.org"
+            assert Resolver(released.rules).is_allowed(verb, url), verb
+            assert not Resolver(vendored.rules).is_allowed(verb, url), verb
+            for proxy_copy in (upstream_calendar_baseline(), released):
+                assert not Resolver(expand(generated.rules, proxy_copy)).is_allowed(verb, url), verb
 
     def test_a_refused_export_or_import_is_refused_whatever_the_spelling_of_its_action(self):
         """The calendar side service trims the action and ignores its case."""

@@ -474,11 +474,15 @@ DOMAIN_MAIL_FALLBACK_DENIED = (
 #: A domain administrator only names administrators of the domain: older side services
 #: accept a user of another one. Removing such an administrator stays allowed.
 #:
+#: Writing a domain alias tells whether the source domain, possibly of another tenant, is
+#: hosted. The calendar does not use these aliases, and the console has no page for them.
+#:
 #: DOMAIN mode has no page for the team calendars and the team address books, nor for
 #: emptying the domain members address book: no question refuses writing them.
 DOMAIN_CALENDAR_FALLBACK_DENIED = (
     Rule(endpoint="/resources", verb=("POST", "PUT", "PATCH", "DELETE"), denied=True),
     Rule(endpoint="/domains/{targetDomain}/admins/*", verb=("PUT",), denied=True),
+    Rule(endpoint="/domains/{targetDomain}/aliases/*", verb=("PUT", "DELETE"), denied=True),
     *(
         Rule(endpoint=endpoint, verb=("POST", "PUT", "PATCH", "DELETE"), denied=True)
         for collection in ("team-calendars", "team-addressbooks")

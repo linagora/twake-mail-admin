@@ -731,3 +731,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: chibenwa, [issue #1041](https://github.com/linagora/twake-mail-admin/issues/1041), following twake-calendar-side-service [e624f25](https://github.com/linagora/twake-calendar-side-service/commit/e624f2571a1d94168d9c45770851b56d36f6241b); flagging rather than stripping, checking the untrimmed value and keeping the toast of the inline edits chosen by agent (PR for #1041), to be confirmed by chibenwa.
 - Why: the side service now answers 400 to these names, which the DAV server cannot write in its XML, and the console let the operator send them.
 - Scope: desktop and mobile, APPLICATION CALENDAR, calendar domain page and domain admin pages, Calendar Resources and Team Calendars sections and resource page, in every locale.
+
+## 2026-12-31, [Security] A calendar DOMAIN profile never writes domain aliases
+
+- Decision: the vendored `functional-admin-calendar-baseline.json` denies `PUT` and `DELETE /domains/{targetDomain}/aliases/{source}`, as the mail baseline does, and every generated DOMAIN profile reusing a calendar baseline denies them itself (`DOMAIN_CALENDAR_FALLBACK_DENIED` in `profile-editor/twake_profile_editor/generator.py`). Reading the aliases stays allowed. Mail DOMAIN profiles and GLOBAL profiles are unchanged. This extends the 2026-11-26 decision "A generated DOMAIN profile carries the vendored-only security rules itself".
+- Decided by: Benoit Tellier (maintainer), on a Twake model check finding of webadmin-proxy (2026-12-31), as in [webadmin-proxy#98](https://github.com/linagora/webadmin-proxy/pull/98); denying in the generated profiles too, for the proxies released without the rule, chosen by agent, to be confirmed by chibenwa.
+- Why: the backend answers 204 when the source domain is hosted and 404 otherwise, so a domain administrator could tell which other domains are on the platform. The calendar does not use domain aliases.
+- Scope: profile editor, generated DOMAIN profiles reusing the calendar baseline; they must be regenerated.
