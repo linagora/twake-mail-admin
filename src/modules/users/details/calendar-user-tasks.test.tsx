@@ -163,13 +163,14 @@ describe("calendar user tasks: the steps of a data deletion", () => {
     return [...list.querySelectorAll("option")].map((o) => [o.value, o.label]);
   };
 
-  it("offers the side service steps in their order, the sync change logs after the DAV steps and the settings, secret links and unsent mails before the user record", async () => {
+  it("offers the side service steps in their order, the contact autocomplete before the contacts, the sync change logs after the DAV steps and the settings, secret links and unsent mails before the user record", async () => {
     renderTasks();
     runTask("users.tasks.deleteData");
     await screen.findByLabelText("confirm.typeToConfirm");
 
     expect(offeredSteps()).toEqual([
       ["DavCalendarDeletionTaskStep", "deleteUserDataForm.calendarSteps.calendars"],
+      ["ContactAutocompleteDeletionTaskStep", "deleteUserDataForm.calendarSteps.contactAutocomplete"],
       ["DavContactDeletionTaskStep", "deleteUserDataForm.calendarSteps.contacts"],
       ["DavDomainMemberDeletionTaskStep", "deleteUserDataForm.calendarSteps.domainMembers"],
       ["DavSyncChangeLogDeletionTaskStep", "deleteUserDataForm.calendarSteps.syncChangeLogs"],
@@ -222,6 +223,20 @@ describe("calendar user tasks: the steps of a data deletion", () => {
     fireEvent.click(screen.getByRole("button", { name: "confirm.deleteUserData" }));
 
     await waitFor(() => expect(api.deleteUserData).toHaveBeenCalledWith(USERNAME, "DavSyncChangeLogDeletionTaskStep"));
+  });
+
+  it("resumes from the contact autocomplete step, the request matching the preview", async () => {
+    api.deleteUserData.mockResolvedValueOnce({ taskId: "task-4d" });
+    renderTasks();
+    runTask("users.tasks.deleteData");
+    await screen.findByLabelText("confirm.typeToConfirm");
+
+    fireEvent.change(screen.getByLabelText("deleteUserDataForm.fromStep"), { target: { value: "ContactAutocompleteDeletionTaskStep" } });
+    expect(await screen.findByText(/action=deleteData&fromStep=ContactAutocompleteDeletionTaskStep/)).not.toBeNull();
+    fireEvent.change(screen.getByLabelText("confirm.typeToConfirm"), { target: { value: USERNAME } });
+    fireEvent.click(screen.getByRole("button", { name: "confirm.deleteUserData" }));
+
+    await waitFor(() => expect(api.deleteUserData).toHaveBeenCalledWith(USERNAME, "ContactAutocompleteDeletionTaskStep"));
   });
 });
 

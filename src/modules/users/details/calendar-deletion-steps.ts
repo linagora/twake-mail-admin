@@ -7,11 +7,13 @@ const step = (name: string, description: string): TaskStep => ({
 
 /**
  * The steps the Twake Calendar side service runs to delete a user's data, in their order of
- * execution. They are only suggested: an older side service lacks some of them and a newer one
- * may add others, so any typed step is sent as-is.
+ * execution; the calendar and contact autocomplete steps share a priority, so their relative
+ * order is not guaranteed. They are only suggested: an older side service lacks some of them and
+ * a newer one may add others, so any typed step is sent as-is.
  */
 export const CALENDAR_DELETION_STEPS: readonly TaskStep[] = [
   step("DavCalendarDeletionTaskStep", "calendars"),
+  step("ContactAutocompleteDeletionTaskStep", "contactAutocomplete"),
   step("DavContactDeletionTaskStep", "contacts"),
   step("DavDomainMemberDeletionTaskStep", "domainMembers"),
   step("DavSyncChangeLogDeletionTaskStep", "syncChangeLogs"),
