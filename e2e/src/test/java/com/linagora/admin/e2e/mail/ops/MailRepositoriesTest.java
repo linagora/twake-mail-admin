@@ -370,7 +370,11 @@ class MailRepositoriesTest extends MailAdminE2ETest {
         assertThat(app.dialog().getByRole(AriaRole.HEADING)).hasText("Email Details");
         page.keyboard().press("Escape");
         assertThat(app.dialog()).isHidden();
+        // The dialog gives the focus back to its trigger on a timer, after it is hidden: moving
+        // the focus before that lets the restore steal it between the key down and the key up
+        assertThat(detail.mailButton(seeded.shortKey())).isFocused();
         detail.mailButton(seeded.longKeys().get(0)).focus();
+        assertThat(detail.mailButton(seeded.longKeys().get(0))).isFocused();
         page.keyboard().press(" ");
         assertThat(app.dialog()).containsText(seeded.longKeys().get(0));
         page.keyboard().press("Escape");
