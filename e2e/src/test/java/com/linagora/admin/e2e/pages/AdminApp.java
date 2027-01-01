@@ -126,12 +126,16 @@ public class AdminApp {
     }
 
     /**
-     * Follows a toast link from the keyboard rather than with the mouse. A quick task ends right
-     * after its "Task created" toast shows up, and its outcome toast then slides in from below,
-     * over the earlier toast: a mouse click landing during that animation misses the link.
+     * Follows a toast link by dispatching a click on the link itself, neither with the mouse nor
+     * from the keyboard. With the mouse: a quick task ends right after its "Task created" toast
+     * shows up, and its outcome toast then slides in from below, over the earlier toast, so a
+     * click landing during that animation misses the link. From the keyboard: the dialog that
+     * started the task gives the focus back to its trigger on a timer, once it is unmounted, so
+     * that restore can steal the focus from the link before Enter is pressed, and the link is
+     * never followed.
      */
     public static void follow(Locator toastLink) {
-        toastLink.press("Enter");
+        toastLink.dispatchEvent("click");
     }
 
     public AdminApp expectToast(String text) {
